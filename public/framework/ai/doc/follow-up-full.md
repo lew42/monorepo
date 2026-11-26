@@ -1,18 +1,31 @@
 # Follow-up: every task of the last 10 days
 
-142 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
+147 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
 
 | task | group | session | model | started | last log | step | state bucket | outcome | branch | agent | flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| [session-98b0730a](/framework/ai/sessions/2026/11/21/session-98b0730a/) | - | - | - | 11-22 01:18 | 11-24 05:51 | 0/0 | stale | no | - | unknown | quiet |
-| [session-4eb5136d](/framework/ai/sessions/2026/11/24/session-4eb5136d/) | - | - | - | 11-24 23:35 | 11-25 05:50 | 0/0 | stale | no | - | unknown | ok |
-| [session-855f7bda](/framework/ai/sessions/2026/11/24/session-855f7bda/) | - | assistan | - | 11-24 23:25 | 11-25 05:50 | 0/0 | stale | no | - | unknown | ok |
-| [session-6830b883](/framework/ai/sessions/2026/11/24/session-6830b883/) | - | - | - | 11-24 23:07 | 11-25 05:35 | 0/0 | stale | no | - | unknown | ok |
-| [session-dad06b5b](/framework/ai/sessions/2026/11/24/session-dad06b5b/) | - | - | - | 11-24 20:01 | 11-25 05:25 | 0/0 | stale | no | - | unknown | ok |
-| [session-352bac31](/framework/ai/sessions/2026/11/24/session-352bac31/) | - | assistan | - | 11-24 23:35 | 11-25 05:00 | 0/0 | stale | no | - | unknown | ok |
+| [mastermind-forms](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/) | - | 3f42bd09 | opus-5-5 | 11-25 23:58 | 11-26 06:00 | 0/0 | waiting | yes | branch gone | dormant | ok |
+| [session-4eb5136d](/framework/ai/sessions/2026/11/24/session-4eb5136d/) | - | - | - | 11-24 23:35 | 11-26 05:55 | 0/0 | stale | no | - | unknown | ok |
+| [session-855f7bda](/framework/ai/sessions/2026/11/24/session-855f7bda/) | - | assistan | - | 11-24 23:25 | 11-26 05:55 | 0/0 | stale | no | - | unknown | ok |
+| [session-6830b883](/framework/ai/sessions/2026/11/24/session-6830b883/) | - | - | - | 11-24 23:07 | 11-26 05:40 | 0/0 | stale | no | - | unknown | ok |
+| [session-dad06b5b](/framework/ai/sessions/2026/11/24/session-dad06b5b/) | - | - | - | 11-24 20:01 | 11-26 05:25 | 0/0 | stale | no | - | unknown | ok |
+| [session-352bac31](/framework/ai/sessions/2026/11/24/session-352bac31/) | - | assistan | - | 11-24 23:35 | 11-26 05:00 | 0/0 | stale | no | - | unknown | ok |
+| [mastermind-forms-inapp](/framework/ai/sessions/2026/11/25/session-3f42bd09/mastermind-forms-inapp/) | - | 6d9f77ad | sonnet-5-5 | 11-26 00:31 | 11-26 05:00 | 0/0 | stopped | yes | - | stopped | ok |
+| [funnel](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/funnel/) | - | 93f16aed | sonnet-5 | 11-26 01:33 | 11-26 02:04 | 7/0 | landed | yes | - | stopped | ok |
+| [mastermind-timeline](/framework/ai/sessions/2026/11/24/spawned/mastermind-timeline/) | - | 46e93ebe | opus-5-5 | 11-24 23:41 | 11-26 01:39 | 0/0 | landed | yes | merged | dormant | ok |
+| [signin-demo](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/signin-demo/) | - | - | - | 11-26 00:47 | 11-26 01:34 | 0/0 | landed | yes | - | stopped | ok |
+| [minion-forms-signin-fix](/framework/ai/sessions/2026/11/25/session-3f42bd09/minion-forms-signin-fix/) | - | dbbe8497 | sonnet-5-5 | 11-26 01:04 | 11-26 01:12 | 0/0 | landed | yes | - | stopped | ok |
+| [auth](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/auth/) | - | 7e424ecb | sonnet-5-5 | 11-26 00:06 | 11-26 01:04 | 0/0 | landed | yes | - | stopped | ok |
+| [mastermind-forms-signin-join](/framework/ai/sessions/2026/11/25/session-3f42bd09/mastermind-forms-signin-join/) | - | 2b3c5f67 | sonnet-5-5 | 11-26 00:46 | 11-26 01:02 | 0/0 | landed | yes | - | stopped | ok |
+| [mastermind-forms-signin-api](/framework/ai/sessions/2026/11/25/session-3f42bd09/mastermind-forms-signin-api/) | - | 2b1d8428 | sonnet-5-5 | 11-26 00:46 | 11-26 00:55 | 0/0 | landed | yes | - | stopped | ok |
+| [mastermind-mastermind-timeline-shapes-figma](/framework/ai/sessions/2026/11/24/session-46e93ebe/mastermind-mastermind-timeline-shapes-figma/) | - | 1af59748 | sonnet-5 | 11-26 00:19 | 11-26 00:46 | 0/0 | landed | yes | - | stopped | ok |
+| [mastermind-forms-figma15](/framework/ai/sessions/2026/11/25/session-3f42bd09/mastermind-forms-figma15/) | - | d840d3c4 | sonnet-5-5 | 11-26 00:31 | 11-26 00:41 | 0/0 | landed | yes | - | stopped | ok |
+| [kit](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/kit/) | - | cb965147 | sonnet-5-5 | 11-26 00:05 | 11-26 00:32 | 0/0 | landed | yes | - | stopped | ok |
+| [signin](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/signin/) | - | bcbb1b2c | sonnet-5-5 | 11-26 00:05 | 11-26 00:15 | 0/0 | landed | yes | - | stopped | ok |
+| [measure](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/measure/) | - | 9e4c3cc3 | sonnet-5-5 | 11-26 00:01 | 11-26 00:05 | 0/0 | landed | yes | - | stopped | ok |
+| [cloud-voice-mcp-tool-diet](/framework/ai/sessions/2026/11/19/cloud-voice-mcp-tool-diet/) | - | - | - | 11-20 01:35 | 11-25 23:58 | 0/0 | unclosed | no | - | unknown | ok |
+| [session-98b0730a](/framework/ai/sessions/2026/11/21/session-98b0730a/) | - | - | - | 11-22 01:18 | 11-25 06:00 | 0/0 | unclosed | no | - | unknown | ok |
 | [mastermind-timeline-figma-modes](/framework/ai/sessions/2026/11/24/spawned/mastermind-timeline-figma-modes/) | - | 7d1d5d22 | opus-5-5 | 11-25 01:28 | 11-25 01:43 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-timeline](/framework/ai/sessions/2026/11/24/spawned/mastermind-timeline/) | - | 46e93ebe | opus-5-5 | 11-24 23:41 | 11-25 01:41 | 0/0 | landed | yes | branch gone | dormant | ok |
-| [cloud-voice-mcp-tool-diet](/framework/ai/sessions/2026/11/19/cloud-voice-mcp-tool-diet/) | - | - | - | 11-20 01:35 | 11-25 01:28 | 0/0 | unclosed | no | - | unknown | ok |
 | [mastermind-timeline-v1-check](/framework/ai/sessions/2026/11/24/session-46e93ebe/mastermind-timeline-v1-check/) | - | 5e08fdc3 | sonnet-5-5 | 11-25 00:40 | 11-25 00:45 | 0/0 | landed | yes | - | stopped | ok |
 | [minion-timeline-example](/framework/ai/sessions/2026/11/24/session-46e93ebe/minion-timeline-example/) | - | 09c0096e | sonnet-5-5 | 11-24 23:48 | 11-25 00:20 | 0/0 | stopped | yes | - | stopped | ok |
 | [minion-timeline-check](/framework/ai/sessions/2026/11/24/session-46e93ebe/minion-timeline-check/) | - | ee93ced7 | sonnet-5-5 | 11-24 23:43 | 11-25 00:15 | 0/0 | stopped | yes | - | stopped | ok |
@@ -30,7 +43,7 @@
 | [mastermind-fal-billing](/framework/ai/sessions/2026/11/19/spawned/mastermind-fal-billing/) | - | 36a04854 | sonnet-5-5 | 11-20 04:14 | 11-20 23:51 | 0/0 | landed | yes | - | dormant | ok |
 | [minion-tool-diet-probe](/framework/ai/sessions/2026/11/19/session-0f8da721/minion-tool-diet-probe/) | - | b9b0c89c | haiku-4-5-20251001 | 11-20 02:00 | 11-20 10:30 | 0/0 | stopped | yes | - | stopped | ok |
 | [mastermind-tool-diet-mm-probe](/framework/ai/sessions/2026/11/19/session-0f8da721/mastermind-tool-diet-mm-probe/) | - | 8e5293a1 | sonnet-5 | 11-20 02:00 | 11-20 04:29 | 0/0 | landed | yes | - | stopped | ok |
-| [mastermind-mcp](/framework/ai/sessions/2026/11/19/spawned/mastermind-mcp/) | - | 0f8da721 | opus-5-5 | 11-20 01:35 | 11-20 03:40 | 0/0 | landed | yes | branch gone | dormant | ok |
+| [mastermind-mcp](/framework/ai/sessions/2026/11/19/spawned/mastermind-mcp/) | - | 0f8da721 | opus-5-5 | 11-20 01:35 | 11-20 03:40 | 0/0 | landed | yes | merged | dormant | ok |
 | [minion-tool-diet-asks](/framework/ai/sessions/2026/11/19/session-0f8da721/minion-tool-diet-asks/) | - | f7ad4b58 | haiku-4-5-20251001 | 11-20 01:36 | 11-20 02:08 | 0/0 | stopped | yes | - | stopped | ok |
 | [mastermind-figma-passthrough](/framework/ai/sessions/2026/11/19/spawned/mastermind-figma-passthrough/) | - | 69909354 | sonnet-5-5 | 11-20 00:30 | 11-20 00:41 | 0/0 | landed | yes | - | dormant | ok |
 | [mastermind-fal-image-tool](/framework/ai/sessions/2026/11/19/spawned/mastermind-fal-image-tool/) | - | d301ab2d | sonnet-5-5 | 11-19 23:38 | 11-19 23:47 | 0/0 | landed | yes | - | dormant | ok |
@@ -51,7 +64,7 @@
 | [mastermind-ai](/framework/ai/sessions/2026/11/17/spawned/mastermind-ai/) | - | 8d7c06b5 | sonnet-5-5 | 11-18 05:56 | 11-18 06:28 | 0/0 | landed | yes | - | dormant | ok |
 | [mastermind-masters](/framework/ai/sessions/2026/11/16/spawned/mastermind-masters/) | - | a9f85f12 | opus-5-5 | 11-17 00:18 | 11-18 06:28 | 0/0 | landed | yes | - | dormant | ok |
 | [mastermind-tokens-page](/framework/ai/sessions/2026/11/17/spawned/mastermind-tokens-page/) | - | d00fec51 | opus-5-5 | 11-18 04:45 | 11-18 06:25 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-size-system](/framework/ai/sessions/2026/11/17/spawned/mastermind-size-system/) | - | 66ffdc43 | opus-5-5 | 11-18 04:11 | 11-18 06:16 | 0/0 | landed | yes | merged | dormant | ok |
+| [mastermind-size-system](/framework/ai/sessions/2026/11/17/spawned/mastermind-size-system/) | - | 66ffdc43 | opus-5-5 | 11-18 04:11 | 11-18 06:16 | 0/0 | landed | yes | branch gone | dormant | ok |
 | [mastermind-vocabulary](/framework/ai/sessions/2026/11/17/spawned/mastermind-vocabulary/) | - | 11608c38 | opus-5-5 | 11-18 05:50 | 11-18 06:13 | 0/0 | landed | yes | - | dormant | ok |
 | [v-5cj22vj](/framework/ai/sessions/2026/11/14/v-5cj22vj/) | - | - | - | 11-15 01:13 | 11-18 06:00 | 0/0 | unclosed | no | - | unknown | ok |
 | [cloud-voice-app-20261114](/framework/ai/sessions/2026/11/14/cloud-voice-app-20261114/) | - | - | - | 11-14 21:26 | 11-18 06:00 | 0/0 | unclosed | no | - | unknown | ok |
@@ -138,14 +151,6 @@
 | [mastermind-figma-explore-sizing](/framework/ai/sessions/2026/11/16/session-0fcba11d/mastermind-figma-explore-sizing/) | - | 6035e3b1 | sonnet-5-5 | 11-16 21:22 | 11-16 21:43 | 0/0 | landed | yes | - | stopped | ok |
 | [mastermind-figma-explore-color](/framework/ai/sessions/2026/11/16/session-0fcba11d/mastermind-figma-explore-color/) | - | 4fa7aed7 | sonnet-5-5 | 11-16 21:22 | 11-16 21:42 | 0/0 | landed | yes | - | stopped | ok |
 | [mastermind-figma-explore-layout](/framework/ai/sessions/2026/11/16/session-0fcba11d/mastermind-figma-explore-layout/) | - | 98c6792e | sonnet | 11-16 21:26 | 11-16 21:34 | 0/0 | landed | yes | - | stopped | ok |
-| [cloud-voice-app-20261112](/framework/ai/sessions/2026/11/12/cloud-voice-app-20261112/) | - | - | - | 11-12 22:50 | 11-16 06:00 | 0/0 | unclosed | no | - | unknown | ok |
-| [session-fb88b979](/framework/ai/sessions/2026/11/11/session-fb88b979/) | - | assistan | - | 11-11 21:32 | 11-16 06:00 | 0/0 | unclosed | no | - | unknown | ok |
-| [cloud-voice-app-20261111](/framework/ai/sessions/2026/11/11/cloud-voice-app-20261111/) | - | - | - | 11-11 21:42 | 11-16 06:00 | 0/0 | unclosed | no | - | unknown | ok |
-| [mastermind-auth-merge](/framework/ai/sessions/2026/11/15/spawned/mastermind-auth-merge/) | - | 131cbc8a | sonnet-5-5 | 11-15 23:22 | 11-16 01:08 | 0/0 | landed | yes | merged | dormant | ok |
-| [local-api-proxy](/framework/ai/sessions/2026/11/15/spawned/mastermind-auth-merge/local-api-proxy/) | auth | 131cbc8a | sonnet-5-5 | 11-16 00:48 | 11-16 01:04 | 0/0 | landed | yes | - | unknown | ok |
-| [mastermind-youtube-timeline](/framework/ai/sessions/2026/11/14/spawned/mastermind-youtube-timeline/) | - | 72313578 | sonnet-5-5 | 11-15 02:19 | 11-15 14:52 | 0/0 | landed | yes | - | stopped | ok |
-| [mastermind-yt-wvrk7h](/framework/ai/sessions/2026/11/14/session-72313578/mastermind-yt-wvrk7h/) | - | 84e94284 | sonnet | 11-15 02:42 | 11-15 14:27 | 0/0 | stopped | yes | - | stopped | ok |
-| [mastermind-user-auth](/framework/ai/sessions/2026/11/13/spawned/mastermind-user-auth/) | - | d01e8312 | sonnet-5-5 | 11-13 23:30 | 11-15 06:02 | 0/0 | stopped | yes | - | stopped | ok |
 
 ## Unworked tasks (open, untouched over 7 days)
 
