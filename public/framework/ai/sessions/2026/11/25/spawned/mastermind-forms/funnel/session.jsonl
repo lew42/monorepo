@@ -185,3 +185,5 @@
 {"review":{"at":"2026-11-25T20:04:27-06:00","answer":{"n":8,"reply":"fixed: shots/stats-denied-390.png shows 'Admins only. Sign in at /join/ with the admin account.'"}}}
 {"review":{"at":"2026-11-25T20:04:27-06:00","answer":{"n":9,"reply":"fixed: the beacon is sent as text/plain (request.json() ignores the type) and fetch keepalive runs whenever the beacon throws or returns false"}}}
 {"log":{"at":"2026-11-25T20:04:27-06:00","msg":"mastermind: review fixes on qf-2 (288cd6daab + 2 commits), redeployed staging; stats shots at 390/1920 use a fulfilled /api/join/stats with sample numbers, the denied shot is real"}}
+{"complete":{"outcome":"Ad funnel for /join/ is live on staging: POST /api/join/event (anonymous, rate-limited), GET /api/join/stats (admin), /join/stats/ page, Funnel.js; merged b2bf9ce94","evidence":["staging-rows.txt tap_allow test 2 = stats page 2; review 9/9 answered fixed; staging shots at 390/1920 with scrollWidth equal to the viewport, plus the denied state; migration 0004 index present on staging D1"],"at":"2026-11-25T20:05:35-06:00"}}
+{"assign":{"closed_by":"unknown caller","closed_at":"2026-11-25T20:05:35-06:00","closed_why":null}}
