@@ -111,3 +111,4 @@
 {"complete":{"outcome":"Sessions, web push, logout, account deletion, test sign-in and weekly cron built, tested and live on staging","evidence":["commits 8f525a980c, d399355c89 on worktree/qf-1; push.test.mjs and api.test.mjs pass; staging checked live; unproven: real phone delivery, real Google sign-in pending origin"],"at":"2026-11-25T18:56:02-06:00"}}
 {"assign":{"closed_by":"unknown caller","closed_at":"2026-11-25T18:56:02-06:00","closed_why":null}}
 {"pid_exit":29832,"ended":"2026-11-25T18:56:19-06:00","code":null,"signal":"SIGKILL","by":"servex"}
+{"pid_exit":29748,"ended":"2026-11-26T00:53:22.999Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}

@@ -936,3 +936,4 @@
 {"pid_exit":34576,"ended":"2026-11-25T23:05:10-06:00","code":0,"signal":null,"by":"servex"}
 {"task":"/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/signin-demo/","by":"SessionRecord --links","ts":"2026-11-26T06:00:33.070Z"}
 {"messages":{"add":{"type":"Ref","url":"/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/signin-demo/","by":"servex","at":"2026-11-26T06:00:33.070Z"}},"by":"servex","ts":"2026-11-26T06:00:33.070Z"}
+{"pid_exit":12412,"ended":"2026-11-26T00:20:28.999Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
