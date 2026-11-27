@@ -27,28 +27,28 @@ The file a fresh assistant, mastermind or minion reads before anything else. Kee
 **What fell through, computed daily:** [doc/follow-up.md](doc/follow-up.md) (TaskLoop runs it each day and posts the count to the Inbox).
 
 <!-- NOW:start (written by Server/HandoverNow.mjs; do not edit by hand) -->
-## NOW (computed 2026-11-26 00:00 UTC, last 24 h)
+## NOW (computed 2026-11-27 00:02 UTC, last 24 h)
 
-**Pace:** Week: 43% used · 98% gone · 44% of pace (room to spend, 2 hours 59 minutes left)
+**Pace:** Week: 1% used · 13% gone · 8% of pace (room to spend, 6 days 2 hours left)
 
 **Connector:** servex.lew42.com/mcp/remote/… (changed 2026-10-20 22:42 UTC)
 
 **Landed (0):**
 - none
 
-**Open, touched in the window (1):**
-- [You are the mastermind for the forms system in the monorepo. Read your brief first: `.scratch/forms/brief-2026](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/) (mastermind-forms)
+**Open, touched in the window (0):**
+- none
 
 **Latest commits on this branch:**
 ```
-b1718a2a07 servex: log sweep (2 files)
-8cef9c1566 servex: log sweep (3 files)
-aac116ad16 servex: log sweep (2 files)
-50eac29ee6 servex: log sweep (3 files)
-bd1d11856f servex: log sweep (2 files)
-f3fe3ce77b servex: log sweep (3 files)
-fc7a3227c0 servex: log sweep (2 files)
-8d87fafe40 servex: log sweep (3 files)
+78eeabb068 servex: log sweep (6 files)
+82586e8b55 servex: log sweep (4 files)
+4da36ce47a servex: log sweep (2 files)
+08c1459b55 servex: log sweep (3 files)
+fd58c48b65 servex: log sweep (2 files)
+fb46c356b9 servex: log sweep (3 files)
+0c3e627cf2 servex: log sweep (2 files)
+0c1821d230 servex: log sweep (3 files)
 ```
 
 The dated sections below are written by hand and go stale; this block does not.
