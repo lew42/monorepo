@@ -50,3 +50,4 @@
 {"log":{"at":"2026-11-26T20:14:13.850-06:00","msg":"recite: reply line {\"state\":\"playing\",\"auto\":true,\"server\":\"online\",\"unlocked\":true,\"from\":\"smart\",\"text\":\"Yes, just start talking. It transcribes \"}"}}
 {"skip":{"at":"2026-11-26T20:14:14.044-06:00","role":"smart","text":"Nothing is running on my side. I'm just listening while your local Whisper transcription runs on your graphics card."}}
 {"skip":{"at":"2026-11-26T20:14:19.351-06:00","role":"smart","text":"Nothing is running on my side. I'm waiting for your next sentence."}}
+{"nav":{"at":"2026-11-26T20:33:05.539-06:00","from":"/","to":"/fly/"}}
