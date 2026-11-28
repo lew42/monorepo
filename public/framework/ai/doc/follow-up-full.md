@@ -1,15 +1,15 @@
 # Follow-up: every task of the last 10 days
 
-103 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
+64 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
 
 | task | group | session | model | started | last log | step | state bucket | outcome | branch | agent | flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| [session-4eb5136d](/framework/ai/sessions/2026/11/24/session-4eb5136d/) | - | - | - | 11-24 23:35 | 11-27 05:57 | 0/0 | stale | no | - | unknown | ok |
-| [session-855f7bda](/framework/ai/sessions/2026/11/24/session-855f7bda/) | - | assistan | - | 11-24 23:25 | 11-27 05:57 | 0/0 | stale | no | - | unknown | ok |
-| [session-6830b883](/framework/ai/sessions/2026/11/24/session-6830b883/) | - | - | - | 11-24 23:07 | 11-27 05:42 | 0/0 | stale | no | - | unknown | ok |
-| [session-dad06b5b](/framework/ai/sessions/2026/11/24/session-dad06b5b/) | - | - | - | 11-24 20:01 | 11-27 05:27 | 0/0 | stale | no | - | unknown | ok |
-| [mastermind-forms](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/) | - | 3f42bd09 | opus-5-5 | 11-25 23:58 | 11-27 05:02 | 0/0 | waiting | yes | merged | dormant | ok |
-| [session-352bac31](/framework/ai/sessions/2026/11/24/session-352bac31/) | - | assistan | - | 11-24 23:35 | 11-27 05:02 | 0/0 | stale | no | - | unknown | ok |
+| [session-dad06b5b](/framework/ai/sessions/2026/11/24/session-dad06b5b/) | - | - | - | 11-24 20:01 | 11-27 05:27 | 0/0 | stale | no | - | unknown | quiet |
+| [session-855f7bda](/framework/ai/sessions/2026/11/24/session-855f7bda/) | - | assistan | - | 11-24 23:25 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
+| [session-6830b883](/framework/ai/sessions/2026/11/24/session-6830b883/) | - | - | - | 11-24 23:07 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
+| [session-4eb5136d](/framework/ai/sessions/2026/11/24/session-4eb5136d/) | - | - | - | 11-24 23:35 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
+| [session-352bac31](/framework/ai/sessions/2026/11/24/session-352bac31/) | - | assistan | - | 11-24 23:35 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
+| [mastermind-forms](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/) | - | 3f42bd09 | opus-5-5 | 11-25 23:58 | 11-28 05:02 | 0/0 | waiting | yes | merged | dormant | ok |
 | [v-l8bqf7x](/framework/ai/sessions/2026/11/26/v-l8bqf7x/) | - | - | - | 11-27 02:14 | 11-27 02:14 | 0/0 | idle | no | - | unknown | ok |
 | [v-t7wrv2w](/framework/ai/sessions/2026/11/26/v-t7wrv2w/) | - | - | - | 11-26 23:32 | 11-26 23:34 | 0/0 | idle | no | - | unknown | ok |
 | [mastermind-forms-inapp](/framework/ai/sessions/2026/11/25/session-3f42bd09/mastermind-forms-inapp/) | - | 6d9f77ad | sonnet-5-5 | 11-26 00:31 | 11-26 05:00 | 0/0 | stopped | yes | - | stopped | ok |
@@ -68,45 +68,6 @@
 | [mastermind-tokens-page](/framework/ai/sessions/2026/11/17/spawned/mastermind-tokens-page/) | - | d00fec51 | opus-5-5 | 11-18 04:45 | 11-18 06:25 | 0/0 | landed | yes | - | dormant | ok |
 | [mastermind-size-system](/framework/ai/sessions/2026/11/17/spawned/mastermind-size-system/) | - | 66ffdc43 | opus-5-5 | 11-18 04:11 | 11-18 06:16 | 0/0 | landed | yes | merged | dormant | ok |
 | [mastermind-vocabulary](/framework/ai/sessions/2026/11/17/spawned/mastermind-vocabulary/) | - | 11608c38 | opus-5-5 | 11-18 05:50 | 11-18 06:13 | 0/0 | landed | yes | - | dormant | ok |
-| [v-5cj22vj](/framework/ai/sessions/2026/11/14/v-5cj22vj/) | - | - | - | 11-15 01:13 | 11-18 06:00 | 0/0 | unclosed | no | - | unknown | ok |
-| [cloud-voice-app-20261114](/framework/ai/sessions/2026/11/14/cloud-voice-app-20261114/) | - | - | - | 11-14 21:26 | 11-18 06:00 | 0/0 | unclosed | no | - | unknown | ok |
-| [minion-size-review](/framework/ai/sessions/2026/11/17/session-66ffdc43/minion-size-review/) | - | e0202c7f | sonnet-5-5 | 11-18 05:08 | 11-18 05:20 | 0/0 | landed | yes | - | stopped | ok |
-| [mastermind-page-audit](/framework/ai/sessions/2026/11/17/spawned/mastermind-page-audit/) | - | 0ea85b3c | opus-5-5 | 11-18 05:06 | 11-18 05:16 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-ai-page](/framework/ai/sessions/2026/11/17/spawned/mastermind-ai-page/) | - | 5a11b519 | opus-5-5 | 11-18 03:22 | 11-18 04:46 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-tiers](/framework/ai/sessions/2026/11/17/spawned/mastermind-tiers/) | - | 791ea88e | opus-5-5 | 11-18 03:50 | 11-18 04:14 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-scale-audit](/framework/ai/sessions/2026/11/17/spawned/mastermind-scale-audit/) | - | 7f31caad | opus-5-5 | 11-18 03:50 | 11-18 03:58 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-index-fixes](/framework/ai/sessions/2026/11/17/spawned/mastermind-index-fixes/) | - | 95432b66 | opus-5-5 | 11-18 03:09 | 11-18 03:50 | 0/0 | landed | yes | - | dormant | ok |
-| [reviewer-ai-page-review](/framework/ai/sessions/2026/11/17/spawned/mastermind-ai-page/reviewer-ai-page-review/) | - | 2cc438e7 | sonnet-5-5 | 11-18 03:32 | 11-18 03:42 | 0/0 | stopped | yes | - | stopped | ok |
-| [mastermind-explorations](/framework/ai/sessions/2026/11/17/spawned/mastermind-explorations/) | - | 09f3d391 | opus-5-5 | 11-18 02:37 | 11-18 03:00 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-icons-local](/framework/ai/sessions/2026/11/17/spawned/mastermind-icons-local/) | - | ae282ac5 | opus-5-5 | 11-18 02:37 | 11-18 02:52 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-icons-local-review](/framework/ai/sessions/2026/11/17/session-ae282ac5/mastermind-icons-local-review/) | - | ada801a0 | sonnet-5-5 | 11-18 02:44 | 11-18 02:51 | 0/0 | landed | yes | - | stopped | ok |
-| [mastermind-assets-tidy](/framework/ai/sessions/2026/11/17/spawned/mastermind-assets-tidy/) | - | f0fbe838 | opus-5-5 | 11-18 02:33 | 11-18 02:50 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-card-pad](/framework/ai/sessions/2026/11/17/spawned/mastermind-card-pad/) | - | 5e814be9 | opus-5-5 | 11-18 02:09 | 11-18 02:39 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-index](/framework/ai/sessions/2026/11/17/spawned/mastermind-index/) | - | 851fd5a7 | opus-5-5 | 11-18 02:09 | 11-18 02:39 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-structure-v5](/framework/ai/sessions/2026/11/17/spawned/mastermind-structure-v5/) | - | f8d8a074 | opus-5-5 | 11-18 01:49 | 11-18 02:08 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-size-ladder](/framework/ai/sessions/2026/11/17/spawned/mastermind-size-ladder/) | - | 5524df69 | opus-5-5 | 11-18 01:55 | 11-18 02:04 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-pages-large](/framework/ai/sessions/2026/11/17/spawned/mastermind-pages-large/) | - | 6314ba8d | opus-5-5 | 11-18 00:46 | 11-18 01:49 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-card-tokens](/framework/ai/sessions/2026/11/17/spawned/mastermind-card-tokens/) | - | b2cd1a47 | opus-5-5 | 11-18 01:41 | 11-18 01:49 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-cleanup](/framework/ai/sessions/2026/11/17/spawned/mastermind-cleanup/) | - | 1236766d | opus-5-5 | 11-18 01:40 | 11-18 01:46 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-layouts](/framework/ai/sessions/2026/11/16/spawned/mastermind-layouts/) | - | 2cb961dc | opus-5-5 | 11-16 22:55 | 11-18 01:06 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-pages-small](/framework/ai/sessions/2026/11/17/spawned/mastermind-pages-small/) | - | 59f3811f | opus-5-5 | 11-18 00:46 | 11-18 01:05 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-naming-pilot](/framework/ai/sessions/2026/11/17/spawned/mastermind-naming-pilot/) | - | 826050ee | opus-5-5 | 11-18 00:21 | 11-18 00:32 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-ai-page-audit](/framework/ai/sessions/2026/11/17/spawned/mastermind-ai-page-audit/) | - | dcee5847 | opus-5-5 | 11-17 23:51 | 11-18 00:01 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-naming-web](/framework/ai/sessions/2026/11/17/spawned/mastermind-naming-web/) | - | 65f127f3 | opus-5-5 | 11-17 23:50 | 11-17 23:58 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-naming-minimal](/framework/ai/sessions/2026/11/17/spawned/mastermind-naming-minimal/) | - | 2ce29a41 | opus-5-5 | 11-17 23:50 | 11-17 23:57 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-naming-kits](/framework/ai/sessions/2026/11/17/spawned/mastermind-naming-kits/) | - | a2c18e89 | opus-5-5 | 11-17 23:50 | 11-17 23:56 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-roots-v2](/framework/ai/sessions/2026/11/17/spawned/mastermind-roots-v2/) | - | b1c0643a | opus-5-5 | 11-17 21:22 | 11-17 23:46 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-page-1000](/framework/ai/sessions/2026/11/17/spawned/mastermind-page-1000/) | - | 5660cd14 | opus-5-5 | 11-17 20:52 | 11-17 21:35 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-descriptions](/framework/ai/sessions/2026/11/17/spawned/mastermind-descriptions/) | - | 728c3ad1 | opus-5-5 | 11-17 21:27 | 11-17 21:33 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-research-kits](/framework/ai/sessions/2026/11/17/spawned/mastermind-research-kits/) | - | c41e16c6 | opus-5-5 | 11-17 20:32 | 11-17 21:24 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-publish-audit](/framework/ai/sessions/2026/11/17/spawned/mastermind-publish-audit/) | - | f8fafdc5 | opus-5-5 | 11-17 20:40 | 11-17 21:09 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-research-synth](/framework/ai/sessions/2026/11/17/spawned/mastermind-research-synth/) | - | b80baf9e | opus-5-5 | 11-17 20:40 | 11-17 20:43 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-index-audit](/framework/ai/sessions/2026/11/17/spawned/mastermind-index-audit/) | - | 7e44848e | opus-5-5 | 11-17 20:33 | 11-17 20:39 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-figma-kits](/framework/ai/sessions/2026/11/17/spawned/mastermind-figma-kits/) | - | 5232901f | opus-5-5 | 11-17 20:33 | 11-17 20:39 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-research-props](/framework/ai/sessions/2026/11/17/spawned/mastermind-research-props/) | - | edd9c813 | opus-5-5 | 11-17 20:32 | 11-17 20:38 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-research-color](/framework/ai/sessions/2026/11/17/spawned/mastermind-research-color/) | - | 3ae77256 | opus-5-5 | 11-17 20:32 | 11-17 20:38 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-research-process](/framework/ai/sessions/2026/11/17/spawned/mastermind-research-process/) | - | ea333546 | opus-5-5 | 11-17 20:32 | 11-17 20:37 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-figma](/framework/ai/sessions/2026/11/16/spawned/mastermind-figma/) | - | 0fcba11d | sonnet-5-5 | 11-16 20:33 | 11-17 06:05 | 0/0 | landed | yes | - | dormant | ok |
 
 ## Unworked tasks (open, untouched over 7 days)
 
