@@ -1,10 +1,10 @@
 # Follow-up: every task of the last 10 days
 
-64 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
+50 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
 
 | task | group | session | model | started | last log | step | state bucket | outcome | branch | agent | flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| [session-dad06b5b](/framework/ai/sessions/2026/11/24/session-dad06b5b/) | - | - | - | 11-24 20:01 | 11-27 05:27 | 0/0 | stale | no | - | unknown | quiet |
+| [session-dad06b5b](/framework/ai/sessions/2026/11/24/session-dad06b5b/) | - | - | - | 11-24 20:01 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
 | [session-855f7bda](/framework/ai/sessions/2026/11/24/session-855f7bda/) | - | assistan | - | 11-24 23:25 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
 | [session-6830b883](/framework/ai/sessions/2026/11/24/session-6830b883/) | - | - | - | 11-24 23:07 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
 | [session-4eb5136d](/framework/ai/sessions/2026/11/24/session-4eb5136d/) | - | - | - | 11-24 23:35 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
@@ -54,20 +54,6 @@
 | [mastermind-voice-agent-docs](/framework/ai/sessions/2026/11/19/spawned/mastermind-voice-agent-docs/) | - | da6bb6a4 | sonnet-5-5 | 11-19 20:56 | 11-19 21:06 | 0/0 | landed | yes | - | dormant | ok |
 | [mastermind-big-transcripts](/framework/ai/sessions/2026/11/19/spawned/mastermind-big-transcripts/) | - | 79263bdf | haiku-5-5 | 11-19 20:50 | 11-19 20:53 | 0/0 | landed | yes | - | dormant | ok |
 | [cloud-voice-app-20261115](/framework/ai/sessions/2026/11/15/cloud-voice-app-20261115/) | - | - | - | 11-15 23:22 | 11-19 06:03 | 0/0 | unclosed | no | - | unknown | ok |
-| [mastermind-v3-scale](/framework/ai/sessions/2026/11/18/spawned/mastermind-v3-scale/) | - | 7dce6891 | opus-5-5 | 11-18 22:50 | 11-19 01:22 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-v3-index-review](/framework/ai/sessions/2026/11/18/session-7dce6891/mastermind-v3-index-review/) | - | 7d7ffe37 | sonnet-5 | 11-19 01:10 | 11-19 01:16 | 0/0 | landed | yes | - | stopped | ok |
-| [mastermind-v3-scale-review](/framework/ai/sessions/2026/11/18/session-7dce6891/mastermind-v3-scale-review/) | - | 5e2d0998 | sonnet-5 | 11-18 22:56 | 11-18 22:58 | 0/0 | landed | yes | - | stopped | ok |
-| [mastermind-explore-index](/framework/ai/sessions/2026/11/18/spawned/mastermind-explore-index/) | - | ee7f94d2 | opus-5-5 | 11-18 21:26 | 11-18 22:33 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-templates](/framework/ai/sessions/2026/11/18/spawned/mastermind-templates/) | - | 35a7e86a | opus-5-5 | 11-18 06:10 | 11-18 07:32 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-size-1600-1000](/framework/ai/sessions/2026/11/16/spawned/mastermind-size-1600-1000/) | - | f728c4d9 | opus-5-5 | 11-16 23:28 | 11-18 06:29 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-size-small](/framework/ai/sessions/2026/11/16/spawned/mastermind-size-small/) | - | 2acdf9e5 | opus-5-5 | 11-16 23:28 | 11-18 06:29 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-bench](/framework/ai/sessions/2026/11/16/spawned/mastermind-bench/) | - | 54dc0c18 | opus-5-5 | 11-17 00:25 | 11-18 06:29 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-tokens-review](/framework/ai/sessions/2026/11/17/session-d00fec51/mastermind-tokens-review/) | - | 191ae89c | sonnet-5-5 | 11-18 04:59 | 11-18 06:29 | 0/0 | landed | yes | - | stopped | ok |
-| [mastermind-ai](/framework/ai/sessions/2026/11/17/spawned/mastermind-ai/) | - | 8d7c06b5 | sonnet-5-5 | 11-18 05:56 | 11-18 06:28 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-masters](/framework/ai/sessions/2026/11/16/spawned/mastermind-masters/) | - | a9f85f12 | opus-5-5 | 11-17 00:18 | 11-18 06:28 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-tokens-page](/framework/ai/sessions/2026/11/17/spawned/mastermind-tokens-page/) | - | d00fec51 | opus-5-5 | 11-18 04:45 | 11-18 06:25 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-size-system](/framework/ai/sessions/2026/11/17/spawned/mastermind-size-system/) | - | 66ffdc43 | opus-5-5 | 11-18 04:11 | 11-18 06:16 | 0/0 | landed | yes | merged | dormant | ok |
-| [mastermind-vocabulary](/framework/ai/sessions/2026/11/17/spawned/mastermind-vocabulary/) | - | 11608c38 | opus-5-5 | 11-18 05:50 | 11-18 06:13 | 0/0 | landed | yes | - | dormant | ok |
 
 ## Unworked tasks (open, untouched over 7 days)
 
