@@ -1151,10 +1151,11 @@ export default class Servex extends Events {
         });
 
         this.mcp.tool("check_usage", {
-            description: "Claude subscription usage, from public/framework/ai/usage.json (refreshed every 15 min): the weekly limit and the"
+            description: "Claude subscription usage, from public/framework/ai/usage.json: the weekly limit and the"
                 + " 5-hour session window, each as % used, % of the window gone, and % of pace (used ÷ gone; 100 is the line). `over_pace`"
-                + " true means no new spawns. Same numbers as `node Server/usage-now.mjs`; no endpoint call happens here."
-        }, () => JSON.stringify(Usage.status(), null, 1));
+                + " true means no new spawns. A reading older than 15 min is refreshed live first (about a second); if that fails the old"
+                + " reading comes back with `refresh_failed` and a ⚠ STALE verdict naming its age and the reason."
+        }, async () => JSON.stringify(await Usage.fresh(), null, 1));
 
         /* The task loop's own two tools (Servex/doc/task-loop.md). */
         this.mcp.tool("close_task", {
