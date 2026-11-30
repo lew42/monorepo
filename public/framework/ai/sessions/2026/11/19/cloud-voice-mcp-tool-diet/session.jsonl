@@ -767,3 +767,6 @@
 {"tool_call":{"at":"2026-11-30T02:20:55.875Z","tool":"updates","args_hash":"b75c86a7d34d","caller":"voice-app"}}
 {"tool_call":{"at":"2026-11-30T02:21:01.771Z","tool":"list_agents","args_hash":"44136fa355b3","caller":"voice-app"}}
 {"tool_call":{"at":"2026-11-30T04:04:34.300Z","tool":"fal_usage","args_hash":"671d23869c2e","caller":"voice-app"}}
+{"tool_call":{"at":"2026-11-30T20:19:27.603Z","tool":"shell","args_hash":"db1016501489","caller":"voice-app"}}
+{"tool_call":{"at":"2026-11-30T20:20:11.115Z","tool":"shell","args_hash":"7f83abf75752","caller":"voice-app"}}
+{"tool_call":{"at":"2026-11-30T20:20:22.877Z","tool":"shell","args_hash":"aa72d0d9e0d5","caller":"voice-app"}}
