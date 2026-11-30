@@ -770,3 +770,5 @@
 {"tool_call":{"at":"2026-11-30T20:19:27.603Z","tool":"shell","args_hash":"db1016501489","caller":"voice-app"}}
 {"tool_call":{"at":"2026-11-30T20:20:11.115Z","tool":"shell","args_hash":"7f83abf75752","caller":"voice-app"}}
 {"tool_call":{"at":"2026-11-30T20:20:22.877Z","tool":"shell","args_hash":"aa72d0d9e0d5","caller":"voice-app"}}
+{"tool_call":{"at":"2026-11-30T20:49:03.093Z","tool":"fal_usage","args_hash":"c76e2e43570e","caller":"voice-app"}}
+{"tool_call":{"at":"2026-11-30T20:51:44.285Z","tool":"fal_usage","args_hash":"6cb42ea95c9c","caller":"voice-app"}}
