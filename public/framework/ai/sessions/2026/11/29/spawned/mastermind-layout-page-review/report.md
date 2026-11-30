@@ -31,3 +31,21 @@ Below the six patterns sit three guide cards:
 - **Scale modes and spacing tokens:** where each mode is set, and which token pads and which gaps.
 
 The owner's edit on Index 2 (`I82:1916;81:2161`, columns at pad 0) was left as he made it.
+
+## Second pass: layouts by resolution (the owner's direction, Nov 29)
+
+The frame **Layout by resolution · Nov 29** ([`140:298`](https://www.figma.com/design/JYGQX0WaBO4HcGMZTkL2rx/Lew42-v3?node-id=140-298)) sits below the review in the same `root`. Each example is drawn at its real width, and each column takes the Scale mode of its own width. Every example has one short label, worded as what tends to work rather than as a rule.
+
+- **Header:** names the masters that could survive, and refines what double padding means.
+  - Survivors: Columns, the media card, text over image, and two 1920 three-column layouts.
+- **500** (`140:311`):
+  - 1 column: white cards on gray, a flush image in a card, text over an image, a dark section, and loose children vs one wrapper (three cards side by side).
+  - 2 columns: stat tiles, a flush photo grid.
+  - 3 columns: a button bar.
+- **1000** (`142:325`):
+  - 1 column: an article in one wide card, text over an image, gray tiles inside a white card (use with care).
+  - 2 columns: two white cards on gray, a flush image beside a padded body, a sidebar beside main (flush), a dark half beside a light half.
+- **1920** (`145:340`):
+  - 1 column: a hero with text over an image, a wrapping card grid.
+  - 2 columns: main and aside, a flush split screen.
+  - 3 columns: sidebar | main | sidebar (masonry), panels | main | panels (flush), three equal cards.
