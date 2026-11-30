@@ -27,28 +27,28 @@ The file a fresh assistant, mastermind or minion reads before anything else. Kee
 **What fell through, computed daily:** [doc/follow-up.md](doc/follow-up.md) (TaskLoop runs it each day and posts the count to the Inbox).
 
 <!-- NOW:start (written by Server/HandoverNow.mjs; do not edit by hand) -->
-## NOW (computed 2026-11-29 00:02 UTC, last 24 h)
+## NOW (computed 2026-11-30 00:02 UTC, last 24 h)
 
-**Pace:** Week: 2% used · 41% gone · 5% of pace (room to spend, 4 days 2 hours left)
+**Pace:** Week: 4% used · 55% gone · 7% of pace (room to spend, 3 days 2 hours left)
 
 **Connector:** servex.lew42.com/mcp/remote/… (changed 2026-10-20 22:42 UTC)
 
-**Landed (0):**
-- none
+**Landed (1):**
+- [Fix Servex's `check_usage` tool so it never reports stale usage.](/framework/ai/sessions/2026/11/29/spawned/mastermind-usage-refresh/) (mastermind-usage-refresh)
 
 **Open, touched in the window (0):**
 - none
 
 **Latest commits on this branch:**
 ```
+5cc509869f servex: log sweep (2 files)
+98b4234237 servex: log sweep (1 files)
+732b81b22e servex: log sweep (3 files)
+89727a4e17 servex: check_usage refreshes a reading older than 15 min, and says loudly when it cannot
+98cff52399 servex: log sweep (10 files)
+a07be2f920 servex: log sweep (2 files)
+4b12b58531 servex: log sweep (5 files)
 c953dc87e5 servex: log sweep (1 files)
-8969f63059 servex: log sweep (1 files)
-bd618002bb servex: log sweep (1 files)
-7d92a82f9b servex: log sweep (1 files)
-3287c33266 servex: log sweep (1 files)
-82707d54bc servex: log sweep (1 files)
-7f378ef8ca servex: log sweep (1 files)
-61a792bbf0 servex: log sweep (1 files)
 ```
 
 The dated sections below are written by hand and go stale; this block does not.
