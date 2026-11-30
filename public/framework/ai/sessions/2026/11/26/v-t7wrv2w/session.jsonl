@@ -116,3 +116,5 @@
 {"messages":{"m-1795736075197":{"sent":{"smart":{"at":"2026-11-26T17:34:35.204-06:00"}}}},"by":"servex","ts":"2026-11-26T23:34:35.206Z"}
 {"skip":{"at":"2026-11-26T17:34:36.784-06:00","role":"smart","text":"I didn't reply to \"Woo!\" because it isn't a request. I'm still waiting for the rest of what you were saying."}}
 {"skip":{"at":"2026-11-26T17:34:38.799-06:00","role":"smart","text":"Nothing new from you. I'm still listening."}}
+{"chat":{"at":"2026-11-30T16:37:10.592-06:00","session":"v-t7wrv2w","path":"/","from":{"kind":"system","id":"servex"},"via":"text","text":"Servex restarted; this line wasn't answered. Say it again.","re":"2026-11-26T17:34:35.191-06:00"}}
+{"messages":{"add":{"id":"m-1796078230593","type":"Message","by":"system","at":"2026-11-30T16:37:10.592-06:00","text":"Servex restarted; this line wasn't answered. Say it again.","re":{"to":"s-1795736075196"}}},"by":"servex","ts":"2026-11-30T22:37:10.593Z"}
