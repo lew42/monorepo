@@ -72,6 +72,7 @@ function resolve(tok, cwd){
 	const env = (n) => process.env[n] || process.env[n.toUpperCase()] || "";
 	t = t.replace(/^\$env:(\w+)/i, (_, n) => env(n)).replace(/^%(\w+)%/, (_, n) => env(n)).replace(/^\$\{?(TEMP|TMP|HOME|USERPROFILE|LOCALAPPDATA)\}?/i, (_, n) => env(n)).replace(/^~(?=[\\/]|$)/, env("HOME") || env("USERPROFILE"));
 	if (/[$%]/.test(t)) return null;
+	t = t.replace(/^\/([a-z])(?=\/|$)/i, "$1:");   // git-bash /c/Code → c:/Code
 	return norm(path.isAbsolute(t) || /^[a-z]:[\\/]/i.test(t) ? t : path.join(cwd, t));
 }
 
@@ -111,7 +112,9 @@ process.stdin.on("data", d => raw += d).on("end", () => {
 		if (hit) {
 			// In a worktree, or the command itself targets one (cd / -C into it): allowed.
 			if (WORKTREE.test(cwd) || WORKTREE.test(cmd)) process.exit(0);
-			if (!(cwd === MAIN || cwd.startsWith(MAIN + "/"))) process.exit(0);
+			// Judge the repo the command runs in: `cd ../design && git pull` is another repo, not the main checkout.
+			const where = effective_cwd(raw_cmd, cwd);
+			if (where !== null && !(where === MAIN || where.startsWith(MAIN + "/"))) process.exit(0);
 			process.stderr.write(`GIT GUARD: \`${hit[1]}\` is blocked in the main checkout. Every agent shares this tree, so it would throw away other agents' uncommitted work. Do it in your own worktree (take_worktree), or commit your files by path instead. The owner can run it in their own terminal.\n`);
 			process.exit(2);
 		}

@@ -29,6 +29,7 @@ const BLOCK = [
 	[`git -c merge.ff=false merge x`, MAIN],
 	[`git pull`, MAIN],
 	[`git pull --rebase --autostash`, MAIN],
+	[`cd public && git pull`, MAIN],   // a cd that stays inside main is still main
 	[`git rebase compliance/dev`, MAIN],
 	[`git stash list && git merge x`, MAIN],
 	[`git merge --ff-only x`, MAIN],
@@ -89,6 +90,9 @@ const ALLOW = [
 	[`git commit -m "git merge and git pull are blocked"`, MAIN],
 	[`git merge --ff-only compliance/dev`, WT],
 	[`git pull`, WT],
+	// 2026-11-30: another repo is not the main checkout, whatever the tool cwd
+	[`cd /c/Code/lew42/design && git pull --ff-only`, MAIN],
+	[`git -C C:/Code/lew42/design merge --ff-only @{u}`, MAIN],
 	[`git rebase compliance/dev`, WT],
 	[`git -C C:/Code/lew42/worktrees/qf-4 merge --ff-only compliance/dev`, MAIN],
 ];
