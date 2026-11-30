@@ -39,7 +39,7 @@ The frame **Layout by resolution · Nov 29** ([`140:298`](https://www.figma.com/
 - **Header:** names the masters that could survive, and refines what double padding means.
   - Survivors: Columns, the media card, text over image, and two 1920 three-column layouts.
 - **500** (`140:311`):
-  - 1 column: white cards on gray, a flush image in a card, text over an image, a dark section, and loose children vs one wrapper (three cards side by side).
+  - 1 column: white cards on gray, a flush image in a card, text over an image, a dark section, and loose children vs one wrapper (three cards, stacked).
   - 2 columns: stat tiles, a flush photo grid.
   - 3 columns: a button bar.
 - **1000** (`142:325`):
