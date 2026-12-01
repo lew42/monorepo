@@ -1,0 +1,59 @@
+// node L42.test.mjs [base-url] — the lean core test of Lew42 v3: build one small tree from JSON (as a page.jsonl part does) in a
+// headless page, and check the DOM each component makes. Needs the global playwright and the dev server (monorepo.localhost).
+import { browser as get_browser } from "../../../Server/Browser.mjs";
+
+const base = process.argv[2] ?? process.env.SITE_URL ?? "http://monorepo.localhost";
+const browser = await get_browser();
+const page = await browser.newPage();
+const errors = [];
+page.on("pageerror", e => errors.push(String(e)));
+await page.goto(base + "/framework/lew42/l42.css");   // any url on the origin, so the imports resolve
+
+const got = await page.evaluate(async () => {
+	const { default: L42 } = await import("/framework/lew42/L42.js");
+	const box = document.createElement("div");
+	box.className = "l42";
+	document.body.append(box);
+	const add = node => { const v = L42.build(node); box.append(v.el); return v.el; };
+	const q = (el, sel) => el.querySelector(sel);
+	const card = add({ is: "card", title: "Hi", buttons: ["Cancel", { label: "Save", role: "primary" }] });
+	const unknown = add({ is: "stack", children: [{ is: "nope" }] });
+	const section = add({ is: "section", center: true, tile: 512, image: "/x.jpg", row: true });
+	const stack = add({ is: "stack", row: true, align: "start", children: ["# Title", "Body"] });
+	const image = add({ is: "section", children: [{ is: "image", src: "/s.png", cutout: "head", crop: 2, tint: { mask: "/m.png", color: "#B5532E", shade: 0.81 } }] });
+	const board = add({ is: "board", file: "F", frames: [
+		{ name: "A", col: 1, node: { is: "card", title: "a" } },
+		{ name: "B", col: 1, height: 1080, scroll: true, node: { is: "card", title: "b" } },
+		{ name: "C", col: 2, figma: "1:2", node: { is: "card", title: "c" } } ] });
+	const img = q(image, ".l42-image"), tints = [...img.querySelectorAll(".l42-recolor")];
+	const frames = [...board.querySelectorAll(".l42-board-frame")], bodies = [...board.querySelectorAll(".l42-board-body")];
+	return {
+		card_class: card.className, card_title: q(card, "h1,h2,h3,h4")?.textContent, card_buttons: card.querySelectorAll(".l42-button").length,
+		unknown: unknown.textContent.startsWith('Unknown component "nope"'),
+		section_center: section.hasAttribute("data-center"), section_tile: section.hasAttribute("data-tile"), section_size: section.style.backgroundSize,
+		stack_align: stack.dataset.align, stack_dir: stack.dataset.dir, stack_h1: q(stack, "h1")?.textContent,
+		cutout: img.dataset.cutout, crop: img.style.getPropertyValue("--l42-crop"), tints: tints.length,
+		shade_first: tints[0]?.hasAttribute("data-shade"), tint_colour: tints[1]?.style.backgroundColor,
+		frames: frames.length, col_starts: frames.map(f => f.hasAttribute("data-col-start")),
+		fixed: bodies[1].style.height, fixed_attr: bodies[1].hasAttribute("data-fixed"), scroll: bodies[1].hasAttribute("data-scroll"),
+		figma_links: board.querySelectorAll(".l42-board-label a").length,
+	};
+});
+await browser.close();
+
+let pass = 0, fail = 0;
+const eq = (a, b, what) => { const ok = JSON.stringify(a) === JSON.stringify(b); ok ? pass++ : fail++; console.log(`${ok ? "PASS" : "FAIL"} ${what}${ok ? "" : `  got ${JSON.stringify(a)}, want ${JSON.stringify(b)}`}`); };
+eq(got.card_class.includes("l42-card"), true, "card: one class from its own name");
+eq(got.card_title, "Hi", "card: the title");
+eq(got.card_buttons, 2, "card: a button per label");
+eq(got.unknown, true, "build: an unknown type says so instead of throwing");
+eq([got.section_center, got.section_tile, got.section_size], [true, true, "512px"], "section: center and tile");
+eq([got.stack_align, got.stack_dir, got.stack_h1], ["start", "row", "Title"], "stack: align, row, a '# ' string is an h1");
+eq([got.cutout, got.crop], ["head", "2"], "image: cutout head and crop");
+eq([got.tints, got.shade_first, got.tint_colour], [2, true, "rgb(181, 83, 46)"], "image: tint = a shade layer, then the colour");
+eq([got.frames, got.col_starts], [3, [true, false, true]], "board: a frame each, a column start where col changes");
+eq([got.fixed, got.fixed_attr, got.scroll], ["1080px", true, true], "board: a fixed-height, scrolling frame");
+eq(got.figma_links, 1, "board: Open in Figma only where the frame names a node");
+eq(errors, [], "no page errors");
+console.log(`${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
