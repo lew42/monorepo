@@ -14,7 +14,7 @@ import { stamp, place } from "../home.js";
 import SpawnLog from "../SpawnLog.js";
 import Registry, { alive } from "./Registry.js";
 import { defaults as role_defaults, opening, injected, compact_after as role_compact_after, role_system, role_reminder, role_readme_path, alias_path, path_check, path_note } from "./roles.js";
-import { dir_of } from "./directory.js";
+import AgentLocation from "./AgentLocation.js";
 import { first_prompt } from "./readme-chain.js";
 import Task from "../../public/framework/core/Task/Task.js";
 import Session from "../../public/framework/core/Session/Session.js";
@@ -153,11 +153,17 @@ export class Agents {
 		if (!again){
 			const dflt = alias_path(spec.role);
 			if (dflt) spec = { ...spec, role: "mastermind", path: spec.path ?? dflt };
-			if (spec.path){
-				spec = { ...spec, path: dir_of(spec.path) };
-				if (!spec.name && !spec.id) spec = { ...spec, name: path.posix.basename(spec.path) };
-			}
 		}
+		/* REPO AND PATH (the owner, 2026-12-01; AgentLocation.js, Servex/doc/spawn-agent.md). `repo` is the agent's root: its working
+		 * directory, git root and worktree source (`cwd` is the old name, still accepted). `path` is a folder inside it, resolved against
+		 * it; one outside its repo throws here, before anything starts. The SDK still gets `cwd` = repo. A resume keeps its recorded
+		 * cwd even when its path folder has since gone (a resume must run where the session ran). */
+		const asked = spec.repo ?? spec.cwd;   // what the caller gave, before the default fills it in (the pool gate reads it)
+		let loc;
+		try { loc = AgentLocation.of(spec, { home: process.cwd() }); }   // home: where Servex runs, the old default cwd
+		catch (e) { if (!again) throw e; loc = AgentLocation.of({ repo: spec.repo ?? spec.cwd }, { home: process.cwd() }); }
+		spec = strip({ ...spec, repo: loc.repo, cwd: loc.repo, path: again && spec.path && loc.path == null ? spec.path : loc.path ?? undefined });
+		if (!again && loc.path != null && !spec.name && !spec.id) spec = { ...spec, name: path.posix.basename(loc.path) || path.basename(loc.repo) };
 		const taken = spec.id && this.live.has(spec.id) && this.live.get(spec.id).state !== "stopped";
 		const id = spec.id && !taken ? spec.id : this.name(spec);
 		/* AT MOST 30 RUNNING (An assistant on every page, 2026-09-25): before any spawn,
@@ -180,10 +186,11 @@ export class Agents {
 		 * review, finding 1: an earlier version did exactly that, silently recreating the very
 		 * incident this feature exists to close, the moment the pool ran dry). The caller sees a
 		 * clear error and can wait, retry, or spawn a `mastermind` at the work's path instead (session-smart.md). */
-		if (spec.role === "minion" && !again && !worktree_of(spec.cwd) && this.servex?.pool){
+		/* The pool holds worktrees of ONE repo (Pool.main, the monorepo): a minion in another repo is not moved into it (2026-12-01). */
+		if (spec.role === "minion" && !again && !worktree_of(asked) && this.servex?.pool && AgentLocation.same(loc.source, AgentLocation.source_of(this.servex.pool.main ?? loc.home))){
 			const slot = this.servex.pool.take_sync(spec.parent ?? id);
 			if (!slot) throw new Error(`No pool worktree is ready for minion "${id}" — main stays refused for minions. The slots now: ${this.servex.pool.describe?.() ?? "unknown"}; a new one starts preparing at once (a few minutes). Retry then, or spawn a mastermind (role "mastermind", at the work's path) instead.`);
-			spec = { ...spec, cwd: slot.path };
+			spec = { ...spec, cwd: slot.path, repo: slot.path };
 			this.servex.say?.(`minion ${id} moved into pool worktree ${slot.id} — a minion never writes to the main tree`, { event: "pool", id: slot.id });
 		}
 		const model = spec.model ?? role_defaults(spec.role).model ?? "claude-sonnet-5-5";
@@ -236,13 +243,13 @@ export class Agents {
 		if (spec.task && !again && spec.parent) this.follow_child(spec.parent, spec.task.dir, id);
 		const past_work = spec.task && !again ? this.past_work(spec.task, id) : null;
 		const fresh = !again && !spec.system;
-		const append = !spec.system && process.env.SERVEX_ROLE_IN_SYSTEM !== "0" ? role_system(spec.role, { path: spec.path }) : null;   // Agent.role_prompt() puts it in the system prompt
+		const append = !spec.system && process.env.SERVEX_ROLE_IN_SYSTEM !== "0" ? role_system(spec.role, { path: spec.path, repo: spec.repo }) : null;   // Agent.role_prompt() puts it in the system prompt
 		const in_system = !!append;
 		/* A PATH IS LOADED INTO THE SYSTEM PROMPT, NOT THE FIRST MESSAGE (no duplicate): Servex checks that every file is inside the final
 		 * text, logs it, and tells the agent in its first message what it has (or what is missing and must be read by hand). With no
 		 * system prompt (SERVEX_ROLE_IN_SYSTEM=0, or its own system brief) the old way still applies: the chain rides in the first message. */
-		const path_loaded = fresh && spec.path && in_system ? path_check(append, spec.path) : null;
-		const dir = fresh && !path_loaded ? directory_of(spec) : null;
+		const path_loaded = fresh && spec.path && in_system ? path_check(append, spec.path, { repo: spec.repo }) : null;
+		const dir = fresh && !path_loaded ? directory_of(spec, loc) : null;
 		/* HELD OPEN, NO PROMPT (ask8-session-mastermind, 2026-11-03): a fresh, non-system spawn with no `spec.prompt` at
 		 * all has nothing to say yet — stay idle, the same way a `resume`/`system` spawn already does on the branch
 		 * above, rather than wrapping `undefined` into a real, non-empty first message ("Now: undefined") that would
@@ -255,7 +262,7 @@ export class Agents {
 			this.store().append("skills", { at: stamp(), agent: id, role: spec.role ?? null, injected: names, where: in_system ? "system" : "message", fallback: names.length ? undefined : true,
 				...(path_loaded ? { path: path_loaded.path, files: path_loaded.files, mastermind: path_loaded.mastermind, ok: path_loaded.ok, ...(path_loaded.ok ? {} : { missing: path_loaded.missing }) } : {}) }).catch(() => {});
 		}
-		const base = dir ? `${first_prompt(dir)}\n\n${opened}` : opened;
+		const base = dir ? `${first_prompt(dir.dir, [], { repo: dir.repo })}\n\n${opened}` : opened;
 		const prompt = spec.task
 			? `${base}\n\nYour task is already open at ${path.relative(process.cwd(), SessionRecord.log_or_old(path.resolve(spec.task.dir))).split(path.sep).join("/")}; don't run new-task, log there.${past_work ? ` Your past-work.md is beside the brief (${past_work}): read it first.` : ""}${handoff_note(origin)}`
 			: base;
@@ -780,14 +787,14 @@ export class Agents {
 	 * session ran and its model come from the session file when the row does
 	 * not say. Shared by `wake()` and `revive()`. */
 	reopen(row){
-		const keys = ["role", "name", "topics", "page", "path", "parent", "visibility", "model", "provider", "effort", "cwd",
+		const keys = ["role", "name", "topics", "page", "path", "parent", "visibility", "model", "provider", "effort", "repo", "cwd",
 			"permission_mode", "allowed_tools", "setting_sources", "budget_usd"];
 		const base = strip(row.spec ?? Object.fromEntries(keys.map(k => [k, row[k]])));
-		const facts = base.cwd && base.model ? {} : session_facts(row.session_id);
-		const cwd = base.cwd ?? facts.cwd;
+		const facts = (base.repo ?? base.cwd) && base.model ? {} : session_facts(row.session_id);
+		const cwd = base.repo ?? base.cwd ?? facts.cwd;   // repo, or cwd on a row written before 2026-12-01
 		if (!cwd) throw new Error(`Cannot find where session ${row.session_id} ran, so it cannot be resumed.`);
 		const logged = this.log_cost(row.id);   // the log, not row.cost: rows saved before 2026-10-23 carry the inflated wake-up turns
-		return this.spawn(strip({ ...base, cwd, model: base.model ?? facts.model,
+		return this.spawn(strip({ ...base, repo: cwd, cwd, model: base.model ?? facts.model,
 			id: row.id, started_at: row.started_at, resume: row.session_id,
 			cost: logged.cost || Number(row.cost) || 0, proc_cost: logged.sdk_total, turns: row.turns ?? 0 }));
 	}
@@ -1113,13 +1120,16 @@ export class Agents {
  * (a site URL path, e.g. `/framework/ux/Dictate/`) mapped onto the repo dir
  * that URL is served from, `public/<page, leading slash stripped>`. Neither
  * present (a plain minion, most forks, the fast assistant) -> null, and
- * `spawn()` adds nothing. */
-function directory_of(spec){
-	if (spec.path) return spec.path;   // spawned at a path: its chain rides in the first message only when the system prompt cannot carry it
-	if (spec.task?.dir) return spec.task.dir;
+ * `spawn()` adds nothing. Returns {dir, repo}: `repo` is the root the chain is read from (undefined = Servex's own).
+ * An agent in ANOTHER repo (not Servex's, nor a worktree of it; 2026-12-01) gets that repo's root readme, never the
+ * monorepo chain of its task dir. */
+function directory_of(spec, loc){
+	if (spec.path) return { dir: spec.path, repo: spec.repo };   // spawned at a path: its chain rides in the first message only when the system prompt cannot carry it
+	if (loc && !loc.is_home) return { dir: ".", repo: loc.repo };
+	if (spec.task?.dir) return { dir: spec.task.dir };
 	// forward slashes always, even on Windows (path.join would use `\`), so the
 	// "Where you are" line reads the same as a repo-relative task.dir does.
-	if (spec.page) return path.posix.join("public", String(spec.page).replace(/^\/+/, ""));
+	if (spec.page) return { dir: path.posix.join("public", String(spec.page).replace(/^\/+/, "")) };
 	return null;
 }
 
@@ -1347,7 +1357,7 @@ Agents.Agent = class Agent {
 	 * `env` are code or secrets and are not kept; a fork keeps none. */
 	recipe(){
 		if (this.one_shot) return null;
-		const keys = ["role", "name", "topics", "page", "path", "parent", "visibility", "model", "provider", "effort", "cwd",
+		const keys = ["role", "name", "topics", "page", "path", "parent", "visibility", "model", "provider", "effort", "repo", "cwd",
 			"permission_mode", "allowed_tools", "setting_sources", "system"];
 		return strip(Object.fromEntries(keys.map(k => [k, this[k]])));
 	}
@@ -1385,7 +1395,8 @@ Agents.Agent = class Agent {
 	 * old way. */
 	role_prompt(){
 		if (process.env.SERVEX_ROLE_IN_SYSTEM === "0" || this.system) return null;
-		const append = role_system(this.role, { path: this.path ?? alias_path(this.role) ?? undefined });
+		const repo = [this.repo, this.cwd].find(d => d && fs.existsSync(d));   // a removed worktree reads Servex's own repo
+		const append = role_system(this.role, { path: this.path ?? alias_path(this.role) ?? undefined, ...(repo ? { repo } : {}) });
 		return append ? { type: "preset", preset: "claude_code", append } : null;
 	}
 
@@ -1868,7 +1879,8 @@ Agents.Agent = class Agent {
 	card(){
 		const { id, role, model, effort, state, visibility, started_at, stopped_at, turns, session_id, cost, parent,
 			forked_from, resumed_from } = this;
-		return { id, role, model, effort: effort ?? null, state, visibility, started_at, stopped_at: stopped_at ?? null, turns, session_id, cost, parent: parent ?? null,
+		return { id, role, model, effort: effort ?? null, state, visibility, repo: this.repo ?? this.cwd ?? null, path: this.path ?? null,
+			started_at, stopped_at: stopped_at ?? null, turns, session_id, cost, parent: parent ?? null,
 			revivable: this.revivable(), forked_from: forked_from ?? null, resumed_from: resumed_from ?? null,
 			context: this.context ?? null };
 	}

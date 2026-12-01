@@ -49,6 +49,11 @@ first message, so it knows "where it is" before it does anything — the owner's
 own ask, 2026-09-29. `readme-chain.js`; the seam, the token cap, where it's
 wired in and left out: [`doc/readme-chain.md`](../doc/readme-chain.md).
 
+Every agent has a `repo` (its root, working dir and worktree source; `cwd` is the old name) and a
+`path` (a folder inside it). The chain is always read from the agent's own `repo`, never another
+one: `AgentLocation.js` + `AgentLocation.test.mjs`; how to pass them:
+[`../doc/spawn-agent.md`](../doc/spawn-agent.md#where-an-agent-works-repo-and-path).
+
 Since 2026-10-18 the same spawn also writes `<task dir>/past-work.md` (what already exists on the
 brief's title, `Agents.past_work()` calling `PastWork.task()`) and tells the agent to read it first. No title: skipped, one log line.
 
@@ -99,7 +104,7 @@ Test: `node Servex/agents/close-loop.test.mjs` (temp task dirs, no live Servex).
   for a cheap, isolated one.
 - A fork reuses the prompt cache only when it has the SAME tools as the original. With no
   tools, it pays for the whole context again. So a fork keeps its tools, and every call is refused.
-- A resume must run in the session's original `cwd`, because sessions are stored per project
+- A resume must run in the session's original `repo` (its `cwd`), because sessions are stored per project
   directory.
 - The SDK's `total_cost_usd` is the session's running total, and a resumed process (a wake-up, a reopen) carries it on rather than starting at 0. So a turn's cost is what that total grew by, and every reader takes it from `turn-costs.js`, which also rebuilds logs written before 2026-10-23 (they logged the whole session on each wake-up: $4,783 logged against $1,422 real across all agents).
 - The first restart onto the revive code finds rows with no `boot` field. It revives them when
@@ -122,7 +127,7 @@ Test: `node Servex/agents/close-loop.test.mjs` (temp task dirs, no live Servex).
 `page_tools.js`'s `strip_duplicate_questions()` (a nested Question add whose text matches one already in the file is never written again — it links the existing one's `also_from` to the repeating Prompt instead, every sibling line in the same write still lands; `Question-dedupe.test.mjs`; `ux/Dictate/doc/question-cards.md`) ·
 `TurnRefiner.js` + `TurnRefiner.test.mjs` (the one parts refiner for a turn with no Prompt page: web dictation and cloud voice, right after `Ask.write`; [prompt-records.md](/framework/ext/Refine/doc/prompt-records.md#channels-and-the-turn-refiner)) ·
 `policy.js` · `claims.js` · `Brief.js` · `tiers.js` ·
-`roles.js` (role → posture) · `Registry.js` (who has ever been spawned, and which host holds it) ·
+`roles.js` (role → posture) · `Registry.js` (who has ever been spawned, and which host holds it) · `AgentLocation.js` (an agent's `repo` and `path`) ·
 `ops.js` (restart, pause, resume) · `Jobs.js` (background work in node) ·
 `Experts.js` (module experts: a checkpoint per module, `ask_expert`, `load_module` — [`doc/experts.md`](./doc/experts.md)) ·
 `readme-chain.js` + `readme-chain.test.mjs` (a fresh, directory-bound agent's opening context,

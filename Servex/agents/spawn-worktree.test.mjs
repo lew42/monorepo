@@ -54,6 +54,7 @@ check("minion + no cwd -> moved into the pool's worktree", () => {
 check("minion + a worktree cwd already -> left untouched, pool never asked", () => {
 	const pool = fake_pool(SLOT);
 	const already = path.join(dir, "worktrees", "qf-9");
+	fs.mkdirSync(already, { recursive: true });   // a repo must exist since 2026-12-01 (AgentLocation.js)
 	const agent = fresh(pool).spawn({ role: "minion", name: "y", prompt: "do it", cwd: already });
 	assert.equal(agent.cwd, already, "cwd is exactly what was given");
 	assert.equal(pool.calls(), 0, "take_sync was never asked — it already has a worktree");
@@ -73,6 +74,16 @@ check("minion + no cwd, no pool slot ready -> refused, NEVER falls back to the m
 	const agents = fresh(pool);
 	assert.throws(() => agents.spawn({ role: "minion", name: "w", prompt: "do it" }), /no pool worktree is ready/i);
 	assert.equal(pool.calls(), 1, "take_sync was still asked once");
+});
+
+check("minion in ANOTHER repo (its own main checkout, e.g. C:/Code/lew42/design) -> not moved into the monorepo's pool (2026-12-01)", () => {
+	const pool = fake_pool(SLOT);
+	const other = path.join(dir, "design");
+	fs.mkdirSync(path.join(other, ".git"), { recursive: true });
+	const agent = fresh(pool).spawn({ role: "minion", name: "d", prompt: "do it", repo: other });
+	assert.equal(agent.cwd, other, "cwd is the other repo");
+	assert.equal(agent.repo, other, "and so is repo");
+	assert.equal(pool.calls(), 0, "the pool was never asked: its worktrees belong to Servex's own repo");
 });
 
 check("minion + no cwd, but no `servex.pool` at all (a demo/test host) -> left untouched, never refused", () => {

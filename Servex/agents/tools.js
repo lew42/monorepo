@@ -399,14 +399,15 @@ return [
 			model: { type: "string", description: "Default `claude-sonnet-5-5`; `claude-haiku-5-5` for scans; a slug with `/` runs on OpenRouter." },
 			provider: { type: "string", description: "`anthropic` (default) or `openrouter`." },
 			effort: { type: "string", description: "`low` `medium` `high` (default) `xhigh` `max`." },
-			path: { type: "string", description: "A folder whose readme chain goes into the agent's system prompt (for a mastermind)." },
-			cwd: { type: "string", description: "Working directory." },
+			repo: { type: "string", description: "The agent's root: working directory, git root, worktree source (e.g. C:/Code/lew42/design). Default: Servex's own repo (the monorepo)." },
+			path: { type: "string", description: "A folder inside `repo` (relative to it, or a /site/ path); its readme chain, from that repo only, goes into the system prompt. A path outside its repo is refused." },
+			cwd: { type: "string", description: "Deprecated: the old name for `repo`." },
 			visibility: { type: "string", description: "`team` (default), `owner`, `private`." },
 			permission_mode: { type: "string", description: "`acceptEdits` (default), `bypassPermissions`, `plan`." },
 			allowed_tools: { type: "array", items: { type: "string" }, description: "Tool whitelist." },
 			parent: { type: "string", description: "Your agent id; the child wakes you when it ends a turn. Defaults to you." },
 			session_id: { type: "string", description: "From a VS Code tab only: your Claude session uuid, so the child rolls up under you." },
-			resume: { type: "string", description: "A session uuid to continue (give the `cwd` it ran in)." },
+			resume: { type: "string", description: "A session uuid to continue (give the `repo` it ran in)." },
 			fork: { type: "boolean", description: "With `resume`: continue as a copy." },
 			task: { type: ["object", "boolean"], description: "Left out, Servex opens a task dir. `{dir, brief, card, home}` opens yours; `false` for a probe. See Servex/doc/spawn-agent.md." },
 			budget_usd: { type: "number", description: "Spend ceiling in dollars (default $20)." },
@@ -577,7 +578,8 @@ return [
 			const procs = agents.servex?.procmon?.procs;
 				// `mb`: the agent's own claude.exe right now; a dormant or stopped row keeps a stale `claude_pid`, dropped here so the list never implies a process
 				const live_row = r => { const p = r.claude_pid && procs?.get(r.claude_pid); return p ? { ...r, mb: Math.round(p.mb) } : { ...r, claude_pid: null }; };
-				return JSON.stringify(rows.map(live_row).map(r => Object.fromEntries(Object.entries(r).filter(([k, v]) => v != null && k !== "spec"))));  // spec holds the whole first prompt
+				const located = r => ({ ...r, repo: r.repo ?? r.cwd ?? null, path: r.path ?? r.spec?.path ?? null });   // repo + path on every row; rows before 2026-12-01 carry only cwd
+				return JSON.stringify(rows.map(live_row).map(located).map(r => Object.fromEntries(Object.entries(r).filter(([k, v]) => v != null && k !== "spec"))));  // spec holds the whole first prompt
 		}),
 
 	tool("stop_agent",
