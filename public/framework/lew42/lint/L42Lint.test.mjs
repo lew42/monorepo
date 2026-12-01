@@ -36,6 +36,11 @@ const pairs = [
 	{ check: "raw-color", bad: "bad-raw-color", good: "good-raw-color" },
 	{ check: "raw-space", bad: "bad-raw-space", good: "good-raw-space" },
 	{ check: "line-length", bad: "bad-line-length", good: "good-line-length" },
+	// the hug rule and the ch unit (2026-12-01): P1 triage of the /system/ pages
+	{ check: "fixed-width-text", bad: "bad-fixed-hug", good: "good-hug-text" },     // a box as wide as its one line of text has no width of its own
+	{ check: "fixed-width-text", bad: "bad-fixed-hug", good: "good-hug-avatar" },   // a small square holding one centred line is a shape
+	{ check: "line-length", bad: "bad-line-length", good: "good-line-ch" },         // a column held to 65ch is not over the cap
+	{ check: "line-length", bad: "bad-line-length", good: "good-line-ellipsis" },   // a clipped line is as long as the box shows
 	// the measured-gap rules (2026-12-01): each good twin is a real /system/ case the checker used to flag
 	{ check: "text-edge", bad: "bad-ctl-gap", good: "good-ctl-gap" },          // a control: 4px of measured clear space, not its padding
 	{ check: "bg-no-pad", bad: "bad-flush-edge", good: "good-flush-edge" },    // a same-fill box shows no edge

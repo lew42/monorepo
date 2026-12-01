@@ -400,11 +400,27 @@ class LintChecks {
 			const parent = el.parentElement;
 			if (!parent || !w) continue;
 			const pw = parent.getBoundingClientRect().width;
+			if (this.hugs_its_text(el, cs)) continue;
 			if (pw >= w * 2 && cs.display !== "inline" && cs.maxWidth === "none" && !cs.width.includes("%")){
 				// heuristic only: a text box far narrower than a much wider parent, with no max-width rule to explain it
 				if (w < 600 && pw > 900) this.add("fixed-width-text", 7, "P1", el, `text box (${Math.round(w)}px) is far narrower than its parent (${Math.round(pw)}px) with no max-width`, Math.round(w));
 			}
 		}
+	}
+
+	/* A narrow box is only a fixed width when it is wider than its text needs. A box that is exactly its single
+	 * line of text plus its own padding got its width FROM the text (a shrink-to-fit span in a flex row, a link, an
+	 * icon's ligature glyph): it has no width of its own. A small square holding one centred line (an avatar's
+	 * initials) is a shape, not a text column. A wrapped paragraph (several lines) is never exempt. */
+	hugs_its_text(el, cs){
+		const rects = this.direct_text_rects(el);
+		if (new Set(rects.map(r => Math.round(r.top))).size !== 1) return false;
+		const box = el.getBoundingClientRect();
+		const text_w = Math.max(...rects.map(r => r.width));
+		const zoom = this.effective_zoom(el);
+		const own = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce((n, k) => n + (parseFloat(cs[k]) || 0), 0) * zoom;
+		if (box.width <= text_w + own + 2) return true;
+		return Math.abs(box.width - box.height) <= 2 && box.width <= 64 && rects.length === 1 && this.is_centered(rects[0], box);
 	}
 
 	line_length(){
@@ -415,10 +431,15 @@ class LintChecks {
 			if (!rects.length) continue;
 			const cs = getComputedStyle(el);
 			ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-			const charW = ctx.measureText("x").width || 8;
+			// The law's unit is `ch` (the width of "0"), the one `max-width: 65ch` is written in; "x" is about 15% narrower
+			// and read a column held to exactly 65ch as 77 characters.
+			const charW = ctx.measureText("0").width || 8;
+			// A line the box clips (nowrap + overflow hidden, an ellipsis) is only as long as the box shows.
+			const clips = cs.overflowX !== "visible" && el.scrollWidth > el.clientWidth + 1;
+			const shown = clips ? el.getBoundingClientRect().width : Infinity;
 			for (const r of rects){
-				const chars = r.width / charW;
-				if (chars > 75) this.add("line-length", 7, "P1", el, `a text line is about ${Math.round(chars)} characters wide (cap ~65)`, Math.round(chars));
+				const chars = Math.min(r.width, shown) / charW;
+				if (chars > 66) this.add("line-length", 7, "P1", el, `a text line is about ${Math.round(chars)} characters wide (cap ~65)`, Math.round(chars));
 			}
 		}
 	}
