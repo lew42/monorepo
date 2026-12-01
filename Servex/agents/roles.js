@@ -179,38 +179,41 @@ export function opening(role, prompt, { in_system = false } = {}){
 /* The role text for the system prompt (the claude_code preset's `append`): the role readme and each skill the row
  * carries, the same blocks opening() used to put in the first message. Null when the role has none, or a file is
  * missing (then opening()'s "Load …" fallback still applies). */
-export function role_system(role, { path: dir } = {}){
+export function role_system(role, { path: dir, repo = REPO } = {}){
 	const parts = parts_of(role);
 	if (parts.some(p => p.text === null)) return null;
 	const head = parts.length ? `# Your role (Servex)\n\nYou are a Servex agent in the role \`${canonical(role)}\`. Your role text follows. It is part of your system prompt, so it survives compaction.\n\n${parts.map(p => p.block).join("\n\n")}` : "";
-	return [head, dir ? path_parts(dir).block : ""].filter(Boolean).join("\n\n") || null;
+	return [head, dir != null ? path_parts(dir, { repo }).block : ""].filter(Boolean).join("\n\n") || null;
 }
 
-/* SPAWNED AT A PATH (the owner, 2026-10-25; roles/mastermind.md "Spawned at a path"). `dir` is a repo path (Agents.spawn resolves a
- * site path with directory.js dir_of first). The system prompt gets, after the role text: <path-readmes> (the readme chain from the
- * repo root down to dir, each headed by its repo path, under first_prompt's size cap) and <path-mastermind> (dir/mastermind.md, else
- * dir/ai/mastermind.md, when one exists). Returns {path, files: [{file, kind, text}], missing: [why], mastermind: file|null, block}. */
-export function path_parts(dir){
-	const rel = String(dir).replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
-	const { kept, dropped } = capped_chain(rel);
+/* SPAWNED AT A PATH (the owner, 2026-10-25; roles/mastermind.md "Spawned at a path"). `dir` is a path inside `repo` (Agents.spawn resolves
+ * it with AgentLocation.js first; "" or "." is the repo root). `repo` is the agent's own repo: everything below is read from it and from
+ * nowhere else (the owner, 2026-12-01). The system prompt gets, after the role text: <path-readmes> (the readme chain from the repo root
+ * down to dir, each headed by its path in that repo, under first_prompt's size cap; `repo="…"` when it is not Servex's own) and
+ * <path-mastermind> (dir/mastermind.md, else dir/ai/mastermind.md, when one exists). Returns {path, files: [{file, kind, text}], missing:
+ * [why], mastermind: file|null, block}. */
+export function path_parts(dir, { repo = REPO } = {}){
+	const rel = String(dir).replace(/\\/g, "/").replace(/^\/+|\/+$/g, "").replace(/^\.$/, "");
+	const { kept, dropped } = capped_chain(rel || ".", { repo });
 	const files = kept.map(r => ({ file: r.path, kind: "readme", text: r.text }));
 	const missing = dropped.map(r => `${r.path} (over the size cap)`);
-	if (!kept.length && !dropped.length) missing.push(`no readme from the repo root down to ${rel}`);
+	if (!kept.length && !dropped.length) missing.push(`no readme from the repo root down to ${rel || "."}`);
 	let mm = null;
-	for (const file of [`${rel}/mastermind.md`, `${rel}/ai/mastermind.md`]){
-		let text; try { text = fs.readFileSync(path.join(REPO, file), "utf8").replace(/^<!--[\s\S]*?-->\r?\n/, "").trim(); } catch { continue; }
+	for (const file of rel ? [`${rel}/mastermind.md`, `${rel}/ai/mastermind.md`] : ["mastermind.md", "ai/mastermind.md"]){
+		let text; try { text = fs.readFileSync(path.join(repo, file), "utf8").replace(/^<!--[\s\S]*?-->\r?\n/, "").trim(); } catch { continue; }
 		mm = { file, kind: "mastermind", text }; files.push(mm); break;
 	}
+	const other = path.resolve(repo).toLowerCase() !== path.resolve(REPO).toLowerCase() ? ` repo="${path.resolve(repo).split(path.sep).join("/")}"` : "";
 	const blocks = [];
-	if (kept.length) blocks.push(`<path-readmes path="${rel}">\n${kept.map(r => `=== ${r.path} ===\n${r.text}`).join("\n\n")}\n</path-readmes>`);
+	if (kept.length) blocks.push(`<path-readmes path="${rel || "."}"${other}>\n${kept.map(r => `=== ${r.path} ===\n${r.text}`).join("\n\n")}\n</path-readmes>`);
 	if (mm) blocks.push(`<path-mastermind file="${mm.file}">\n${mm.text}\n</path-mastermind>`);
-	return { path: rel, files, missing, mastermind: mm?.file ?? null, block: blocks.join("\n\n") };
+	return { path: rel || ".", files, missing, mastermind: mm?.file ?? null, block: blocks.join("\n\n") };
 }
 
 /* Servex's check at spawn: every file path_parts lists must really be inside the final system-prompt text (`append`, null when the
  * role text could not be built). Returns {path, files: [file], mastermind, missing: [name or why], ok}. */
-export function path_check(append, dir){
-	const pp = path_parts(dir);
+export function path_check(append, dir, { repo = REPO } = {}){
+	const pp = path_parts(dir, { repo });
 	const absent = append ? pp.files.filter(f => !append.includes(f.text)).map(f => f.file) : pp.files.map(f => f.file);
 	const missing = [...pp.missing, ...absent];
 	return { path: pp.path, files: pp.files.map(f => f.file), mastermind: pp.mastermind, missing, ok: !!append && !missing.length };

@@ -52,13 +52,13 @@ function first_screen(text){
 }
 
 /* `dir` -> its readme entry, or null if there is none / it can't be read. */
-function level(dir){
+function level(dir, repo = REPO){
 	try {
 		const file = readme_file(dir);
 		if (!file) return null;
 		const raw = fs.readFileSync(file, "utf8");
 		const { text, truncated } = first_screen(raw);
-		return { path: path.relative(REPO, file).split(path.sep).join("/"), text, truncated };
+		return { path: path.relative(repo, file).split(path.sep).join("/"), text, truncated };
 	} catch { return null; }
 }
 
@@ -66,17 +66,19 @@ function level(dir){
  * for every level under and including `dir` that has a readme. `dir` may be
  * repo-relative or absolute; a `dir` outside the repo returns []. Skips the
  * root CLAUDE.md on purpose (never looked for) and skips any level with no
- * readme.md/README.md, rather than putting a gap in the list. */
-export function readme_chain(dir){
+ * readme.md/README.md, rather than putting a gap in the list. `repo` is the
+ * root the walk starts from (an agent's own repo, AgentLocation.js); default
+ * the repo this file lives in. `dir` "." is the repo root alone. */
+export function readme_chain(dir, { repo = REPO } = {}){
 	if (!dir) return [];
 	try {
-		const abs = path.isAbsolute(dir) ? dir : path.join(REPO, dir);
-		const rel = path.relative(REPO, abs);
-		if (rel.startsWith("..")) return [];
+		const abs = path.isAbsolute(dir) ? dir : path.join(repo, dir);
+		const rel = path.relative(repo, abs);
+		if (rel.startsWith("..") || path.isAbsolute(rel)) return [];
 		const segments = rel === "" ? [] : rel.split(path.sep).filter(Boolean);
 		const out = [];
-		let cur = REPO;
-		const add = d => { const l = level(d); if (l) out.push(l); };
+		let cur = repo;
+		const add = d => { const l = level(d, repo); if (l) out.push(l); };
 		add(cur);
 		for (const seg of segments){ cur = path.join(cur, seg); add(cur); }
 		return out;
@@ -102,8 +104,8 @@ function within_cap(header, blocks){
  * readme chain (so a caller like task-placement's "Recent sessions" list never
  * has to fight the cap or touch this file's formatting). Never throws: an
  * unreadable readme chain just yields the header and no readmes. */
-export function first_prompt(dir, extras = []){
-	const chain = readme_chain(dir);
+export function first_prompt(dir, extras = [], { repo = REPO } = {}){
+	const chain = readme_chain(dir, { repo });
 	const header = `Where you are: readmes from the root down to ${dir}`;
 	const blocks = chain.map(r => `${r.path}${r.truncated ? " (truncated — read the rest at this path)" : ""}\n${r.text}`);
 	const kept = within_cap(header, blocks);
@@ -118,8 +120,8 @@ Not shown (over the size cap); read them yourself: ${dropped.join(", ")}`;
 
 /* capped_chain(dir) — the same chain and the same size cap as first_prompt, as data: {kept, dropped}, each a
  * readme entry {path, text, truncated}. The system-prompt path blocks (roles.js path_parts) use it. */
-export function capped_chain(dir){
-	const chain = readme_chain(dir);
+export function capped_chain(dir, { repo = REPO } = {}){
+	const chain = readme_chain(dir, { repo });
 	const blocks = chain.map(r => `${r.path}\n${r.text}`);
 	const kept = within_cap(`Where you are: readmes from the root down to ${dir}`, blocks);
 	return { kept: chain.filter((r, i) => kept.includes(blocks[i])), dropped: chain.filter((r, i) => !kept.includes(blocks[i])) };

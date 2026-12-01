@@ -34,7 +34,7 @@ export default class Registry {
 	 *   where it is    — state, session_id, last_at, and `boot` + `pid`: WHICH
 	 *                    host process holds it, so a row whose host has died
 	 *                    can be told apart from a live one (`sweep()`)
-	 *   how to revive  — model, effort, cwd, permission_mode, allowed_tools,
+	 *   how to revive  — model, effort, repo + path (cwd: the old name of repo), permission_mode, allowed_tools,
 	 *                    setting_sources, revivable: everything `Agents.revive()`
 	 *                    needs to reopen the same session after a restart
 	 * plus `forked_from` / `resumed_from` when the spawn continued another
@@ -42,7 +42,7 @@ export default class Registry {
  * spawn spec minus the prompt, which `Agents.wake()` reopens a stopped agent with. */
 	row(agent){
 		const { id, role, name, topics, page, state, visibility, session_id, started_at, parent,
-			model, effort, cwd, permission_mode, allowed_tools, setting_sources,
+			model, effort, cwd, repo, path: focus, permission_mode, allowed_tools, setting_sources,
 			forked_from, resumed_from, ended, context, stopped_by, stopped_at, landing_nagged, close_nagged, turns } = agent;
 		const task_dir = agent.task?.dir ? path.resolve(agent.task.dir) : null;
 		return { id, role, name: name ?? null, topics: topics ?? null, page: page ?? null,
@@ -50,7 +50,7 @@ export default class Registry {
 			last_at: stamp(), boot: agent.host?.boot ?? null, pid: process.pid,
 			claude_pid: agent.claude_pid ?? null,   // the agent's own claude.exe (Agents.spawn_claude); pid is the HOST's
 			revivable: agent.revivable?.() ?? false,
-			model: model ?? null, effort: effort ?? null, cwd: cwd ?? null,
+			model: model ?? null, effort: effort ?? null, repo: repo ?? cwd ?? null, path: focus ?? null, cwd: cwd ?? null,
 			permission_mode: permission_mode ?? null, allowed_tools: allowed_tools ?? null,
 			setting_sources: setting_sources ?? null,
 			forked_from: forked_from ?? null, resumed_from: resumed_from ?? null,

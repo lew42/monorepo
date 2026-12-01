@@ -14,18 +14,32 @@ The tool's own description is kept short, because every listed tool's schema rid
 | `model` | Model id. Default `claude-sonnet-5-5`; cheap scans `claude-haiku-5-5`. An OpenRouter slug (anything with a `/`, e.g. `deepseek/deepseek-v4.1-flash`) runs through OpenRouter automatically. |
 | `provider` | `anthropic` (default) or `openrouter`. Usually left out: a `model` with a `/` already implies `openrouter`. Needs a key at `%LOCALAPPDATA%\lew42\servex\openrouter.key` ([ext/openrouter](../ext/openrouter/readme.md)); a missing key fails the spawn with one clear line. |
 | `effort` | `low` `medium` `high` `xhigh` `max`. Default `high`. |
-| `path` | A repo or site path (`public/framework/ai/` or `/framework/ai/`). Loads that folder's readme chain, plus its `mastermind.md` (or `ai/mastermind.md`), into the agent's SYSTEM prompt, so it survives compaction. Meant for the `mastermind` role. The log line says which files were loaded. |
-| `cwd` | Directory it works in. Default: the Servex process's own. |
+| `repo` | The agent's root: its working directory, its git root and the source of its worktrees, e.g. `C:/Code/lew42/design`. Default: Servex's own repo (the monorepo). See [Where an agent works](#where-an-agent-works-repo-and-path). |
+| `path` | A folder inside `repo`, the agent's focus: relative to `repo` (`docs/blender`), a site path (`/framework/ai/` is `public/framework/ai`), or absolute inside `repo`. Loads that folder's readme chain from `repo` only, plus its `mastermind.md` (or `ai/mastermind.md`), into the agent's SYSTEM prompt, so it survives compaction. A path outside its repo, or a folder that does not exist, is refused (a role whose default folder is moved fails to spawn until its alias is fixed, rather than start without its chain). The log line says which files were loaded. |
+| `cwd` | Deprecated: the old name for `repo`. Still accepted; giving both, naming different folders, is refused. |
 | `visibility` | `team` (default), `owner`, `private`. A dashboard label; nothing enforces it yet. |
 | `permission_mode` | `acceptEdits` (default) edits files; `bypassPermissions` does anything, commands included; `plan` does nothing. |
 | `allowed_tools` | Whitelist, e.g. `["Bash","Read","Write","Edit"]`. Omit for the CLI's default set. |
 | `parent` | Your own agent id, if you are the spawner. When the child ends its turn, stops or errors, it wakes you with one message. Defaults to the caller. |
 | `session_id` | From a VS Code tab (any session Servex did not spawn): your own Claude session uuid (`$CLAUDE_CODE_SESSION_ID`). Servex records your tab as the parent (registering it as `vscode-<first 8 hex>`), so the child's work rolls up under you and its news reaches your inbox. Leave out when `parent` is given or you are a Servex agent. |
-| `resume` | A session uuid to continue instead of starting blank; the agent opens with that whole conversation. No skill-load preamble; with no `prompt` it waits idle for a message. ⚠ Give the `cwd` the session ran in: sessions are stored per project directory. |
+| `resume` | A session uuid to continue instead of starting blank; the agent opens with that whole conversation. No skill-load preamble; with no `prompt` it waits idle for a message. ⚠ Give the `repo` the session ran in: sessions are stored per project directory. A revive or a wake reads `repo` and `path` from the agent's registry row (`cwd` on a row written before 2026-12-01). |
 | `fork` | With `resume`: continue as a NEW session (a copy), leaving the original usable. Reuses the original's prompt cache when model, tools and settings match. |
 | `task` | See below. |
 | `budget_usd` | Dollar ceiling for the results-gated spend guard (`Agents.js` `spend_gate`); overrides the brief's `Budget: $N` line and the $20 default. The agent starts with $2 and unlocks $3 per result up to the ceiling. |
 | `dormant_after` | Seconds idle before it sleeps to free RAM (it resumes in place on the next message), or `"session"` to never auto-sleep while it is a live session. Omit for the role's default (`Global.js` `default_after`). |
+
+## Where an agent works: `repo` and `path`
+
+Every agent has two location settings (the owner, 2026-12-01). The class is `AgentLocation` ([agents/AgentLocation.js](../agents/AgentLocation.js), test beside it).
+
+```js
+spawn_agent({ role: "mastermind", name: "sofia", repo: "C:/Code/lew42/design", path: "docs/blender", prompt: "…" })
+```
+
+- **`repo`** is the root. The agent runs there (the SDK's `cwd`), runs git there, and its worktrees come from it. Leave it out and it is the monorepo, as before.
+- **`path`** is a folder inside `repo`. The system prompt gets the readme chain from `repo`'s root down to `path`, and nothing from any other repo. An agent in another repo with no `path` gets that repo's root readme in its first message, never the monorepo's.
+- **Monorepo-only rules key off `repo`.** The worktree pool holds monorepo worktrees, so a minion whose `repo` is another repo is not moved into it. The monorepo's hooks (the git guard among them) live in the monorepo's `.claude/settings.json`, so Claude Code loads them only for an agent whose `repo` is the monorepo or one of its worktrees. An agent in `C:/Code/lew42/design` runs `git pull --ff-only`, commits and pushes there with no guard in the way. That also means the design checkout has no guard of its own; the open question is in [the task's report](../../public/framework/ai/sessions/2026/11/30/spawned/mastermind-spawn-repo-path/report.md).
+- **Where to see them:** the agent's card (`spawn_agent`'s answer) and every `list_agents` row carry `repo` and `path`; a row written before 2026-12-01 shows its `cwd` as `repo`.
 
 ## `task`
 
