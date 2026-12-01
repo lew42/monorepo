@@ -25,8 +25,8 @@ Tests: `processes.test.mjs`, `Relief.test.mjs`, `Alarm.test.mjs`, `Heartbeat-gat
 
 ## Outcome
 
-- **Asks 1–4, 6:** built as above, merged to `compliance/dev` from `worktree/memory-zombies`. Review: [review.md](review.md) (8 findings, answered in `task.jsonl`).
+- **Asks 1–4, 6:** built as above, merged to `compliance/dev` from `worktree/memory-zombies` (be4891175). Review: [review.md](review.md) (8 findings, answered in `task.jsonl`).
 - **Tests run and passing:** `processes.test.mjs` 66, `agents/global.test.mjs` 84, `Alarm.test.mjs` 13, `Relief.test.mjs` 7, `Heartbeat-gate.test.mjs` 7, `Gate-loud.test.mjs`, `Pool.test.mjs`.
 - **Ask 5, the pool:** the refusal was real (`take_sync` never started a new slot); fixed. **"Servex crashed twice"** at 17:54 and 18:00 were the machine's own reboots (Windows event log: shutdowns 17:52:44 and 17:57:54, the page-file change), not Servex crashes.
 - **Ask 6, zombies and the earlier fix:** none were found; the earlier fixes (11-04, 11-06, 11-08, 11-09) all still hold. Evidence and history: [processes.md, the Lesson](../../../../../../../../Servex/doc/processes.md#lesson-the-9294-commit-before-the-2026-11-30-reboot-was-not-zombies).
-- **Ask 7, the restart:** the new code goes live with the next Servex restart (`node Servex/sustain.mjs --restart`, which revives agents mid-turn). The restart and its result are logged in `task.jsonl`.
+- **Ask 7, the restart:** merged as be4891175 and loaded with `node Servex/sustain.mjs --restart` at 18:40 ("back as pid 22244, running the new code"). The two agents working then (item-tool-sites, web-design-system) were revived and kept working. `/api/processes` now carries `commit_top` (24.6 of 65.3 GB committed at 18:41).
