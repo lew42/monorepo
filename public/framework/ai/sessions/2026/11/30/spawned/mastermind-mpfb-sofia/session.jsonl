@@ -1002,3 +1002,11 @@
 {"pid_exit":26968,"ended":"2026-11-30T21:49:03-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":9716,"ended":"2026-11-30T21:49:03-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"log":{"at":"2026-11-30T21:49:40-06:00","msg":"sofia garments landed: design main 0b22cff + home card 622697c, pushed. Own shirt + trousers (.mhclo, fit 3 bodies), collar bones (collar_l/r/b, viewer slider), softer face r8. Part IoU 0.400 -> 0.437, IoU 0.775 -> 0.770, dE 18.3 -> 17.9, GLB 7.44 MB. Sheet docs/avatars/img/sofia-mpfb-garments.png. Worktree removed."},"by":"mastermind-mpfb-sofia","session":"dc3edd71-4fd7-45d3-a374-780321639041"}
+{"commit":{"hash":"569392ef43c28b7486010fe25aa0cb9c96de701e","what":"mpfb-sofia: garments, collar and face task log and card","files":["public/framework/ai/sessions/2026/11/30/cards/sofia-own-garments-collar-bones-softer-f/page.jsonl","public/framework/ai/sessions/2026/11/30/spawned/mastermind-mpfb-sofia/session.jsonl"],"branch":"compliance/dev","worktree":"C:/Code/lew42/monorepo"},"by":"git-hook","ts":"2026-12-01T03:49:53.526Z"}
+{"pid":31360,"cmd":"node C:\\Code\\lew42\\monorepo/.claude/hooks/ledger.mjs stop","why":"child of claude.exe","agent":"mastermind-mpfb-sofia","session":"dc3edd71-4fd7-45d3-a374-780321639041","started":"2026-11-30T21:50:01-06:00","ppid":30948,"seen":"sample","by":"servex"}
+{"pid_exit":31360,"ended":"2026-11-30T21:50:14-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"log":{"at":"2026-11-30T21:50:58-06:00","msg":"session ended (other) without landing"},"by":"ledger","ts":"2026-12-01T03:50:58.363Z"}
+{"log":{"at":"2026-11-30T21:50:58-06:00","msg":"session resumed"},"by":"ledger","ts":"2026-12-01T03:50:58.894Z"}
+{"pid":37664,"cmd":"node C:\\Code\\lew42\\monorepo/.claude/hooks/ledger.mjs session-end","why":"child of claude.exe","agent":"mastermind-mpfb-sofia","session":"dc3edd71-4fd7-45d3-a374-780321639041","started":"2026-11-30T21:54:37-06:00","ppid":39476,"seen":"sample","by":"servex"}
+{"log":{"at":"2026-11-30T21:54:40-06:00","msg":"session ended (other) without landing"},"by":"ledger","ts":"2026-12-01T03:54:40.434Z"}
+{"pid_exit":37664,"ended":"2026-11-30T21:54:48-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
