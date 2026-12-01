@@ -9,6 +9,9 @@
  * law number so a finding reads "Law 1: text 2px from the card's left edge".
  */
 class LintChecks {
+	// A Figma-twin frame (a board, or a screen frame standing in for a page) shows a specimen at the design's own fixed size, truncation and fill, so the P1 shape checks (ellipsis, fixed height, same-on-same) skip what is inside it.
+	static FRAME = ".l42-board, .l42-board-body, .l42-board-frame, .l42-screen-frame";
+
 	constructor(opts = {}){
 		this.opts = opts;
 		this.out = [];
@@ -417,7 +420,7 @@ class LintChecks {
 		}
 		for (const el of this.els){
 			const cs = getComputedStyle(el);
-			if (cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1){
+			if (cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1 && !el.closest(LintChecks.FRAME)){
 				this.add("clip", 3, "P1", el, "text truncates with an ellipsis", null);
 			}
 		}
@@ -517,7 +520,7 @@ class LintChecks {
 			const parent = el.parentElement;
 			if (!parent) continue;
 			// A screen frame stands in for a page and is painted section-fill, as in Figma; a band inside it matches that fill only in the preview.
-			if (parent.closest(".l42-screen-frame")) continue;
+			if (parent.closest(LintChecks.FRAME)) continue;
 			const behind = this.effective_bg(parent);
 			if (Math.abs(own.r - behind.r) < 3 && Math.abs(own.g - behind.g) < 3 && Math.abs(own.b - behind.b) < 3){
 				this.add("same-on-same", 6, "P1", el, "painted, padded box's background matches the background behind it, with no border", null);
@@ -646,7 +649,7 @@ class LintChecks {
 			const cls = (el.className || "").toString();
 			// .l42-board-body[data-fixed] is the same board-scaffold fixed frame as l42-screen-frame:
 			// it holds a preview to a set height on purpose (L42Board.js), not a clipped-content bug.
-			if (/l42-screen|l42-board-frame|l42-board-body|l42-icon/.test(cls) || this.is_control(el)) continue;
+			if (/l42-screen|l42-board-frame|l42-board-body|l42-icon/.test(cls) || el.closest(LintChecks.FRAME) || this.is_control(el)) continue;
 			this.add("fixed-height", 4, "P1", el, `explicit fixed height (${h})`, h);
 		}
 	}
