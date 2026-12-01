@@ -56,7 +56,8 @@ class LintChecks {
 		const r = el.getBoundingClientRect();
 		if (!r.width || !r.height) return false;
 		const cs = getComputedStyle(el);
-		return cs.display !== "none" && cs.visibility !== "hidden";
+		// checkVisibility also catches content Chrome lays out but never paints: a closed <details> keeps its boxes
+		return cs.display !== "none" && cs.visibility !== "hidden" && (el.checkVisibility?.() ?? true);
 	}
 
 	add(check, law, level, el, msg, value){

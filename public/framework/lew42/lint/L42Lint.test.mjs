@@ -56,6 +56,7 @@ const pairs = [
 	{ check: "word-break", bad: "bad-word-break", good: "good-word-break" },   // a word split across lines; short words wrapping is fine
 	{ check: "word-break", bad: "bad-word-break", good: "good-word-url" },     // a url may break anywhere
 	{ check: "word-break", bad: "bad-number-break", good: "good-word-break" }, // a number split across lines is as broken as a word
+	{ check: "text-edge", bad: "bad-text-edge", good: "good-closed-details" }, // text in a closed <details> keeps its boxes in Chrome, but nobody sees it
 ];
 
 for (const p of pairs){
