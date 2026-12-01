@@ -1,32 +1,29 @@
-/* node Servex/Relief.test.mjs — early relief at 70% commit (resources, 2026-11-06). Doc: Servex/doc/processes.md
- * Pure rule first, then one run with fake agents, lifecycle, worktrees and monitor: the order of the steps, who may sleep,
- * the ONE owner note per episode, and that nothing in `other` is ever ended. */
+/* node Servex/Relief.test.mjs — the memory alarm and early relief, on commit headroom (memory-zombies, 2026-11-30). Doc: Servex/doc/processes.md
+ * Pure rule first, then runs with fake agents, lifecycle, worktrees and monitor: the order of the steps, who may sleep,
+ * the alarm (at once under 10 GB, repeated every 10 minutes, cleared over 11 GB), and that nothing in `other` is ever ended. */
 import assert from "node:assert/strict";
 import Relief, { decide } from "./Relief.js";
+import Alarm from "./Alarm.js";
 
 let checks = 0;
 const check = async (name, fn) => { await fn(); checks++; };
-const MIN = 60000, NOW = 10 * 3600000;
+const MIN = 60000, NOW = 10 * 3600000, GB = 1024;
 
-await check("decide: below the line never runs, at or above runs", () => {
-    assert.equal(decide({ commit_pct: 69.9, now: NOW }).run, false);
-    assert.equal(decide({ commit_pct: 70, now: NOW }).run, true);
-    assert.equal(decide({ commit_pct: 91, now: NOW }).run, true);
-    assert.equal(decide({ commit_pct: 70, now: NOW, threshold: 80 }).run, false, "SERVEX_RELIEF_PCT moves the line");
+await check("decide: under 10 GB alarms and runs; at or over does neither; clear only past 11 GB", () => {
+    assert.deepEqual(decide({ headroom_mb: 9.9 * GB, now: NOW }), { alarm: true, run: true, clear: false });
+    assert.deepEqual(decide({ headroom_mb: 10 * GB, now: NOW }), { alarm: false, run: false, clear: false });
+    assert.equal(decide({ headroom_mb: 10.9 * GB, now: NOW }).clear, false, "between 10 and 11 GB the episode stays open");
+    assert.equal(decide({ headroom_mb: 11 * GB, now: NOW }).clear, true);
+    assert.equal(decide({ headroom_mb: 15 * GB, now: NOW, line_mb: 20 * GB }).alarm, true, "SERVEX_RELIEF_HEADROOM_MB moves the line");
 });
-await check("decide: at most once per 15 minutes", () => {
-    assert.equal(decide({ commit_pct: 80, last_run: NOW - 14 * MIN, now: NOW }).run, false);
-    assert.equal(decide({ commit_pct: 80, last_run: NOW - 15 * MIN, now: NOW }).run, true);
-});
-await check("decide: an unreadable commit never runs; armed re-arms only below 65", () => {
-    assert.equal(decide({ commit_pct: null, now: NOW }).run, false);
-    assert.equal(decide({ commit_pct: undefined, armed: false, now: NOW }).armed, false);
-    assert.equal(decide({ commit_pct: 68, armed: false, now: NOW }).armed, false, "between 65 and 70 stays disarmed");
-    assert.equal(decide({ commit_pct: 64.9, armed: false, now: NOW }).armed, true);
-    assert.equal(decide({ commit_pct: 75, armed: true, now: NOW }).armed, true);
+await check("decide: the run at most once per 15 minutes, the alarm every tick (Alarm.js throttles it)", () => {
+    assert.deepEqual(decide({ headroom_mb: 5 * GB, last_run: NOW - 14 * MIN, now: NOW }), { alarm: true, run: false, clear: false });
+    assert.equal(decide({ headroom_mb: 5 * GB, last_run: NOW - 15 * MIN, now: NOW }).run, true);
+    assert.deepEqual(decide({ headroom_mb: null, now: NOW }), { alarm: false, run: false, clear: false }, "no reading: nothing");
 });
 
-function world(pct = 80){
+function world(headroom_gb = 8){
+    const LIMIT = 64 * GB;
     const calls = [], logged = [], notes = [];
     const agent = (id, extra = {}) => ({ id, state: "idle", rss_mb: 200, sleep(why){ calls.push(`sleep:${this.id}`); this.state = "dormant"; return true; }, ...extra });
     const agents = [
@@ -37,9 +34,10 @@ function world(pct = 80){
     const other_proc = { kill_called: false };
     const sv = {
         procmon: {
-            commit_mb: pct * 100, commit_limit_mb: 10000,
+            commit_mb: LIMIT - headroom_gb * GB, commit_limit_mb: LIMIT,
             reaped: [{ at: new Date(Date.now() - MIN).toISOString(), mb: 40 }],
-            now: { idle_s: 30 * 60, other_top: ["Chrome", "Figma", "Slack", "Teams", "Docker", "Spotify"].map((name, i) => ({ name, n: 3, mb: 3000 - i * 100, cpu: 1 })) },   // the owner has been away 30 minutes
+            now: { commit_top: [{ name: "Figma.exe", commit: 5120, ours: false }, { name: "Agents", commit: 4096, ours: true }, { name: "chrome.exe", commit: 3072, ours: false },
+                { name: "a", commit: 900 }, { name: "b", commit: 800 }, { name: "c", commit: 700 }, { name: "Spotify.exe", commit: 600 }] },
             kill(){ other_proc.kill_called = true; }
         },
         log: { append: async (name, line) => { logged.push({ name, ...line }); } },
@@ -56,13 +54,15 @@ function world(pct = 80){
             mark_slept: a => calls.push(`marked:${a.id}`)
         },
         agents: { live: new Map(agents.map(a => [a.id, a])) },
-        cards: { owner_note: n => { notes.push(n); return Promise.resolve(); } }
+        cards: { owner_note: n => { notes.push(n); return Promise.resolve(); } },
+        queue: [{ spec: { id: "minion-x" }, at: new Date(NOW - 3 * MIN).toISOString(), reason: "r" }]
     };
+    sv.alarm = new Alarm({ servex: sv, to: "" });
     return { sv, calls, logged, notes, other_proc, agents };
 }
 
 await check("a run goes sweep, then servers, then sleeping, then the reaped count; sleeps only who may", async () => {
-    const w = world(80);
+    const w = world(8);
     const relief = new Relief({ servex: w.sv });
     const entry = await relief.tick(Date.now());
     assert.ok(entry, "it ran");
@@ -73,72 +73,51 @@ await check("a run goes sweep, then servers, then sleeping, then the reaped coun
     assert.deepEqual(w.logged.filter(l => l.type === "relief-step").map(l => l.step), ["sweep", "servers", "dormant", "reaped"]);
     const line = w.logged.find(l => l.type === "relief");
     assert.equal(line.name, "processes");
-    assert.equal(line.commit_pct, 80);
+    assert.equal(line.commit_pct, 87.5);
+    assert.equal(line.headroom_mb, 8 * GB);
     assert.deepEqual(line.dormant, ["minion-old"]);
     assert.deepEqual(line.closed, ["agent:x", "server:y", "servers:1 worktree"]);
     assert.equal(line.reaped, 1);
     assert.equal(line.freed_mb_estimate, 100 + 50 + 200 + 40);
 });
 
-await check("still over the line: ONE note naming the five biggest not-ours apps; a second run in the episode adds none", async () => {
-    const w = world(80);
-    const relief = new Relief({ servex: w.sv });
-    await relief.tick(Date.now());
+await check("under 10 GB: the alarm posts at once, naming what is left, the biggest holders and the queue", async () => {
+    const w = world(8);
+    await new Relief({ servex: w.sv }).tick(NOW);
     assert.equal(w.notes.length, 1);
     const n = w.notes[0];
     assert.equal(n.kind, "risk");
-    for (const name of ["Chrome", "Figma", "Slack", "Teams", "Docker"]) assert.ok(n.text.includes(name), name);
-    assert.ok(!n.text.includes("Spotify"), "only five");
-    assert.match(n.text, /3000 MB/);
-    await relief.tick(Date.now() + 16 * MIN);
-    assert.equal(w.notes.length, 1, "same episode: no second note");
-    w.sv.procmon.commit_mb = 6000;                       // 60%: the episode ends
-    await relief.tick(Date.now() + 17 * MIN);
-    assert.equal(relief.armed, true, "re-armed below 65%");
-    w.sv.procmon.commit_mb = 8000;
-    await relief.tick(Date.now() + 40 * MIN);
-    assert.equal(w.notes.length, 2, "the next episode may post again");
+    assert.ok(n.title.includes("8.0 GB of commit headroom"), n.title);
+    assert.ok(n.text.includes("56.0 of 64.0 GB"), n.text);
+    assert.ok(n.text.includes("Figma.exe 5.0 GB, Agents (Servex) 4.0 GB, chrome.exe 3.0 GB"), n.text);
+    assert.ok(!n.text.includes("Spotify"), "six names at most");
+    assert.ok(n.text.includes("1 agent waiting to start: minion-x ("), n.text);
 });
 
-await check("the owner at the keyboard: the note is held (one held line), stays armed, and posts at a later run once they are away", async () => {
-    const w = world(80);
-    w.sv.procmon.now.idle_s = 60;
+await check("the alarm repeats every 10 minutes while it lasts, and the next episode posts at once", async () => {
+    const w = world(8);
     const relief = new Relief({ servex: w.sv });
-    await relief.tick(Date.now());
-    assert.equal(w.notes.length, 0, "never while they are using the PC");
-    assert.equal(w.logged.filter(l => l.type === "relief-note-held").length, 1);
-    assert.equal(relief.armed, true, "still armed");
-    delete w.sv.procmon.now.idle_s;
-    await relief.tick(Date.now() + 1 * MIN);
-    assert.equal(w.notes.length, 0, "no idle reading counts as not idle");
-    assert.equal(w.logged.filter(l => l.type === "relief-note-held").length, 1, "one held line per hold, not one a minute");
-    w.sv.procmon.now.idle_s = 11 * 60;
-    await relief.tick(Date.now() + 2 * MIN);
-    assert.equal(w.notes.length, 1, "away 11 minutes: posted on the next 1-minute tick, not the next 15-minute run");
-    assert.equal(relief.armed, false);
-    await relief.tick(Date.now() + 3 * MIN);
-    assert.equal(w.notes.length, 1, "posted once");
+    await relief.tick(NOW);
+    await relief.tick(NOW + 5 * MIN);
+    assert.equal(w.notes.length, 1, "not again inside 10 minutes");
+    await relief.tick(NOW + 10 * MIN);
+    assert.equal(w.notes.length, 2, "again at 10 minutes");
+    w.sv.procmon.commit_mb = 64 * GB - 12 * GB;           // 12 GB free: the episode ends
+    await relief.tick(NOW + 11 * MIN);
+    assert.ok(w.logged.some(l => l.type === "relief-clear"));
+    w.sv.procmon.commit_mb = 64 * GB - 9 * GB;
+    await relief.tick(NOW + 12 * MIN);
+    assert.equal(w.notes.length, 3, "a new episode posts at once");
 });
 
-await check("relief that gets the commit under the line posts no note", async () => {
-    const w = world(80);
-    w.sv.lifecycle.sweep = async () => { w.sv.procmon.commit_mb = 5000; return { close: [], gone: [], kept: [] }; };
-    await new Relief({ servex: w.sv }).tick(Date.now());
+await check("with headroom to spare there is no alarm and no run", async () => {
+    const w = world(20);
+    assert.equal(await new Relief({ servex: w.sv }).tick(NOW), null);
     assert.equal(w.notes.length, 0);
 });
 
-await check("the 'still over' check waits for the monitor's next reading, not the stale snapshot", async () => {
-    const w = world(80);
-    const fns = [];
-    w.sv.procmon.once = (ev, fn) => { if (ev === "tick") fns.push(fn); };
-    w.sv.procmon.off = () => {};
-    w.sv.lifecycle.sweep = async () => { setTimeout(() => { w.sv.procmon.commit_mb = 5000; fns.splice(0).forEach(fn => fn()); }, 20); return { close: [], gone: [], kept: [] }; };
-    await new Relief({ servex: w.sv }).tick(Date.now());
-    assert.equal(w.notes.length, 0, "the fresh reading is under the line: no note");
-});
-
 await check("nothing in `other` is ever ended, and a missing worktrees/lifecycle does not stop the run", async () => {
-    const w = world(80);
+    const w = world(8);
     delete w.sv.worktrees; delete w.sv.lifecycle;
     const entry = await new Relief({ servex: w.sv }).tick(Date.now());
     assert.ok(entry, "still ran");

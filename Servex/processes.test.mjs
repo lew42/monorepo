@@ -81,12 +81,13 @@ ok(p.procs.get(700).cpu === Math.round(1000 * 2 / 10 / p.cores) / 10, "CPU % is 
 // reaping: only the waiters, only after the idle time, never the node
 const killed = [];
 const real = process.kill;
-process.kill = pid => { killed.push(pid); };
+p.end_tree = pid => { killed.push(pid); return true; };
 try {
 	p.reaping = true; p.reap_after_ms = 60000;
 	for (const q of p.procs.values()) q.idle_since = Date.now() - 120000;
 	p.reap();
 } finally { process.kill = real; }
+await new Promise(r => setImmediate(r));   // kill() logs and sets `ok` when end_tree answers
 ok(killed.sort().join() === "600,601", "reaps the idle orphaned waiters and nothing else");
 ok(p.reaped.length === 2 && p.reaped[0].ok, "each reap is recorded");
 
@@ -105,7 +106,7 @@ ok(p.reaped.length === 2 && p.reaped[0].ok, "each reap is recorded");
 	m.now = { orphans: [700, 701, 702].map(pid => ({ pid })) };
 	const burned = [];
 	const real2 = process.kill;
-	process.kill = pid => { burned.push(pid); };
+	m.end_tree = pid => { burned.push(pid); return true; };
 	try { m.reap(); } finally { process.kill = real2; }
 	ok(burned.join() === "700", "only the search orphan with a full hot window is reaped");
 	ok(m.reaped[0].why === "burning" && m.reaped[0].cpu_avg === 30, "the reaped line says why:\"burning\" and the averaged cpu");
@@ -245,3 +246,57 @@ console.log(`processes.test (with worktrees): ${pass} checks pass`);
 	ok(m.watch_spin(T + 5 * 60000)[0].action === "sleep-refused", "an agent that refuses to sleep is logged as such");
 }
 console.log(`processes.test (idle: stale sessions + games): ${pass} checks pass`);
+
+// THE LEFTOVER REAPER (memory-zombies, 2026-11-30): a parent-gone tree of ours that is not a server is ended whole,
+// through end_tree (taskkill /T), when idle 30 min or when its agent has stopped and it has been alone 15 min.
+{
+	const T = 50 * 3600000, MIN = 60000;
+	const live = new Map([["minion-done", { id: "minion-done", state: "stopped" }], ["minion-busy", { id: "minion-busy", state: "working" }]]);
+	const m = new Processes({ reaping: false, servex: { agents: { live } } });
+	const row = (pid, name, cmd, idle_min, born = pid) => [pid, { pid, ppid: 1, name, mb: 50, commit: 400, born, cmd, idle_since: T - idle_min * MIN }];
+	m.procs = new Map([
+		row(800, "python.exe", "python peek.py a.png", 1),                     // busy, its agent stopped 20 min ago: owner-gone
+		row(801, "blender.exe", "blender.exe -b scene.blend --python r.py", 1), // its child
+		row(810, "node.exe", "node C:/Code/lew42/monorepo/x.mjs", 31),       // idle 31 min, no known owner: idle-leftover
+		row(820, "python.exe", "python render.py", 1),                          // busy, its agent still working: kept
+		row(830, "ffmpeg.exe", "ffmpeg -i a.mp4 b.mp4", 1),                    // busy, no known owner: kept
+		row(840, "Figma.exe", "Figma.exe", 300),                                // the owner's app: never
+		row(850, "blender.exe", "blender.exe scene.blend", 300)                 // a GUI Blender: never
+	]);
+	m.lineage.known.set(800, { born: 800, ctx: { agent: "minion-done" } });
+	m.lineage.known.set(820, { born: 820, ctx: { agent: "minion-busy" } });
+	const tree = (...pids) => pids.map(pid => m.procs.get(pid));
+	m.leftovers = [{ pid: 800, key: "other of ours", members: tree(800, 801) }, { pid: 810, key: "other of ours", members: tree(810) },
+		{ pid: 820, key: "other of ours", members: tree(820) }, { pid: 830, key: "other of ours", members: tree(830) },
+		{ pid: 840, key: "other of ours", members: tree(840) }, { pid: 850, key: "other of ours", members: tree(850) }];
+	for (const l of m.leftovers) m.parentless.set(l.pid, { born: l.pid, since: T - 20 * MIN });
+	const ended = []; m.end_tree = pid => { ended.push(pid); return true; };
+	m.reaping_leftovers = false; m.reap_leftovers(T);
+	ok(ended.length === 0 && m.flagged.size === 2, "SERVEX_REAP_LEFTOVERS=0 only logs, once per process");
+	m.reaping_leftovers = true; m.reap_leftovers(T);
+	ok(ended.sort().join() === "800,810", "ends the stopped agent's tree and the idle one; keeps the busy, the unowned busy, Figma and a GUI Blender");
+	ok(m.reaped.find(r => r.pid === 800).why === "owner-gone" && m.reaped.find(r => r.pid === 810).why === "idle-leftover", "each says why");
+	ok(m.reaped.find(r => r.pid === 800).tree === 2 && m.reaped.find(r => r.pid === 800).commit === 800, "the line says how big the tree was and its commit");
+	ok(!m.procs.has(801), "the tree's members are gone from the table");
+	m.parentless.set(820, { born: 820, since: T - 20 * MIN }); live.get("minion-busy").state = "dormant"; ended.length = 0; m.reap_leftovers(T);
+	ok(!ended.includes(820), "a dormant agent's busy child is kept (it may wake for it)");
+}
+console.log(`processes.test (leftovers): ${pass} checks pass`);
+
+// AN AGENT'S WHOLE TREE ENDS WITH IT: listed before the abort, ended if still running after a fresh sample.
+{
+	const m = new Processes({ reaping: false, servex: { agents: { live: new Map() } } });
+	const P = (pid, ppid, name, cmd = name) => [pid, { pid, ppid, name, cmd, born: pid * 10, mb: 10 }];
+	m.procs = new Map([P(900, 1, "claude.exe"), P(901, 900, "bash.exe"), P(902, 901, "python.exe", "python peek.py"), P(903, 900, "node.exe", "node C:/x/Server/run.js"),
+		P(904, 900, "conhost.exe"), P(905, 900, "blender.exe", "blender.exe -b a.blend")]);
+	const lines = []; m.log = e => lines.push(e);
+	const ended = []; m.end_tree = pid => { ended.push(pid); return true; };
+	ok(m.end_agent_tree(900, { agent: "minion-z", why: "stopped", wait_ms: 0 }) === 3, "lists bash, python and blender -b under it; never the dev server or the console host");
+	m.procs.delete(900); m.procs.delete(901);                       // the abort took claude.exe and its shell
+	m.procs.set(905, { ...m.procs.get(905), born: 1 });             // pid 905 now belongs to a different process: never ended
+	await new Promise(r => setTimeout(r, 20));
+	ok(ended.join() === "902", "only the python still running is ended (claude.exe and bash already went; a reused pid is left alone)");
+	ok(lines[0]?.type === "agent-tree" && lines[0].agent === "minion-z" && lines[0].ended[0] === "python.exe 902", "one agent-tree line names what was ended");
+	ok(m.end_agent_tree(12345) === 0, "an unknown pid lists nothing");
+}
+console.log(`processes.test (agent tree): ${pass} checks pass`);

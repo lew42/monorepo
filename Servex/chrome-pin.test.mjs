@@ -97,6 +97,7 @@ console.log("PASS  Lifecycle.kill(): the owner's apps survive it, a Playwright c
 		const pm = new Processes({ reaping: false, servex: { agents: { live: new Map() } } });
 		const t0 = Date.now() - 3600e3;
 		pm.reaping = true; pm.reap_after_ms = 60000; pm.log = () => {};
+		pm.end_tree = pid => { killed.push(pid); return Promise.resolve(true); };   // every reap ends a tree (taskkill /T) since 2026-11-30
 		pm.procs = new Map([
 			[7001, { ...proc(7001, 1, OWNER.chrome), idle_since: t0, mb: 10 }], [7002, { ...proc(7002, 1, OWNER.code), idle_since: t0, mb: 10 }], [7003, { ...proc(7003, 1, OWNER.figma), idle_since: t0, mb: 10 }],
 			[7004, { ...proc(7004, 1, OURS.playwright), idle_since: t0, mb: 10 }],

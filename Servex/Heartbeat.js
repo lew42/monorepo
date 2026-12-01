@@ -38,6 +38,10 @@ export default class Heartbeat {
         this.watch = new Map();       // task.jsonl -> { owner, card, check_at, answered, told }
         this.stopped_by = new Map();  // agent id -> { by, at } — stopped on purpose, never revived
         this.gate = new Map();        // a queued spawn spec -> { at, reason, told }
+        /* NEVER SILENTLY QUEUED (the owner, 2026-11-30: "If anything is held more than 1 minute, alert the owner immediately with
+         * the reason"): past gate_alert_ms a held spawn raises the alarm (Alarm.js: the owner's Inbox and the voice app), again
+         * every 10 minutes while anything is still held. SERVEX_GATE_ALERT_S moves the line. */
+        this.gate_alert_ms ??= env("SERVEX_GATE_ALERT_S", 60) * 1000;
         this.admitted = new WeakSet();
         this.booted = Date.now();
         this.last_revive = 0;
@@ -351,7 +355,7 @@ export default class Heartbeat {
             const entry = q.find(e => e.spec === spec);
             if (entry) g.reason = entry.reason;
             if (!entry && (this.admitted.has(spec) || g.told || !spec.parent)){ this.gate.delete(spec); continue; }
-            if (g.told || !spec.parent || (entry && now - g.at < this.silent_ms)) continue;
+            if (g.told || !spec.parent || (entry && now - g.at < this.gate_alert_ms)) continue;
             g.told = true;
             const who = spec.id ?? spec.name ?? spec.role ?? "a minion", min = Math.round((now - g.at) / 6000) / 10;
             const text = entry ? `${who} has been waiting ${min} min at the spawn gate and has not started: ${g.reason}.`
@@ -359,6 +363,21 @@ export default class Heartbeat {
             try { this.agents.send(spec.parent, text, { from: FROM }); this.servex.say?.(`heartbeat: told ${spec.parent}: ${text}`); }
             catch (e){ this.servex.say?.(`heartbeat: could not tell ${spec.parent} about ${who}: ${e.message || e}`); }
         }
+        this.gate_alarm(q, now);
+    }
+
+    /* The owner hears about every spawn held past gate_alert_ms, with its reason; the alarm ends when nothing is held that long. */
+    gate_alarm(q = this.servex.queue ?? [], now = Date.now()){
+        const alarm = this.servex.alarm;
+        if (!alarm) return false;
+        const held = q.filter(e => now - (Date.parse(e.at) || now) >= this.gate_alert_ms);
+        if (!held.length){ alarm.clear("gate"); return false; }
+        const row = e => `${e.spec?.id ?? e.spec?.name ?? "?"}${e.spec?.parent ? ` (for ${e.spec.parent})` : ""}, ${Math.max(1, Math.round((now - Date.parse(e.at)) / 60000))} min: ${e.reason}`;
+        return alarm.raise("gate", {
+            title: `${held.length} agent${held.length === 1 ? " is" : "s are"} queued, not running`,
+            text: `Held at the spawn gate for over a minute: ${held.slice(0, 5).map(row).join("; ")}${held.length > 5 ? `; and ${held.length - 5} more` : ""}. They start by themselves once the reason clears.`,
+            kind: "risk", links: ["/Servex/doc/processes.md"]
+        }, now);
     }
 
     status(){

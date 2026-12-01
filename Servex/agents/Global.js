@@ -88,7 +88,7 @@ export default class Global {
 			// more direct measurement of resume overhead alone ever crosses 3 s, raise this.
 			// Detail and the raw numbers: doc/dormant.md.
 			grace_ms: env("SERVEX_DORMANT_GRACE_MS", 0), dormant_freed_mb: 0,
-			measure_every_ms: env("SERVEX_MEASURE_EVERY_MS", 5 * 60000), last_measure: 0, cap: env("SERVEX_AGENT_CAP", 30), min_free_mb: env("SERVEX_MIN_FREE_MB", 1024), commit_high: env("SERVEX_COMMIT_HIGH_PCT", 80), commit_full: env("SERVEX_COMMIT_FULL_PCT", 90),
+			measure_every_ms: env("SERVEX_MEASURE_EVERY_MS", 5 * 60000), last_measure: 0, cap: env("SERVEX_AGENT_CAP", 30), min_free_mb: env("SERVEX_MIN_FREE_MB", 1024), min_headroom_mb: env("SERVEX_MIN_HEADROOM_MB", 4096),
 			pending: [], timer: null, last_sent: 0, touched: new Map(), idle_seen: new Map(), ready: null };
 	}
 
@@ -416,7 +416,13 @@ export default class Global {
 		return p?.commit_mb && p?.commit_limit_mb ? 100 * p.commit_mb / p.commit_limit_mb : null;
 	}
 
-	admit(spec = {}, free_mb = os.freemem() / 1048576, commit_pct = this.commit_pct()){
+	/* Commit headroom in MB: the commit limit minus the commit charge, what is left before Windows refuses allocations; null before the monitor's first reading. */
+	headroom_mb(){
+		const p = this.servex?.procmon;
+		return p?.commit_mb && p?.commit_limit_mb ? p.commit_limit_mb - p.commit_mb : null;
+	}
+
+	admit(spec = {}, free_mb = os.freemem() / 1048576, headroom_mb = this.headroom_mb()){
 		/* ALWAYS ON (the owner, 2026-10-02): "the Servex mastermind should always stay
 		 * on… we can't afford to have it go down… just force it." The holder
 		 * (mastermind-servex or mastermind-servex-N) skips every gate: memory, the
@@ -426,13 +432,12 @@ export default class Global {
 		/* THE WORKING CAP (Agents.working). A resume is a wake that must deliver its
 		 * message, and the front desk answers the owner: neither is held by it. */
 		const wake = !!spec.resume && !spec.fork, desk = DESK.test(spec.role ?? "") || STANDING.test(spec.id ?? "");
-		/* THE COMMIT GATE (the owner, 2026-11-04: the machine thrashes on commit charge, not free RAM). From `commit_high` percent
-		 * only a mastermind (or a child of a live parent, so parents never starve) is admitted; from `commit_full` nothing new is. */
-		if (!wake && !desk && commit_pct != null){
-			const parent = spec.parent && this.agents.live.get(spec.parent);
-			if (commit_pct >= this.commit_full) return `commit charge is ${Math.round(commit_pct)}% (limit ${this.commit_full}%): no new agents until it falls`;
-			if (commit_pct >= this.commit_high && spec.role !== "mastermind" && !(parent && parent.state !== "stopped")) return `commit charge is ${Math.round(commit_pct)}% (above ${this.commit_high}%): only masterminds and their children start until it falls`;
-		}
+		/* THE HEADROOM GATE (the owner, 2026-11-30; replaces the 80% / 90% commit-percent gate of 2026-11-04): a new agent waits only
+		 * while less than `min_headroom_mb` (SERVEX_MIN_HEADROOM_MB, 4 GB) of commit is left. A percent meant different things as the
+		 * page file grew, and 90% of a 64 GB limit still left 6 GB. Above that line nothing is held for memory; the loud part is
+		 * Relief.js's alarm under 10 GB, and Heartbeat's alarm for anything held over a minute. Wakes and the front desk never wait. */
+		if (!wake && !desk && headroom_mb != null && headroom_mb < this.min_headroom_mb)
+			return `only ${(headroom_mb / 1024).toFixed(1)} GB of commit headroom is left (Servex holds new agents below ${(this.min_headroom_mb / 1024).toFixed(0)} GB): close an app or wait for an agent to end`;
 		if (!wake && !desk && this.agents.working){
 			const working = this.agents.working().length, cap = this.agents.working_cap;
 			if (working >= cap) return `working ${working}/${cap}: waits for a working agent to end its turn`;
