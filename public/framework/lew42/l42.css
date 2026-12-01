@@ -268,7 +268,8 @@
 		padding: var(--l42-size-1) var(--l42-size-1-5); background: var(--l42-card-fill); min-width: 0;
 	}
 	.l42 .l42-navbar-brand { display: flex; align-items: center; gap: var(--l42-size-0-75); font-weight: 900; font-size: var(--l42-size-1-5); }
-	.l42 .l42-navbar-links { display: flex; gap: var(--l42-size-1-5); flex: 1 1 auto; overflow-x: auto; min-width: 0; scrollbar-width: none; }
+	/* Basis 0, not auto: with auto the bar wraps (actions dropping to a second row at 500) before the links ever shrink and scroll. */
+	.l42 .l42-navbar-links { display: flex; gap: var(--l42-size-1-5); flex: 1 1 0; overflow-x: auto; min-width: 0; scrollbar-width: none; }
 	.l42 .l42-navbar-links > a { color: var(--l42-muted); font-weight: 700; text-decoration: none; white-space: nowrap; }
 	.l42 .l42-navbar-links > a:hover, .l42 .l42-navbar-links > a[data-state="hover"] { color: var(--l42-text); }
 	.l42 .l42-navbar-links > a:focus-visible, .l42 .l42-navbar-links > a[data-state="focus"] { outline: 2px solid var(--l42-prime); outline-offset: 2px; }
@@ -349,9 +350,14 @@
 	.l42 .l42-image[data-fill] { aspect-ratio: auto; align-self: stretch; height: auto; min-height: 0; }
 	.l42 .l42-image[data-fill] > img { position: absolute; inset: 0; }
 	.l42 .l42-image[data-fill] { position: relative; }
+	/* fill + ratio: the ratio is a minimum height, so a fill image left alone on its row (two columns stacked on a phone) still
+	 * shows at that ratio instead of collapsing to nothing; beside a taller cell it still stretches to fill it. */
+	.l42 .l42-image[data-fill][style*="--l42-ratio"]::before { content: ""; grid-area: 1 / 1; padding-top: calc(100% / (var(--l42-ratio))); }
 
-	/* Cover card: the image fills the card at its own ratio; a scrim keeps the words readable (the card is dark mode). */
-	.l42 .l42-card[data-cover] { position: relative; isolation: isolate; overflow: hidden; justify-content: flex-end; padding-top: var(--l42-pad); background: #000; aspect-ratio: var(--l42-ratio, 16 / 10); }
+	/* Cover card: the image fills the card at its own ratio; a scrim keeps the words readable (the card is dark mode).
+	 * The ratio is a minimum: `overflow: clip` is not a scroll container, so the words grow the card past it on a phone
+	 * instead of being pushed out of its top (hidden made it a hard height: the hero lost its headline at 500, 2026-12-01). */
+	.l42 .l42-card[data-cover] { position: relative; isolation: isolate; overflow: clip; justify-content: flex-end; padding-top: var(--l42-pad); background: #000; aspect-ratio: var(--l42-ratio, 16 / 10); }
 	.l42 .l42-card[data-cover] > .l42-card-image { position: absolute; inset: 0; z-index: -2; margin: 0; width: 100%; height: 100%; aspect-ratio: auto; }
 	.l42 .l42-card[data-cover]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #000000b3, #00000059 45%, #0000 75%); }
 	.l42 .l42-card[data-cover] > .l42-card-head { max-width: 40em; }
@@ -392,6 +398,13 @@
 		.l42 .l42-image[data-cutout] { inset: 50% var(--l42-pad) var(--l42-pad) var(--l42-pad); }
 		.l42 .l42-section:has(> .l42-image[data-cutout]) > :not(.l42-image) { max-width: none; align-self: flex-start; }
 	}
+	/* fold: a cutout stage for real pages. Its ratio (--l42-stage-ratio) is a minimum: no size containment and `overflow: clip`
+	 * (not a scroll container) let the words grow it instead of being cut off. Narrower than its fold width (760px, set by
+	 * L42Section as data-folded) it stacks: the words, then the figure in a 4/3 box under them, a bust still running off the bottom. */
+	.l42 .l42-section[data-fold]:has(> .l42-image[data-cutout]) { container-type: normal; overflow: clip; }
+	.l42 .l42-section[data-folded]:has(> .l42-image[data-cutout]) { aspect-ratio: auto; flex-direction: column; align-items: stretch; }
+	.l42 .l42-section[data-folded]:has(> .l42-image[data-cutout]) > :not(.l42-image) { max-width: none; }
+	.l42 .l42-section[data-folded] > .l42-image[data-cutout] { position: relative; inset: auto; width: 100%; aspect-ratio: 4 / 3; z-index: auto; }
 
 	/* Pill: a small rounded tag; prime for a count, outline for pending. */
 	.l42 .l42-pill { display: inline-flex; align-items: center; gap: var(--l42-size-0-5); padding: calc(var(--l42-size-0-5) * 0.5) var(--l42-size-0-75); border-radius: 999px; background: var(--l42-darken); color: var(--l42-text); font-size: var(--l42-small); font-weight: 700; line-height: 1.4; white-space: nowrap; }
@@ -407,9 +420,22 @@
 	.l42 .l42-list[data-marker] { counter-reset: l42-n; }
 	/* A bullet or numbered list is plain text lines in Figma (Index 3 Lists: 28 a line at Default), not padded rows. */
 	.l42 .l42-list[data-marker] > .l42-item { counter-increment: l42-n; padding-block: 0; }
+	/* ...and lines wrap: a row's one-line ellipsis cut a sentence in a numbered list ("Two reci…", the recipes page, 2026-12-01). */
+	.l42 .l42-list[data-marker] > .l42-item { align-items: baseline; }
+	.l42 .l42-list[data-marker] .l42-item-text > .l42-t { white-space: normal; overflow: visible; }
 	.l42 .l42-list[data-marker] > .l42-item::before { content: "•"; flex: none; min-width: 1.2em; color: var(--l42-muted); font-weight: 700; }
 	.l42 .l42-list[data-marker="number"] > .l42-item::before { content: counter(l42-n) "."; }
 	.l42 .l42-item[style*="--l42-depth"] { padding-inline-start: calc(var(--l42-size-1) + var(--l42-depth) * var(--l42-size-1)); } /* Figma: 14 more a level at Mobile */
 	.l42 .l42-item > .l42-caret { color: var(--l42-muted); }
 	.l42 .l42-item > .l42-caret[data-caret="none"] { visibility: hidden; }
+
+	/* Table: { is: "table", columns, rows }. Rows split by panel-border lines. A ruled cell is a painted box, so every cell keeps
+	 * its side padding (law 1); inside a card the table bleeds by that padding instead, like a list, so its words line up. */
+	.l42 .l42-table { width: 100%; border-collapse: collapse; margin: 0; background: none; }
+	.l42 .l42-card > .l42-table { margin-inline: calc(var(--l42-size-1) * -1); width: calc(100% + 2 * var(--l42-size-1)); }
+	.l42 .l42-table th, .l42 .l42-table td { padding: var(--l42-size-0-75) var(--l42-size-1); border: 0; border-bottom: 1px solid var(--l42-panel-border); text-align: start; vertical-align: middle; background: none; color: var(--l42-text); }
+	.l42 .l42-table th { color: var(--l42-muted); }
+	.l42 .l42-table tbody tr:last-child > * { border-bottom: 0; }
+	.l42 .l42-table [data-align="end"] { text-align: end; }
+	.l42 .l42-table .l42-t { max-width: none; }
 }

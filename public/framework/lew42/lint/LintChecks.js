@@ -26,6 +26,7 @@ class LintChecks {
 		this.double_pad();
 		this.overflow();
 		this.clip();
+		this.word_break();
 		this.fixed_width_text();
 		this.line_length();
 		this.contrast();
@@ -349,6 +350,33 @@ class LintChecks {
 		}
 	}
 
+	/* Law 3: a word too wide for its column, broken across two lines by overflow-wrap ("publis / h"). Nothing overflows, so
+	 * no other check sees it, yet it is the plainest "this layout is broken" there is (2026-12-01: an h1 in a 50/50 split at
+	 * 500 wide, and one in a half-width card at 1000, both P0 0 before this check). Natural words only: code, a url or a
+	 * token with digits or symbols may break anywhere, and a break at a hyphen or a soft hyphen is a real hyphenation. */
+	word_break(){
+		const word = /[\p{L}\p{N}$€£][\p{L}\p{N}'’.,$€£%]+[\p{L}\p{N}%]/gu;   // words and numbers ("$48,200" split "$48,2 / 00" in a stat tile)
+		for (const el of this.els){
+			if (el.closest("pre, code, kbd, samp, textarea, .l42-code")) continue;
+			for (const node of el.childNodes){
+				if (node.nodeType !== 3 || !node.textContent.trim()) continue;
+				const s = node.textContent;
+				for (const m of s.matchAll(word)){
+					const before = s[m.index - 1], after = s[m.index + m[0].length];
+					if (/[\w/.@#:\\-]/.test(before ?? "") || /[\w/@#\\]/.test(after ?? "")) continue;   // part of a url, path, handle or code token
+					const range = document.createRange();
+					range.setStart(node, m.index);
+					range.setEnd(node, m.index + m[0].length);
+					const rects = [...range.getClientRects()].filter(r => r.width > 0 && r.height > 0);
+					if (rects.length > 1 && rects.some(r => Math.abs(r.top - rects[0].top) > rects[0].height / 2)){
+						this.add("word-break", 3, "P0", el, `the word "${m[0]}" breaks across two lines: its column is narrower than the word`, m[0]);
+						break;
+					}
+				}
+			}
+		}
+	}
+
 	clip(){
 		// Per axis, the ancestor that actually governs a cut-off is the NEAREST one whose overflow
 		// on that axis isn't "visible" — not the nearest one that happens to be "hidden". A `pre`
@@ -361,10 +389,14 @@ class LintChecks {
 			for (let a = el.parentElement; a; a = a.parentElement){
 				const v = getComputedStyle(a)[prop];
 				if (v === "visible") continue;
-				return v === "hidden" ? a : null;
+				return v === "hidden" || v === "clip" ? a : null;   // clip cuts off exactly as hidden does, it just can't scroll
 			}
 			return null;
 		};
+		// All four sides (2026-12-01): a cover card whose words outgrew its fixed shape pushed its headline out of the TOP
+		// (justify-content: flex-end), and a right/bottom-only test passed it with P0 0 at 500 wide.
+		const out_x = (r, c) => r.right > c.right + 1 || r.left < c.left - 1;
+		const out_y = (r, c) => r.bottom > c.bottom + 1 || r.top < c.top - 1;
 		for (const el of this.els){
 			const hasText = this.direct_text_rects(el).length > 0;
 			if (!hasText && !this.is_control(el)) continue;
@@ -376,8 +408,8 @@ class LintChecks {
 			// "l42-board-body"/"l42-board-frame" (a different class string) — the exemption never fired.
 			const clipperX = hidden_clipper(el, "x");
 			const clipperY = hidden_clipper(el, "y");
-			const clippedX = clipperX && !clipperX.closest(".l42-board, .l42-board-body, .l42-board-frame") && r.right > clipperX.getBoundingClientRect().right + 1;
-			const clippedY = clipperY && !clipperY.closest(".l42-board, .l42-board-body, .l42-board-frame") && r.bottom > clipperY.getBoundingClientRect().bottom + 1;
+			const clippedX = clipperX && !clipperX.closest(".l42-board, .l42-board-body, .l42-board-frame") && out_x(r, clipperX.getBoundingClientRect());
+			const clippedY = clipperY && !clipperY.closest(".l42-board, .l42-board-body, .l42-board-frame") && out_y(r, clipperY.getBoundingClientRect());
 			if (clippedX || clippedY){
 				this.add("clip", 3, "P0", el, "text or a control is cut off by an overflow:hidden ancestor", null);
 			}

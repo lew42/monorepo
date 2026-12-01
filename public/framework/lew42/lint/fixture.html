@@ -42,6 +42,11 @@
 	.clip-scroll-box { width: 300px; overflow: auto; white-space: nowrap; }
 	.good-clip-scroll { display: inline-block; width: 600px; white-space: nowrap; }
 	.bad-clip-no-scroll { display: inline-block; width: 600px; white-space: nowrap; }
+	/* clip on all four sides: words pushed out of the TOP of a short box (a cover card's justify-content: flex-end). */
+	.clip-top-box { width: 300px; height: 40px; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end; }
+	.clip-top-tall { width: 300px; height: 200px; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end; }
+	/* word-break: a word wider than its column is split by overflow-wrap; short words wrapping is normal. */
+	.word-col { width: 70px; font-size: 20px; overflow-wrap: break-word; }
 
 	.bad-fixed-text { width: 100px; }
 	.good-fixed-text { }
@@ -102,6 +107,13 @@
 
 		<div class="clip-far-hidden"><div class="clip-scroll-box"><div class="good-clip-scroll">long content wider than the scroll box, but the scroll box is overflow:auto so this is a deliberate scroller, not a clip</div></div></div>
 		<div class="clip-far-hidden"><div class="bad-clip-no-scroll">long content wider than the hidden ancestor, with nothing scrollable in between, so this really is cut off</div></div>
+
+		<div class="clip-top-box"><p class="bad-clip-top">first line</p><p>second line</p><p>third line, the only one that shows</p></div>
+		<div class="clip-top-tall"><p class="good-clip-top">first line</p><p>second line</p><p>third line</p></div>
+		<p class="word-col bad-word-break">Extraordinarily</p>
+		<p class="word-col good-word-break">a cat and a dog sat on it</p>
+		<p class="word-col good-word-url">https://example.com/extraordinarily</p>
+		<p class="word-col bad-number-break">$48,200,000</p>
 
 		<p class="bad-fixed-text">A paragraph pinned to a fixed pixel width even though its container is wide.</p>
 		<p class="good-fixed-text">A paragraph that is free to use its column's width.</p>
