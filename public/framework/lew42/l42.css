@@ -428,7 +428,8 @@
 	.l42 .l42-board-cols { column-gap: var(--l42-board-gap); }
 	.l42 .l42-board-frame { break-inside: avoid; display: flex; flex-direction: column; gap: calc(10px / var(--l42-z, 1)); padding-bottom: var(--l42-board-gap); width: var(--l42-frame-w); }
 	.l42 .l42-board-label { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; font-size: calc(14px / var(--l42-z, 1)); font-weight: 600; color: var(--l42-muted); }
-	.l42 .l42-board-label > a { color: var(--l42-link); text-decoration: none; }
+	/* Text colour with a link-coloured underline: --l42-link (#de3400) on a grey page floor is 4.08:1, under Law 7's 4.5. */
+	.l42 .l42-board-label > a { color: var(--l42-text); text-decoration: underline; text-decoration-color: var(--l42-link); text-underline-offset: 0.2em; }
 	/* section-fill under every frame, as Figma's page: a darken frame is one step under section-fill (#e9e9e9), not 5% over white. */
 	.l42 .l42-board-body { width: var(--l42-frame-w); overflow: hidden; color: var(--l42-text); background: var(--l42-section-fill); }
 	/* A fixed-height frame (a Screen, a Left/Right): its one child fills the height; with scroll it clips and scrolls at the fold. */
