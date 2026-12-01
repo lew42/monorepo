@@ -3,13 +3,14 @@ import L42Avatar from "./L42Avatar.js";
 import { el, div, span } from "../core/View/View.js";
 
 /* Item: one row. { is: "item", icon | avatar: true | {name, src}, label, sub, value, toggle: true|false, check, chevron, trail, selected, link,
- *   depth: 2, caret: "open" | "closed" | "none" (a tree row) }.
+ *   depth: 2, caret: "open" | "closed" | "none" (a tree row), state: "hover" | "pressed" | "focus" (a link row only, for a demo specimen) }.
  * The leading part, the words (they fill the row), then the trailing part. */
 export default class L42Item extends L42View {
 	static tag_for(o){ return o.link ? "a" : "div"; }
 	render(){
 		const o = this.o;
 		if (o.link) this.attr("href", o.link);
+		if (o.state) this.attr("data-state", o.state);
 		this.flag("selected");
 		if (o.depth) this.style("--l42-depth", String(o.depth));
 		if (o.caret) L42View.icon(o.caret === "open" ? "expand_more" : "chevron_right").ac("l42-caret").attr("data-caret", o.caret);

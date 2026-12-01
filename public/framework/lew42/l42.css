@@ -122,6 +122,8 @@
 		background: none; border: 0; border-radius: 0; box-shadow: none; list-style: none; cursor: pointer;
 	}
 	.l42 .l42-panel-section > summary::-webkit-details-marker { display: none; }
+	.l42 .l42-panel-section > summary:hover, .l42 .l42-panel-section > summary[data-state="hover"] { background: var(--l42-darken); }
+	.l42 .l42-panel-section > summary:focus-visible { outline: 2px solid var(--l42-prime); outline-offset: -2px; }
 	.l42 .l42-panel-section > summary .l42-caret { transition: transform 0.15s; }
 	.l42 .l42-panel-section-check { flex: none; width: var(--l42-size-1-5); height: var(--l42-size-1-5); margin-block: 0; accent-color: var(--l42-prime); }
 	.l42 .l42-panel-section:not([open]) > summary .l42-caret { transform: rotate(-90deg); }
@@ -136,7 +138,9 @@
 		display: flex; align-items: center; gap: var(--l42-size-0-75); min-width: 0;
 		padding: var(--l42-size-0-75) var(--l42-size-1); color: inherit; text-decoration: none;
 	}
-	.l42 a.l42-item:hover, .l42 .l42-item[data-selected] { background: var(--l42-darken); }
+	.l42 a.l42-item:hover, .l42 .l42-item[data-selected], .l42 a.l42-item[data-state="hover"] { background: var(--l42-darken); }
+	.l42 a.l42-item:active, .l42 a.l42-item[data-state="pressed"] { filter: brightness(0.95); }
+	.l42 a.l42-item:focus-visible, .l42 a.l42-item[data-state="focus"] { outline: 2px solid var(--l42-prime); outline-offset: -2px; }
 	.l42 .l42-item-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 	.l42 .l42-item-value { flex: none; color: var(--l42-muted); }
 	.l42 .l42-item > .l42-icon { color: var(--l42-muted); }
@@ -147,6 +151,13 @@
 		--ctl-lift: transparent; line-height: 1.3; color: var(--l42-text); max-width: 100%;
 	}
 	.l42 .l42-ctl.l42-ctl:hover { border-color: transparent; }
+	/* No Figma master in this file carries Hover/Pressed/Disabled/Focus variants (checked 2026-12-01, every
+	 * component page is one static specimen) — these states are proposed on the web only, from the existing
+	 * darken/prime tokens, one step past the hover each control already had. A static shot can't hover or
+	 * press, so every rule below also answers a forced data-state attribute: data-state="hover" | "pressed"
+	 * | "disabled" | "focus" on the control reads exactly like the real pseudo-class. */
+	.l42 .l42-ctl.l42-ctl:focus-visible, .l42 .l42-ctl.l42-ctl[data-state="focus"] { outline: 2px solid var(--l42-prime); outline-offset: 2px; }
+	.l42 .l42-ctl.l42-ctl:disabled, .l42 .l42-ctl.l42-ctl[aria-disabled="true"], .l42 .l42-ctl.l42-ctl[data-state="disabled"] { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 
 	/* Button: Secondary (darken) by default; one Primary per screen. Wraps, never sticks out. */
 	.l42 .l42-button.l42-ctl {
@@ -154,7 +165,8 @@
 		padding: var(--l42-size-1) var(--l42-size-1-5); background: var(--l42-darken);
 		font-weight: 700; text-align: center; white-space: normal; text-decoration: none; cursor: pointer;
 	}
-	.l42 .l42-button.l42-ctl:hover { filter: brightness(0.96); }
+	.l42 .l42-button.l42-ctl:hover, .l42 .l42-button.l42-ctl[data-state="hover"] { filter: brightness(0.96); }
+	.l42 .l42-button.l42-ctl:active, .l42 .l42-button.l42-ctl[data-state="pressed"] { filter: brightness(0.9); }
 	/* Figma Button 2:130, Primary: effect style "Shadow/On prime" on the label (and its trail icon, drawn as text too). */
 	.l42 .l42-button.l42-ctl[data-role="primary"] { background: var(--l42-prime); color: var(--l42-on-color); text-shadow: 0 1px 1px #00000033, 0 0 5px #0000002e; }
 	.l42 .l42-button.l42-ctl[data-role="danger"]  { background: var(--l42-error); color: var(--l42-on-color); }
@@ -170,9 +182,12 @@
 
 	/* Field: label, then a darken box with optional leading and trailing icons. */
 	.l42 .l42-field { display: flex; flex-direction: column; gap: var(--l42-size-0-5); min-width: 0; }
-	.l42 .l42-field-box { display: flex; align-items: center; gap: var(--l42-size-0-5); background: var(--l42-darken); padding: 0 var(--l42-size-1); min-width: 0; }
+	.l42 .l42-field-box { display: flex; align-items: center; gap: var(--l42-size-0-5); background: var(--l42-darken); padding: 0 var(--l42-size-1); min-width: 0; box-shadow: inset 0 0 0 1px transparent; }
+	.l42 .l42-field-box:focus-within, .l42 .l42-field-box[data-state="focus"] { box-shadow: inset 0 0 0 1px var(--l42-prime); }
+	.l42 .l42-field-box[data-state="disabled"] { opacity: 0.45; }
 	.l42 .l42-field-box > .l42-icon { color: var(--l42-muted); }
 	.l42 .l42-field-box > .l42-ctl.l42-ctl { flex: 1 1 auto; min-width: 0; width: 100%; background: none; padding: var(--l42-size-0-75) 0; }
+	.l42 .l42-field-box > .l42-ctl.l42-ctl:focus-visible { outline: none; }
 	.l42 .l42-field-box > textarea.l42-ctl { resize: vertical; line-height: 1.6; }
 	.l42 .l42-field-box > .l42-ctl::placeholder { color: var(--l42-muted); }
 
@@ -188,10 +203,18 @@
 	}
 	.l42 .l42-switch:checked { background: var(--l42-prime); box-shadow: none; }
 	.l42 .l42-switch:checked::after { left: calc(100% - var(--l42-size-1-5) + 3px); }
+	.l42 .l42-switch:hover, .l42 .l42-switch[data-state="hover"] { filter: brightness(0.96); }
+	.l42 .l42-switch:active, .l42 .l42-switch[data-state="pressed"] { filter: brightness(0.9); }
+	.l42 .l42-switch:focus-visible, .l42 .l42-switch[data-state="focus"] { outline: 2px solid var(--l42-prime); outline-offset: 2px; }
+	.l42 .l42-switch:disabled, .l42 .l42-switch[data-state="disabled"] { opacity: 0.45; cursor: not-allowed; }
 	.l42 .l42-toggle-row { display: flex; align-items: center; gap: var(--l42-size-0-75); cursor: pointer; min-width: 0; }
 	.l42 .l42-toggle-row > .l42-t { flex: 1 1 auto; min-width: 0; }
+	.l42 .l42-toggle-row:has(.l42-switch:disabled) { cursor: not-allowed; opacity: 0.6; }
 	.l42 .l42-check { display: inline-flex; align-items: center; gap: var(--l42-size-0-75); cursor: pointer; min-width: 0; }
 	.l42 .l42-check > input { width: var(--l42-size-1-5); height: var(--l42-size-1-5); margin: 0; accent-color: var(--l42-prime); flex: none; }
+	.l42 .l42-check > input:focus-visible, .l42 .l42-check > input[data-state="focus"] { outline: 2px solid var(--l42-prime); outline-offset: 2px; }
+	.l42 .l42-check > input:disabled, .l42 .l42-check > input[data-state="disabled"] { opacity: 0.45; cursor: not-allowed; }
+	.l42 .l42-check:has(> input:disabled) { cursor: not-allowed; opacity: 0.6; }
 
 	/* ── Bars ──────────────────────────────────────────────────────────────── */
 	.l42 .l42-nav-bar {
@@ -201,11 +224,15 @@
 	.l42 .l42-navbar-brand { display: flex; align-items: center; gap: var(--l42-size-0-75); font-weight: 900; font-size: var(--l42-size-1-5); }
 	.l42 .l42-navbar-links { display: flex; gap: var(--l42-size-1-5); flex: 1 1 auto; overflow-x: auto; min-width: 0; scrollbar-width: none; }
 	.l42 .l42-navbar-links > a { color: var(--l42-muted); font-weight: 700; text-decoration: none; white-space: nowrap; }
+	.l42 .l42-navbar-links > a:hover, .l42 .l42-navbar-links > a[data-state="hover"] { color: var(--l42-text); }
+	.l42 .l42-navbar-links > a:focus-visible, .l42 .l42-navbar-links > a[data-state="focus"] { outline: 2px solid var(--l42-prime); outline-offset: 2px; }
 	.l42 .l42-navbar-links > a[data-active] { color: var(--l42-text); box-shadow: inset 0 -2px 0 var(--l42-prime); }
 	.l42 .l42-navbar-actions { display: flex; align-items: center; gap: var(--l42-size-0-75); margin-inline-start: auto; }
 
 	.l42 .l42-tab-bar { display: flex; background: var(--l42-card-fill); min-width: 0; overflow-x: auto; scrollbar-width: none; }
 	.l42 .l42-tab { display: flex; align-items: center; gap: var(--l42-size-0-5); padding: var(--l42-size-0-75) var(--l42-size-1); color: var(--l42-muted); font-weight: 700; text-decoration: none; white-space: nowrap; }
+	.l42 .l42-tab:hover, .l42 .l42-tab[data-state="hover"] { color: var(--l42-text); }
+	.l42 .l42-tab:focus-visible, .l42 .l42-tab[data-state="focus"] { outline: 2px solid var(--l42-prime); outline-offset: -2px; }
 	.l42 .l42-tab[data-active] { color: var(--l42-text); box-shadow: inset 0 -2px 0 var(--l42-prime); }
 	.l42 .l42-tab-bar[data-bottom] { border-top: 1px solid var(--l42-panel-border); }
 	.l42 .l42-tab-bar[data-bottom] > .l42-tab { flex: 1 1 0; flex-direction: column; gap: 0; font-size: var(--l42-small); padding: var(--l42-size-0-5); }
@@ -249,6 +276,11 @@
 	.l42 .l42-board-label { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; font-size: calc(14px / var(--l42-z, 1)); font-weight: 600; color: var(--l42-muted); }
 	.l42 .l42-board-label > a { color: var(--l42-prime); text-decoration: none; }
 	.l42 .l42-board-body { width: var(--l42-frame-w); overflow: hidden; color: var(--l42-text); }
+	/* A fixed-height frame (a Screen, a Left/Right): its one child fills the height; with scroll it clips and scrolls at the fold. */
+	.l42 .l42-board-body[data-fixed] { display: flex; flex-direction: column; }
+	.l42 .l42-board-body[data-fixed] > * { flex: 1 0 auto; }
+	.l42 .l42-board-body[data-scroll] { overflow-y: auto; }
+	.l42 .l42-section[data-center] { justify-content: center; }
 
 	/* Cover card: the image fills the card at its own ratio; a scrim keeps the words readable (the card is dark mode). */
 	.l42 .l42-card[data-cover] { position: relative; isolation: isolate; overflow: hidden; justify-content: flex-end; padding-top: var(--l42-pad); background: #000; aspect-ratio: var(--l42-ratio, 16 / 10); }
