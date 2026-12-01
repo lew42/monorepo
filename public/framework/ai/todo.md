@@ -150,6 +150,8 @@ here instead of starting it. You pick what runs next. Each line links to its bri
 
 ## 3. Proposed by agents, not requested
 
+- **Servex: stop whisper-server and recite when idle** (2026-11-30, [memory-zombies](sessions/2026/11/30/spawned/mastermind-memory-zombies/requirements.md)): idle, they hold 3.7 GB of commit (2.6 + 1.1) while almost fully paged out. An idle timeout that stops them and restarts them on the next request would free it. Not built. Detail: [processes.md, the Lesson](../../../Servex/doc/processes.md#lesson-the-9294-commit-before-the-2026-11-30-reboot-was-not-zombies).
+
 - **Sign-in: spot in-app browsers and show an "open in your browser" card** (2026-11-25, [proposal](sessions/2026/11/25/spawned/mastermind-forms/inapp/proposal.md), [Figma section 15](https://www.figma.com/design/woCZQDoXKJW3GcJPZukW7f/Claude-November-2026?node-id=154-2261)): the first version, with no backend. It goes in `ux/Auth`: a detector plus the card, with "Open in Chrome" on Android. About $3 on Sonnet. The "send me a link" part waits on the email and text-message picks in section 2.
 
 - **Session pages: make them lighter** (2026-11-10, [before/after](/live/plan/index/), [review](sessions/2026/11/09/spawned/mastermind-page-index/build/review.md)):
