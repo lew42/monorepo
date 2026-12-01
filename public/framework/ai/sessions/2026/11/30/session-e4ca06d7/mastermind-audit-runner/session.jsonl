@@ -770,3 +770,4 @@
 {"pid_exit":33812,"ended":"2026-12-01T00:55:14-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":27712,"ended":"2026-12-01T00:55:14-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":34316,"ended":"2026-12-01T00:55:14-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":32844,"ended":"2026-12-01T05:56:23.999Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}

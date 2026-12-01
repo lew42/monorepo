@@ -6,3 +6,5 @@
 {"log":{"at":"2026-12-01T00:00:58-06:00","msg":"task-loop status ask 2: minion-minion-monorepo-audit was stopped on purpose; not woken","ask":2}}
 {"log":{"at":"2026-12-01T00:05:58-06:00","msg":"task-loop status ask 3: minion-minion-monorepo-audit was stopped on purpose; not woken","ask":3}}
 {"log":{"at":"2026-12-01T00:10:59-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"log":{"at":"2026-12-01T01:05:58-06:00","heartbeat":"orphaned","msg":"minion-minion-monorepo-audit its agent is not running: its working directory C:/Code/lew42/worktrees/qf-3 no longer exists; not revived."}}
+{"log":{"at":"2026-12-01T01:15:37-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":2}}
