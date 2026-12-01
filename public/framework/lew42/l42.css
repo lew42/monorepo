@@ -104,6 +104,11 @@
 	.l42 .l42-card[data-section] { background: var(--l42-section-fill); }
 	.l42 .l42-card[data-darken] { background: var(--l42-darken); }
 	.l42 .l42-card[data-prime] { background: var(--l42-prime); color: var(--l42-on-color); }
+	/* A card that sets its OWN dark mode (not one merely nested in an already-dark ancestor) is a card sitting straight on a
+	 * light page forced to Dark for a demo (a "Dark scheme" swatch): card-fill's alpha token needs a dark backdrop to read as
+	 * dark, which this card doesn't have, so it uses the solid dark token instead. A nested dark card (no data-mode of its
+	 * own) keeps the alpha token, which is right there (one step darker than its already-dark parent). */
+	.l42 .l42-card[data-mode="dark"]:not([data-cover]) { background: var(--l42-dark); }
 	/* The image runs edge to edge: the card drops its top padding and the image bleeds sideways (a top margin loses to page flow rules). */
 	.l42 .l42-card:has(> .l42-card-image) { padding-top: 0; }
 	.l42 .l42-card > .l42-card-image { margin-inline: calc(var(--l42-pad) * -1); width: auto; }
