@@ -1,0 +1,974 @@
+[
+  {
+    "url": "/",
+    "why": "root"
+  },
+  {
+    "url": "/alex/",
+    "why": "root-section"
+  },
+  {
+    "url": "/arya/",
+    "why": "root-section"
+  },
+  {
+    "url": "/blog/",
+    "why": "root-section"
+  },
+  {
+    "url": "/blog/ai/aggregator-content/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/castin/",
+    "why": "root-section"
+  },
+  {
+    "url": "/edric/",
+    "why": "root-section"
+  },
+  {
+    "url": "/framework/",
+    "why": "root-section"
+  },
+  {
+    "url": "/framework/ai/2026/11/30/index-3-honest-layout-sofia-textures/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/framework/audio/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/audio/LevelMeter/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/audio/mic-to-text/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/audio/MicPicker/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/audio/MicStream/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/audio/push-to-talk/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/audio/PushToTalk/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/audio/Recite/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/audio/Recorder/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/audio/sound-recorder/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/audio/Transcriber/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/audio/v1/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/audio/Voice/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/audio/Whisper/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/audit/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/audit/browsable/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/catalog/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/code/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/code/css/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/code/dos-and-donts/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/code/objects/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/code/patterns/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/code/performance/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/core/App/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/Item/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/Layout/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/List/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/new/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/Page/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/Page/ext/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/framework/core/Page/jsonl/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/framework/core/Page/jsonl/full/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/framework/core/Page/jsonl/part-link-demo/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/framework/core/Page/parts/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/framework/core/Page/settings/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/framework/core/Plugin/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/Property/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/Router/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/Search/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/Section/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/Session/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/Settings/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/Shell/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/Sidebar/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/Task/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/Test/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/core/View/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/design/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/design/color/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/design/content/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/design/layout/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/design/navigation/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/design/ui/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/dev/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/dev/Claim/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/dev/DevBar/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/dev/DevShell/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/dev/mobile/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/dev/Socket/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/ext/AITask/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Ask/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/catalog/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Chat/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Classify/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Collab/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/DataGrid/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/demo/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/depth/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/DesignTool/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Doc/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Draggable/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/drawer/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Dropdown/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/editor/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/ErrorLog/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Figma/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/files/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/filesystem/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/grip/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/highlight/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Inspect/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/JSONL/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/layout/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/markdown/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Mention/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Omnibox/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Panel/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/panel2/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Query/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Refine/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Research/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Saver/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Session/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Shots/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/sprawl/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/System/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/tabs/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/Timeline/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ext/toc/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/faq/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/lab/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/lab/notifications/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/library/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/old/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/research/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/research/2026/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/servex/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/servex/fs/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/servex/lifecycle/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/servex/roles/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/sources/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/start/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/start/example/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/styles/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/styles/elements/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/styles/layers/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/styles/layouts/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/styles/rules/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/styles/sections/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/styles/stacks/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/styles/system/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/styles/widths/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/ui/accordion/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/alert/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/avatar/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/background/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/badge/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/card/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/controls/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/crumbs/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/datagrid/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/decision/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/dialog/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/field/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/icon/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/item/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/kbd/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/menu/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/pagination/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/panel/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/progress/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/row/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/scale/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/section/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/stats/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/table/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/tags/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/text/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/timeline/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/toolbar/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/tooltip/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/tree/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ui/words/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/util/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/util/is/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/util/markup/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/util/source/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/framework/ux/Auth/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Auth/google/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/framework/ux/Browse/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Card/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Content/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Course/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Dictate/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Dictate/surfaces/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/framework/ux/Filter/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Form/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Hotkeys/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Inbox/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Menu/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Objects/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Pagination/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Popover/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Rename/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Revise/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Tags/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Tree/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Understand/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/ux/Wizard/",
+    "why": "framework-depth2"
+  },
+  {
+    "url": "/framework/versus/",
+    "why": "framework-depth1"
+  },
+  {
+    "url": "/imagine/",
+    "why": "root-section"
+  },
+  {
+    "url": "/imagine/design/color/sections/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/imagine/design/navigation/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/imagine/platform/local/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/layouts/",
+    "why": "root-section"
+  },
+  {
+    "url": "/live/",
+    "why": "root-section"
+  },
+  {
+    "url": "/live/_removed/friction-test-20261110-001751/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/_removed/friction-test-20261110-001751/sub/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/audit/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/calibration/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/completion/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/demos/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/demos/columns-page/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/demos/columns/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/demos/instant/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/demos/instant/one/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/demos/instant/two/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/demos/nav-page/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/demos/nav/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/demos/plugins/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/demos/previews/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/demos/ref/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/demos/tabs-page/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/demos/tabs/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/design/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/done/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/fs-audit/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/pids/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/plan/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/plan/figma-components/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/plan/fold/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/plan/friction/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/plan/index/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/plan/item-tool/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/plan/mentions/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/plan/one-refiner/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/plan/plugins/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/plan/terms/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/plan/ui-kit/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/session-page/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/session/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/tabs/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/live/truth/",
+    "why": "recently-edited"
+  },
+  {
+    "url": "/michael/",
+    "why": "root-section"
+  },
+  {
+    "url": "/notes/",
+    "why": "root-section"
+  },
+  {
+    "url": "/resume/",
+    "why": "root-section"
+  },
+  {
+    "url": "/tasks/",
+    "why": "root-section"
+  },
+  {
+    "url": "/web/",
+    "why": "root-section"
+  },
+  {
+    "url": "/websites/",
+    "why": "root-section"
+  },
+  {
+    "url": "/youtube/",
+    "why": "root-section"
+  }
+]

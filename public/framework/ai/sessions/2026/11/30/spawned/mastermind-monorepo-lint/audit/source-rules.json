@@ -1,0 +1,502 @@
+[
+  {
+    "check": "contrast",
+    "key": "code",
+    "url": "/framework/audio/MicStream/",
+    "selector": "code",
+    "computed": {
+      "color": "rgb(106, 106, 106)",
+      "background-color": "rgba(0, 0, 0, 0.08)"
+    },
+    "sources": {
+      "color": null,
+      "background-color": null
+    }
+  },
+  {
+    "check": "bg-no-pad",
+    "key": "details.md-details",
+    "url": "/framework/",
+    "selector": "details.md-details",
+    "computed": {
+      "padding": "0px",
+      "parent.padding": "0px"
+    },
+    "sources": {
+      "padding": null,
+      "parent.padding": null
+    }
+  },
+  {
+    "check": "text-edge",
+    "key": "code",
+    "url": "/framework/",
+    "selector": "code",
+    "computed": {
+      "padding": "1.91887px 5.117px",
+      "parent.padding": "0px"
+    },
+    "sources": {
+      "padding": null,
+      "parent.padding": null
+    }
+  },
+  {
+    "check": "contrast",
+    "key": "summary",
+    "url": "/framework/",
+    "selector": "summary",
+    "computed": {
+      "color": "rgb(106, 106, 106)",
+      "background-color": "rgba(0, 0, 0, 0.08)"
+    },
+    "sources": {
+      "color": null,
+      "background-color": null
+    }
+  },
+  {
+    "check": "clip",
+    "key": "span.material-icons.icon",
+    "url": "/framework/ai/2026/11/30/index-3-honest-layout-sofia-textures/",
+    "selector": "span.material-icons.icon",
+    "computed": {
+      "overflow": "visible",
+      "overflow-x": "visible",
+      "overflow-y": "visible",
+      "clipping-ancestor": null
+    },
+    "sources": {
+      "overflow": null,
+      "overflow-x": null,
+      "overflow-y": null
+    }
+  },
+  {
+    "check": "contrast",
+    "key": "span.material-icons.icon",
+    "url": "/framework/ai/2026/11/30/index-3-honest-layout-sofia-textures/",
+    "selector": "span.material-icons.icon",
+    "computed": {
+      "color": "rgba(255, 255, 255, 0.55)",
+      "background-color": "rgba(0, 0, 0, 0)"
+    },
+    "sources": {
+      "color": null,
+      "background-color": null
+    }
+  },
+  {
+    "check": "contrast",
+    "key": "button.demo-btn",
+    "url": "/",
+    "selector": "button.demo-btn",
+    "computed": {
+      "color": "rgb(106, 106, 106)",
+      "background-color": "rgba(0, 0, 0, 0.08)"
+    },
+    "sources": {
+      "color": null,
+      "background-color": null
+    }
+  },
+  {
+    "check": "overflow",
+    "key": "div.sidebar",
+    "url": "/",
+    "selector": "div.sidebar",
+    "computed": {
+      "overflow": "visible",
+      "overflow-x": "visible",
+      "overflow-y": "visible",
+      "clipping-ancestor": {
+        "tag": "div",
+        "cls": "pages",
+        "overflow": "auto hidden",
+        "source": null
+      }
+    },
+    "sources": {
+      "overflow": null,
+      "overflow-x": null,
+      "overflow-y": null
+    }
+  },
+  {
+    "check": "bg-no-pad",
+    "key": "div.drawer-ai-session.flex",
+    "url": "/",
+    "selector": "div.drawer-ai-session.flex",
+    "error": "no element for selector"
+  },
+  {
+    "check": "overflow",
+    "key": "div.drawer-ai.flex",
+    "url": "/",
+    "selector": "div.drawer-ai.flex",
+    "error": "no element for selector"
+  },
+  {
+    "check": "overflow",
+    "key": "div.widget-composer.ux-dictate-widget-composer",
+    "url": "/",
+    "selector": "div.widget-composer.ux-dictate-widget-composer",
+    "error": "no element for selector"
+  },
+  {
+    "check": "overflow",
+    "key": "div.chatbox-compose",
+    "url": "/",
+    "selector": "div.chatbox-compose",
+    "error": "no element for selector"
+  },
+  {
+    "check": "overflow",
+    "key": "div.drawer-ai-panel",
+    "url": "/",
+    "selector": "div.drawer-ai-panel",
+    "error": "no element for selector"
+  },
+  {
+    "check": "overflow",
+    "key": "div.widget.ux-dictate-widget",
+    "url": "/",
+    "selector": "div.widget.ux-dictate-widget",
+    "error": "no element for selector"
+  },
+  {
+    "check": "overflow",
+    "key": "div.ux-dictate-widget-shell.flex",
+    "url": "/",
+    "selector": "div.ux-dictate-widget-shell.flex",
+    "error": "no element for selector"
+  },
+  {
+    "check": "overflow",
+    "key": "div.demo-stage",
+    "url": "/",
+    "selector": "div.demo-stage",
+    "computed": {
+      "overflow": "visible",
+      "overflow-x": "visible",
+      "overflow-y": "visible",
+      "clipping-ancestor": {
+        "tag": "div",
+        "cls": "demo wide",
+        "overflow": "hidden",
+        "source": null
+      }
+    },
+    "sources": {
+      "overflow": null,
+      "overflow-x": null,
+      "overflow-y": null
+    }
+  },
+  {
+    "check": "clip",
+    "key": "strong",
+    "url": "/framework/catalog/",
+    "selector": "strong",
+    "error": "no element for selector"
+  },
+  {
+    "check": "clip",
+    "key": "small.cat-desc",
+    "url": "/framework/catalog/",
+    "selector": "small.cat-desc",
+    "error": "no element for selector"
+  },
+  {
+    "check": "clip",
+    "key": "span.material-icons.cat-icon",
+    "url": "/framework/catalog/",
+    "selector": "span.material-icons.cat-icon",
+    "error": "no element for selector"
+  },
+  {
+    "check": "clip",
+    "key": "a.cat-card",
+    "url": "/framework/catalog/",
+    "selector": "a.cat-card",
+    "error": "no element for selector"
+  },
+  {
+    "check": "clip",
+    "key": "a",
+    "url": "/framework/catalog/",
+    "selector": "a",
+    "computed": {
+      "overflow": "visible",
+      "overflow-x": "visible",
+      "overflow-y": "visible",
+      "clipping-ancestor": null
+    },
+    "sources": {
+      "overflow": null,
+      "overflow-x": null,
+      "overflow-y": null
+    }
+  },
+  {
+    "check": "clip",
+    "key": "code",
+    "url": "/framework/core/Sidebar/",
+    "selector": "code",
+    "error": "no element for selector"
+  },
+  {
+    "check": "clip",
+    "key": "span.hljs-keyword",
+    "url": "/framework/core/Sidebar/",
+    "selector": "span.hljs-keyword",
+    "error": "no element for selector"
+  },
+  {
+    "check": "clip",
+    "key": "span.hljs-title.function_",
+    "url": "/framework/core/Sidebar/",
+    "selector": "span.hljs-title.function_",
+    "error": "no element for selector"
+  },
+  {
+    "check": "text-edge",
+    "key": "td",
+    "url": "/framework/audio/",
+    "selector": "td",
+    "computed": {
+      "padding": "3.47225px 10.4167px",
+      "parent.padding": "0px"
+    },
+    "sources": {
+      "padding": null,
+      "parent.padding": null
+    }
+  },
+  {
+    "check": "overflow",
+    "key": "div.tab-panel",
+    "url": "/framework/audio/",
+    "selector": "div.tab-panel",
+    "computed": {
+      "overflow": "visible",
+      "overflow-x": "visible",
+      "overflow-y": "visible",
+      "clipping-ancestor": {
+        "tag": "div",
+        "cls": "pages",
+        "overflow": "auto hidden",
+        "source": null
+      }
+    },
+    "sources": {
+      "overflow": null,
+      "overflow-x": null,
+      "overflow-y": null
+    }
+  },
+  {
+    "check": "clip",
+    "key": "a.tab",
+    "url": "/framework/audio/",
+    "selector": "a.tab",
+    "computed": {
+      "overflow": "visible",
+      "overflow-x": "visible",
+      "overflow-y": "visible",
+      "clipping-ancestor": {
+        "tag": "div",
+        "cls": "pages",
+        "overflow": "auto hidden",
+        "source": null
+      }
+    },
+    "sources": {
+      "overflow": null,
+      "overflow-x": null,
+      "overflow-y": null
+    }
+  },
+  {
+    "check": "text-edge",
+    "key": "span",
+    "url": "/framework/ext/Collab/",
+    "selector": "span",
+    "computed": {
+      "padding": "0px",
+      "parent.padding": "0px"
+    },
+    "sources": {
+      "padding": null,
+      "parent.padding": null
+    }
+  },
+  {
+    "check": "clip",
+    "key": "p",
+    "url": "/framework/core/Search/",
+    "selector": "p",
+    "computed": {
+      "overflow": "visible",
+      "overflow-x": "visible",
+      "overflow-y": "visible",
+      "clipping-ancestor": {
+        "tag": "div",
+        "cls": "pages",
+        "overflow": "auto hidden",
+        "source": null
+      }
+    },
+    "sources": {
+      "overflow": null,
+      "overflow-x": null,
+      "overflow-y": null
+    }
+  },
+  {
+    "check": "overflow",
+    "key": "div.datagrid-cell",
+    "url": "/framework/ext/DataGrid/",
+    "selector": "div.datagrid-cell",
+    "computed": {
+      "overflow": "hidden",
+      "overflow-x": "hidden",
+      "overflow-y": "hidden",
+      "clipping-ancestor": null
+    },
+    "sources": {
+      "overflow": null,
+      "overflow-x": null,
+      "overflow-y": null
+    }
+  },
+  {
+    "check": "clip",
+    "key": "span.hljs-string",
+    "url": "/framework/audio/Recite/",
+    "selector": "span.hljs-string",
+    "computed": {
+      "overflow": "visible",
+      "overflow-x": "visible",
+      "overflow-y": "visible",
+      "clipping-ancestor": {
+        "tag": "div",
+        "cls": "demo wide",
+        "overflow": "hidden",
+        "source": null
+      }
+    },
+    "sources": {
+      "overflow": null,
+      "overflow-x": null,
+      "overflow-y": null
+    }
+  },
+  {
+    "check": "clip",
+    "key": "span.hljs-comment",
+    "url": "/framework/audio/Recite/",
+    "selector": "span.hljs-comment",
+    "computed": {
+      "overflow": "visible",
+      "overflow-x": "visible",
+      "overflow-y": "visible",
+      "clipping-ancestor": {
+        "tag": "div",
+        "cls": "demo wide",
+        "overflow": "hidden",
+        "source": null
+      }
+    },
+    "sources": {
+      "overflow": null,
+      "overflow-x": null,
+      "overflow-y": null
+    }
+  },
+  {
+    "check": "contrast",
+    "key": "button.layout-btn",
+    "url": "/framework/ext/editor/",
+    "selector": "button.layout-btn",
+    "error": "no element for selector"
+  },
+  {
+    "check": "overflow",
+    "key": "a.code-line-no",
+    "url": "/framework/servex/fs/",
+    "selector": "a.code-line-no",
+    "error": "no element for selector"
+  },
+  {
+    "check": "overflow",
+    "key": "span.code-line-code",
+    "url": "/framework/servex/fs/",
+    "selector": "span.code-line-code",
+    "computed": {
+      "overflow": "visible",
+      "overflow-x": "visible",
+      "overflow-y": "visible",
+      "clipping-ancestor": {
+        "tag": "div",
+        "cls": "switcher-panel files-row",
+        "overflow": "auto hidden",
+        "source": null
+      }
+    },
+    "sources": {
+      "overflow": null,
+      "overflow-x": null,
+      "overflow-y": null
+    }
+  },
+  {
+    "check": "contrast",
+    "key": "a.code-line-no",
+    "url": "/framework/servex/fs/",
+    "selector": "a.code-line-no",
+    "computed": {
+      "color": "rgb(106, 106, 106)",
+      "background-color": "rgba(0, 0, 0, 0)"
+    },
+    "sources": {
+      "color": null,
+      "background-color": null
+    }
+  },
+  {
+    "check": "clip",
+    "key": "p.muted",
+    "url": "/framework/core/Shell/",
+    "selector": "p.muted",
+    "error": "no element for selector"
+  },
+  {
+    "check": "clip",
+    "key": "span.muted",
+    "url": "/framework/ext/Panel/",
+    "selector": "span.muted",
+    "error": "no element for selector"
+  },
+  {
+    "check": "clip",
+    "key": "span.hljs-code",
+    "url": "/framework/ext/demo/",
+    "selector": "span.hljs-code",
+    "error": "no element for selector"
+  },
+  {
+    "check": "contrast",
+    "key": "span.hljs-tag",
+    "url": "/framework/core/Router/",
+    "selector": "span.hljs-tag",
+    "computed": {
+      "color": "rgb(157, 157, 157)",
+      "background-color": "rgba(0, 0, 0, 0)"
+    },
+    "sources": {
+      "color": null,
+      "background-color": null
+    }
+  }
+]

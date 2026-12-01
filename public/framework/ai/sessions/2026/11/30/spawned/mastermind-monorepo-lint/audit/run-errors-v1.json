@@ -1,0 +1,20 @@
+[
+  {
+    "url": "/framework/audio/Whisper/",
+    "width": 1000,
+    "mode": "light",
+    "error": "page.screenshot: Timeout 30000ms exceeded."
+  },
+  {
+    "url": "/framework/audio/Whisper/",
+    "width": 1920,
+    "mode": "light",
+    "error": "page.screenshot: Timeout 30000ms exceeded."
+  },
+  {
+    "url": "/framework/ux/Auth/google/",
+    "width": 1000,
+    "mode": "light",
+    "error": "page.goto: Timeout 30000ms exceeded."
+  }
+]
