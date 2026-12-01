@@ -40,6 +40,8 @@ const pairs = [
 	{ check: "fixed-width-text", bad: "bad-fixed-hug", good: "good-hug-text" },     // a box as wide as its one line of text has no width of its own
 	{ check: "fixed-width-text", bad: "bad-fixed-hug", good: "good-hug-avatar" },   // a small square holding one centred line is a shape
 	{ check: "line-length", bad: "bad-line-length", good: "good-line-ch" },         // a column held to 65ch is not over the cap
+	{ check: "line-length", bad: "bad-line-length", good: "good-line-code" },        // code is copied, not read: a long monospace line is exempt
+	{ check: "same-on-same", bad: "bad-same", good: "good-same-frame" },            // a band directly on a screen frame (the page stand-in) paints the frame's own colour
 	{ check: "line-length", bad: "bad-line-length", good: "good-line-ellipsis" },   // a clipped line is as long as the box shows
 	{ check: "text-edge", bad: "bad-edge-tight", good: "good-edge-zoomed" },       // zoom < 1 allows one screen pixel of slack; zoom 1 allows none
 	// the measured-gap rules (2026-12-01): each good twin is a real /system/ case the checker used to flag

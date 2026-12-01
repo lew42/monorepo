@@ -55,6 +55,7 @@
 	.good-hug-avatar { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: #333; color: #fff; }
 	/* the law's unit is ch; a line truncated by a nowrap + ellipsis box is only as long as the box shows */
 	.good-line-ch { max-width: 65ch; }
+	.good-line-code { font-family: monospace; white-space: pre-wrap; width: 900px; }
 	.good-line-ellipsis { display: block; width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 	.bad-contrast { background: #fff; color: #eee; padding: 16px; }
@@ -127,6 +128,7 @@
 		<div class="good-contrast">readable text here</div>
 
 		<div style="background:#fff; padding:16px;"><div class="bad-same">same colour as behind it</div></div>
+		<div class="l42-screen-frame" style="background:#fff;"><div class="good-same-frame" style="background:#fff; padding:16px;">a band on a screen frame</div></div>
 		<div style="background:#fff; padding:16px;"><div class="good-same">darkened, stands out</div></div>
 
 		<div class="bad-fixed-height">fixed height box (CSS rule, not inline)</div>
@@ -159,6 +161,7 @@
 		<p class="bad-line-length">This one single unbroken line of text is written long enough on purpose that it has to run far past the sixty five character column cap the law sets, well past even seventy five, so the line length check must fire on it every single time.</p>
 		<p class="good-line-length">A short line that fits.</p>
 		<p class="good-line-ch">This paragraph is held to sixty five ch, the law's own unit, so however long the sentence runs it wraps before it reaches sixty six characters on any line it draws on the page.</p>
+		<p class="good-line-code">{"content":{"add":{"id":"hero","type":"part-view","class":"/framework/lew42/L42Part.js","data":{"node":{"is":"section","title":"A line of code is long on purpose and wraps, never read as prose"}}}}}</p>
 		<span class="good-line-ellipsis">This one single unbroken line of text is written long enough on purpose that it would run far past the column cap, but its box clips it with an ellipsis so only about two hundred pixels are ever shown.</span>
 	</div>
 </body></html>
