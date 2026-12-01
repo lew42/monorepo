@@ -406,3 +406,5 @@
 {"pid_exit":28784,"ended":"2026-11-30T21:55:19-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":22180,"ended":"2026-11-30T21:55:19-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"log":{"at":"2026-11-30T21:58:41-06:00","msg":"session ended (other) without landing"},"by":"ledger","ts":"2026-12-01T03:58:41.050Z"}
+{"log":{"at":"2026-11-30T22:46:48-06:00","heartbeat":"refused","msg":"status check not sent to mastermind-move-imports: its log says complete; only the merge is open"}}
+{"log":{"at":"2026-11-30T22:56:17-06:00","heartbeat":"refused","msg":"status check not sent to mastermind-move-imports: its log says complete; only the merge is open"}}
