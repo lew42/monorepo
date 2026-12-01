@@ -423,6 +423,24 @@ export default class Lifecycle {
 		return [...found.values()];
 	}
 
+	/** Is agent `id` this task's own: its owner, the closer, one of their parents, or a child of either (a worker the task spawned)? */
+	is_mine(id, dir, by) {
+		const agents = this.servex?.agents, up = x => agents?.live?.get(x)?.parent ?? agents?.reg?.().read()?.[x]?.parent ?? null;
+		const mine = new Set();
+		for (let a of [by, task_state(dir)?.agent]) for (let n = 0; a && n < 4; n++, a = up(a)) mine.add(a);
+		if (mine.has(id)) return true;
+		for (let a = up(id), n = 0; a && n < 4; n++, a = up(a)) if (mine.has(a)) return true;
+		return false;
+	}
+
+	/** The agent a taken pool slot now belongs to, when that is another live Servex agent and not this task's (the slot went back to the
+	 * pool after the task used it and was taken again): closing the task must neither return it from under them nor refuse. Else null. */
+	foreign_holder(slot, dir, by) {
+		const holder = slot.taken_by, agents = this.servex?.agents;
+		if (!holder || !agents || this.is_mine(holder, dir, by)) return null;
+		return agents.live?.get(holder) || agents.reg?.().read()?.[holder] ? holder : null;
+	}
+
 	/**
 	 * THE CLOSE (the owner, 2026-11-04: "all the agent has to do is say task complete, and it automatically triggers the cleanup... if a
 	 * task has been closed, then everything it should have done has happened. That should be part of the code guarantee").
@@ -441,12 +459,18 @@ export default class Lifecycle {
 			const slot = pool_slot(p);
 			if (slot) {   // a pool slot goes back to the pool, which refuses one with unmerged work
 				if (slot.state !== "taken") continue;
+				const other = this.foreign_holder(slot, dir, by);
+				if (other) { closed.push({ kind: "worktree", id: slot.id, why: `now held by ${other}; dropped from this task` }); continue; }
 				if (dry) { closed.push({ kind: "worktree", id: slot.id, why: "would be returned to the pool" }); continue; }
 				try {
 					if (this.servex?.pool) await this.servex.pool.give_back(slot.id, slot.taken_by ?? by);
 					else await this.tool("return_worktree", { id: slot.id });
 					closed.push({ kind: "worktree", id: slot.id, why: "returned to the pool" });
-				} catch (e) { left.push({ kind: "worktree", id: slot.id, why: String(e.message || e).split("\n")[0] }); }
+				} catch (e) {
+					const worker = /is in use — (\S+) \(/.exec(e.message || "")?.[1];   // Pool.give_back: another agent works in the slot now
+					if (worker && !this.is_mine(worker, dir, by)) closed.push({ kind: "worktree", id: slot.id, why: `now held by ${worker}; dropped from this task` });
+					else left.push({ kind: "worktree", id: slot.id, why: String(e.message || e).split("\n")[0] });
+				}
 				continue;
 			}
 			if (!fs.existsSync(p) && !(await wts.list()).some(w => norm(w.path) === norm(p))) continue;   // already gone
