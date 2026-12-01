@@ -39,7 +39,7 @@ A session has exactly ONE folder: `public/framework/ai/sessions/YYYY/MM/DD/<fold
 - **Work as a task:** open a task before real work, log as you go, close it with an outcome and evidence ([doc/task-buckets.md](doc/task-buckets.md)). A fresh agent must be able to continue from the task folder alone.
 - **Link, don't regenerate:** reference the prompt, session, task or doc by link; never retype what is written.
 - **Never destructive:** don't delete logs, merge records or overwrite history; if something must go, move it aside and say so. Git is the undo. Never push with force or skip hooks.
-- **Moves and renames are scripted, never retyped:** a node script with a dry run and a manifest of every old to new path. Then link anything that exists in the repo but not on the site.
+- **Moves and renames are scripted, never retyped:** a node script with a dry run and a manifest of every old to new path. Then link anything that exists in the repo but not on the site. To move or rename framework files, use `node tools/move.mjs <from> <to>` ([tools/readme.md](../../../tools/readme.md)), never a raw `mv`.
 - **Commit after every working step:** smoke-test, then commit by exact path, in a worktree; merge after reviewing the diff; keep GitHub current: `merge.mjs` pushes michael/dev after each landing, and a commit made straight on michael/dev is pushed too. (the owner, 2026-10-29)
 - **Stream, don't poll:** anything real-time is a JSONL append and a `live()` tail, never `setInterval` + `fetch`.
 

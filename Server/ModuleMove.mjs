@@ -3,6 +3,7 @@
 // A module is a folder or a single file. Dry run by default: prints the plan and writes the manifest only with --apply. Undo replays the manifest backwards (it checks every file first, then writes).
 // All or nothing: if the move itself fails, every rewritten file is put back and the manifest says "rolled_back"; an undo that fails half-way does the same.
 // `git mv` is used when git tracks the folder; otherwise (a new or git-ignored folder, or no repository) a plain rename. Also used by the dev server's Files tab (Server/plugins/SocketServer/Files.js), which stores its manifests in Server/moves/.
+// The command-line door for an agent is `node tools/move.mjs <from> <to>` (tools/readme.md); it adds the import check and ModuleMoveJson (every json value in files.jsonl/page.jsonl).
 // Why and the rule for which folders get rewritten: public/framework/ai/doc/module-homes.md.
 //
 //   node Server/ModuleMove.mjs <from> <to> [--repo <path>]                      dry run: what would change, per file

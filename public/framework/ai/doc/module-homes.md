@@ -39,7 +39,7 @@ Computed by `node Server/ModuleHomes.mjs --judgments <file> --out <dir>` (read-o
 3. **`ext/Collab`:** strictly AI, but `ai/collab` (its data) already exists, and Windows treats `Collab` and `collab` as the same folder. It needs a new name before it can move.
 4. **`ux/Card`:** the look of an AI card. Fold it into [ai/cards](/framework/ai/cards/) so cards have one home.
 
-Each move is: `node Server/ModuleMove.mjs <from> <to>` (a dry run), then `--apply --manifest <file>` in a worktree, then the pages that import it checked, then `merge.mjs`. `--undo <manifest>` reverses it.
+Each move is: `node tools/move.mjs <from> <to> --dry-run`, then the same without `--dry-run` in a worktree (it writes the manifest to `Server/moves/` and runs the import checker before and after; [tools/readme.md](/tools/readme.md)), then the pages that import it checked, then `merge.mjs`. `node tools/move.mjs --undo <manifest>` reverses it.
 
 ## The two session-page module sets
 

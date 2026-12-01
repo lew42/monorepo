@@ -13,6 +13,7 @@ Servex holds port 80 and starts the site the first time you visit it (`Servex/re
 
 - **Accounting** (spend, tokens, pace): [token accounting](public/framework/ai/doc/tokens/tokens.md) · [usage and budgets](Servex/doc/budget.md) · [session spend](public/framework/ai/sessions/readme.md)
 - **Servex** (the always-on process that runs every agent): [Servex/readme.md](Servex/readme.md) · [how an agent is started (SDK)](Servex/doc/sdk.md) · [decisions](Servex/doc/architecture.md)
+- **Move and import tools** (move or rename files and relink everything, find broken imports): [tools/readme.md](tools/readme.md)
 - **Dev server** (local only, live reload): [Server/readme.md](Server/readme.md)
 - **MCP servers** (the tools agents call: `servex`, `site`): [ai/doc/agents/mcp.md](public/framework/ai/doc/agents/mcp.md)
 - **Models** (Anthropic, OpenRouter, local): [OpenRouter](Servex/ext/openrouter/readme.md) · [local](Servex/ext/local/readme.md) · [which is best value](public/framework/ai/system/models/)
