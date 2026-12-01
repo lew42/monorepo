@@ -16,3 +16,8 @@
 {"log":{"at":"2026-12-01T16:47:15-06:00","heartbeat":"check","msg":"status check sent to minion-minion-page-system"}}
 {"log":{"at":"2026-12-01T16:47:29-06:00","heartbeat":"answered","msg":"Still idle — my task is completed and closed, nothing new assigned. No action taken."}}
 {"pid_exit":35740,"ended":"2026-12-01T16:47:31-06:00","code":0,"signal":null,"by":"servex"}
+{"log":{"at":"2026-12-01T16:55:13-06:00","msg":"task-loop status ask 1: minion-minion-page-system was stopped on purpose; not woken","ask":1}}
+{"log":{"at":"2026-12-01T16:58:15-06:00","heartbeat":"deliberate","msg":"minion-minion-page-system its agent is not running: it was stopped on purpose by mastermind-design at 2026-12-01T16:47:31-06:00; not revived."}}
+{"log":{"at":"2026-12-01T17:05:12-06:00","msg":"task-loop status ask 2: minion-minion-page-system was stopped on purpose; not woken","ask":2}}
+{"log":{"at":"2026-12-01T17:10:12-06:00","msg":"task-loop status ask 3: minion-minion-page-system was stopped on purpose; not woken","ask":3}}
+{"log":{"at":"2026-12-01T17:15:12-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}

@@ -1251,3 +1251,12 @@
 {"tool_call":{"at":"2026-12-01T22:54:49.902Z","tool":"shell","args_hash":"07c33e3326ad","caller":"voice-app"}}
 {"tool_call":{"at":"2026-12-01T22:54:56.358Z","tool":"shell","args_hash":"fc196a7b495f","caller":"voice-app"}}
 {"tool_call":{"at":"2026-12-01T22:55:02.431Z","tool":"shell","args_hash":"080db1fcd37f","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-01T22:55:10.896Z","tool":"send_to_agent","args_hash":"579d22ce8631","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-01T22:55:13.927Z","tool":"send_to_agent","args_hash":"c9ef100dd2c5","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-01T22:59:28.805Z","tool":"send_to_agent","args_hash":"09712d898ff0","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-01T22:59:29.394Z","tool":"updates","args_hash":"44136fa355b3","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-01T23:03:03.699Z","tool":"shell","args_hash":"f62973b933b1","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-01T23:03:10.286Z","tool":"shell","args_hash":"fb995e60dd16","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-01T23:03:10.959Z","tool":"updates","args_hash":"44136fa355b3","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-01T23:04:08.400Z","tool":"shell","args_hash":"d482c4d22b70","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-01T23:07:12.653Z","tool":"shell","args_hash":"30862909a3b4","caller":"voice-app"}}
