@@ -21,7 +21,7 @@ call({ tool: "new_repo", args: { name: "garden" } })
 
 1. GitHub makes `lew42/<name>` from the template repo **`lew42/starter`** (GitHub's "Use this template", through the REST API).
 2. It is cloned to `C:/Code/lew42/<name>`, beside the monorepo (its `server.js` serves `/framework/*` from `../monorepo`).
-3. The template's word `starter` becomes the name in `package.json`, the page title, `page.jsonl` and `README.md`; that is committed and pushed.
+3. The template's word `starter` becomes the name: `package.json`'s name and description, the page title in `index.html` and `page.jsonl`, and every `starter` in `README.md` except the line "made from the `lew42/starter` template". That is committed and pushed.
 4. `servex.add(dir)` gives it a port, `<name>.localhost` and an item-tool site root; it is started and the tool waits for its home page.
 
 **GitHub access** is the token Git Credential Manager already keeps for github.com (scopes `repo`, `gist`, `workflow`), because `gh` is not installed. That token cannot delete a repo (no `delete_repo` scope): deleting one is the owner's, on GitHub (the repo's Settings → Delete).
