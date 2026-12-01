@@ -2614,3 +2614,6 @@
 {"at":"2026-12-01T09:38:43.359Z","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-token-sync","verdict":"queued","kind":"landing"}
 {"at":"2026-12-01T09:38:43.794Z","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-token-sync","verdict":"spawned","to":"clarity-mastermind-token-sync"}
 {"at":"2026-12-01T09:45:00.000Z","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-token-sync","verdict":"rewrote","what":"Outcome was a 66-word paragraph; now a ticked checklist with proof and links","to":"session.jsonl"}
+{"at":"2026-12-01T09:55:04.708Z","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-layout-recipes","verdict":"queued","kind":"landing"}
+{"at":"2026-12-01T09:55:05.615Z","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-layout-recipes","verdict":"spawned","to":"clarity-mastermind-layout-recipes"}
+{"at":"2026-12-01T03:56:00-06:00","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-layout-recipes","verdict":"rewrote","what":"outcome cut from a 73-word paragraph to a ticked list; recipes page reads clear at 1920","to":"session.jsonl"}
