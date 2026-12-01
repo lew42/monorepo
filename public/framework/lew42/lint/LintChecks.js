@@ -262,6 +262,9 @@ class LintChecks {
 			// ~5px on screen. Divide the on-screen gap back up by the zoom factor so it reads as what it
 			// actually is at full size, instead of a false edge violation on every zoomed-out preview.
 			const zoom = this.effective_zoom(ancestor);
+				// Chromium's zoomed text metrics do not scale linearly, so under zoom a gap reads up to one screen
+				// pixel (1/zoom CSS px) short of what it is at full size. Allow exactly that and no more; at zoom 1 there is none.
+				const slack = zoom < 1 ? 1 / zoom : 0;
 			for (const r of rects){
 				if (this.is_centered(r, pr)) continue;   // initials in an avatar, a number in a badge: deliberate, not an edge violation
 				const near = {
@@ -271,7 +274,7 @@ class LintChecks {
 					bottom: (pr.bottom - r.bottom) / zoom,
 				};
 				for (const side of checked){
-					if (near[side] >= 0 && near[side] < threshold){
+					if (near[side] >= 0 && near[side] + slack < threshold){
 						if (pad[side] < 1){
 							this.add("bg-no-pad", 1, "P0", ancestor, `painted box has no ${side} padding and text sits ${Math.round(near[side])}px from its ${side} edge`, Math.round(near[side]));
 						} else {

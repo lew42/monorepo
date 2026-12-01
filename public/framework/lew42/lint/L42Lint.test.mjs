@@ -41,6 +41,7 @@ const pairs = [
 	{ check: "fixed-width-text", bad: "bad-fixed-hug", good: "good-hug-avatar" },   // a small square holding one centred line is a shape
 	{ check: "line-length", bad: "bad-line-length", good: "good-line-ch" },         // a column held to 65ch is not over the cap
 	{ check: "line-length", bad: "bad-line-length", good: "good-line-ellipsis" },   // a clipped line is as long as the box shows
+	{ check: "text-edge", bad: "bad-edge-tight", good: "good-edge-zoomed" },       // zoom < 1 allows one screen pixel of slack; zoom 1 allows none
 	// the measured-gap rules (2026-12-01): each good twin is a real /system/ case the checker used to flag
 	{ check: "text-edge", bad: "bad-ctl-gap", good: "good-ctl-gap" },          // a control: 4px of measured clear space, not its padding
 	{ check: "bg-no-pad", bad: "bad-flush-edge", good: "good-flush-edge" },    // a same-fill box shows no edge

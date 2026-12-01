@@ -13,6 +13,9 @@
 
 	.bad-bg-no-pad { background: #222; color: #fff; padding: 0; width: 200px; }
 	.bad-text-edge { background: #222; color: #fff; padding: 2px; width: 200px; }
+	/* a zoomed board row: its text gap reads about 1 screen px short under zoom, so it passes; the same gap at zoom 1 is tight */
+	.bad-edge-tight { background: #222; color: #fff; padding: 6px; width: 200px; }
+	.good-edge-zoomed { background: #222; color: #fff; padding: 7px; width: 800px; }
 	.good-text-edge { background: #222; color: #fff; padding: 16px; width: 200px; }
 
 	.bad-wrap { padding: 12px; background: none; }
@@ -77,6 +80,9 @@
 			<div class="bad-text-edge">Edge text</div>
 			<div class="good-text-edge">Padded text</div>
 		</div>
+
+		<div class="bad-edge-tight">Tight at zoom 1</div>
+		<div style="zoom: 0.26;"><div class="good-edge-zoomed">A row shown shrunk on a board</div></div>
 
 		<div class="painted-parent">
 			<div class="bad-wrap">wrapper with its own padding</div>
