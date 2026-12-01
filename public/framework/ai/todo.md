@@ -15,6 +15,8 @@ here instead of starting it. You pick what runs next. Each line links to its bri
   - **The checker:** a negative margin that only cancels an ancestor's padding (the AI drawer footer, 115 P0) is not an overflow; a lone divider border is not a painted box. This needs a fixture pair per case in `lew42/lint/`.
   - **Table cells (611), tabs (418), the sidebar (385, a real 8px overflow) and the catalog page (542):** verdicts are in [causes.json](sessions/2026/11/30/spawned/mastermind-monorepo-lint/audit/causes.json).
 
+- **Lint gate: log design and starter commits** (2026-12-01, [task](sessions/2026/12/01/spawned/mastermind-lint-gate/)): the gate checks those repos by date (their commits since the task began), because they have no CommitLog hook (design's post-commit is Git LFS's). Chaining `Server/git-hooks/CommitLog.mjs` into their post-commit, and into new repos (`Servex/NewRepo.js`), would make it exact. About 30 minutes.
+
 ## 1. Asked for, not finished yet
 
 - **Markdown Explorer, Command Characters & Class Card Views** (2026-10-06):

@@ -1,0 +1,552 @@
+diff --git a/Server/LintGate.mjs b/Server/LintGate.mjs
+new file mode 100644
+index 0000000000..507a6ea612
+--- /dev/null
++++ b/Server/LintGate.mjs
+@@ -0,0 +1,184 @@
++/* LintGate.mjs — class LintGate: the layout-law gate on a landing. It lints the pages a change touched
++ * (public/framework/lew42/lint, l42-lint) twice, once with the changed files at their BASE version and once
++ * at their HEAD version, and blocks only on P0 findings the change ADDED. A legacy P0 that was already there
++ * never blocks unrelated work; a new page has no base, so every P0 on it is new.
++ *
++ * How both versions are served: the same live server answers every request, and only the changed web
++ * files are swapped in by the headless browser (`L42Lint.run(url, {overrides})`, from `git show <ref>:<file>`).
++ * No checkout, no second server, and the diff seen is exactly this change's.
++ *
++ *   node Server/LintGate.mjs --repo <dir> --base <ref> [--head <ref>] [--origin <url>] [--files a,b] [--json]
++ *   node Server/LintGate.mjs --task <task dir> [--json]     the task's own `commit` lines: what close_task runs
++ *
++ * Exit: 0 pass or skipped (no web file changed, or nothing could be linted), 1 a new P0, 2 the gate itself failed.
++ * Used by Server/merge.mjs (before a worktree lands) and Servex TaskLoop.close_task (a task landing with an outcome).
++ * Doc: Servex/doc/landing.md, "Lint gate". Test: Server/LintGate.test.mjs. */
++import { spawnSync } from "node:child_process";
++import fs from "node:fs";
++import path from "node:path";
++import { fileURLToPath, pathToFileURL } from "node:url";
++
++const HERE = path.dirname(fileURLToPath(import.meta.url));
++
++export default class LintGate {
++	static MAX_PAGES = 5;
++	static SYSTEM_SHOWCASE = "http://design.localhost/system/components/";   // a design-system component change is checked here too
++	static TYPES = { ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".html": "text/html", ".json": "application/json", ".jsonl": "application/x-ndjson", ".svg": "image/svg+xml" };
++
++	/* A web file: something under public/ a browser loads to draw a page. Records, tests and fixtures are not. */
++	static is_web(f){
++		if (!f.startsWith("public/")) return false;
++		if (/^public\/framework\/ai\/sessions\//.test(f) || /\.test\.m?js$|fixture/.test(f)) return false;
++		return /\.(js|mjs|css|html)$/.test(f) || /\/page\.jsonl$/.test(f);
++	}
++
++	static web_files(changed){ return changed.filter(f => this.is_web(f)); }
++
++	/* The site path a file under public/ is served at. */
++	static url_path(f){ return "/" + f.slice("public/".length); }
++
++	/* The pages a change touches: a page.js/page.jsonl's own folder, else the nearest folder up the tree that
++	 * holds one (on disk at `root`); a change to the design system's components (public/framework/lew42/) also
++	 * checks the component wall on design.localhost. At most MAX_PAGES, an even spread. */
++	static pages(files, root, origin){
++		const out = new Set();
++		for (const f of files){
++			let dir = path.posix.dirname(f);
++			while (dir.startsWith("public")){
++				if (["page.js", "page.jsonl"].some(n => fs.existsSync(path.join(root, dir, n)))){ out.add(origin + (dir === "public" ? "/" : "/" + dir.slice("public/".length) + "/")); break; }
++				dir = path.posix.dirname(dir);
++			}
++			if (/^public\/framework\/lew42\/(?!lint\/)[^/]+\.(js|css)$/.test(f) && !/design\.localhost/.test(origin)) out.add(this.SYSTEM_SHOWCASE);
++		}
++		const all = [...out], step = Math.ceil(all.length / this.MAX_PAGES) || 1;
++		return all.filter((_, i) => i % step === 0);
++	}
++
++	/* 1000 and 1920 everywhere, plus 500 for the design system's own pages (they are the phone-first kit). */
++	static widths(url){ return new URL(url).pathname.startsWith("/system/") ? [500, 1000, 1920] : [1000, 1920]; }
++
++	/* {"/path": {body, type} | null}: every changed web file at `ref` (null = it did not exist there). */
++	static overrides(repo, ref, files){
++		const map = {};
++		for (const f of files){
++			const r = spawnSync("git", ["show", `${ref}:${f}`], { cwd: repo, encoding: "buffer", maxBuffer: 64 << 20, windowsHide: true });
++			map[this.url_path(f)] = r.status === 0 ? { body: r.stdout, type: this.TYPES[path.extname(f)] ?? "application/octet-stream" } : null;
++		}
++		return map;
++	}
++
++	/* P0 findings in `head` beyond what `base` already had, matched by width + check + selector (a count per key,
++	 * so a list that grows from 2 bad rows to 3 adds one, and a finding whose pixel numbers moved is still the same one). */
++	static new_p0(base, head){
++		const key = (r, f) => `${r.width}|${f.check}|${f.selector}`;
++		const seen = new Map();
++		for (const r of base) for (const f of r.findings) if (f.level === "P0") seen.set(key(r, f), (seen.get(key(r, f)) ?? 0) + 1);
++		const added = [];
++		for (const r of head) for (const f of r.findings){
++			if (f.level !== "P0") continue;
++			const k = key(r, f), left = seen.get(k) ?? 0;
++			if (left > 0) seen.set(k, left - 1); else added.push({ url: r.url, width: r.width, check: f.check, law: f.law, selector: f.selector, msg: f.msg });
++		}
++		return added;
++	}
++
++	/* The gate. `lint` is injected so the test can run without a browser; by default it is L42Lint.run. */
++	static async check({ repo, base, head = "HEAD", origin, files, lint } = {}){
++		const t0 = Date.now();
++		const changed = files ?? spawnSync("git", ["diff", "--name-only", "--no-renames", `${base}...${head}`], { cwd: repo, encoding: "utf8", windowsHide: true }).stdout.split(/\r?\n/).filter(Boolean);
++		const web = this.web_files(changed);
++		if (!web.length) return { ran: false, why: "no web files changed", ok: true, pages: [], P0: 0, P1: 0, new_p0: [] };
++		const pages = this.pages(web, repo, origin);
++		if (!pages.length) return { ran: false, why: `${web.length} web file(s) changed, but none sits under a page`, ok: true, pages: [], P0: 0, P1: 0, new_p0: [] };
++		if (!lint){ const { default: L42Lint } = await import(pathToFileURL(path.join(HERE, "..", "public", "framework", "lew42", "lint", "L42Lint.mjs")).href); lint = (u, o) => L42Lint.run(u, o); }
++		const before = this.overrides(repo, base, web), after = this.overrides(repo, head, web);
++		const rows = [];
++		for (const url of pages){
++			const widths = this.widths(url);
++			const [b, h] = await Promise.all([lint(url, { widths, modes: ["light"], overrides: before }), lint(url, { widths, modes: ["light"], overrides: after })]);
++			// a page that will not load at head is the smoke test's job, not this gate's: report it, don't block on it
++			const errors = h.filter(r => r.error).map(r => `${r.width}: ${r.error}`);
++			const base_ok = b.some(r => !r.error);
++			const sum = (rs, lvl) => rs.reduce((n, r) => n + (r.count?.[lvl] ?? 0), 0);
++			rows.push({ url, widths, base: base_ok ? { P0: sum(b, "P0"), P1: sum(b, "P1") } : null, P0: sum(h, "P0"), P1: sum(h, "P1"), new_p0: this.new_p0(base_ok ? b : [], h.filter(r => !r.error)), errors });
++		}
++		const new_p0 = rows.flatMap(r => r.new_p0);
++		return { ran: true, ok: !new_p0.length, pages: rows, P0: rows.reduce((n, r) => n + r.P0, 0), P1: rows.reduce((n, r) => n + r.P1, 0), new_p0, web: web.length, ms: Date.now() - t0 };
++	}
++
++	/* One line for a log or a close record. */
++	static sentence(r){
++		if (!r.ran) return `lint: skipped (${r.why})`;
++		const where = r.pages.map(p => `${new URL(p.url).pathname} P0 ${p.P0}${p.base ? ` (was ${p.base.P0})` : " (new)"} P1 ${p.P1}`).join("; ");
++		return `lint: ${r.ok ? "pass" : `${r.new_p0.length} NEW P0`} — ${r.pages.length} page(s): ${where}`;
++	}
++
++	/* The refusal text, or null. */
++	static refusal(r){
++		if (r.ok) return null;
++		return `${r.new_p0.length} new layout-law P0 finding(s) (l42-lint, against the base):\n` + r.new_p0.slice(0, 12).map(f => `  ${new URL(f.url).pathname} @${f.width}  Law ${f.law} ${f.check}: ${f.msg} (${f.selector})`).join("\n")
++			+ (r.new_p0.length > 12 ? `\n  … +${r.new_p0.length - 12} more` : "")
++			+ `\nSee them outlined: node public/framework/lew42/lint/lint.mjs <url> --widths 1000,1920`;
++	}
++
++	/* The origin a repo's own site answers on: Servex proxies every project as <folder name>.localhost. */
++	static origin_of(repo){ return `http://${path.basename(path.resolve(repo)).toLowerCase()}.localhost`; }
++
++	/* The main checkout a worktree belongs to (a commit made in a worktree is in the main repo's object store too). */
++	static main_of(dir){
++		const r = spawnSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: dir, encoding: "utf8", windowsHide: true });
++		return r.status === 0 ? path.dirname(r.stdout.trim()) : dir;
++	}
++
++	/* What a task changed, from its own `{"commit":{hash, files, worktree}}` lines, per repo: the files, and the
++	 * base (the parent of the task's first commit there) and head (its last commit there). close_task uses this, so other agents' commits in the
++	 * same window never count. */
++	static task_changes(task_dir){
++		const file = ["session.jsonl", "task.jsonl"].map(n => path.join(task_dir, n)).find(f => fs.existsSync(f));
++		if (!file) return [];
++		const by = new Map();
++		for (const l of fs.readFileSync(file, "utf8").split("\n")){
++			let c; try { c = JSON.parse(l)?.commit; } catch { continue; }
++			const hash = c?.hash ?? c?.sha;
++			if (!hash || !c.worktree) continue;
++			const repo = this.main_of(c.worktree);
++			if (!fs.existsSync(repo)) continue;
++			const e = by.get(repo) ?? { repo, first: hash, files: new Set() };
++			e.last = hash;
++			for (const f of c.files ?? []) e.files.add(f);
++			by.set(repo, e);
++		}
++		return [...by.values()].map(e => {
++			const base = spawnSync("git", ["rev-parse", `${e.first}^`], { cwd: e.repo, encoding: "utf8", windowsHide: true }).stdout.trim();
++			return { repo: e.repo, base, head: e.last, files: [...e.files] };
++		}).filter(e => e.base);
++	}
++
++	/* The gate over a whole task: one check per repo it committed to, merged into one answer. */
++	static async check_task(task_dir, opts = {}){
++		const parts = [];
++		for (const c of this.task_changes(task_dir)){
++			if (!this.web_files(c.files).length) continue;
++			parts.push(await this.check({ repo: c.repo, base: c.base, head: c.head, origin: opts.origin ?? this.origin_of(c.repo), files: c.files, lint: opts.lint }));
++		}
++		if (!parts.some(p => p.ran)) return { ran: false, why: parts[0]?.why ?? "no web files in the task's commits", ok: true, pages: [], P0: 0, P1: 0, new_p0: [] };
++		const ran = parts.filter(p => p.ran);
++		return { ran: true, ok: ran.every(p => p.ok), pages: ran.flatMap(p => p.pages), P0: ran.reduce((n, p) => n + p.P0, 0), P1: ran.reduce((n, p) => n + p.P1, 0), new_p0: ran.flatMap(p => p.new_p0) };
++	}
++}
++
++/* CLI */
++if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)){
++	const args = process.argv.slice(2), flag = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
++	let code = 0;
++	try {
++		const r = flag("--task") ? await LintGate.check_task(path.resolve(flag("--task")), { origin: flag("--origin") })
++			: await LintGate.check({ repo: path.resolve(flag("--repo") ?? "."), base: flag("--base") ?? "compliance/dev", head: flag("--head") ?? "HEAD",
++				origin: flag("--origin") ?? LintGate.origin_of(LintGate.main_of(flag("--repo") ?? ".")), files: flag("--files")?.split(",") });
++		if (args.includes("--json")) console.log(JSON.stringify(r));
++		else { console.log(LintGate.sentence(r)); const why = LintGate.refusal(r); if (why) console.log(why); }
++		code = r.ok ? 0 : 1;
++	} catch (e){ console.error(`lint gate failed: ${e.message}`); code = 2; }
++	try { const { default: Browser } = await import(pathToFileURL(path.join(HERE, "Browser.mjs")).href); await Browser.close(); } catch {}
++	process.exit(code);
++}
+diff --git a/Server/LintGate.test.mjs b/Server/LintGate.test.mjs
+new file mode 100644
+index 0000000000..24d0b5c8bd
+--- /dev/null
++++ b/Server/LintGate.test.mjs
+@@ -0,0 +1,89 @@
++/* node Server/LintGate.test.mjs — the lint gate on a landing (LintGate.mjs).
++ * One scratch git repo with one page; a tiny static server serves it, and the REAL l42-lint runs in a headless browser:
++ *   1. a change that ADDS a P0 (a painted card loses its padding) blocks,
++ *   2. a P0 that was already there (legacy) does not block a change that leaves it alone,
++ *   3. a change with no web file never runs the linter at all,
++ *   4. task mode reads the task's own `commit` lines (files, base, head) and finds the same regression. */
++import assert from "node:assert/strict";
++import { spawnSync } from "node:child_process";
++import fs from "node:fs";
++import http from "node:http";
++import os from "node:os";
++import path from "node:path";
++import LintGate from "./LintGate.mjs";
++import Browser from "./Browser.mjs";
++
++const repo = fs.mkdtempSync(path.join(os.tmpdir(), "lintgate-"));
++const git = (...a) => { const r = spawnSync("git", a, { cwd: repo, encoding: "utf8", windowsHide: true }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
++const write = (f, s) => { fs.mkdirSync(path.dirname(path.join(repo, f)), { recursive: true }); fs.writeFileSync(path.join(repo, f), s); };
++const commit = msg => { git("add", "-A"); git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", msg); return git("rev-parse", "HEAD"); };
++
++git("init", "-q");
++// the page: one legacy P0 (.old: painted, no padding, text on its edge) and one good card
++write("public/p/page.js", "// the page marker LintGate looks for\n");
++write("public/p/index.html", `<!doctype html><link rel="stylesheet" href="/p/style.css"><body style="margin:0;padding:40px;font:16px sans-serif">
++<div class="old">legacy text on the edge</div><div class="card">card text</div></body>`);
++write("public/p/style.css", ".old{background:#ddd;padding:0}\n.card{background:#ddd;padding:24px;margin-top:40px}\n");
++const c0 = commit("page");
++write("public/p/style.css", ".old{background:#ddd;padding:0}\n.card{background:#ddd;padding:24px;margin-top:40px;color:#222}\n");
++const c1 = commit("harmless change");   // touches the CSS, adds no P0
++write("public/p/style.css", ".old{background:#ddd;padding:0}\n.card{background:#ddd;padding:0;margin-top:40px;color:#222}\n");
++const c2 = commit("regression: the card loses its padding");
++write("tools/build.txt", "not a web file\n");
++const c3 = commit("no web change");
++
++// a static server over the repo's public/ at HEAD (the gate swaps in each version of the changed files itself)
++const server = http.createServer((req, res) => {
++	let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
++	if (p.endsWith("/")) p += "index.html";
++	const f = path.join(repo, "public", p);
++	if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
++	res.writeHead(200, { "content-type": f.endsWith(".css") ? "text/css" : "text/html" });
++	res.end(fs.readFileSync(f));
++});
++await new Promise(r => server.listen(0, "127.0.0.1", r));
++const origin = `http://127.0.0.1:${server.address().port}`;
++
++try {
++	// 1. a new P0 blocks
++	const reg = await LintGate.check({ repo, base: c1, head: c2, origin });
++	assert.equal(reg.ran, true);
++	assert.equal(reg.ok, false, "the card losing its padding is a NEW P0: " + LintGate.sentence(reg));
++	assert.ok(reg.new_p0.every(f => f.selector.includes("card")), "only the card is new, not the legacy .old: " + JSON.stringify(reg.new_p0));
++	assert.ok(LintGate.refusal(reg)?.includes("new layout-law P0"), "a refusal names it");
++
++	// 2. legacy P0 does not block: .old is P0 at both base and head
++	const legacy = await LintGate.check({ repo, base: c0, head: c1, origin });
++	assert.equal(legacy.ran, true);
++	assert.ok(legacy.P0 > 0, "the legacy P0 is still reported: " + LintGate.sentence(legacy));
++	assert.equal(legacy.ok, true, "but it does not block");
++	assert.equal(LintGate.refusal(legacy), null);
++
++	// 3. no web change: the linter never runs
++	let calls = 0;
++	const none = await LintGate.check({ repo, base: c2, head: c3, origin, lint: async () => { calls++; return []; } });
++	assert.equal(none.ran, false);
++	assert.equal(none.ok, true);
++	assert.equal(calls, 0, "no web file changed, so nothing was linted");
++
++	// 4. task mode: the task's own commit lines give the files, base (parent of the first) and head (the last)
++	const task = path.join(repo, "task");
++	fs.mkdirSync(task);
++	fs.writeFileSync(path.join(task, "session.jsonl"), [
++		{ assign: { agent: "t" } },
++		{ commit: { hash: c1, files: ["public/p/style.css"], worktree: repo } },
++		{ commit: { hash: c2, files: ["public/p/style.css"], worktree: repo } },
++	].map(l => JSON.stringify(l)).join("\n") + "\n");
++	const tc = LintGate.task_changes(task);
++	assert.equal(tc.length, 1);
++	assert.equal(tc[0].base, c0, "base = the parent of the task's first commit");
++	assert.equal(tc[0].head, c2, "head = the task's last commit");
++	const tr = await LintGate.check_task(task, { origin });
++	assert.equal(tr.ok, false, "the task added the card's P0");
++} finally {
++	server.close();
++	await Browser.close();
++	try { fs.rmSync(repo, { recursive: true, force: true }); } catch {}
++}
++console.log("LintGate: a new P0 blocks, a legacy P0 does not, no web change means no run, task mode reads its commits: ok");
++process.exit(0);
+diff --git a/Server/merge.mjs b/Server/merge.mjs
+index 8edb939b7e..f23bc38359 100644
+--- a/Server/merge.mjs
++++ b/Server/merge.mjs
+@@ -11,6 +11,9 @@
+  * NAV GATE (the owner, 2026-10-23: a page nobody can click to does not exist): every NEW page.js/page.jsonl must be
+  * reachable by an `a[href]` on its parent page, loaded headless on the worktree's own server (`Server/NavCheck.mjs`).
+  * An unlinked new page refuses the merge and prints each page with its parent; `--no-nav "why"` merges anyway, loudly.
++ * LINT GATE (2026-12-01, the owner: "we never again have any layout issue"): a branch that changes web files under public/
++ * is linted with l42-lint (Server/LintGate.mjs) on the pages it touches, at its merge base and at its head; a P0 the branch
++ * ADDED refuses the merge (a legacy P0 never does). Skipped when no web file changed; `--no-lint "why"` merges anyway, loudly.
+  * A branch that changes a module's code but none of its readme.md or doc/ prints a "Docs:" warning (docsReminder, 2026-11-04); not a refusal.
+  *
+  * REVIEW GATE (2026-09-28, fresh-eyes-review; page report added 2026-09-30, review-gate): before
+@@ -79,6 +82,7 @@ import IgnoredImageLinks from "./IgnoredImageLinks.mjs";
+ import { DEV_BRANCH } from "./dev-branch.mjs";
+ import DevPublish from "./DevPublish.mjs";
+ import OwnCSS from "./OwnCSS.mjs";
++import LintGate from "./LintGate.mjs";
+ 
+ const BASE = DEV_BRANCH;
+ const argv = process.argv.slice(2);
+@@ -91,6 +95,7 @@ const gateOnly = bool("--gate-only");   // print the review gate's answer for th
+ const mainArg = flag("--main");
+ const noReview = flag("--no-review");
+ const ownCss = flag("--own-css");   // "why": merge a branch that adds CSS of its own outside the kit anyway (Server/doc/own-css.md)
++const noLint = flag("--no-lint");   // "why": merge a branch that adds new layout-law P0 findings anyway (Server/LintGate.mjs)
+ const noNav = flag("--no-nav");   // "why": merge an unlinked new page anyway (Server/doc/nav-check.md)
+ const reviewDir = flag("--review-dir");   // the task dir to look in when it sits under a session older than the 4-day scan (a long-lived mastermind's tasks)
+ const quick = bool("--quick");
+@@ -622,7 +627,19 @@ ${ownCssRefusal}`); ownCssRefusal = null; }
+ 			}
+ 		}
+ 		/* Tests (core/Test): every test that covers the diff runs on the branch; a failing one is run on the merge base too (Server/MergeTests.mjs). Only pass-on-base, fail-on-branch refuses. */
+-		let testRefusal = null, navRefusal = null;
++		let testRefusal = null, navRefusal = null, lintRefusal = null, lintResult = null;
++		/* Lint gate: new layout-law P0s only, against the merge base (Server/LintGate.mjs). Fails open: a gate that cannot run warns. */
++		if (smoke.status === 0 && !skipSmoke && LintGate.web_files(changed.filter(f => !deleted.has(f))).length) {
++			try {
++				const mergeBase = git(MAIN, "merge-base", BASE, branch).stdout.trim();
++				lintResult = await LintGate.check({ repo: dir, base: mergeBase, head, origin: worktreeBase(dir) ?? LintGate.origin_of(MAIN), files: changed });
++				console.log(LintGate.sentence(lintResult));
++				lintRefusal = LintGate.refusal(lintResult);
++				if (lintRefusal && noLint) { console.warn(`!!! --no-lint: ${noLint} — merging with new layout-law P0 findings !!!
++${lintRefusal}`); lintRefusal = null; }
++			} catch (e) { console.warn(`lint gate: could not run (${e.message}); not blocking`); }
++			try { await Browser.close(); } catch {}
++		} else if (smoke.status === 0) console.log("lint: skipped (no web files changed)");
+ 		if (smoke.status === 0 && !skipTests && !dryRun) {
+ 			try {
+ 				const t = await MergeTests.gate({ dir, main: MAIN, base_ref: BASE, branch, changed: changed.filter(f => !deleted.has(f)) });
+@@ -649,7 +666,7 @@ ${ownCssRefusal}`); ownCssRefusal = null; }
+ 				writeAll(plan);
+ 				const ledger = path.join(MAIN, ".merge-landed.json");
+ 				let landed; try { landed = JSON.parse(fs.readFileSync(ledger, "utf8")); } catch { landed = []; }
+-				landed.push({ branch, head, at: new Date().toISOString(), files: changed });
++				landed.push({ branch, head, at: new Date().toISOString(), files: changed, ...(lintResult ? { lint: LintGate.sentence(lintResult) } : {}) });
+ 				fs.writeFileSync(ledger, JSON.stringify(landed, null, "\t"));
+ 				/* Commit exactly the landed paths, always, through a temporary index (commitLanded): a new file
+ 				 * written to the tree but never added reached compliance/dev untracked three times (2026-10-14), and
+@@ -724,6 +741,7 @@ ${ownCssRefusal}`); ownCssRefusal = null; }
+ 		if (smoke.status !== 0) { console.error("smoke test failed; nothing merged"); code = 1; }
+ 		else if (testRefusal) { console.error(testRefusal); code = 1; }
+ 		else if (navRefusal) { console.error("merge.mjs refused: " + navRefusal); code = 1; }
++		else if (lintRefusal) { console.error("merge.mjs refused: " + lintRefusal); code = 1; }
+ 		else if (ownCssRefusal) { console.error("merge.mjs refused: " + ownCssRefusal); code = 1; }
+ 		else if (!changed.length) console.log(`nothing to land: ${branch} changes no file against ${BASE}`);
+ 		else if (!overlap.length) {
+diff --git a/Server/readme.md b/Server/readme.md
+index ab1485b479..426d54db57 100644
+--- a/Server/readme.md
++++ b/Server/readme.md
+@@ -61,6 +61,7 @@ The owner-facing server also starts `whisper-server` for dictation on its own 
+ - `node Server/CloseoutWalk.mjs <session> [--dry|--apply|--counts]` — walks a session's open owner asks to done, stopped, or deferred with a home (same doc).
+ - `node Server/NavCheck.mjs <worktree>` — the click test: every page a branch adds must have an `a[href]` on its parent page, loaded headless; `merge.mjs` runs it and refuses an unlinked page, `--no-nav "why"` overrides ([`doc/nav-check.md`](./doc/nav-check.md)).
+ - `node Server/OwnCSS.mjs --census` — every page's own CSS outside the kit, most first; `merge.mjs` refuses a branch that adds declarations to a page's own CSS, `--own-css "why"` overrides ([`doc/own-css.md`](./doc/own-css.md)).
++- `node Server/LintGate.mjs --repo <dir> --base <ref>` (or `--task <task dir>`) — the lint gate: l42-lint on the pages a change touched, at its base and its head; a NEW layout-law P0 refuses `merge.mjs` (`--no-lint "why"`) and `close_task` (`lint_override`), a legacy one never does ([Servex/doc/landing.md](../Servex/doc/landing.md#lint-gate-a-landing-may-not-add-a-layout-law-p0-2026-12-01)).
+ - `node Server/LayoutCheck.mjs <base url> <page url>... [--widths 400,1200] [--json] [--baseline]` — a numeric layout check, no screenshots: `analyze()` + `PaddingContract.check()` headless per page×width, BROKEN (high-severity) vs OFF (polish) counts and the top 3 findings; `merge.mjs` runs it on the changed pages right after the smoke run and only ever reports (never refuses a merge).
+ - `node Server/Tunnel.mjs up|down|status` — the Cloudflare tunnel: `servex.lew42.com` (the voice app's `/mcp/remote`) and `monorepo.lew42.com` (the site from anywhere, through `SiteGateway.mjs`, behind a key cookie); `node Server/TunnelNamed.mjs setup` sets its hosts and DNS ([tunnel doc](../Servex/ext/remote/doc/tunnel.md)).
+ - [`git-hooks/`](./git-hooks/) — the git hooks every worktree shares, versioned here with a small installer: they log each commit (and a `Session:` trailer) to the session that made it.
+diff --git a/Servex/Servex.js b/Servex/Servex.js
+index c64c80dd01..0b8e59668e 100644
+--- a/Servex/Servex.js
++++ b/Servex/Servex.js
+@@ -1178,13 +1178,15 @@ export default class Servex extends Events {
+                 + " it first writes {complete:{outcome, evidence}} (once), so the task reads complete; without `outcome` the task is recorded as stopped, not complete."
+                 + " Appends {closed_by: <your id>,"
+                 + " closed_at, closed_why} to its task.jsonl; the loop then never chases or escalates it again. It also runs the close-out: stops every server,"
+-                + " health watcher, browser and idle agent the task started, returns or removes its worktrees, and answers {ok, closed:[…], left:[…]}; ok is false if anything is left.",
++                + " health watcher, browser and idle agent the task started, returns or removes its worktrees, and answers {ok, closed:[…], left:[…]}; ok is false if anything is left."
++                + " With `outcome`, the lint gate runs first: l42-lint on the pages the task's commits changed, base vs head; a NEW P0 refuses the close (nothing written) unless `lint_override`; P0/P1 go on the complete line.",
+             inputSchema: { type: "object", required: ["dir"], properties: {
+                 dir: { type: "string", description: "The task's directory, e.g. `public/framework/ai/2026-09-28/my-task` — repo-relative or absolute." },
+                 why: { type: "string", description: "One line: why it is being closed (without landing, when no `outcome`)." },
+                 outcome: { type: "string", description: "Optional. One line: what the task delivered. Given = the task landed; a `complete` line is written before the close." },
+                 evidence: { type: "array", items: { type: "string" }, description: "Optional, with `outcome`: proof (test, commit, link) per item." },
+-                by: { type: "string", description: "Your agent id (a pool slot you hold is returned under it)." }
++                by: { type: "string", description: "Your agent id (a pool slot you hold is returned under it)." },
++                lint_override: { type: "string", description: "Optional, with `outcome`: why to land even though the lint gate found NEW layout-law P0s on the pages this task's commits touched (Server/LintGate.mjs). Logged on the complete line." }
+             } }
+         }, async args => JSON.stringify(await this.task_loop.close_task(args)));
+ 
+diff --git a/Servex/TaskLoop-close.test.mjs b/Servex/TaskLoop-close.test.mjs
+index 9f55d97a15..4c41a6a44f 100644
+--- a/Servex/TaskLoop-close.test.mjs
++++ b/Servex/TaskLoop-close.test.mjs
+@@ -26,6 +26,24 @@ make("stopped");
+ await loop.close_task({ dir: "stopped", by: "t", why: "dropped" });
+ assert.equal(lines("stopped").filter(x => x.complete).length, 0, "no outcome: no complete line");
+ 
++// the lint gate (Server/LintGate.mjs, run by lint_gate): a NEW P0 refuses the landing and writes nothing; lint_override lands it, logged
++const gate = { record: { ok: false, P0: 3, P1: 1, new: 1, pages: [] }, refusal: "1 new layout-law P0 finding(s)" };
++loop.lint_gate = async () => gate;
++make("regressed");
++const refused = await loop.close_task({ dir: "regressed", by: "t", outcome: "built it" });
++assert.equal(refused.ok, false, "a new P0 refuses the close");
++assert.match(refused.why, /new layout-law P0/);
++assert.equal(lines("regressed").length, 1, "nothing written: the task stays open");
++const forced = await loop.close_task({ dir: "regressed", by: "t", outcome: "built it", lint_override: "the P0 is the checker's false positive on X" });
++assert.equal(forced.ok, true);
++const done = lines("regressed").find(x => x.complete);
++assert.equal(done.complete.lint.new, 1, "P0/P1 counts on the complete line");
++assert.match(done.complete.lint.override, /false positive/, "the override's reason is logged");
++loop.lint_gate = async () => ({ record: { ok: true, P0: 2, P1: 5, new: 0, pages: [] } });
++make("legacy");
++await loop.close_task({ dir: "legacy", by: "t", outcome: "built it" });
++assert.deepEqual(lines("legacy").find(x => x.complete).complete.lint, { ok: true, P0: 2, P1: 5, new: 0, pages: [] }, "a pass records P0 and P1");
++
+ console.log("TaskLoop close_task outcome: ok");
+ try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}
+ process.exit(0);
+diff --git a/Servex/TaskLoop.js b/Servex/TaskLoop.js
+index 74694e03f5..120cd1f6ff 100644
+--- a/Servex/TaskLoop.js
++++ b/Servex/TaskLoop.js
+@@ -521,7 +521,7 @@ export default class TaskLoop {
+ 
+     /* The only other way a task leaves the loop — the owner's `close_task` tool
+      * (Servex.js) calls straight into this. */
+-    async close_task({ dir, why, by, outcome, evidence } = {}){
++    async close_task({ dir, why, by, outcome, evidence, lint_override } = {}){
+         if (!dir) return { ok: false, why: "dir is required" };
+         const cdir = path.isAbsolute(dir) ? dir : path.join(this.root, dir), file = SessionRecord.log_file(cdir) ?? path.join(cdir, "task.jsonl");
+         if (!fs.existsSync(file)) return { ok: false, why: `no task.jsonl at "${dir}"` };
+@@ -529,7 +529,12 @@ export default class TaskLoop {
+         // outcome given = the task landed: write the `complete` line first, once, so one call lands and cleans up (a bare close stays "stopped")
+         if (outcome) {
+             const has_complete = fs.readFileSync(file, "utf8").split("\n").some(l => { try { return JSON.parse(l)?.complete !== undefined; } catch { return false; } });
+-            if (!has_complete) await this.write_line(file, { complete: { outcome, evidence: [].concat(evidence ?? []), at } });
++            if (!has_complete) {
++                // the lint gate (Server/LintGate.mjs): a landing that ADDED a layout-law P0 on a page it touched does not close
++                const lint = await this.lint_gate(cdir);
++                if (lint.refusal && !lint_override) return { ok: false, dir, why: `not closed: ${lint.refusal}\nFix the page(s), commit, and call close_task again; or pass lint_override: "why" to land anyway (logged).`, lint: lint.record };
++                await this.write_line(file, { complete: { outcome, evidence: [].concat(evidence ?? []), at, ...(lint.record ? { lint: lint_override && lint.refusal ? { ...lint.record, override: lint_override } : lint.record } : {}) } });
++            }
+         }
+         if (!fs.readFileSync(file, "utf8").includes("\"closed_by\"")) await this.write_line(file, { assign: { closed_by: by || "unknown caller", closed_at: at, closed_why: why ?? null } });   // the real caller, once (2026-11-05: it wrote "owner" for every caller, on every call)
+         // the guarantee: closing a task stops what it started (Lifecycle.closeout) and says what it could not
+@@ -538,6 +543,23 @@ export default class TaskLoop {
+         return { ok: out.ok, dir, closed_at: at, closed: out.closed, left: out.left };
+     }
+ 
++    /* Run Server/LintGate.mjs over the task's own commits (its `commit` lines), in a child process so a browser never
++     * runs inside Servex. Answers {record, refusal}: record is what the complete line carries ({ok, P0, P1, new, pages}),
++     * refusal the text when the task added a P0. Fails open: a gate that cannot run returns {record: {error}}.
++     * SERVEX_LINT_GATE=0 turns it off (the record then says so). */
++    lint_gate(cdir){
++        if (process.env.SERVEX_LINT_GATE === "0") return Promise.resolve({ record: { skipped: "SERVEX_LINT_GATE=0" } });
++        return new Promise(resolve => {
++            execFile(process.execPath, [path.join(this.root, "Server", "LintGate.mjs"), "--task", cdir, "--json"], { cwd: this.root, timeout: 240000, windowsHide: true, maxBuffer: 16 << 20 }, (err, stdout) => {
++                let r; try { r = JSON.parse(String(stdout).trim().split("\n").pop()); } catch { return resolve({ record: { error: String(err?.message || "no answer").split("\n")[0].slice(0, 200) } }); }
++                if (!r.ran) return resolve({ record: { skipped: r.why } });
++                const record = { ok: r.ok, P0: r.P0, P1: r.P1, new: r.new_p0.length, pages: r.pages.map(p => ({ url: p.url, P0: p.P0, P1: p.P1, was: p.base?.P0 ?? null })) };
++                const refusal = r.ok ? null : `${r.new_p0.length} new layout-law P0 finding(s):\n` + r.new_p0.slice(0, 12).map(f => `  ${f.url} @${f.width}  Law ${f.law} ${f.check}: ${f.msg} (${f.selector})`).join("\n");
++                resolve({ record, refusal });
++            });
++        });
++    }
++
+     /* One append at a time per file — a chase and a close_task landing at the
+      * same moment can never tear a line, same reason Cards.js and Log.js each
+      * keep one queue per file. */
+diff --git a/Servex/doc/landing.md b/Servex/doc/landing.md
+index e976e499b8..f54d2287dd 100644
+--- a/Servex/doc/landing.md
++++ b/Servex/doc/landing.md
+@@ -6,3 +6,14 @@
+ 4. Two callers, one check: `Agent.landing_check()` in `Servex/agents/Agents.js` (task has a landing line but files are missing: a `log` line on the task, a `card_reply`, a wake of the parent; the landing line is never deleted) and the "unmerged" flag in `Server/FollowUp.mjs`.
+ 5. Test: `node Server/LandingCheck.test.mjs` (stub repo). Audit every unmerged branch: `node Server/landing-audit.mjs <out.md>`.
+ 6. **The one landed rule counts it too (2026-10-18):** `Landed.of_file/of_dir` (`Servex/Landed.js`) says "landed" only when the log's landing line is backed by `LandingCheck` on the task's `assign.branch`; `Landed.logged(dir)` is the log's word alone (the nag and `landing_check` use it). Servex-side only: `Task.replay` and `Server/AIIndex.mjs` stay pure, because a browser cannot run git. Test: `node Servex/Landed-merged.test.mjs`.
++
++## Lint gate: a landing may not add a layout-law P0 (2026-12-01)
++
++The owner's goal: "we never again have any layout issue." Rules alone failed, so the checker ([l42-lint](../../public/framework/lew42/lint/readme.md), the [layout law](../../../design/docs/ui-kit/LAYOUT-LAW.md)) runs on every landing that changed web files.
++
++1. **What runs:** `Server/LintGate.mjs` (`class LintGate`). It takes the change's web files (under `public/`: `.js`, `.mjs`, `.css`, `.html`, `page.jsonl`; not tests, fixtures or `ai/sessions/` records), finds the pages they sit under (the nearest folder up with a `page.js`/`page.jsonl`; a component file in `public/framework/lew42/` also adds `design.localhost/system/components/`), at most 5, and lints each at 1000 and 1920 (plus 500 under `/system/`), light mode.
++2. **Base vs head, one server:** each page is linted twice on the same live server, the headless browser swapping in the changed files at the base version, then at the head version (`L42Lint.run(url, {overrides})`, from `git show`). P0 findings are matched by width + check + selector; only the ones the head ADDED count. A legacy P0 never blocks; a new page has no base, so all of its P0 are new.
++3. **Where it gates:** `Server/merge.mjs` (after the smoke test; the worktree's own server, else the main site; a new P0 refuses with exit 1, `--no-lint "why"` overrides loudly; the one-line result goes in `.merge-landed.json`), and `close_task` with an `outcome` (`TaskLoop.lint_gate`, a child process running `--task`: the files and commits come from the task's own `{"commit":{hash, files, worktree}}` lines, so other agents' commits never count; a new P0 returns `ok:false` and writes nothing, `lint_override: "why"` lands it; P0/P1 per page go on the `complete` line as `lint`).
++4. **Skips and failures:** no web file changed → no browser starts. A gate that cannot run (no answer, a crash) warns and lets the landing through; `SERVEX_LINT_GATE=0` turns the `close_task` half off.
++5. **By hand:** `node Server/LintGate.mjs --repo <dir> --base compliance/dev` (a branch), `--task <task dir>` (a task's commits); `--json` for the record. About 15 s per page.
++6. **Tests:** `node Server/LintGate.test.mjs` (a scratch repo and the real linter: a new P0 blocks, a legacy P0 does not, no web change runs nothing, task mode reads its commits) and `node Servex/TaskLoop-close.test.mjs` (refusal writes nothing, the override is logged).
+diff --git a/Servex/doc/task-loop.md b/Servex/doc/task-loop.md
+index ab59365961..05419a9670 100644
+--- a/Servex/doc/task-loop.md
++++ b/Servex/doc/task-loop.md
+@@ -44,7 +44,7 @@ Each tick, before the chase, `Dropped.tick()` ([Servex/Dropped.js](/Servex/Dropp
+ ## Close
+ 
+ A task can leave the loop two ways: it completes or stops, or the owner
+-closes it without landing. `close_task({dir, why, by, outcome?, evidence?})` is that second door. With `outcome` (the task landed) it first writes one `{"complete": {outcome, evidence, at}}` line (skipped if the log already has one), so one call lands and cleans up; without `outcome` the task reads "stopped", not complete ([test](TaskLoop-close.test.mjs)). It then runs `Lifecycle.closeout` (stops what the task started, removes its merged worktrees) and appends
++closes it without landing. `close_task({dir, why, by, outcome?, evidence?})` is that second door. With `outcome` (the task landed) it first writes one `{"complete": {outcome, evidence, at}}` line (skipped if the log already has one), so one call lands and cleans up; without `outcome` the task reads "stopped", not complete ([test](TaskLoop-close.test.mjs)). With `outcome` the [lint gate](landing.md#lint-gate-a-landing-may-not-add-a-layout-law-p0-2026-12-01) runs first: a new layout-law P0 on a page the task's commits touched refuses the close (`lint_override: "why"` lands it), and P0/P1 go on the `complete` line. It then runs `Lifecycle.closeout` (stops what the task started, removes its merged worktrees) and appends
+ `{"assign": {"closed_by": <caller>, "closed_at", "closed_why"}}` to the task's own log, the only
+ other line that stops the chase for good. `task_loop_status()` answers `{open, quiet, chased,
+ escalated, last_tick}` — the last two are how many this Servex process has done since it started;
+diff --git a/public/framework/ai/agents.md b/public/framework/ai/agents.md
+index b86e71b371..0aa7093b0b 100644
+--- a/public/framework/ai/agents.md
++++ b/public/framework/ai/agents.md
+@@ -41,6 +41,7 @@ A session has exactly ONE folder: `public/framework/ai/sessions/YYYY/MM/DD/<fold
+ - **Never destructive:** don't delete logs, merge records or overwrite history; if something must go, move it aside and say so. Git is the undo. Never push with force or skip hooks.
+ - **Moves and renames are scripted, never retyped:** a node script with a dry run and a manifest of every old to new path. Then link anything that exists in the repo but not on the site. To move or rename framework files, use `node tools/move.mjs <from> <to>` ([tools/readme.md](../../../tools/readme.md)), never a raw `mv`.
+ - **Commit after every working step:** smoke-test, then commit by exact path, in a worktree; merge after reviewing the diff; keep GitHub current: `merge.mjs` pushes michael/dev after each landing, and a commit made straight on michael/dev is pushed too. (the owner, 2026-10-29)
++- **Lint web work before you report it** (the owner, 2026-12-01: "we never again have any layout issue"): before reporting web work, run l42-lint on the pages you changed; P0 must be 0. `node public/framework/lew42/lint/lint.mjs <url> --widths 1000,1920` (add `500` for a `/system/` page; from another repo, `node C:/Code/lew42/monorepo/public/framework/lew42/lint/lint.mjs <url>`). `merge.mjs` and `close_task` refuse a landing that adds a P0 ([the gate](../../../Servex/doc/landing.md#lint-gate-a-landing-may-not-add-a-layout-law-p0-2026-12-01)).
+ - **Stream, don't poll:** anything real-time is a JSONL append and a `live()` tail, never `setInterval` + `fetch`.
+ 
+ ## Cost and roles (long form: [doc/agent-rules.md](doc/agent-rules.md))
+diff --git a/public/framework/lew42/lint/L42Lint.mjs b/public/framework/lew42/lint/L42Lint.mjs
+index bea8297a84..5eb622410b 100644
+--- a/public/framework/lew42/lint/L42Lint.mjs
++++ b/public/framework/lew42/lint/L42Lint.mjs
+@@ -12,7 +12,7 @@ const CHECKS_SRC = fs.readFileSync(path.join(HERE, "LintChecks.js"), "utf8");
+ 
+ export default class L42Lint {
+ 	/** @param {string} url
+-	 * @param {{widths?:number[], modes?:string[], out?:string, framework?:string}} opts
++	 * @param {{widths?:number[], modes?:string[], out?:string, framework?:string, overrides?:Object}} opts
+ 	 * @returns {Promise<Array>} one result per width x mode
+ 	 */
+ 	static async run(url, opts = {}){
+@@ -26,6 +26,12 @@ export default class L42Lint {
+ 		for (const width of widths){
+ 			for (const mode of modes){
+ 				const page = await browser.newPage({ viewport: { width, height: 1000 } });
++				if (opts.overrides){   // {"/url/path.css": {body, type} | null}: serve one version of these files (null = 404); LintGate's base vs head
++					await page.route(u => Object.hasOwn(opts.overrides, new URL(u).pathname), async route => {
++						const hit = opts.overrides[new URL(route.request().url()).pathname];
++						return hit ? route.fulfill({ status: 200, body: hit.body, contentType: hit.type }) : route.fulfill({ status: 404, body: "" });
++					});
++				}
+ 				if (opts.framework){
+ 					await page.route("**/framework/**", async route => {
+ 						const u = new URL(route.request().url());
+diff --git a/public/framework/lew42/lint/readme.md b/public/framework/lew42/lint/readme.md
+index 9900567771..758914d078 100644
+--- a/public/framework/lew42/lint/readme.md
++++ b/public/framework/lew42/lint/readme.md
+@@ -17,6 +17,10 @@ node public/framework/lew42/lint/lint.mjs <url> [--widths 500,1920] [--modes lig
+ - `--framework dir`: serve every `/framework/*` request from this directory instead of the live one — lint a worktree's component fix against a page before merging it (`design.localhost` serves the monorepo MAIN tree's framework through a junction).
+ - `--json`: print the full result array instead of the one-line summaries.
+ 
++## The landing gate
++
++Every landing that changes web files runs this checker on the pages it touched, at the base and at the head, and refuses only a P0 the change added: `Server/LintGate.mjs`, called by `merge.mjs` and `close_task` ([how it works](../../../../Servex/doc/landing.md#lint-gate-a-landing-may-not-add-a-layout-law-p0-2026-12-01)). `L42Lint.run(url, {overrides})` is the seam it uses: `{"/path": {body, type} | null}` serves those files at one version (null = 404).
++
+ ## Files
+ 
+ - [`LintChecks.js`](LintChecks.js) — the browser-side checker, one class, no imports (it is injected into the page with `page.addScriptTag`, so it must stay plain browser JS). `new LintChecks(opts).run(root = document.body)` returns `[{check, law, level, selector, rect:{x,y,w,h}, msg, value}]`.
