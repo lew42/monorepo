@@ -27,19 +27,20 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
 
 - **Scale**: `scale: "mobile" | "default" | "desktop" | "auto" | "fit"` on any node. One base size, `--l42-s`: 14px Mobile, 16px Default, 20px Desktop; every pad, gap, size and type size is a multiple of it. `auto` follows the window (under 760 Mobile, from 1500 Desktop); `fit` follows the box's own width (under 700 Mobile, under 1500 Default), the Figma kit's own rule: the mode goes on the column. Columns (`cols`) fit each child automatically.
 - **Color Mode**: `mode: "light" | "dark"` on any node flips everything inside. Components never set it themselves.
+- **Row share**: `basis: 1200` (px) or `"36em"` on any node gives it that share of a row, shrinking when the row is narrower. Never a fixed height: a stage takes a `ratio`.
 - **Tokens** are CSS custom properties named as in Figma with an `--l42-` prefix (`--l42-pad`, `--l42-card-fill`, `--l42-size-1-5`). The prefix is needed: the framework already declares `--pad`, `--gap`, `--text` on its own elements. Values and the Figma dump: [l42.css](l42.css), top.
 
 ## Components (one class per file; the comment at the top of each file lists its props)
 
 | Group | `is` | Class |
 |---|---|---|
-| Roots and wrappers | `scope`, `stack` (gap only), `cols` (n columns that stack), `section` (section-fill, pad, gap, `cols`) | `L42Scope`, `L42Stack`, `L42Cols`, `L42Section` |
-| Containers | `card` (pad + gap, any children, `image`, `side`, `buttons`), `panel` (0 pad, 0 gap, divided rows), `panel-section` (opens and closes), `sidebar`, `shell` (top, left, right, bottom, main) | `L42Card`, `L42Panel`, `L42PanelSection`, `L42Sidebar`, `L42Shell` |
-| Rows | `list` (items, no gap), `item` (icon or avatar, label, sub, value, toggle, check, chevron) | `L42List`, `L42Item` |
+| Roots and wrappers | `scope`, `stack` (gap only), `cols` (n columns that stack), `section` (section-fill, pad, gap, `cols`, `actions` beside the title; as a stage: `image` behind, `row`, `ratio`, `card` fill) | `L42Scope`, `L42Stack`, `L42Cols`, `L42Section` |
+| Containers | `card` (pad + gap, any children, `image`, `side`, `cover` = words on the photo, `buttons`), `panel` (0 pad, 0 gap, divided rows), `panel-section` (opens and closes), `sidebar`, `shell` (top, left, right, bottom, main) | `L42Card`, `L42Panel`, `L42PanelSection`, `L42Sidebar`, `L42Shell` |
+| Rows | `list` (items, no gap; `marker: "bullet" | "number"`), `item` (icon or avatar, label, sub, value, toggle, check, chevron; a tree row with `depth` and `caret`) | `L42List`, `L42Item` |
 | Controls | `button` (primary, secondary, ghost, danger; icon only = icon button), `buttons` (a wrapping row), `field` (input or textarea with icons), `toggle`, `check` (checkbox or radio) | `L42Button`, `L42Buttons`, `L42Field`, `L42Toggle`, `L42Check` |
 | Bars | `navbar`, `tabbar` (top, or `bottom` for phones) | `L42NavBar`, `L42TabBar` |
-| Media and text | `image` (placeholder or grayscale photo, by ratio), `avatar`, `stat`, `text` | `L42Image`, `L42Avatar`, `L42Stat`, `L42Text` |
-| Demo | `screen` (a frame at 500, 1000 or 1920 that zooms down to fit) | `L42Screen` |
+| Media and text | `image` (placeholder or grayscale photo, by ratio), `avatar`, `stat`, `pill` (a small rounded tag: `prime`, `outline`), `text` (`as: "code"` for a code block) | `L42Image`, `L42Avatar`, `L42Stat`, `L42Pill`, `L42Text` |
+| Demo | `screen` (a frame at 500, 1000 or 1920 that zooms down to fit), `board` (Figma's bird's-eye view: 1920 frames at true layout, the whole board zoomed to the window, one across up to 2600px, two from 2600, three from 4100; each frame labelled with Open in Figma) | `L42Screen`, `L42Board` |
 
 `L42View` is the base (props on `this.o`, `build()` for JSON, `fit()`); `L42.js` imports them all; `L42Part.js` is the `part-view` entry for `page.jsonl`.
 

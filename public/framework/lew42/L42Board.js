@@ -1,0 +1,33 @@
+import L42View from "./L42View.js";
+import { div, span, el } from "../core/View/View.js";
+
+/* Board: Figma's bird's-eye view of a page of 1920 designs. { is: "board", file, width: 1920, gap: 60, frames: [{ name, figma, node }] }.
+ * Each frame is laid out at its true design width (1920 at Desktop scale), never reflowed, and the whole board is zoomed
+ * (CSS zoom) to fit the window: one frame across up to ~2600px of window (1920 fills it, 1440 shows it at 75%), two side
+ * by side from 2600 (3440), three from 4100. Under 1000px of window the frames are laid out at 1000 (Default) instead.
+ * `figma` is the frame's node id in `file`: its label gets an "Open in Figma" link to that exact node. */
+export default class L42Board extends L42View {
+	render(){
+		const o = this.o, gap = o.gap ?? 60;
+		const cols = div.c("l42-board-cols", () => (o.frames ?? []).forEach(f => div.c("l42-board-frame", () => {
+			div.c("l42-board-label", () => {
+				span(f.name ?? "");
+				if (f.figma && o.file) el.c("a", "", "Open in Figma").attr("target", "_blank").attr("rel", "noopener")
+					.attr("href", `https://www.figma.com/design/${o.file}/?node-id=${f.figma.replace(":", "-")}`);
+			});
+			div.c("l42-board-body", () => L42View.build(f.node));
+		})));
+		const fit = () => {
+			const avail = this.el.clientWidth; if (!avail) return;
+			const w = avail < 1000 ? 1000 : (o.width ?? 1920);
+			const n = Math.min(o.frames?.length ?? 1, avail >= 4100 ? 3 : avail >= 2600 ? 2 : 1);
+			const total = n * w + (n - 1) * gap;
+			this.style("--l42-frame-w", `${w}px`).style("--l42-board-gap", `${gap}px`).style("--l42-z", String(avail / total));
+			cols.style("column-count", String(n)).style("width", `${total}px`).style("zoom", String(avail / total));
+			cols.el.querySelectorAll(":scope > .l42-board-frame > .l42-board-body").forEach(b => b.dataset.scale = w >= 1500 ? "desktop" : "default");
+		};
+		if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe(this.el);
+		requestAnimationFrame(fit);
+	}
+}
+L42View.register("board", L42Board);

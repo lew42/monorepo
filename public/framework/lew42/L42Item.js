@@ -2,7 +2,8 @@ import L42View from "./L42View.js";
 import L42Avatar from "./L42Avatar.js";
 import { el, div, span } from "../core/View/View.js";
 
-/* Item: one row. { is: "item", icon | avatar: true | {name, src}, label, sub, value, toggle: true|false, check, chevron, trail, selected, link }.
+/* Item: one row. { is: "item", icon | avatar: true | {name, src}, label, sub, value, toggle: true|false, check, chevron, trail, selected, link,
+ *   depth: 2, caret: "open" | "closed" | "none" (a tree row) }.
  * The leading part, the words (they fill the row), then the trailing part. */
 export default class L42Item extends L42View {
 	static tag_for(o){ return o.link ? "a" : "div"; }
@@ -10,6 +11,8 @@ export default class L42Item extends L42View {
 		const o = this.o;
 		if (o.link) this.attr("href", o.link);
 		this.flag("selected");
+		if (o.depth) this.style("--l42-depth", String(o.depth));
+		if (o.caret) L42View.icon(o.caret === "open" ? "expand_more" : "chevron_right").ac("l42-caret").attr("data-caret", o.caret);
 		if (o.avatar) new L42Avatar(typeof o.avatar === "object" ? o.avatar : { name: o.label });
 		else if (o.icon) L42View.icon(o.icon);
 		div.c("l42-item-text", () => {

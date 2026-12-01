@@ -6,7 +6,8 @@ View.stylesheet(import.meta, "l42.css");
  *   new L42Card({ title: "Hi", buttons: ["Cancel", { label: "Save", role: "primary" }] }, () => { … any children … })
  *   L42View.build({ is: "card", title: "Hi", children: ["Some text.", { is: "button", label: "Go" }] })   // from JSON (page.jsonl)
  * Props live on `this.o`, never on the view itself: View already owns `text`, `href`, `toggle`, `show`… (core/View/View.js).
- * Every component takes `scale` (mobile | default | desktop | auto) and `mode` (light | dark), as Figma's modes do. */
+ * Every component takes `scale` (mobile | default | desktop | auto) and `mode` (light | dark), as Figma's modes do,
+ * plus `class` and `basis` (its share of a row: `basis: 1200` or `"36em"`). */
 export default class L42View extends View {
 
 	assign(o = {}, fill){
@@ -30,6 +31,8 @@ export default class L42View extends View {
 		else if (scale) this.attr("data-scale", scale);
 		if (mode) this.attr("data-mode", mode);
 		if (this.o.class) this.ac(this.o.class);
+		// basis: a fixed share of a row (px or any length), shrinking when the row is narrower. Never a fixed height.
+		if (this.o.basis != null) this.style("flex", `0 1 ${typeof this.o.basis === "number" ? this.o.basis + "px" : this.o.basis}`).style("max-width", "100%");
 	}
 
 	render(){ this.kids(); }
