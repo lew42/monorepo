@@ -982,3 +982,7 @@
 {"tool_call":{"at":"2026-12-01T01:47:08.682Z","tool":"shell","args_hash":"1f389217f44f","caller":"voice-app"}}
 {"tool_call":{"at":"2026-12-01T02:04:00.573Z","tool":"updates","args_hash":"edcc15ed3c8f","caller":"voice-app"}}
 {"tool_call":{"at":"2026-12-01T02:04:02.304Z","tool":"shell","args_hash":"92add9520f4a","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-01T02:39:36.830Z","tool":"spawn_agent","args_hash":"34d7c131fea8","caller":"voice-app"}}
+{"task":"/framework/ai/sessions/2026/11/30/spawned/mastermind-spawn-repo-path/","type":"Session","spawn":{"role":"mastermind","model":"claude-opus-5-5","effort":"high","role_readme":"Servex/agents/roles/mastermind.md","session_id":"18bdbe41-d6bd-40d6-97e9-e971fd0a4dd6","agent":"mastermind-spawn-repo-path","at":"2026-11-30T20:39:36-06:00","placed":"top"},"by":"Servex","ts":"2026-12-01T02:39:36.894Z"}
+{"messages":{"add":{"type":"Ref","url":"/framework/ai/sessions/2026/11/30/spawned/mastermind-spawn-repo-path/","by":"servex","at":"2026-12-01T02:39:36.898Z"}},"by":"servex","ts":"2026-12-01T02:39:36.898Z"}
+{"spawned":{"at":"2026-12-01T02:39:41.196Z","agent":"mastermind-spawn-repo-path","task_dir":null,"caller":"voice-app"}}
