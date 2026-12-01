@@ -15,7 +15,7 @@ import Games from "./Games.js";
 import Relief from "./Relief.js";
 import Worktrees from "./Worktrees.js";
 import TaskLoop from "./TaskLoop.js";
-import { hooks as page_tool_hooks, serve_item } from "./agents/page_tools.js";
+import { hooks as page_tool_hooks, serve_item, sites as page_tool_sites } from "./agents/page_tools.js";
 import ProcessRunner from "./ProcessRunner.js";
 import Respawn from "./agents/Respawn.js";
 import Wakeups from "./agents/Wakeups.js";
@@ -298,7 +298,9 @@ export default class Servex extends Events {
          * `SERVEX_NO_TASKLOOP=1` only skips the ticking. Doc: Servex/doc/task-loop.md. */
         this.task_loop = new this.constructor.TaskLoop({ servex: this, root: REPO });
         if (!process.env.SERVEX_NO_TASKLOOP) this.task_loop.start();
-        page_tool_hooks.approved = file => this.task_loop.launch(file);   // an approve line starts a templated task's agent (doc/templates.md)
+        page_tool_hooks.approved = file => this.task_loop.launch(file);
+        // SITE PATHS: the item tool writes `design.localhost/x/` into that project's public/, only for a project listed here (page_tools.js).
+        page_tool_sites.list = () => this.projects.filter(p => !p.of).map(p => ({ name: p.name, public: path.join(p.dir, "public") })).filter(s => fs.existsSync(s.public));   // an approve line starts a templated task's agent (doc/templates.md)
         /* THE PROCESS RUNNER (process-system, 2026-10-22): a process's steps run in order because node runs them. Woken by
          * any item-tool write to a process, by an agent's turn end, and by the TaskLoop tick (resume after a restart).
          * Doc: public/framework/core/Task/doc/process.md. */

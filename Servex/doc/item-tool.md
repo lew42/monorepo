@@ -29,6 +29,21 @@
   - An idea to keep beside a module while designing is a note, not a task.
   - The tool files the session reference; never write it by hand.
 
+## How a write works: load the Item, check, then append (2026-12-01)
+
+The item tool does **not** append your delta blindly. On the first call for a file, node replays that file into one live object of its class (a `Page`, `Task` or `Session`, kept in memory in `Item.Store`; `live_root` in `page_tools.js`). Each write then runs in this order: the delta is checked against the class (an unknown method, a wrong state, a missing child or a page line the real `Page` cannot apply is refused, and nothing is written); ids are stamped; the line is applied to the live object (`try_line`); and only then is it appended to the JSONL (`write_line`). The dev server's `Tail` sees the file grow and streams the line to every open tab, so the page changes without a reload. So server-side logic before the append already exists: it is the class itself. A class method (`add`, `complete`, `start`) is where a rule belongs, and it runs in node before the line lands. The trade-off: the check costs one replay per file (cached, at most 1000 files warm, `LIVE_CAP`), and a page whose lines need a browser to replay refuses writes instead of guessing. A pure append (the `log` tool, `append.mjs`) is faster and never refuses, but nothing checks the line until a reader replays it, so a bad line is only found later, by whoever reads the page.
+
+## Another site's pages: `design.localhost/x/` (2026-12-01)
+
+A path may start with a host: `item({path: "design.localhost/", call: "content.add", args: {type: "part-card", title: "Hi", text: "…"}})`, or the same with `http://design.localhost/`. The host's name is a Servex project (Servex's `projects` list, the one the proxy routes `<name>.localhost` by), and the page is in that project's `public/` folder: `design.localhost/` is `C:\Code\lew42\design\public\page.jsonl`, and `design.localhost/notes/` is `public/notes/page.jsonl`. Servex fills the list at start (`page_tool_sites.list` in `Servex.js`; `sites` and `site()` in `page_tools.js`).
+
+- **`monorepo.localhost/x/` is just `/x/`**: this checkout's own `public/`, so session routes and everything else behave as before.
+- **Only registered sites.** A host Servex does not know is refused by name ("not a site Servex runs"), and nothing is created. Before this, `design.localhost/` was read as a folder name and a stray `public/design.localhost/` appeared in the monorepo.
+- **No escapes.** A `..` in a site path is refused, and so is any path whose real folder (links followed) is outside the site's `public/`. The design repo's `public/framework` is a junction to the monorepo's framework, so `design.localhost/framework/...` is refused: write that page as `/framework/...`.
+- **Folders are made by `pages.add`, never by a typed path.** `item({path: "design.localhost/", call: "pages.add", args: {name: "notes", title: "Notes"}})` makes `public/notes/page.jsonl`; then `design.localhost/notes/` takes cards. A site path naming a folder that is not there is refused.
+- **Answers name the site**: a path in an answer reads `design.localhost/notes/`, and the live root is keyed the same way, so two sites with the same folder never share one.
+- Test: `node Servex/agents/item-sites.test.mjs` (a scratch site in the temp folder, a junction escape, an unknown host, a monorepo path).
+
 ## Queries: ask without writing (2026-10-23)
 
 A **query** is a method or getter that only reads. A class lists them in `static queries` (`core/Item/Item.js`; `Item.describe()` returns them). A delta whose keys are ALL queries is answered at once and **writes no line**: `{ok, answer:{<key>:value}}`. The grammar is the same one ("a key naming a method calls it"). `target` walks into a child first (`target:["a"]`), then asks. A delta that mixes a query with a change (`{"cost":{},"title":"x"}`) is refused with `{ok:false, why}` and writes nothing: send two calls. The item tool holds one live replayed instance per file, so a query is a method call on memory (a 132-task session answers in about 135 ms). The `get` verb (below) also reaches a query, but caps the answer near 4 KB — use `delta` for one that can run long (`summary` on a busy session):

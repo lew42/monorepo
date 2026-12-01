@@ -52,15 +52,56 @@ const PUBLIC = process.env.SERVEX_PUBLIC ? path.resolve(process.env.SERVEX_PUBLI
 let check = () => null;
 try { ({ check } = await import("../../.claude/hooks/jsonl-schema.mjs")); } catch {}
 
+/* SITE PATHS (2026-12-01): a path that starts with a host, `design.localhost/notes/` or `http://design.localhost/notes/`, names a page
+ * of ANOTHER site Servex runs. The host's name is a Servex project (the list the proxy routes by); its pages sit in that project's
+ * public/. Servex sets `sites.list` (() => [{name, public}]); a host not on it is refused, never made into a folder. `monorepo.localhost/x/`
+ * is this checkout's own public/, so it reads exactly as `/x/`. A site path never holds a `..`, and never lands outside its public/,
+ * even through a link (design's public/framework is a junction into this repo). Doc: Servex/doc/item-tool.md. */
+export const sites = { list: null };
+const SITE = /^(?:https?:\/\/|\/+)?([a-z0-9][a-z0-9-]*)\.localhost(?::\d+)?(?=[/?#]|$)(.*)$/i;
+const site_hosts = new Map();   // a site's public/ -> "design.localhost", filled as site paths resolve, so a file there reads back as its url
+const same_path = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+
+function site(url){
+	const hit = SITE.exec(String(url ?? "").trim());
+	if (!hit) return null;
+	const name = hit[1].toLowerCase(), host = name + ".localhost", rest = hit[2].replace(/[?#].*$/, "") || "/";
+	let list = []; try { list = sites.list?.() ?? []; } catch {}
+	const found = list.find(s => s.name.toLowerCase() === name);
+	if (!found) return { why: `"${host}" is not a site Servex runs, so nothing was written (the item tool writes only into a registered project's public/). Sites: ${list.map(s => s.name + ".localhost").join(", ") || "none registered"}.` };
+	if (same_path(found.public, PUBLIC)) return { root: PUBLIC, rest, host, own: true };
+	if (rest.split(/[\\/]/).includes("..")) return { why: `"${url}" holds a "..", and a site path may not climb out of its folder; nothing was written.` };
+	const root = path.resolve(found.public);
+	site_hosts.set(root, host);
+	return { root, rest, host };
+}
+
+// The real folder (links followed) is inside the real root: the deepest part of `dir` that exists is what a link could redirect.
+function real_inside(dir, root){
+	let at = dir;
+	while (!fs.existsSync(at) && path.dirname(at) !== at) at = path.dirname(at);
+	try { const real = fs.realpathSync(at), top = fs.realpathSync(root); return real.toLowerCase() === top.toLowerCase() || real.toLowerCase().startsWith(top.toLowerCase() + path.sep); } catch { return false; }
+}
+
+// A file's url as the tool names it: "/x/page.jsonl" in this checkout, "design.localhost/x/page.jsonl" on another site.
+function file_url(p){
+	for (const [root, host] of site_hosts) if (p.toLowerCase().startsWith(root.toLowerCase() + path.sep)) return host + "/" + path.relative(root, p).split(path.sep).join("/");
+	return "/" + path.relative(PUBLIC, p).split(path.sep).join("/");
+}
+
 /* `url` is a page's address ("/framework/ai/sessions/2026/10/02/page-tools/demo/"); its page.jsonl
  * sits one join away. Refuses anything that resolves outside public/ — the same gate
- * Append.js and Tail.js keep on the browser's own writes. */
+ * Append.js and Tail.js keep on the browser's own writes. A site path (above) resolves the same way inside its own public/. */
 function resolve_file(url, item = false){
-	let pathname = String(url ?? "").replace(/^[\\/]+/, "");
+	const s = site(url);
+	if (s?.why) return null;
+	const root = s?.root ?? PUBLIC;
+	let pathname = String(s ? s.rest : url ?? "").replace(/^[\\/]+/, "");
 	const named = /\.jsonl$/.test(pathname) ? path.basename(pathname) : null;   // a url may name the log itself
 	if (named) pathname = path.dirname(pathname);
-	const dir = path.resolve(PUBLIC, pathname);
-	if (dir !== PUBLIC && !dir.startsWith(PUBLIC + path.sep)) return null;
+	const dir = path.resolve(root, pathname);
+	if (dir !== root && !dir.startsWith(root + path.sep)) return null;
+	if (s && !s.own && !real_inside(dir, root)) return null;
 	// One folder per session (ai/sessions/doc/one-folder.md): a flat sessions/<uuid>/ folder is never a write target; the dated folder is.
 	if (FLAT_SESSION.test(path.relative(PUBLIC, dir).split(path.sep).join("/"))) return null;
 	if (named) return path.join(dir, named);
@@ -94,6 +135,15 @@ const OMIT = "Omit `path` to mean your own page.";
 async function resolve(url, target = [], item = false, { create = true } = {}){
 	// No path and no agent id (a VS Code tab): "your own page" has no meaning, and the site's root page is never the answer.
 	if (url == null || url === "") return { why: "no `path` was given and this caller has no Servex agent id, so there is no \"own page\" to write to; nothing was written. A VS Code tab passes its session folder, the dated path the SessionStart hook printed: /framework/ai/sessions/YYYY/MM/DD/<folder>/." };
+	const s = site(url);
+	if (s?.why) return s;
+	if (s?.own) url = s.rest;   // this checkout's own host: exactly the plain path
+	else if (s){
+		const file = resolve_file(url, item);
+		if (!file) return { why: `"${url}" lands outside ${s.host}'s public/ folder (through a link: design's public/framework is the monorepo's own, so write that as /framework/...); nothing was written.` };
+		if (!fs.existsSync(path.dirname(file))) return { why: `"${url}" is not on disk, so nothing was created: a page folder on ${s.host} is made by pages.add on its parent page (item({path: "${s.host}/", call: "pages.add", args: {name: "<name>", title: "<title>"}})).` };
+		return { file, target: target ?? [] };
+	}
 	const hit = SESSION_ROUTE.exec(String(url ?? ""));
 	// A real folder under sessions/ that is not a session (sessions/tasks/<task>/, a task's own home) is a plain path: only a typed name with nothing on disk is refused.
 	// A uuid never counts: a stray flat sessions/<uuid>/ folder must not keep catching writes (one folder per session).
@@ -239,7 +289,7 @@ function write_line(file, line, own_check = false){
 	// RecordWriter.append_once and Append.js, so a torn last line never glues onto what this call appends next.
 	fs.appendFileSync(file, RecordWriter.guard_newline(fs, file) + JSON.stringify(line) + "\n");
 	if (OpenItems.after_write(file, line).length){   // a close under 100% filed its waiting task: the cached live root lacks it, so it replays next time
-		const st = Item.Store?.instances?.get("/" + path.relative(PUBLIC, file).split(path.sep).join("/"));
+		const st = Item.Store?.instances?.get(file_url(file));
 		if (st) st.host = null;
 	}
 	return size_of(file);
@@ -477,7 +527,7 @@ function apply_pages(at, pages, url){
  * A delta is ONE log line, the object Item.set() takes; the file is replayed through the same
  * class code a browser would use. Only Task can be imported in node (Page touches the DOM,
  * Page touches the DOM), so Task and Session get the key refusals. */
-const ITEM_PATH = { type: "string", description: "The item's url, e.g. a task folder \"/framework/ai/sessions/…/<slug>/\" (task.jsonl there wins over page.jsonl) or a page. Omit = your own session page." };
+const ITEM_PATH = { type: "string", description: "The item's url, e.g. a task folder \"/framework/ai/sessions/…/<slug>/\" (task.jsonl there wins over page.jsonl) or a page. Another site Servex runs is named by its host: \"design.localhost/\" or \"design.localhost/notes/\" (that project's public/). Omit = your own session page." };
 const ITEM_DESCRIPTION = "THE ITEM TOOL: `item({path, get | set | call})`. Prefer the verbs: `get` reads a dotted path, `set` changes fields (`{\"title\":\"Plans\"}`), `call` runs a method (`call:\"tasks.add\", args:{title:\"x\"}`); `delta` and `read` still work, below."
 	+ " `item({path, delta})`: `delta` is ONE log line, the exact object Item.set(delta) takes: a key naming a method calls it with the value as its arguments (`{\"start\":{}}`, `{\"wait\":{\"on\":\"owner\"}}`), a key naming a child walks into it (`{\"tasks\":{\"add\":{\"title\":\"x\"}}}`), any other key assigns. `\"a.b\": v` is shorthand for `{a:{b:v}}`. A read-only method name (get, find, toJSON, walk, root, contains, member, locate) as a key is refused: use `read` instead. No `delta` = the current state. `item({path, read:\"a.b.c\"})` reads one dotted path with NO write (never with `delta`); see the `read` parameter. The first call per class also returns `instructions`; `{\"help\":{}}` returns them again.";
 
@@ -514,7 +564,8 @@ async function resolve_page_class(file, spec){
 	if (!Page) return null;
 	// A site-absolute spec ("/live/LivePage.js", a sub-page's own class) resolves against public/, the same mapping
 	// site-hooks.mjs gives a browser-style import; "./" or "../" (or a bare relative name) resolves against the file's folder.
-	const abs = spec.startsWith("/") ? path.resolve(PUBLIC, spec.replace(/^\/+/, "")) : path.resolve(path.dirname(file), spec);
+	const site_root = [...site_hosts.keys()].find(r => file.toLowerCase().startsWith(r.toLowerCase() + path.sep));   // a site page's "/x.js" is that site's
+	const abs = spec.startsWith("/") ? path.resolve(site_root ?? PUBLIC, spec.replace(/^\/+/, "")) : path.resolve(path.dirname(file), spec);
 	if (page_subclasses.has(abs)) return page_subclasses.get(abs);
 	let Class = Page;
 	try {
@@ -667,7 +718,7 @@ export const RULES = [
  * already exists (never created here), else <parent folder>/<slug>/. ctx.module_root overrides the module root (tests). */
 const FRAMEWORK = path.join(PUBLIC, "framework");
 const MODULE_NAME = /^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/;
-const app_path = dir => "/" + path.relative(PUBLIC, dir).split(path.sep).join("/") + "/";
+const app_path = dir => { const u = file_url(dir); return u.endsWith("/") ? u : u + "/"; };   // a site folder reads "design.localhost/x/" (SITE PATHS)
 // The class a new subtask is written as: a known task class it names (session-is-a-task: a Project, a Process, a child Session), else Task.
 const task_type = a => ["Project", "Process", "Session", "Prompt", "Question"].includes(a?.type) ? a.type : "Task";
 export const slug_of = text => Task.slug(text);   // one slug rule, Task's: a folder name only (ids are Item.short_id, never a slug)
@@ -952,7 +1003,7 @@ export function link_refs(Task){
  * never re-read, unless the file (or a child file it replayed) changed on disk from outside: size/mtime differ -> replay again. */
 const LIVE_CAP = 1000;   // live roots kept at once: now that every page gets one, a long-lived Servex would otherwise keep every page it ever wrote
 function live_root(Class, file){
-	const url = "/" + path.relative(PUBLIC, file).split(path.sep).join("/"), all = Class.Store.instances, store = Class.Store.for(url);
+	const url = file_url(file), all = Class.Store.instances, store = Class.Store.for(url);
 	if (all){ all.delete(url); all.set(url, store); }   // most recently used last
 	if (all?.size > LIVE_CAP) for (const [k] of all){ if (all.size <= LIVE_CAP * 0.9) break; all.delete(k); }   // the least recently used go cold: a later call replays
 	if (store.host && store.sig === sig(file) && store.deps.every(([f, s]) => sig(f) === s)) return store.host;
@@ -962,7 +1013,7 @@ function live_root(Class, file){
 	try { root = Class.replay(parse_lines(file)); } finally { collect = null; }
 	Object.assign(store, { host: root, sig: sig(file), deps, file, replaying: true });   // replaying: in node a root only ever replays lines (a page's {"file"} line then imports nothing, Jsonl.js)
 	root.store = store;
-	root.at_path = "/" + path.relative(PUBLIC, path.dirname(file)).split(path.sep).join("/") + "/";   // a session record has no `path` field: its cost is looked up by its folder
+	root.at_path = app_path(path.dirname(file));   // a session record has no `path` field: its cost is looked up by its folder
 	return root;
 }
 
@@ -1479,7 +1530,7 @@ export const hooks = {
 export function record_lines(file, lines){
 	const out = { ok: true, written: 0, skipped: 0, refused: [] };
 	const fresh = new Set(RecordWriter.fresh(RecordWriter.tail_sync(fs, file), lines, { strict: true }));
-	const store = Task.Store.instances?.get("/" + path.relative(PUBLIC, file).split(path.sep).join("/"));   // live_root's own map: warm only if an item() call read it
+	const store = Task.Store.instances?.get(file_url(file));   // live_root's own map: warm only if an item() call read it
 	for (const [i, line] of lines.entries()){   // `i` names the caller's own line in a refusal
 		if (!fresh.has(line)){ out.skipped++; continue; }
 		if (!is_plain(line)){ out.refused.push({ i, why: "a line is one object" }); continue; }
