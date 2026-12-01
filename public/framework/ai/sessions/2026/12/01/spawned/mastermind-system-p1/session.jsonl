@@ -3422,3 +3422,355 @@
 {"pid":48936,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:11:52-06:00","ppid":40812,"seen":"sample","by":"servex"}
 {"pid_exit":48936,"ended":"2026-12-01T12:12:05-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid":49568,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:12:02-06:00","ppid":34528,"seen":"sample","by":"servex"}
+{"pid_exit":49568,"ended":"2026-12-01T12:12:15-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":40424,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:12:12-06:00","ppid":49076,"seen":"sample","by":"servex"}
+{"pid_exit":40424,"ended":"2026-12-01T12:12:25-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":31616,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:12:22-06:00","ppid":33788,"seen":"sample","by":"servex"}
+{"pid_exit":31616,"ended":"2026-12-01T12:12:37-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":45856,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:12:32-06:00","ppid":26580,"seen":"sample","by":"servex"}
+{"pid_exit":45856,"ended":"2026-12-01T12:12:46-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":39648,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:12:42-06:00","ppid":38796,"seen":"sample","by":"servex"}
+{"pid_exit":39648,"ended":"2026-12-01T12:12:56-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":40064,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:12:52-06:00","ppid":29988,"seen":"sample","by":"servex"}
+{"pid_exit":40064,"ended":"2026-12-01T12:13:06-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":40976,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:13:02-06:00","ppid":49588,"seen":"sample","by":"servex"}
+{"pid_exit":40976,"ended":"2026-12-01T12:13:16-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":9804,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:13:12-06:00","ppid":36668,"seen":"sample","by":"servex"}
+{"pid_exit":9804,"ended":"2026-12-01T12:13:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":37616,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:13:32-06:00","ppid":47616,"seen":"sample","by":"servex"}
+{"pid_exit":37616,"ended":"2026-12-01T12:13:46-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":46656,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:13:43-06:00","ppid":20032,"seen":"sample","by":"servex"}
+{"pid_exit":46656,"ended":"2026-12-01T12:13:56-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":51144,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:13:53-06:00","ppid":51112,"seen":"sample","by":"servex"}
+{"pid_exit":51144,"ended":"2026-12-01T12:14:07-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":21528,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:14:03-06:00","ppid":32556,"seen":"sample","by":"servex"}
+{"pid_exit":21528,"ended":"2026-12-01T12:14:17-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":31828,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:14:13-06:00","ppid":33740,"seen":"sample","by":"servex"}
+{"pid_exit":31828,"ended":"2026-12-01T12:14:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":39208,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:14:23-06:00","ppid":38252,"seen":"sample","by":"servex"}
+{"pid_exit":39208,"ended":"2026-12-01T12:14:37-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":40504,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:14:33-06:00","ppid":16756,"seen":"sample","by":"servex"}
+{"pid_exit":40504,"ended":"2026-12-01T12:14:47-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":37964,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:14:43-06:00","ppid":46684,"seen":"sample","by":"servex"}
+{"pid_exit":37964,"ended":"2026-12-01T12:14:57-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":31976,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:14:53-06:00","ppid":44656,"seen":"sample","by":"servex"}
+{"pid_exit":31976,"ended":"2026-12-01T12:15:07-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":15564,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:15:03-06:00","ppid":43756,"seen":"sample","by":"servex"}
+{"pid_exit":15564,"ended":"2026-12-01T12:15:17-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":33576,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:15:13-06:00","ppid":40104,"seen":"sample","by":"servex"}
+{"pid_exit":33576,"ended":"2026-12-01T12:15:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":32316,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:15:24-06:00","ppid":40364,"seen":"sample","by":"servex"}
+{"pid_exit":32316,"ended":"2026-12-01T12:15:38-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":40028,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:15:34-06:00","ppid":22628,"seen":"sample","by":"servex"}
+{"pid_exit":40028,"ended":"2026-12-01T12:15:48-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":29004,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:15:44-06:00","ppid":44884,"seen":"sample","by":"servex"}
+{"pid_exit":29004,"ended":"2026-12-01T12:15:58-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":36748,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:15:54-06:00","ppid":46004,"seen":"sample","by":"servex"}
+{"pid_exit":36748,"ended":"2026-12-01T12:16:08-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":23572,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:16:04-06:00","ppid":35168,"seen":"sample","by":"servex"}
+{"pid_exit":23572,"ended":"2026-12-01T12:16:18-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":25952,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:16:14-06:00","ppid":43820,"seen":"sample","by":"servex"}
+{"pid_exit":25952,"ended":"2026-12-01T12:16:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":46388,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:16:24-06:00","ppid":45344,"seen":"sample","by":"servex"}
+{"pid_exit":46388,"ended":"2026-12-01T12:16:38-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":29732,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:16:34-06:00","ppid":30348,"seen":"sample","by":"servex"}
+{"pid_exit":29732,"ended":"2026-12-01T12:16:49-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":51436,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:16:44-06:00","ppid":49532,"seen":"sample","by":"servex"}
+{"pid_exit":51436,"ended":"2026-12-01T12:16:59-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":29448,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:16:54-06:00","ppid":42100,"seen":"sample","by":"servex"}
+{"pid_exit":29448,"ended":"2026-12-01T12:17:09-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":41000,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:17:04-06:00","ppid":48952,"seen":"sample","by":"servex"}
+{"pid_exit":41000,"ended":"2026-12-01T12:17:19-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":17104,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:17:15-06:00","ppid":36624,"seen":"sample","by":"servex"}
+{"pid_exit":17104,"ended":"2026-12-01T12:17:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":51776,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:17:25-06:00","ppid":44868,"seen":"sample","by":"servex"}
+{"pid_exit":51776,"ended":"2026-12-01T12:17:39-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":42232,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:17:35-06:00","ppid":35796,"seen":"sample","by":"servex"}
+{"pid_exit":42232,"ended":"2026-12-01T12:17:49-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":40380,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:17:45-06:00","ppid":31656,"seen":"sample","by":"servex"}
+{"pid_exit":40380,"ended":"2026-12-01T12:17:59-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":23432,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:17:55-06:00","ppid":420,"seen":"sample","by":"servex"}
+{"pid_exit":23432,"ended":"2026-12-01T12:18:09-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":51608,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:18:05-06:00","ppid":33028,"seen":"sample","by":"servex"}
+{"pid_exit":51608,"ended":"2026-12-01T12:18:20-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":47168,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:18:15-06:00","ppid":41192,"seen":"sample","by":"servex"}
+{"pid_exit":47168,"ended":"2026-12-01T12:18:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":25560,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:18:25-06:00","ppid":12376,"seen":"sample","by":"servex"}
+{"pid_exit":25560,"ended":"2026-12-01T12:18:40-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":47460,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:18:35-06:00","ppid":42052,"seen":"sample","by":"servex"}
+{"pid_exit":47460,"ended":"2026-12-01T12:18:50-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":37500,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:18:45-06:00","ppid":45184,"seen":"sample","by":"servex"}
+{"pid_exit":37500,"ended":"2026-12-01T12:19:00-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":48696,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:18:55-06:00","ppid":46764,"seen":"sample","by":"servex"}
+{"pid_exit":48696,"ended":"2026-12-01T12:19:10-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":44064,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:19:05-06:00","ppid":21736,"seen":"sample","by":"servex"}
+{"pid_exit":44064,"ended":"2026-12-01T12:19:20-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":50816,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:19:16-06:00","ppid":51092,"seen":"sample","by":"servex"}
+{"pid_exit":50816,"ended":"2026-12-01T12:19:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":51088,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:19:26-06:00","ppid":32804,"seen":"sample","by":"servex"}
+{"pid_exit":51088,"ended":"2026-12-01T12:19:40-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":38444,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:19:36-06:00","ppid":31040,"seen":"sample","by":"servex"}
+{"pid_exit":38444,"ended":"2026-12-01T12:19:51-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":36040,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:19:46-06:00","ppid":30400,"seen":"sample","by":"servex"}
+{"pid_exit":36040,"ended":"2026-12-01T12:20:01-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":49500,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:19:56-06:00","ppid":41844,"seen":"sample","by":"servex"}
+{"pid_exit":49500,"ended":"2026-12-01T12:20:11-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":32948,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:20:06-06:00","ppid":39744,"seen":"sample","by":"servex"}
+{"pid_exit":32948,"ended":"2026-12-01T12:20:21-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":41676,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:20:16-06:00","ppid":46592,"seen":"sample","by":"servex"}
+{"pid_exit":41676,"ended":"2026-12-01T12:20:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":49412,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:20:26-06:00","ppid":30296,"seen":"sample","by":"servex"}
+{"pid_exit":49412,"ended":"2026-12-01T12:20:41-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":51516,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:20:36-06:00","ppid":15972,"seen":"sample","by":"servex"}
+{"pid_exit":51516,"ended":"2026-12-01T12:20:51-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":46452,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:20:46-06:00","ppid":34352,"seen":"sample","by":"servex"}
+{"pid_exit":46452,"ended":"2026-12-01T12:21:01-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":41640,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:21:11-06:00","ppid":45696,"seen":"sample","by":"servex"}
+{"pid_exit":41640,"ended":"2026-12-01T12:21:22-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":50284,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:21:22-06:00","ppid":48724,"seen":"sample","by":"servex"}
+{"pid_exit":50284,"ended":"2026-12-01T12:21:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":46388,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:21:32-06:00","ppid":23996,"seen":"sample","by":"servex"}
+{"pid_exit":46388,"ended":"2026-12-01T12:21:42-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":29732,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:21:42-06:00","ppid":50832,"seen":"sample","by":"servex"}
+{"pid_exit":29732,"ended":"2026-12-01T12:21:52-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":31632,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:21:52-06:00","ppid":51436,"seen":"sample","by":"servex"}
+{"pid_exit":31632,"ended":"2026-12-01T12:22:02-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":34148,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:22:02-06:00","ppid":40740,"seen":"sample","by":"servex"}
+{"pid_exit":34148,"ended":"2026-12-01T12:22:12-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":20132,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:22:12-06:00","ppid":39388,"seen":"sample","by":"servex"}
+{"pid_exit":20132,"ended":"2026-12-01T12:22:22-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":51368,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:22:22-06:00","ppid":39488,"seen":"sample","by":"servex"}
+{"pid_exit":51368,"ended":"2026-12-01T12:22:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":49104,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:22:32-06:00","ppid":24444,"seen":"sample","by":"servex"}
+{"pid_exit":49104,"ended":"2026-12-01T12:22:43-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":33488,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:22:42-06:00","ppid":40988,"seen":"sample","by":"servex"}
+{"pid_exit":33488,"ended":"2026-12-01T12:22:53-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":37764,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:22:52-06:00","ppid":47016,"seen":"sample","by":"servex"}
+{"pid_exit":37764,"ended":"2026-12-01T12:23:03-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":31440,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:23:02-06:00","ppid":41092,"seen":"sample","by":"servex"}
+{"pid_exit":31440,"ended":"2026-12-01T12:23:13-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":51416,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:23:13-06:00","ppid":26652,"seen":"sample","by":"servex"}
+{"pid_exit":51416,"ended":"2026-12-01T12:23:23-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":22008,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:23:23-06:00","ppid":28180,"seen":"sample","by":"servex"}
+{"pid_exit":22008,"ended":"2026-12-01T12:23:33-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":3428,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:23:33-06:00","ppid":19248,"seen":"sample","by":"servex"}
+{"pid_exit":3428,"ended":"2026-12-01T12:23:43-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":31016,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:23:43-06:00","ppid":40688,"seen":"sample","by":"servex"}
+{"pid_exit":31016,"ended":"2026-12-01T12:23:53-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":26808,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:23:53-06:00","ppid":41928,"seen":"sample","by":"servex"}
+{"pid_exit":26808,"ended":"2026-12-01T12:24:03-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":36728,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:24:03-06:00","ppid":44112,"seen":"sample","by":"servex"}
+{"pid_exit":36728,"ended":"2026-12-01T12:24:14-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":34868,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:24:13-06:00","ppid":46668,"seen":"sample","by":"servex"}
+{"pid_exit":34868,"ended":"2026-12-01T12:24:24-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":3652,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:24:23-06:00","ppid":40368,"seen":"sample","by":"servex"}
+{"pid_exit":3652,"ended":"2026-12-01T12:24:37-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":40772,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:24:33-06:00","ppid":20404,"seen":"sample","by":"servex"}
+{"pid_exit":40772,"ended":"2026-12-01T12:24:44-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":39972,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:24:43-06:00","ppid":42700,"seen":"sample","by":"servex"}
+{"pid_exit":39972,"ended":"2026-12-01T12:24:54-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":39788,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:24:53-06:00","ppid":43808,"seen":"sample","by":"servex"}
+{"pid_exit":39788,"ended":"2026-12-01T12:25:04-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":45300,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:25:04-06:00","ppid":41848,"seen":"sample","by":"servex"}
+{"pid_exit":45300,"ended":"2026-12-01T12:25:14-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":36688,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:25:14-06:00","ppid":47984,"seen":"sample","by":"servex"}
+{"pid_exit":36688,"ended":"2026-12-01T12:25:26-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":25892,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:25:24-06:00","ppid":22172,"seen":"sample","by":"servex"}
+{"pid_exit":25892,"ended":"2026-12-01T12:25:34-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":34572,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:25:34-06:00","ppid":42920,"seen":"sample","by":"servex"}
+{"pid_exit":34572,"ended":"2026-12-01T12:25:45-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":43616,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:25:44-06:00","ppid":43612,"seen":"sample","by":"servex"}
+{"pid_exit":43616,"ended":"2026-12-01T12:25:55-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":48304,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:25:54-06:00","ppid":31556,"seen":"sample","by":"servex"}
+{"pid_exit":48304,"ended":"2026-12-01T12:26:05-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":29028,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:26:04-06:00","ppid":48136,"seen":"sample","by":"servex"}
+{"pid_exit":29028,"ended":"2026-12-01T12:26:15-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":45188,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:26:14-06:00","ppid":49860,"seen":"sample","by":"servex"}
+{"pid_exit":45188,"ended":"2026-12-01T12:26:26-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":29120,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:26:24-06:00","ppid":26492,"seen":"sample","by":"servex"}
+{"pid_exit":29120,"ended":"2026-12-01T12:26:35-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":51152,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:26:34-06:00","ppid":30808,"seen":"sample","by":"servex"}
+{"pid_exit":51152,"ended":"2026-12-01T12:26:45-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":47292,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:26:44-06:00","ppid":27756,"seen":"sample","by":"servex"}
+{"pid_exit":47292,"ended":"2026-12-01T12:26:55-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":28220,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:26:55-06:00","ppid":43716,"seen":"sample","by":"servex"}
+{"pid_exit":28220,"ended":"2026-12-01T12:27:06-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":48040,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:27:05-06:00","ppid":47548,"seen":"sample","by":"servex"}
+{"pid_exit":48040,"ended":"2026-12-01T12:27:16-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":30084,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:27:15-06:00","ppid":51824,"seen":"sample","by":"servex"}
+{"pid_exit":30084,"ended":"2026-12-01T12:27:26-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":41032,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:27:25-06:00","ppid":28708,"seen":"sample","by":"servex"}
+{"pid_exit":41032,"ended":"2026-12-01T12:27:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":9004,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:27:35-06:00","ppid":47556,"seen":"sample","by":"servex"}
+{"pid_exit":9004,"ended":"2026-12-01T12:27:46-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":33928,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:27:45-06:00","ppid":40880,"seen":"sample","by":"servex"}
+{"pid_exit":33928,"ended":"2026-12-01T12:27:56-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":43048,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:27:55-06:00","ppid":50368,"seen":"sample","by":"servex"}
+{"pid_exit":43048,"ended":"2026-12-01T12:28:06-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":45804,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:28:05-06:00","ppid":40932,"seen":"sample","by":"servex"}
+{"pid_exit":45804,"ended":"2026-12-01T12:28:16-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":45336,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:28:15-06:00","ppid":36300,"seen":"sample","by":"servex"}
+{"pid_exit":45336,"ended":"2026-12-01T12:28:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":35400,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:28:25-06:00","ppid":46444,"seen":"sample","by":"servex"}
+{"pid_exit":35400,"ended":"2026-12-01T12:28:37-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":19248,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:28:35-06:00","ppid":43532,"seen":"sample","by":"servex"}
+{"pid_exit":19248,"ended":"2026-12-01T12:28:47-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":51116,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:28:45-06:00","ppid":24556,"seen":"sample","by":"servex"}
+{"pid_exit":51116,"ended":"2026-12-01T12:28:57-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":39920,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:28:56-06:00","ppid":35200,"seen":"sample","by":"servex"}
+{"pid_exit":39920,"ended":"2026-12-01T12:29:07-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":22316,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:29:06-06:00","ppid":41548,"seen":"sample","by":"servex"}
+{"pid_exit":22316,"ended":"2026-12-01T12:29:17-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":22928,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:29:16-06:00","ppid":12548,"seen":"sample","by":"servex"}
+{"pid_exit":22928,"ended":"2026-12-01T12:29:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":51064,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:29:26-06:00","ppid":43864,"seen":"sample","by":"servex"}
+{"pid_exit":51064,"ended":"2026-12-01T12:29:37-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":40804,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:29:36-06:00","ppid":48868,"seen":"sample","by":"servex"}
+{"pid_exit":40804,"ended":"2026-12-01T12:29:47-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":39812,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:29:46-06:00","ppid":23504,"seen":"sample","by":"servex"}
+{"pid_exit":39812,"ended":"2026-12-01T12:29:57-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":41848,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:29:56-06:00","ppid":43356,"seen":"sample","by":"servex"}
+{"pid_exit":41848,"ended":"2026-12-01T12:30:08-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":39276,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:30:06-06:00","ppid":27264,"seen":"sample","by":"servex"}
+{"pid_exit":39276,"ended":"2026-12-01T12:30:18-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":36652,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:30:16-06:00","ppid":41520,"seen":"sample","by":"servex"}
+{"pid_exit":36652,"ended":"2026-12-01T12:30:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":48596,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:30:26-06:00","ppid":29528,"seen":"sample","by":"servex"}
+{"pid_exit":48596,"ended":"2026-12-01T12:30:38-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":43112,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:30:37-06:00","ppid":24992,"seen":"sample","by":"servex"}
+{"pid_exit":43112,"ended":"2026-12-01T12:30:48-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":35020,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:30:47-06:00","ppid":36828,"seen":"sample","by":"servex"}
+{"pid_exit":35020,"ended":"2026-12-01T12:30:58-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":36648,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:30:57-06:00","ppid":42608,"seen":"sample","by":"servex"}
+{"pid_exit":36648,"ended":"2026-12-01T12:31:08-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":17264,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:31:07-06:00","ppid":36004,"seen":"sample","by":"servex"}
+{"pid_exit":17264,"ended":"2026-12-01T12:31:18-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":49248,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:31:17-06:00","ppid":18844,"seen":"sample","by":"servex"}
+{"pid_exit":49248,"ended":"2026-12-01T12:31:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":41668,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:31:27-06:00","ppid":43488,"seen":"sample","by":"servex"}
+{"pid_exit":41668,"ended":"2026-12-01T12:31:39-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":44792,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:31:37-06:00","ppid":8408,"seen":"sample","by":"servex"}
+{"pid_exit":44792,"ended":"2026-12-01T12:31:49-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":45664,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:31:47-06:00","ppid":32396,"seen":"sample","by":"servex"}
+{"pid_exit":45664,"ended":"2026-12-01T12:31:59-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":19188,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:31:57-06:00","ppid":33420,"seen":"sample","by":"servex"}
+{"pid_exit":19188,"ended":"2026-12-01T12:32:09-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":47932,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:32:07-06:00","ppid":40256,"seen":"sample","by":"servex"}
+{"pid_exit":47932,"ended":"2026-12-01T12:32:19-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":49928,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:32:17-06:00","ppid":27108,"seen":"sample","by":"servex"}
+{"pid_exit":49928,"ended":"2026-12-01T12:32:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":32832,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:32:27-06:00","ppid":39288,"seen":"sample","by":"servex"}
+{"pid_exit":32832,"ended":"2026-12-01T12:32:39-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":26004,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:32:38-06:00","ppid":48744,"seen":"sample","by":"servex"}
+{"pid_exit":26004,"ended":"2026-12-01T12:32:49-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":4992,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:32:48-06:00","ppid":48888,"seen":"sample","by":"servex"}
+{"pid_exit":4992,"ended":"2026-12-01T12:32:59-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":33608,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:32:58-06:00","ppid":12376,"seen":"sample","by":"servex"}
+{"pid_exit":33608,"ended":"2026-12-01T12:33:10-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":11512,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:33:08-06:00","ppid":41080,"seen":"sample","by":"servex"}
+{"pid_exit":11512,"ended":"2026-12-01T12:33:20-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":50912,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:33:18-06:00","ppid":51832,"seen":"sample","by":"servex"}
+{"pid_exit":50912,"ended":"2026-12-01T12:33:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":25568,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:33:28-06:00","ppid":43244,"seen":"sample","by":"servex"}
+{"pid_exit":25568,"ended":"2026-12-01T12:33:40-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":47032,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:33:38-06:00","ppid":26808,"seen":"sample","by":"servex"}
+{"pid_exit":47032,"ended":"2026-12-01T12:33:50-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":30256,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:33:48-06:00","ppid":23896,"seen":"sample","by":"servex"}
+{"pid_exit":30256,"ended":"2026-12-01T12:34:00-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":33296,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:33:58-06:00","ppid":51024,"seen":"sample","by":"servex"}
+{"pid_exit":33296,"ended":"2026-12-01T12:34:10-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":37344,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:34:08-06:00","ppid":45392,"seen":"sample","by":"servex"}
+{"pid_exit":37344,"ended":"2026-12-01T12:34:20-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":27564,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:34:18-06:00","ppid":48340,"seen":"sample","by":"servex"}
+{"pid_exit":27564,"ended":"2026-12-01T12:34:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":31764,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:34:28-06:00","ppid":45300,"seen":"sample","by":"servex"}
+{"pid_exit":31764,"ended":"2026-12-01T12:34:41-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":39468,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:34:39-06:00","ppid":38636,"seen":"sample","by":"servex"}
+{"pid_exit":39468,"ended":"2026-12-01T12:34:51-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":4728,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:34:49-06:00","ppid":49552,"seen":"sample","by":"servex"}
+{"pid_exit":4728,"ended":"2026-12-01T12:35:01-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":50080,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:34:59-06:00","ppid":51516,"seen":"sample","by":"servex"}
+{"pid_exit":50080,"ended":"2026-12-01T12:35:11-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":22700,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:35:09-06:00","ppid":45428,"seen":"sample","by":"servex"}
+{"pid_exit":22700,"ended":"2026-12-01T12:35:21-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":35384,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:35:19-06:00","ppid":47176,"seen":"sample","by":"servex"}
+{"pid_exit":35384,"ended":"2026-12-01T12:35:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":3472,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:35:29-06:00","ppid":48060,"seen":"sample","by":"servex"}
+{"pid_exit":3472,"ended":"2026-12-01T12:35:41-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":50664,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:35:39-06:00","ppid":28732,"seen":"sample","by":"servex"}
+{"pid_exit":50664,"ended":"2026-12-01T12:35:51-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":19972,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:35:49-06:00","ppid":48756,"seen":"sample","by":"servex"}
+{"pid_exit":19972,"ended":"2026-12-01T12:36:01-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":49776,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:35:59-06:00","ppid":37776,"seen":"sample","by":"servex"}
+{"pid_exit":49776,"ended":"2026-12-01T12:36:12-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":5104,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:36:09-06:00","ppid":41228,"seen":"sample","by":"servex"}
+{"pid_exit":5104,"ended":"2026-12-01T12:36:22-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":33284,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:36:19-06:00","ppid":42736,"seen":"sample","by":"servex"}
+{"pid_exit":33284,"ended":"2026-12-01T12:36:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":33452,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:36:29-06:00","ppid":37732,"seen":"sample","by":"servex"}
+{"pid_exit":33452,"ended":"2026-12-01T12:36:42-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":43232,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:36:40-06:00","ppid":32968,"seen":"sample","by":"servex"}
+{"pid_exit":43232,"ended":"2026-12-01T12:36:52-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":27420,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:36:50-06:00","ppid":34892,"seen":"sample","by":"servex"}
+{"pid_exit":27420,"ended":"2026-12-01T12:37:02-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":50588,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:37:00-06:00","ppid":49480,"seen":"sample","by":"servex"}
+{"pid_exit":50588,"ended":"2026-12-01T12:37:12-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":37076,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:37:10-06:00","ppid":8992,"seen":"sample","by":"servex"}
+{"pid_exit":37076,"ended":"2026-12-01T12:37:22-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":50008,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:37:20-06:00","ppid":29104,"seen":"sample","by":"servex"}
+{"pid_exit":50008,"ended":"2026-12-01T12:37:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":9520,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:37:30-06:00","ppid":50568,"seen":"sample","by":"servex"}
+{"pid_exit":9520,"ended":"2026-12-01T12:37:43-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":692,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:37:40-06:00","ppid":23648,"seen":"sample","by":"servex"}
+{"pid_exit":692,"ended":"2026-12-01T12:37:53-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":28740,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:37:50-06:00","ppid":45672,"seen":"sample","by":"servex"}
+{"pid_exit":28740,"ended":"2026-12-01T12:38:03-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":48956,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:38:00-06:00","ppid":48440,"seen":"sample","by":"servex"}
+{"pid_exit":48956,"ended":"2026-12-01T12:38:13-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":39752,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:38:10-06:00","ppid":48216,"seen":"sample","by":"servex"}
+{"pid_exit":39752,"ended":"2026-12-01T12:38:23-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":40552,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:38:20-06:00","ppid":26788,"seen":"sample","by":"servex"}
+{"pid_exit":40552,"ended":"2026-12-01T12:38:33-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":40652,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:38:31-06:00","ppid":41236,"seen":"sample","by":"servex"}
+{"pid_exit":40652,"ended":"2026-12-01T12:38:43-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":34736,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:38:41-06:00","ppid":38132,"seen":"sample","by":"servex"}
+{"pid_exit":34736,"ended":"2026-12-01T12:38:54-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":26368,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:38:51-06:00","ppid":41044,"seen":"sample","by":"servex"}
+{"pid_exit":26368,"ended":"2026-12-01T12:39:04-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":44524,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:39:01-06:00","ppid":49288,"seen":"sample","by":"servex"}
+{"pid_exit":44524,"ended":"2026-12-01T12:39:14-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":42756,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:39:11-06:00","ppid":49280,"seen":"sample","by":"servex"}
+{"pid_exit":42756,"ended":"2026-12-01T12:39:24-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":42388,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:39:21-06:00","ppid":3652,"seen":"sample","by":"servex"}
+{"pid_exit":42388,"ended":"2026-12-01T12:39:37-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":31748,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:39:31-06:00","ppid":30216,"seen":"sample","by":"servex"}
+{"pid_exit":31748,"ended":"2026-12-01T12:39:44-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":20120,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:39:41-06:00","ppid":8892,"seen":"sample","by":"servex"}
+{"pid_exit":20120,"ended":"2026-12-01T12:39:54-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":15788,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:39:51-06:00","ppid":39804,"seen":"sample","by":"servex"}
+{"pid_exit":15788,"ended":"2026-12-01T12:40:04-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":8576,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:40:01-06:00","ppid":46456,"seen":"sample","by":"servex"}
+{"pid_exit":8576,"ended":"2026-12-01T12:40:14-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":33272,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:40:11-06:00","ppid":34416,"seen":"sample","by":"servex"}
+{"pid_exit":33272,"ended":"2026-12-01T12:40:26-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":47660,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:40:21-06:00","ppid":8908,"seen":"sample","by":"servex"}
+{"pid_exit":47660,"ended":"2026-12-01T12:40:35-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":45784,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:40:32-06:00","ppid":47856,"seen":"sample","by":"servex"}
+{"pid_exit":45784,"ended":"2026-12-01T12:40:45-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":19272,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:40:42-06:00","ppid":48192,"seen":"sample","by":"servex"}
+{"pid_exit":19272,"ended":"2026-12-01T12:40:55-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":35104,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:40:52-06:00","ppid":43384,"seen":"sample","by":"servex"}
+{"pid_exit":35104,"ended":"2026-12-01T12:41:05-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":51924,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:41:02-06:00","ppid":47544,"seen":"sample","by":"servex"}
+{"pid_exit":51924,"ended":"2026-12-01T12:41:15-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":44596,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:41:12-06:00","ppid":13584,"seen":"sample","by":"servex"}
+{"pid_exit":44596,"ended":"2026-12-01T12:41:26-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":12704,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:41:22-06:00","ppid":35180,"seen":"sample","by":"servex"}
+{"pid_exit":12704,"ended":"2026-12-01T12:41:35-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":27544,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:41:32-06:00","ppid":19524,"seen":"sample","by":"servex"}
+{"pid_exit":27544,"ended":"2026-12-01T12:41:45-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":33900,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:41:42-06:00","ppid":34444,"seen":"sample","by":"servex"}
+{"pid_exit":33900,"ended":"2026-12-01T12:41:56-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":30344,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:41:52-06:00","ppid":2788,"seen":"sample","by":"servex"}
+{"pid_exit":30344,"ended":"2026-12-01T12:42:06-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid":34696,"cmd":"\"C:\\Program Files\\Git\\usr\\bin\\sleep.exe\" 5","why":"child of claude.exe","agent":"mastermind-system-p1","session":"49b4175c-0f07-4112-95a0-dfd2485fd130","started":"2026-12-01T12:42:02-06:00","ppid":37856,"seen":"sample","by":"servex"}
