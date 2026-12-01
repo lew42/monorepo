@@ -24,6 +24,8 @@ assert.equal(lc.is_mine("boss", dir, null), true, "the owner's parent");
 assert.equal(lc.is_mine("helper-of-a", dir, null), true, "a worker the owner spawned");
 assert.equal(lc.is_mine("other-b", dir, null), false, "an unrelated agent");
 assert.equal(lc.is_mine("other-b", dir, "other-b"), true, "the closer itself");
+live.set("sibling-c", { parent: "boss" });
+assert.equal(lc.is_mine("sibling-c", dir, null), false, "a sibling under the same parent is NOT the task's own (qf-3 held by mastermind-layout-law, 2026-11-30)");
 console.log("ok  is_mine: the owner, its parent, its children and the closer are the task's own; others are not");
 
 /* foreign_holder: a live or registered agent that is not the task's own; else null (so a dead holder is still reclaimed by give_back) */

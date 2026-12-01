@@ -426,10 +426,10 @@ export default class Lifecycle {
 	/** Is agent `id` this task's own: its owner, the closer, one of their parents, or a child of either (a worker the task spawned)? */
 	is_mine(id, dir, by) {
 		const agents = this.servex?.agents, up = x => agents?.live?.get(x)?.parent ?? agents?.reg?.().read()?.[x]?.parent ?? null;
-		const mine = new Set();
-		for (let a of [by, task_state(dir)?.agent]) for (let n = 0; a && n < 4; n++, a = up(a)) mine.add(a);
+		const self = [by, task_state(dir)?.agent].filter(Boolean), mine = new Set();
+		for (let a of self) for (let n = 0; a && n < 4; n++, a = up(a)) mine.add(a);
 		if (mine.has(id)) return true;
-		for (let a = up(id), n = 0; a && n < 4; n++, a = up(a)) if (mine.has(a)) return true;
+		for (let a = up(id), n = 0; a && n < 4; n++, a = up(a)) if (self.includes(a)) return true;   // a child of the owner or closer, never a sibling under a shared parent
 		return false;
 	}
 
