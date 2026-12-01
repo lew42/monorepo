@@ -42,7 +42,7 @@ export default class Lineage {
 			w.n++;
 			const why = root.why;
 			this.known.set(p.pid, { born: p.born, ctx: root.ctx, why });
-			out.push({ ctx: root.ctx, line: { pid: p.pid, cmd: String(p.cmd ?? p.name ?? "").replace(/\s+/g, " ").slice(0, SpawnLog.CUT), why, agent: root.ctx.agent ?? null,
+			out.push({ ctx: root.ctx, line: { pid: p.pid, cmd: SpawnLog.redact(String(p.cmd ?? p.name ?? "")).replace(/\s+/g, " ").slice(0, SpawnLog.CUT), why, agent: root.ctx.agent ?? null,
 				session: root.ctx.session ?? null, started: stamp(p.born || now), ppid: p.ppid, seen: "sample" } });
 		}
 		for (const [key, w] of this.window) if (w.dropped > (w.said ?? 0)){

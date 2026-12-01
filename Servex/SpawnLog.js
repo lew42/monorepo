@@ -20,6 +20,20 @@ export default class SpawnLog {
 
 	static within(ctx, fn){ return this.store.run(ctx, fn); }
 
+	/* Blank a secret value out of a logged command line, keeping the rest of the string. Run BEFORE any `.slice`,
+	 * so a cut can't leave half a token behind. Doc: doc/processes.md, "Who started this pid". */
+	static redact(s){
+		if (typeof s !== "string" || !s) return s;
+		return s
+			.replace(/\bgh[opsur]_[A-Za-z0-9]{20,}\b/g, "***")
+			.replace(/\bgithub_pat_[A-Za-z0-9_]{20,}\b/g, "***")
+			.replace(/\b(Bearer|Basic)\s+[^\s"']+/gi, "$1 ***")
+			.replace(/\bsk-[A-Za-z0-9_-]{20,}\b/g, "***")
+			.replace(/(--token|--password|--api-key)(\s+)[^\s"']+/gi, "$1$2***")
+			.replace(/\b(token|password|api_key|apikey)=[^\s"']+/gi, "$1=***")
+			.replace(/\bAKIA[0-9A-Z]{16}\b/g, "***");
+	}
+
 	/* A dir given as a function resolves late; relative dirs resolve against Servex's cwd, as open_task does. */
 	static dir_of(dir){
 		try { const d = typeof dir === "function" ? dir() : dir; return d ? path.resolve(d) : null; } catch { return null; }
@@ -75,7 +89,7 @@ export default class SpawnLog {
 			if (this.logged.size > 400) for (const [k, v] of this.logged) if (v.ended && Date.now() - v.ended > 120000) this.logged.delete(k);
 			if (!ctx?.agent && this.QUIET.some(q => q.test(cmd))) return void child.once("exit", () => { mine.ended = Date.now(); });
 			const where = this.targets(ctx);
-			const line = { pid, cmd: cmd.slice(0, this.CUT), why: ctx?.why ?? `${name}:${path.basename(String(args[0]))}`, agent: ctx?.agent ?? null, session: ctx?.session ?? null, started: stamp() };
+			const line = { pid, cmd: this.redact(cmd).slice(0, this.CUT), why: ctx?.why ?? `${name}:${path.basename(String(args[0]))}`, agent: ctx?.agent ?? null, session: ctx?.session ?? null, started: stamp() };
 			this.put(where, line);
 			child.once("exit", (code, signal) => { mine.ended = Date.now(); this.put(where, { pid_exit: pid, ended: stamp(), code, signal: signal ?? null }); });
 		} catch { /* a log line must never reach the caller */ }
