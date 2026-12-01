@@ -33,6 +33,14 @@ try {
 	fs.mkdirSync(later, { recursive: true }); fs.writeFileSync(path.join(later, "session.jsonl"), JSON.stringify({ session: { id: A } }) + "\n");
 	ok(DatedFiles.sessions.session_dir(A, "2026-10-25") === short, "36 days later, with a second folder on 10/24, the oldest folder (the day it began) wins");
 
+	// A spawned agent's folder is nested in its parent's (claimed): task homes and session_dir find it, never a new session-<id8> beside it.
+	const P = "dddddddd-0001-4a19-9b01-000000000001", K = "eeeeeeee-0001-4a19-9b01-000000000001", dday = DatedFiles.sessions.day_dir("2026-12-01");
+	const parent_dir = path.join(dday, "spawned", "mastermind-p"), kid_dir = path.join(parent_dir, "mastermind-kid");
+	fs.mkdirSync(parent_dir, { recursive: true }); fs.writeFileSync(path.join(parent_dir, "session.jsonl"), JSON.stringify({ session: { id: P } }) + "\n");
+	DatedFiles.sessions.session_folders().create(K, { dir: kid_dir, first: { session: { id: K } } });
+	ok(DatedFiles.sessions.session_dir(K, "2026-12-01") === kid_dir, "a nested spawned session's folder is its home, not a new session-<id8>");
+	ok(DatedFiles.sessions.home({ slug: "phase-1", session_id: K, day: "2026-12-01" }) === path.join(kid_dir, "phase-1"), "a new task of a nested session goes inside it");
+
 	// Session.locate: the same rule from the class side (an AISessionIndex cache write).
 	// The folders on disk are the truth (SessionFolders): A holds session-a1c1d1e1 on 09/19, so a new B that day gets its full uuid.
 	class S extends Session { static days = new Map(); static slugs = new Map(); static scanned = false; static root_url(){ return pathToFileURL(path.join(TMP, "public/framework/ai/sessions") + path.sep); } }
