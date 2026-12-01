@@ -29,11 +29,11 @@
   - An idea to keep beside a module while designing is a note, not a task.
   - The tool files the session reference; never write it by hand.
 
-## How a write works: load the Item, check, then append (2026-12-01)
+## How a write works: load the Item, check, then append (2026-11-30)
 
 The item tool does **not** append your delta blindly. On the first call for a file, node replays that file into one live object of its class (a `Page`, `Task` or `Session`, kept in memory in `Item.Store`; `live_root` in `page_tools.js`). Each write then runs in this order: the delta is checked against the class (an unknown method, a wrong state, a missing child or a page line the real `Page` cannot apply is refused, and nothing is written); ids are stamped; the line is applied to the live object (`try_line`); and only then is it appended to the JSONL (`write_line`). The dev server's `Tail` sees the file grow and streams the line to every open tab, so the page changes without a reload. So server-side logic before the append already exists: it is the class itself. A class method (`add`, `complete`, `start`) is where a rule belongs, and it runs in node before the line lands. The trade-off: the check costs one replay per file (cached, at most 1000 files warm, `LIVE_CAP`), and a page whose lines need a browser to replay refuses writes instead of guessing. A pure append (the `log` tool, `append.mjs`) is faster and never refuses, but nothing checks the line until a reader replays it, so a bad line is only found later, by whoever reads the page.
 
-## Another site's pages: `design.localhost/x/` (2026-12-01)
+## Another site's pages: `design.localhost/x/` (2026-11-30)
 
 A path may start with a host: `item({path: "design.localhost/", call: "content.add", args: {type: "part-card", title: "Hi", text: "…"}})`, or the same with `http://design.localhost/`. The host's name is a Servex project (Servex's `projects` list, the one the proxy routes `<name>.localhost` by), and the page is in that project's `public/` folder: `design.localhost/` is `C:\Code\lew42\design\public\page.jsonl`, and `design.localhost/notes/` is `public/notes/page.jsonl`. Servex fills the list at start (`page_tool_sites.list` in `Servex.js`; `sites` and `site()` in `page_tools.js`).
 

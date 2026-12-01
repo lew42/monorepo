@@ -52,7 +52,7 @@ const PUBLIC = process.env.SERVEX_PUBLIC ? path.resolve(process.env.SERVEX_PUBLI
 let check = () => null;
 try { ({ check } = await import("../../.claude/hooks/jsonl-schema.mjs")); } catch {}
 
-/* SITE PATHS (2026-12-01): a path that starts with a host, `design.localhost/notes/` or `http://design.localhost/notes/`, names a page
+/* SITE PATHS (2026-11-30): a path that starts with a host, `design.localhost/notes/` or `http://design.localhost/notes/`, names a page
  * of ANOTHER site Servex runs. The host's name is a Servex project (the list the proxy routes by); its pages sit in that project's
  * public/. Servex sets `sites.list` (() => [{name, public}]); a host not on it is refused, never made into a folder. `monorepo.localhost/x/`
  * is this checkout's own public/, so it reads exactly as `/x/`. A site path never holds a `..`, and never lands outside its public/,
