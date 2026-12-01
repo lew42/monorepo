@@ -45,7 +45,7 @@ const section = name => ({
 	tone: true,
 	draw($body, panel){
 		const tone = tone_of(panel);
-		$body.append(import("/framework/styles/sections/" + name + ".js").then(m => () => m.default(tone)));
+		$body.append(import("../../styles/sections/" + name + ".js").then(m => () => m.default(tone)));
 	},
 });
 

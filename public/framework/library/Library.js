@@ -101,7 +101,7 @@ export default class Library extends Page {
 				name: "figma", optimalWidth: 1920, draws_content: true,
 				base: key => `/framework/ext/Figma/${key}/`,
 				load: async () => Promise.all(Library.FIGMA.map(async key =>
-					[key, (await import(`/framework/ext/Figma/${key}/page.js`)).default])),
+					[key, (await import(`../ext/Figma/${key}/page.js`)).default])),
 			});
 		},
 	};

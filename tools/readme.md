@@ -37,7 +37,7 @@ node tools/imports-check.mjs public          # the whole site
 
 ## Make the framework location-independent: `node tools/relative-imports.mjs [--dry-run]`
 
-Inside `public/framework/`, rewrites every `/framework/…` and `/app.js` import to a relative one (step 1 of [doc/distribution.md](../public/framework/doc/distribution.md), run 2026-11-30). It uses ImportsCheck's lexer to find each specifier and its exact position; there is no second parser. Run it again at any time: it finds anything that slipped back and does nothing when the tree is clean.
+Inside `public/framework/`, rewrites every `/framework/…` and `/app.js` import to a relative one (step 1 of [doc/distribution.md](../public/framework/doc/distribution.md), run 2026-11-30). It uses ImportsCheck's lexer to find each specifier and its exact position; there is no second parser. Run it again at any time: it finds any literal `/framework/…` or `/app.js` import that slipped back and does nothing when the tree is clean. It cannot see an import whose path is built at runtime (`import("/framework/x/" + name + ".js")`); `git grep -n 'import(.?[`"]/framework/' -- public/framework ':!**/page.js' ':!*.mjs'` finds those.
 
 ```
 node tools/relative-imports.mjs --dry-run    # prints file:line  old -> new for every edit and the counts, writes nothing
