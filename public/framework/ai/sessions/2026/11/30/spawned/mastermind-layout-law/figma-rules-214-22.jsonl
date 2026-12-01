@@ -1,0 +1,37 @@
+{"id":"229:2","rule":"No broken grids"}
+{"id":"229:69","rule":"Even columns"}
+{"id":"229:155","rule":"Standard page"}
+{"id":"229:227","rule":"Big layouts"}
+{"id":"229:259","rule":"No stretched mobile"}
+{"id":"229:311","rule":"Hug height"}
+{"id":"261:666","rule":"Text fills"}
+{"id":"229:341","rule":"One padded fill"}
+{"id":"229:375","rule":"Wrapper"}
+{"id":"229:420","rule":"Scale on column"}
+{"id":"229:449","rule":"Density"}
+{"id":"229:518","rule":"Rhythm"}
+{"id":"229:569","rule":"Buttons inside"}
+{"id":"230:4","rule":"Prime for actions"}
+{"id":"230:55","rule":"One prime action"}
+{"id":"230:96","rule":"Muted icons"}
+{"id":"230:163","rule":"Tokens, not hex"}
+{"id":"230:204","rule":"Color Mode once"}
+{"id":"230:288","rule":"Background first"}
+{"id":"230:331","rule":"Dividers"}
+{"id":"230:366","rule":"on-color"}
+{"id":"232:2","rule":"Text styles"}
+{"id":"232:25","rule":"Measure"}
+{"id":"232:61","rule":"Label near control"}
+{"id":"232:90","rule":"Hierarchy"}
+{"id":"232:113","rule":"Buttons hug"}
+{"id":"232:152","rule":"Muted secondary"}
+{"id":"232:177","rule":"Name by role"}
+{"id":"232:262","rule":"Stack, not grid"}
+{"id":"232:345","rule":"No Cell"}
+{"id":"232:430","rule":"H1 titles"}
+{"id":"232:473","rule":"Minimal nesting"}
+{"id":"232:567","rule":"Plain master names"}
+{"id":"230:393","rule":"Full-bleed"}
+{"id":"230:418","rule":"Aspect ratio"}
+{"id":"230:459","rule":"Safe zone"}
+{"id":"230:476","rule":"Text on photos"}

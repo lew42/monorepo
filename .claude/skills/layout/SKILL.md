@@ -3,6 +3,8 @@ name: layout
 description: Invoke before building or restyling anything with a size — a page, a container, a card, a grid, a dashboard — and again when a page looks cramped, squeezed, or wastes the screen. Reference; re-invoke when stale.
 ---
 
+**Read the [layout law](C:/Code/lew42/design/docs/ui-kit/LAYOUT-LAW.md) first** (design repo `docs/ui-kit/LAYOUT-LAW.md`: 13 numbered laws, P0 never broken) **and lint before you report:** `node public/framework/lew42/lint/lint.mjs <url>` must show zero P0. The rest of this chain is the long form.
+
 Read the readme chain at /framework/design/layout/ (root → design → layout), then its
 doc/rules.md, doc/caveats.md and questions.md.
 

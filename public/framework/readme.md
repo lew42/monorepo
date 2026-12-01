@@ -43,6 +43,8 @@
 
 ## Rules — every agent reads these (long form: [doc/rules.md](doc/rules.md), moved from CLAUDE.md 2026-10-22)
 
+- **⚠ Layout law: any page, card or component obeys the 13 laws in the design repo's [`docs/ui-kit/LAYOUT-LAW.md`](../../../design/docs/ui-kit/LAYOUT-LAW.md)** (text never touches an edge, a wrapper or a card never both, nothing overflows, heights from content, tokens only…); run `node public/framework/lew42/lint/lint.mjs <url>` and report with zero P0.
+- **What belongs in the framework:** only what every project can use. Build in the instance (the project) first; promote down a layer (project → starter → design system `lew42/` → framework) when a second place needs it.
 - **Presentation — always the overwhelmed newcomer:** level 1 is one screen, shown not told; detail nests one click down. **Chat is the headline, not the report:** reply in 1–2 sentences, the most important first; anything contingent also goes on the AI board as a `Note:` card. **How to respond:** a `###` heading per thing with its path, `---` between sections, icons for status only.
 - **Design in Figma first; show it with the widget, then use words.** Clarity is familiar structure; a name is a name plus its scope.
 - **Route everything; link every mention, and every page:** every view a click reaches has a URL; every file you create is reachable by a visible link; anything named that has a URL is a link (`ext/Mention`).

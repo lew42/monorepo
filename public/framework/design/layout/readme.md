@@ -1,5 +1,7 @@
 # Layout — space: sizing, wrapping, spacing, flow, the approved layouts, 400 to 3440
 
+> **Read the [layout law](../../../../../design/docs/ui-kit/LAYOUT-LAW.md) first** (design repo `docs/ui-kit/LAYOUT-LAW.md`: 13 numbered laws, P0 never broken) **and lint before you report:** `node public/framework/lew42/lint/lint.mjs <url>` must show zero P0. The rest of this chain is the long form.
+
 Every awkward page got awkward the same way: markup written before its **size** was decided. Answer these before the first line of markup — and again after you look at it, because the second pass is where it gets right.
 
 ## Use

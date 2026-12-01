@@ -1,5 +1,7 @@
 # lew42 — the Lew42 v3 design system as framework Views: tokens, 23 components, and JSON a page.jsonl can hold
 
+**What belongs here:** a component or token that two or more projects use, or that is clearly general; a one-off stays in its project until a second place needs it. **Every layout obeys the [layout law](../../../../design/docs/ui-kit/LAYOUT-LAW.md)** (design repo `docs/ui-kit/LAYOUT-LAW.md`; zero P0 from `lint/` before you report).
+
 The Figma kit (file Lew42 v3, `JYGQX0WaBO4HcGMZTkL2rx`) rebuilt on the web. Live pages, with every component shown: [design.localhost/system/](http://design.localhost/system/) (the design repo, `public/system/`). Nothing else in the framework imports this folder yet.
 
 ## Use
