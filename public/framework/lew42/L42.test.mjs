@@ -30,6 +30,9 @@ const got = await page.evaluate(async () => {
 	const splitButtons = add({ is: "buttons", split: true, buttons: ["Cancel", "Save"] });
 	const field = add({ is: "field", label: "Email" });
 	const fieldOutline = add({ is: "field", outline: true, label: "Email" });
+	const swatchItem = add({ is: "item", swatch: "#ff7950", label: "prime" });
+	const darkenCard = add({ is: "card", darken: true, title: "p" });
+	const primeCard = add({ is: "card", prime: true, title: "p" });
 	const image = add({ is: "section", children: [{ is: "image", src: "/s.png", cutout: "head", crop: 2, tint: { mask: "/m.png", color: "#B5532E", shade: 0.81 } }] });
 	const board = add({ is: "board", file: "F", frames: [
 		{ name: "A", col: 1, node: { is: "card", title: "a" } },
@@ -58,6 +61,8 @@ const got = await page.evaluate(async () => {
 		split_stack: splitStack.hasAttribute("data-split"), split_buttons: splitButtons.hasAttribute("data-split"),
 		field_border: getComputedStyle(q(field, ".l42-field-box")).boxShadow.includes("rgba(0, 0, 0, 0)"),
 		field_outline_border: getComputedStyle(q(fieldOutline, ".l42-field-box")).boxShadow.includes("rgba(0, 0, 0, 0)"),
+		swatch: q(swatchItem, ".l42-item-swatch")?.style.background,
+		darken_card: darkenCard.hasAttribute("data-darken"), prime_card: primeCard.hasAttribute("data-prime"),
 	};
 });
 await browser.close();
@@ -84,6 +89,8 @@ eq([got.stat_icon, got.stat_icon_no_value, got.stat_icon_label], [true, true, "F
 eq([got.split_stack, got.split_buttons], [true, true], "stack and buttons: split sets data-split");
 eq(got.field_border, true, "field: no border by default, until focus");
 eq(got.field_outline_border, false, "field: outline always shows a border");
+eq(got.swatch, "rgb(255, 121, 80)", "item: swatch paints a colour chip");
+eq([got.darken_card, got.prime_card], [true, true], "card: darken and prime set their data attrs");
 eq(errors, [], "no page errors");
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

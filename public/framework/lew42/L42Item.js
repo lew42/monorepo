@@ -2,9 +2,9 @@ import L42View from "./L42View.js";
 import L42Avatar from "./L42Avatar.js";
 import { el, div, span } from "../core/View/View.js";
 
-/* Item: one row. { is: "item", icon | avatar: true | {name, src}, label, sub, value, toggle: true|false, check, chevron, trail, selected, link,
+/* Item: one row. { is: "item", icon | avatar: true | {name, src} | swatch: "<css colour/var>", label, sub, value, toggle: true|false, check, chevron, trail, selected, link,
  *   depth: 2, caret: "open" | "closed" | "none" (a tree row), state: "hover" | "pressed" | "focus" (a link row only, for a demo specimen) }.
- * The leading part, the words (they fill the row), then the trailing part. */
+ * The leading part, the words (they fill the row), then the trailing part. `swatch` is a small solid-colour square — a token specimen row (the Color page). */
 export default class L42Item extends L42View {
 	static tag_for(o){ return o.link ? "a" : "div"; }
 	render(){
@@ -14,7 +14,8 @@ export default class L42Item extends L42View {
 		this.flag("selected");
 		if (o.depth) this.style("--l42-depth", String(o.depth));
 		if (o.caret) L42View.icon(o.caret === "open" ? "expand_more" : "chevron_right").ac("l42-caret").attr("data-caret", o.caret);
-		if (o.avatar) new L42Avatar(typeof o.avatar === "object" ? o.avatar : { name: o.label });
+		if (o.swatch) div.c("l42-item-swatch").style("background", o.swatch);
+		else if (o.avatar) new L42Avatar(typeof o.avatar === "object" ? o.avatar : { name: o.label });
 		else if (o.icon) L42View.icon(o.icon);
 		div.c("l42-item-text", () => {
 			const label = span.c("l42-t l42-body", o.label ?? "");

@@ -102,6 +102,8 @@
 	/* ── Card: pad + gap, takes any children (the slot) ────────────────────── */
 	.l42 .l42-card { background: var(--l42-card-fill); padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; color: var(--l42-text); }
 	.l42 .l42-card[data-section] { background: var(--l42-section-fill); }
+	.l42 .l42-card[data-darken] { background: var(--l42-darken); }
+	.l42 .l42-card[data-prime] { background: var(--l42-prime); color: var(--l42-on-color); }
 	/* The image runs edge to edge: the card drops its top padding and the image bleeds sideways (a top margin loses to page flow rules). */
 	.l42 .l42-card:has(> .l42-card-image) { padding-top: 0; }
 	.l42 .l42-card > .l42-card-image { margin-inline: calc(var(--l42-pad) * -1); width: auto; }
@@ -147,6 +149,7 @@
 	.l42 .l42-item-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 	.l42 .l42-item-value { flex: none; color: var(--l42-muted); }
 	.l42 .l42-item > .l42-icon { color: var(--l42-muted); }
+	.l42 .l42-item-swatch { flex: none; width: var(--l42-size-1-5); height: var(--l42-size-1-5); border-radius: var(--l42-size-0-5); box-shadow: inset 0 0 0 1px var(--l42-panel-border); }
 
 	/* ── Controls: one reset beats the framework's control grammar ─────────── */
 	.l42 .l42-ctl.l42-ctl {
