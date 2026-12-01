@@ -279,8 +279,19 @@
 	/* A fixed-height frame (a Screen, a Left/Right): its one child fills the height; with scroll it clips and scrolls at the fold. */
 	.l42 .l42-board-body[data-fixed] { display: flex; flex-direction: column; }
 	.l42 .l42-board-body[data-fixed] > * { flex: 1 0 auto; }
-	.l42 .l42-board-body[data-scroll] { overflow-y: auto; }
+	/* A Screen that scrolls: the frame clips; an app shell keeps its sidebars full height and only its main column scrolls. */
+	.l42 .l42-board-body[data-scroll] > * { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+	.l42 .l42-board-body[data-scroll] > .l42-shell { display: flex; flex-direction: column; overflow: hidden; }
+	.l42 .l42-board-body[data-scroll] > .l42-shell > .l42-shell-body { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+	.l42 .l42-board-body[data-scroll] .l42-shell-main { min-height: 0; overflow-y: auto; }
+	/* Three columns: a frame that starts Figma's next column breaks to it, so the board keeps Figma's arrangement. */
+	.l42 .l42-board-cols[data-cols="3"] > [data-col-start]:not(:first-child) { break-before: column; }
 	.l42 .l42-section[data-center] { justify-content: center; }
+	.l42 .l42-section[data-tile] { background-repeat: repeat; background-position: 0 0; }
+	/* An image that fills its cell (a half of a fixed-height pair): no ratio, cropped to cover. */
+	.l42 .l42-image[data-fill] { aspect-ratio: auto; align-self: stretch; height: auto; min-height: 0; }
+	.l42 .l42-image[data-fill] > img { position: absolute; inset: 0; }
+	.l42 .l42-image[data-fill] { position: relative; }
 
 	/* Cover card: the image fills the card at its own ratio; a scrim keeps the words readable (the card is dark mode). */
 	.l42 .l42-card[data-cover] { position: relative; isolation: isolate; overflow: hidden; justify-content: flex-end; padding-top: var(--l42-pad); background: #000; aspect-ratio: var(--l42-ratio, 16 / 10); }
@@ -288,8 +299,9 @@
 	.l42 .l42-card[data-cover]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #000000b3, #00000059 45%, #0000 75%); }
 	.l42 .l42-card[data-cover] > .l42-card-head { max-width: 40em; }
 
-	/* Side card: the image takes about 30% (as in Figma's horizontal Image Card), the words the rest; they stack when narrow. */
-	.l42 .l42-card[data-side] > .l42-card-image { flex: 0 1 30%; min-width: 7em; aspect-ratio: auto; min-height: 8em; }
+	/* Side card: the image keeps its 3:2 (Figma's Image Card is locked to it) at about 45% of the card, top-aligned; the
+	 * card hugs the taller of photo and words. They stack when narrow. */
+	.l42 .l42-card[data-side] > .l42-card-image { flex: 0 1 45%; min-width: 7em; aspect-ratio: var(--l42-ratio, 3 / 2); align-self: flex-start; }
 	.l42 .l42-card[data-side] > .l42-card-body { flex: 1 1 12em; }
 
 	/* Section as a stage: a photo or texture behind, children in a centred row, a shape from its ratio. */
@@ -299,16 +311,35 @@
 	.l42 .l42-section-head { display: flex; align-items: center; gap: var(--l42-gap); flex-wrap: wrap; min-width: 0; }
 	.l42 .l42-section-head > .l42-t { flex: 1 1 auto; min-width: 0; }
 	.l42 .l42-image[data-color] > img { filter: none; }
-	/* A cutout stands on the bottom of its section, 85% of its height, at the right; it never sets the section height. */
-	.l42 .l42-section:has(> .l42-image[data-cutout]) { position: relative; isolation: isolate; }
-	.l42 .l42-image[data-cutout] { position: absolute; right: 8%; bottom: 0; height: 85%; width: auto; aspect-ratio: auto; background: none; overflow: visible; z-index: -1; }
-	.l42 .l42-image[data-cutout] > img { object-fit: contain; object-position: bottom; width: auto; height: 100%; }
+	/* Cutouts (the owner, Dec 1): a figure trimmed to its alpha bounds (design tools/trim-cutout.py) sits in a safe zone inside
+	 * the stage's pad, the right half of a landscape stage or the bottom half of a portrait one, scaled to fit (contain), so its
+	 * head is never cropped. A full-body figure stands on the zone's bottom; a headshot (cutout: "head") hangs from its top,
+	 * one pad of headroom. The stage takes its shape from a ratio; the figure never sets its height. */
+	.l42 .l42-section:has(> .l42-image[data-cutout]) { position: relative; isolation: isolate; container-type: size; aspect-ratio: var(--l42-stage-ratio, 2 / 1); }
+	.l42 .l42-section:has(> .l42-image[data-cutout]) > :not(.l42-image) { max-width: calc(50% - var(--l42-gap) / 2); }
+	.l42 .l42-image[data-cutout] { position: absolute; inset: var(--l42-pad) var(--l42-pad) var(--l42-pad) 50%; width: auto; height: auto; aspect-ratio: auto; background: none; overflow: visible; z-index: -1; }
+	.l42 .l42-image[data-cutout] > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+	/* Head: hangs from one pad of headroom and runs off the stage's bottom edge; `crop: 2` scales it up (a bust from a
+	 * full-body cutout, as Figma's Meet Sofia), still never cropping the head. */
+	.l42 .l42-section:has(> .l42-image[data-cutout="head"]) { overflow: hidden; }
+	.l42 .l42-image[data-cutout="head"] { bottom: 0; }
+	.l42 .l42-image[data-cutout="head"] > img { height: calc(100% * var(--l42-crop, 1)); object-position: center top; }
+	/* Recolour (tint): the same box as the figure, the mask fitted like the photo, blended by colour (Figma's Color blend). */
+	.l42 .l42-image[data-cutout] > .l42-recolor { position: absolute; inset: 0; mix-blend-mode: color; pointer-events: none;
+		mask: var(--l42-mask) center bottom / contain no-repeat; -webkit-mask: var(--l42-mask) center bottom / contain no-repeat; }
+	.l42 .l42-image[data-cutout] > .l42-recolor[data-shade] { mix-blend-mode: multiply; }
+	.l42 .l42-image[data-cutout="head"] > .l42-recolor { height: calc(100% * var(--l42-crop, 1)); mask-position: center top; -webkit-mask-position: center top; }
+	@container (aspect-ratio < 1) {
+		.l42 .l42-image[data-cutout] { inset: 50% var(--l42-pad) var(--l42-pad) var(--l42-pad); }
+		.l42 .l42-section:has(> .l42-image[data-cutout]) > :not(.l42-image) { max-width: none; align-self: flex-start; }
+	}
 
 	/* Pill: a small rounded tag; prime for a count, outline for pending. */
 	.l42 .l42-pill { display: inline-flex; align-items: center; gap: var(--l42-size-0-5); padding: calc(var(--l42-size-0-5) * 0.5) var(--l42-size-0-75); border-radius: 999px; background: var(--l42-darken); color: var(--l42-text); font-size: var(--l42-small); font-weight: 700; line-height: 1.4; white-space: nowrap; }
 	.l42 .l42-pill[data-role="prime"] { background: var(--l42-prime); color: var(--l42-on-color, #fff); }
 	.l42 .l42-pill[data-role="outline"] { background: none; box-shadow: inset 0 0 0 1px var(--l42-panel-border); }
 	.l42 .l42-stack[data-gap="small"] { gap: var(--l42-size-0-5); }
+	.l42 .l42-stack[data-align="start"] { align-items: flex-start; }
 
 	/* Code: JetBrains Mono on darken, wrapping. { is: "text", as: "code", text } */
 	.l42 .l42-t.l42-code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: calc(var(--l42-s) * 0.875); line-height: 1.6; background: var(--l42-darken); padding: var(--l42-size-0-75) var(--l42-size-1); white-space: pre-wrap; }

@@ -12,6 +12,7 @@ import { div, span, el } from "../core/View/View.js";
 export default class L42Board extends L42View {
 	render(){
 		const o = this.o, gap = o.gap ?? 60;
+		let col;
 		const cols = div.c("l42-board-cols", () => (o.frames ?? []).forEach(f => div.c("l42-board-frame", () => {
 			div.c("l42-board-label", () => {
 				span(f.name ?? "");
@@ -21,14 +22,14 @@ export default class L42Board extends L42View {
 			const body = div.c("l42-board-body", () => L42View.build(f.node));
 			if (f.height) body.style("height", `${f.height}px`).attr("data-fixed", "");
 			if (f.scroll) body.attr("data-scroll", "");
-		})));
+		}).attr(f.col != null && f.col !== col ? "data-col-start" : "data-frame", (col = f.col, ""))));
 		const fit = () => {
 			const avail = this.el.clientWidth; if (!avail) return;
 			const w = o.width ?? 1920;
 			const n = Math.min(o.frames?.length ?? 1, avail >= 4100 ? 3 : avail >= 2600 ? 2 : 1);
 			const total = n * w + (n - 1) * gap;
 			this.style("--l42-frame-w", `${w}px`).style("--l42-board-gap", `${gap}px`).style("--l42-z", String(avail / total));
-			cols.style("column-count", String(n)).style("width", `${total}px`).style("zoom", String(avail / total));
+			cols.attr("data-cols", String(n)).style("column-count", String(n)).style("width", `${total}px`).style("zoom", String(avail / total));
 			cols.el.querySelectorAll(":scope > .l42-board-frame > .l42-board-body").forEach(b => b.dataset.scale = w >= 1500 ? "desktop" : "default");
 		};
 		if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe(this.el);
