@@ -215,3 +215,4 @@
 {"pid_exit":25968,"ended":"2026-11-30T21:08:08-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":6092,"ended":"2026-11-30T21:08:08-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":30624,"ended":"2026-11-30T21:08:08-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"log":{"at":"2026-12-01T00:53:13-06:00","heartbeat":"refused","msg":"status check not sent to mastermind-index3-layout: its log says complete; only the merge is open"}}

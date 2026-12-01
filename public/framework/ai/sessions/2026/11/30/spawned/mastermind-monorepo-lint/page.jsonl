@@ -6,3 +6,4 @@
 {"file":"checker/"}
 {"file":"page/"}
 {"inbox":{"id":"n-bcnvrv9t","from":"servex-task-loop","text":"3 unread line(s) in public/framework/ai/sessions/2026/11/30/spawned/mastermind-monorepo-lint/inbox.jsonl, and clarity-page is stopped or gone. Look at them.","at":"2026-12-01T00:25:58.503-06:00"}}
+{"file":"layout-check/"}
