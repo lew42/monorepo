@@ -542,6 +542,10 @@
 	/* Table: { is: "table", columns, rows }. Rows split by panel-border lines. A ruled cell is a painted box, so every cell keeps
 	 * its side padding (law 2); inside a card the table bleeds by that padding instead, like a list, so its words line up. */
 	.l42 .l42-table { width: 100%; border-collapse: collapse; margin: 0; background: none; }
+	/* At 1500 px and up, display: table, not the base CSS's scrolling block: as a block the box is 100% wide but its rows hug their
+	   content (a 500 px table in a 1500 px card, recipes/dashboard at 3440, 2026-12-01). Narrower, a wide table keeps the block so it
+	   can scroll instead of spilling out of its card. ⚠ Viewport, not container: the real fix is L42Table wrapping itself in a scroller. */
+	@media (min-width: 1500px) { .l42 .l42-table { display: table; } }
 	.l42 .l42-card > .l42-table { margin-inline: calc(var(--l42-size-1) * -1); width: calc(100% + 2 * var(--l42-size-1)); }
 	.l42 .l42-table th, .l42 .l42-table td { padding: var(--l42-size-0-75) var(--l42-size-1); border: 0; border-bottom: 1px solid var(--l42-panel-border); text-align: start; vertical-align: middle; background: none; color: var(--l42-text); }
 	.l42 .l42-table th { color: var(--l42-muted); }
