@@ -26,6 +26,12 @@ call({ tool: "new_repo", args: { name: "garden" } })
 
 **GitHub access** is the token Git Credential Manager already keeps for github.com (scopes `repo`, `gist`, `workflow`), because `gh` is not installed. That token cannot delete a repo (no `delete_repo` scope): deleting one is the owner's, on GitHub (the repo's Settings → Delete).
 
+## Removing a repo made by mistake
+
+1. `stop_server({name})`, then unregister it: `DELETE http://127.0.0.1:8090/api/projects/<name>`.
+2. ⚠ **Remove `public/framework` on its own first.** It is a directory junction into the monorepo's framework; a recursive delete that follows it deletes the monorepo's `public/framework`. In PowerShell: `(Get-Item C:/Code/lew42/<name>/public/framework -Force).Delete()` removes only the link. Then check no reparse point is left (`Get-ChildItem -Recurse -Force -Attributes ReparsePoint`) and delete the folder.
+3. The GitHub repo is the owner's to delete (the token has no `delete_repo` scope): github.com/lew42/<name> → Settings → Delete this repository.
+
 ## The template
 
 `lew42/starter` (local clone `C:/Code/lew42/starter`, so it also runs at `starter.localhost`): `index.html`, `app.js`, `page.js` (`Page.Jsonl`) + `page.jsonl`, `server.js`, `package.json`, `.gitignore`, and one short `README.md` that links the framework, the Lew42 v3 design system, Figma, Fal and Servex docs rather than copying them. It is modeled on `C:/Code/lew42/design`, stripped down. Change the template there, push, and every later `new_repo` gets it; repos made before keep what they had.

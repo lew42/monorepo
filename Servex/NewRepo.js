@@ -117,7 +117,7 @@ export default class NewRepo {
 		await this.servex.command(name, "start");
 		for (let i = 0; i < this.tries; i++){
 			const ok = await this.fetch(`http://127.0.0.1:${project.port}/`).then(r => r.ok, () => false);
-			if (ok) return this.servex.url(name);
+			if (ok) return this.servex.url(name).replace(/:80\/$/, "/");   // http://garden.localhost/, as the owner types it
 			await new Promise(r => setTimeout(r, this.wait_ms));
 		}
 		throw new Error(`${name} is cloned and registered, but its server did not answer on :${project.port}; read server_logs({name: "${name}"}).`);
