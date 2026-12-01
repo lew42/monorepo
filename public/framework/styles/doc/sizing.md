@@ -16,7 +16,7 @@ container's width, at most 64px.
 Today (phase 1, landed 2026-12-01): `public/framework/lew42/l42.css`, the hand-written scale
 block. Figma's three Scale modes (mobile/default/desktop) are gone from the web entirely — every
 `.l42-section`, `.l42-cols` column, `.l42-sidebar` and `.l42-screen-frame` is a size container
-(`container-type: inline-size`) instead, so the slope reads the box's own width.
+(`container-type: inline-size`) instead, so a box's pad follows the width of the section or column it sits in (never its own width: a box can't query itself).
 
 Next phase (1b): lifted into `framework.css` unchanged, as `--pad`; `--l42-pad` becomes
 `var(--pad)`.
