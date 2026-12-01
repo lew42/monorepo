@@ -35,6 +35,7 @@ import PortRegistry from "./PortRegistry.js";
 import Process from "./Process.js";
 import { recite_runner } from "./ext/recite/recite.js";
 import Project from "./Project.js";
+import NewRepo from "./NewRepo.js";
 import ReverseProxy from "./ReverseProxy.js";
 import { launch as launch_gate } from "./gate.mjs";
 import { place, stamp } from "./home.js";
@@ -1069,6 +1070,15 @@ export default class Servex extends Events {
         this.mcp
             .tool("list_servers", { description: "Every project Servex found, with its port, its URL through the proxy, whether it is running, and the last line it printed." },
                 () => JSON.stringify(this.list(), null, 2))
+
+            /* NEW REPO (the owner, 2026-12-01): one call from "create a new repo" to a running <name>.localhost. NewRepo.js says how;
+             * Servex/doc/new-repo.md says when agents use it. */
+            .tool("new_repo", { description: "Create a new Lew42 repo and site in one call: GitHub makes lew42/<name> from the template lew42/starter (private unless private: false), it is cloned to C:/Code/lew42/<name>, named, committed and pushed, then Servex registers and starts <name>.localhost (also a site root for the item tool). Refuses a name that already exists (folder, Servex project or GitHub repo). Returns {url, dir, repo}. Use it when the owner says \"create a new repo\" (Servex/doc/new-repo.md).",
+                inputSchema: { type: "object", required: ["name"], properties: {
+                    name: { type: "string", description: "Lowercase letters, digits and dashes, starting with a letter; it becomes lew42/<name> and <name>.localhost." },
+                    private: { type: "boolean", description: "Default true." },
+                    description: { type: "string", description: "The GitHub description. Optional." } } } },
+                async a => JSON.stringify(await new NewRepo({ servex: this, root: path.dirname(REPO) }).create(a), null, 2))
 
             .tool("start_server", { description: "Start a project's dev server under Servex, with its own PORT in the environment. Already running is not an error.", inputSchema: one },
                 a => this.command(a.name, "start"))
