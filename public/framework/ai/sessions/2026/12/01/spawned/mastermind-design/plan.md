@@ -35,3 +35,11 @@ The owner's five asks, relayed by voice-app. These are planned only; nothing big
 - Compare on the same 4 icons: Claude writing the SVG, Recraft vector, Ideogram (raster, then traced), vtracer or potrace tracing in code. Then against the raster cutouts at 24 px and 512 px.
 
 **Now:** 1 is done; 2 starts if the owner agrees. 3 to 5 wait until he wants them (he asked to keep them lean).
+
+## 6. Layout library (proposal, 2026-12-01; not built)
+- Exists: **/system/recipes/** (ten known-good layouts, one `page.jsonl` line each, each with its own page at /system/recipes/<id>/, linted at 500/1000/1920/3440) and **/system/layouts/** (the seven Figma-vs-web screens with step counts: evidence of parity, not a library).
+- Proposal: no third set. **/system/recipes/ becomes the layout library**, and design.localhost/layout/ is a short alias to it.
+  - Each recipe page shows the 1920 render large, with its 1000 and 500 versions beside it: live, scaled iframes at fixed widths, not shots.
+  - Each recipe page also shows a few configurations (card grid at 2/3/4 columns, with or without a rail, light/dark).
+  - /system/layouts/ moves under Twins as parity evidence.
+- Cost: about $4 (one Sonnet minion). It waits for mastermind-css-theme's system so it isn't redone.
