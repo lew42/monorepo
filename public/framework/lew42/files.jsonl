@@ -61,3 +61,5 @@
 {"file":"lint/"}
 {"file":"lint/","nav":{"title":"lint","description":"l42-lint: a headless checker for the layout law"}}
 {"file":"improvements.jsonl"}
+{"file":"lint-oldtmp/"}
+{"file":"lint-oldtmp/","gone":true}
