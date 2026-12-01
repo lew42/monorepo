@@ -36,6 +36,10 @@ const got = await page.evaluate(async () => {
 	const modeDarkCard = add({ is: "card", mode: "dark", title: "p" });
 	const coverCard = add({ is: "card", cover: true, image: "/x.jpg", title: "p" });
 	const fixedShell = add({ is: "shell", height: 1080, scroll: true, left: { is: "sidebar" }, children: ["body"] });
+	const wideShell = add({ is: "shell", left: { is: "sidebar" }, right: { is: "sidebar" }, children: ["body"] });
+	wideShell.style.width = "1920px";
+	const sideShell = add({ is: "shell", side: 360, left: { is: "sidebar" }, right: { is: "sidebar" }, children: ["body"] });
+	sideShell.style.width = "1920px";
 	const image = add({ is: "section", children: [{ is: "image", src: "/s.png", cutout: "head", crop: 2, tint: { mask: "/m.png", color: "#B5532E", shade: 0.81 } }] });
 	const board = add({ is: "board", file: "F", frames: [
 		{ name: "A", col: 1, node: { is: "card", title: "a" } },
@@ -43,6 +47,7 @@ const got = await page.evaluate(async () => {
 		{ name: "C", col: 2, figma: "1:2", node: { is: "card", title: "c" } } ] });
 	const navbar = add({ is: "navbar", brand: { title: "Lew42", icon: "hexagon" } });
 	const sidebar = add({ is: "sidebar", children: [{ is: "list", title: "Studio", items: ["Home"] }] });
+	const bigTitle = add({ is: "list", title: "Studio", size: "h3", items: [{ label: "Home", value: "12" }] });
 	const darkBox = document.createElement("div");
 	darkBox.dataset.mode = "dark";
 	box.append(darkBox);
@@ -76,7 +81,10 @@ const got = await page.evaluate(async () => {
 		mode_dark_bg: getComputedStyle(modeDarkCard).backgroundColor, cover_bg: getComputedStyle(coverCard).backgroundColor,
 		brand_logo: q(navbar, ".l42-navbar-brand > .l42-icon")?.hasAttribute("data-logo"),
 		sidebar_head_pad: getComputedStyle(q(sidebar, ".l42-list > h4")).paddingTop,
+		list_title_off: q(sidebar, ".l42-list-title")?.tagName, list_title_on: q(bigTitle, ".l42-list-title")?.tagName,
+		item_value_small: q(bigTitle, ".l42-item-value")?.classList.contains("l42-small"),
 		dark_prime_kicker: getComputedStyle(q(darkPrime, "h4")).color, dark_prime_button: getComputedStyle(q(darkPrime, ".l42-button")).backgroundColor,
+		shell_side_off: getComputedStyle(q(wideShell, ".l42-sidebar")).width, shell_side_on: getComputedStyle(q(sideShell, ".l42-sidebar")).width,
 		shell_height: fixedShell.style.height, shell_fixed: fixedShell.hasAttribute("data-fixed"), shell_scroll: fixedShell.hasAttribute("data-scroll"),
 	};
 });
@@ -109,8 +117,11 @@ eq([got.darken_card, got.prime_card], [true, true], "card: darken and prime set 
 eq(got.mode_dark_bg, "rgb(67, 62, 55)", "card: a card forced dark (not nested in a dark parent) is solid dark, not a translucent grey");
 eq(got.cover_bg, "rgb(0, 0, 0)", "card: cover stays black under its photo, unaffected by the mode-dark fix");
 eq([got.shell_height, got.shell_fixed, got.shell_scroll], ["1080px", true, true], "shell: height and scroll fix its own height, no board needed");
+eq([got.shell_side_off, got.shell_side_on], ["384px", "360px"], "shell: side is off by default (20% of 1920), on it fixes each sidebar column");
 eq(got.brand_logo, true, "navbar: the brand icon is marked data-logo (a logo mark, exempt from the contrast lint)");
 eq(got.sidebar_head_pad, "14px", "sidebar: a list heading starts one size-1 below the sidebar edge (Mobile 14px)");
+eq([got.list_title_off, got.list_title_on], ["H4", "H3"], "list: the title is h4 by default, size sets its style");
+eq(got.item_value_small, true, "item: the value is small text (Figma Row Meta)");
 eq([got.dark_prime_kicker, got.dark_prime_button], ["rgba(0, 0, 0, 0.55)", "rgba(0, 0, 0, 0.05)"], "card: prime in Dark keeps the Light muted and darken (prime is the same orange in both modes)");
 eq(errors, [], "no page errors");
 console.log(`${pass} passed, ${fail} failed`);

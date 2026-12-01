@@ -167,11 +167,12 @@
 
 	/* ── List and Item ─────────────────────────────────────────────────────── */
 	.l42 .l42-list { display: flex; flex-direction: column; gap: 0; min-width: 0; }
-	.l42 .l42-list > .l42-t.l42-h4 { padding: var(--l42-size-0-5) var(--l42-size-1); }
+	.l42 .l42-list > .l42-list-title { padding: var(--l42-size-0-5) var(--l42-size-1); }
 	.l42 .l42-list[data-divided] > .l42-item + .l42-item { border-top: 1px solid var(--l42-panel-border); }
 	.l42 .l42-item {
-		display: flex; align-items: center; gap: var(--l42-size-0-75); min-width: 0;
-		padding: var(--l42-size-0-75) var(--l42-size-1); color: inherit; text-decoration: none;
+		/* Figma Row 68:54: pad size/0-5 by size/1, gap size/0-5 (7/14/7 Mobile, 8/16/8 Default: 39 and 45 tall). */
+		display: flex; align-items: center; gap: var(--l42-size-0-5); min-width: 0;
+		padding: var(--l42-size-0-5) var(--l42-size-1); color: inherit; text-decoration: none;
 	}
 	.l42 .l42-item[data-flush] { padding: 0; }
 	.l42 a.l42-item:hover, .l42 .l42-item[data-selected], .l42 a.l42-item[data-state="hover"] { background: var(--l42-darken); }
@@ -283,7 +284,7 @@
 	.l42 .l42-sidebar { background: var(--l42-card-fill); display: flex; flex-direction: column; min-width: 0; width: 100%; }
 	.l42 .l42-sidebar > * + * { border-top: 1px solid var(--l42-panel-border); }
 	/* A list heading in a sidebar starts at the sidebar's top edge or a divider: one size-1 above it, as beside it (Figma's sidebar title has more). */
-	.l42 .l42-sidebar > .l42-list > .l42-t.l42-h4:first-child { padding-top: var(--l42-size-1); }
+	.l42 .l42-sidebar > .l42-list > .l42-list-title:first-child { padding-top: var(--l42-size-1); }
 
 	/* App shell: bars on top and bottom, sidebars beside main; below 900px of its own width the sidebars stack. */
 	.l42 .l42-shell { container-type: inline-size; background: var(--l42-section-fill); color: var(--l42-text); min-width: 0; }
@@ -294,9 +295,9 @@
 	.l42 .l42-shell-main { min-width: 0; padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); }
 	.l42 .l42-shell-main[data-flush] { padding: 0; gap: 0; }
 	@container (min-width: 900px) {
-		.l42 .l42-shell-body[data-left] { grid-template-columns: clamp(300px, 22%, 400px) minmax(0, 1fr); }
-		.l42 .l42-shell-body[data-right] { grid-template-columns: minmax(0, 1fr) clamp(300px, 22%, 400px); }
-		.l42 .l42-shell-body[data-left][data-right] { grid-template-columns: clamp(300px, 20%, 400px) minmax(0, 1fr) clamp(300px, 20%, 400px); }
+		.l42 .l42-shell-body[data-left] { grid-template-columns: var(--l42-shell-side, clamp(300px, 22%, 400px)) minmax(0, 1fr); }
+		.l42 .l42-shell-body[data-right] { grid-template-columns: minmax(0, 1fr) var(--l42-shell-side, clamp(300px, 22%, 400px)); }
+		.l42 .l42-shell-body[data-left][data-right] { grid-template-columns: var(--l42-shell-side, clamp(300px, 20%, 400px)) minmax(0, 1fr) var(--l42-shell-side, clamp(300px, 20%, 400px)); }
 		.l42 .l42-shell-body > .l42-sidebar { border-inline: 1px solid var(--l42-panel-border); }
 	}
 
@@ -399,7 +400,7 @@
 	.l42 .l42-list[data-marker] > .l42-item { counter-increment: l42-n; }
 	.l42 .l42-list[data-marker] > .l42-item::before { content: "•"; flex: none; min-width: 1.2em; color: var(--l42-muted); font-weight: 700; }
 	.l42 .l42-list[data-marker="number"] > .l42-item::before { content: counter(l42-n) "."; }
-	.l42 .l42-item[style*="--l42-depth"] { padding-inline-start: calc(var(--l42-size-1) + var(--l42-depth) * var(--l42-size-1-5)); }
+	.l42 .l42-item[style*="--l42-depth"] { padding-inline-start: calc(var(--l42-size-1) + var(--l42-depth) * var(--l42-size-1)); } /* Figma: 14 more a level at Mobile */
 	.l42 .l42-item > .l42-caret { color: var(--l42-muted); }
 	.l42 .l42-item > .l42-caret[data-caret="none"] { visibility: hidden; }
 }

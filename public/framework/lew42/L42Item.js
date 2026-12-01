@@ -25,7 +25,7 @@ export default class L42Item extends L42View {
 			if (o.sub) label.style("font-weight", "700");
 			if (o.sub) span.c("l42-t l42-small l42-muted", o.sub);
 		});
-		if (o.value != null) span.c("l42-item-value l42-t l42-body", String(o.value));
+		if (o.value != null) span.c("l42-item-value l42-t l42-small", String(o.value));   // Figma Row Meta: ts=small, muted
 		if (o.toggle != null){ const t = el("input").attr("type", "checkbox").attr("role", "switch").ac("l42-switch"); t.el.checked = !!o.toggle; }
 		if (o.check != null){ const c = el("input").attr("type", "checkbox").style("accent-color", "var(--l42-prime)"); c.el.checked = !!o.check; }
 		if (o.chevron) L42View.icon("chevron_right").style("color", "var(--l42-muted)");
