@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+	body { margin: 0; font: 16px/1.4 sans-serif; }
+	.row { display: flex; }
+	--l42-s-holder { }
+	.scope { --l42-s: 16px; --l42-card-fill: #ffffff; }
+	.good-raw-color { background: var(--l42-card-fill); padding: 16px; }
+	.bad-raw-color { background: #ff00ff; padding: 16px; }
+	.bad-raw-space { padding: 13px; }
+	.good-raw-space { padding: 16px; }
+	.bad-line-length { width: 900px; white-space: nowrap; }
+	.good-line-length { width: 300px; }
+
+	.bad-bg-no-pad { background: #222; color: #fff; padding: 0; width: 200px; }
+	.bad-text-edge { background: #222; color: #fff; padding: 2px; width: 200px; }
+	.good-text-edge { background: #222; color: #fff; padding: 16px; width: 200px; }
+
+	.bad-wrap { padding: 12px; background: none; }
+	.good-wrap { padding: 0; background: none; }
+	.painted-parent { background: #ddd; padding: 16px; }
+
+	.bad-double-outer { background: #eee; padding: 16px; }
+	.bad-double-inner { background: #eee; padding: 16px; width: 100%; box-sizing: border-box; }
+	.good-double-outer { background: #eee; padding: 16px; }
+	.good-double-inner { background: #333; padding: 16px; width: 100%; box-sizing: border-box; }
+
+	.bad-overflow { width: 100px; height: 40px; overflow: visible; white-space: nowrap; }
+	.bad-overflow-child { width: 400px; height: 20px; background: blue; }
+	.good-overflow { width: 400px; }
+
+	.bad-clip-outer { width: 100px; height: 30px; overflow: hidden; position: relative; }
+	.bad-clip-inner { position: absolute; left: 0; top: 0; width: 300px; }
+	.good-clip-outer { width: 300px; height: 30px; overflow: hidden; }
+
+	.bad-fixed-text { width: 100px; }
+	.good-fixed-text { }
+
+	.bad-contrast { background: #fff; color: #eee; padding: 16px; }
+	.good-contrast { background: #fff; color: #111; padding: 16px; }
+
+	.bad-same { background: #ffffff; padding: 16px; }
+	.good-same { background: #333; padding: 16px; }
+
+	.bad-fixed-height { height: 50px; }
+	.good-fixed-height { }
+</style></head>
+<body>
+	<div class="scope l42">
+		<div class="row" style="width: 900px;">
+			<div class="bad-bg-no-pad">No padding at all</div>
+			<div class="bad-text-edge">Edge text</div>
+			<div class="good-text-edge">Padded text</div>
+		</div>
+
+		<div class="painted-parent">
+			<div class="bad-wrap">wrapper with its own padding</div>
+		</div>
+		<div class="painted-parent">
+			<div class="good-wrap">plain wrapper</div>
+		</div>
+
+		<div class="bad-double-outer"><div class="bad-double-inner">doubled pad</div></div>
+		<div class="good-double-outer"><div class="good-double-inner">different colour, ok</div></div>
+
+		<div class="bad-overflow"><div class="bad-overflow-child">spills out</div></div>
+		<div class="good-overflow">fits fine</div>
+
+		<div class="bad-clip-outer"><div class="bad-clip-inner">this is a long line that gets cut off by its ancestor</div></div>
+		<div class="good-clip-outer">short line fits</div>
+
+		<p class="bad-fixed-text">A paragraph pinned to a fixed pixel width even though its container is wide.</p>
+		<p class="good-fixed-text">A paragraph that is free to use its column's width.</p>
+
+		<div class="bad-contrast">low contrast text here</div>
+		<div class="good-contrast">readable text here</div>
+
+		<div style="background:#fff; padding:16px;"><div class="bad-same">same colour as behind it</div></div>
+		<div style="background:#fff; padding:16px;"><div class="good-same">darkened, stands out</div></div>
+
+		<div class="bad-fixed-height">fixed height box (CSS rule, not inline)</div>
+		<div class="good-fixed-height">hugs its content</div>
+
+		<div class="bad-raw-color">off-token magenta fill</div>
+		<div class="good-raw-color">on-token white fill</div>
+
+		<div class="bad-raw-space">off-scale padding</div>
+		<div class="good-raw-space">on-scale padding</div>
+
+		<p class="bad-line-length">This one single unbroken line of text is written long enough on purpose that it has to run far past the sixty five character column cap the law sets, well past even seventy five, so the line length check must fire on it every single time.</p>
+		<p class="good-line-length">A short line that fits.</p>
+	</div>
+</body></html>

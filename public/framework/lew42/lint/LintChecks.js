@@ -1,0 +1,501 @@
+/* LintChecks.js — class LintChecks: the browser-side layout-law checker.
+ *
+ * No imports: this file is injected straight into a page (page.addScriptTag or page.evaluate)
+ * and runs with plain DOM APIs only. `new LintChecks(opts).run(root)` walks every element under
+ * `root` (default document.body) and returns one array of findings:
+ *   [{check, law, level: "P0"|"P1", selector, rect:{x,y,w,h}, msg, value}]
+ *
+ * The law is docs/ui-kit/LAYOUT-LAW.md in the design repo; each check below is tagged with its
+ * law number so a finding reads "Law 1: text 2px from the card's left edge".
+ */
+class LintChecks {
+	constructor(opts = {}){
+		this.opts = opts;
+		this.out = [];
+	}
+
+	run(root = document.body){
+		this.out = [];
+		this.root = root;
+		this.els = [...root.querySelectorAll("*")].filter(el => this.visible(el));
+		this.text_edge_and_bg_no_pad();
+		this.pad_no_bg();
+		this.double_pad();
+		this.overflow();
+		this.clip();
+		this.fixed_width_text();
+		this.line_length();
+		this.contrast();
+		this.same_on_same();
+		this.raw_color();
+		this.raw_space();
+		this.fixed_height();
+		return this.dedupe();
+	}
+
+	/* The same box can earn the same message twice (an overflowing parent sitting inside another
+	 * overflowing parent); keep one line per check+selector+message. */
+	dedupe(){
+		const seen = new Set(), out = [];
+		for (const f of this.out){
+			const key = `${f.check}|${f.selector}|${f.msg}|${f.rect.x},${f.rect.y},${f.rect.w},${f.rect.h}`;
+			if (seen.has(key)) continue;
+			seen.add(key);
+			out.push(f);
+		}
+		return out;
+	}
+
+	/* ---- shared helpers ---- */
+
+	visible(el){
+		const r = el.getBoundingClientRect();
+		if (!r.width || !r.height) return false;
+		const cs = getComputedStyle(el);
+		return cs.display !== "none" && cs.visibility !== "hidden";
+	}
+
+	add(check, law, level, el, msg, value){
+		const r = el.getBoundingClientRect();
+		this.out.push({ check, law, level, selector: this.selector(el), rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }, msg, value });
+	}
+
+	selector(el){
+		if (el.id) return `#${el.id}`;
+		const cls = (el.className || "").toString().trim().split(/\s+/).filter(Boolean).slice(0, 2).join(".");
+		return cls ? `${el.tagName.toLowerCase()}.${cls}` : el.tagName.toLowerCase();
+	}
+
+	parse_color(str){
+		if (!str) return null;
+		str = str.trim();
+		const rgb = str.match(/rgba?\(([^)]+)\)/);
+		if (rgb){
+			const parts = rgb[1].split(/[,\s/]+/).filter(Boolean).map(s => parseFloat(s));
+			return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+		}
+		const hex = str.match(/^#([0-9a-f]{3,8})$/i);
+		if (hex){
+			let h = hex[1];
+			if (h.length === 3 || h.length === 4) h = [...h].map(c => c + c).join("");
+			const n = parseInt(h.slice(0, 6), 16);
+			const a = h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1;
+			return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255, a };
+		}
+		return null;
+	}
+
+	/* Every CSSStyleRule in the document, recursing into @media/@layer/@supports grouping rules
+	 * (a plain top-level walk misses anything inside a CSS @layer, which l42.css uses throughout). */
+	all_style_rules(){
+		if (this._rules) return this._rules;
+		const out = [];
+		const walk = rules => {
+			for (const rule of rules ?? []){
+				if (rule.style) out.push(rule);               // a style rule can ALSO nest rules (CSS Nesting), so this is not exclusive with the next line
+				if (rule.cssRules && rule.cssRules.length) walk(rule.cssRules);
+			}
+		};
+		for (const sheet of document.styleSheets){
+			try { walk(sheet.cssRules); } catch {}
+		}
+		return this._rules = out;
+	}
+
+	is_painted(el){
+		const cs = getComputedStyle(el);
+		const bg = this.parse_color(cs.backgroundColor);
+		if (bg && bg.a > 0.01) return true;
+		if (cs.backgroundImage && cs.backgroundImage !== "none") return true;
+		const sides = ["Top", "Right", "Bottom", "Left"];
+		for (const s of sides){
+			const w = parseFloat(cs[`border${s}Width`]);
+			const style = cs[`border${s}Style`];
+			const c = this.parse_color(cs[`border${s}Color`]);
+			if (w > 0 && style !== "none" && c && c.a > 0.01) return true;
+		}
+		return false;
+	}
+
+	/* The first opaque colour behind `el`, compositing alpha up the ancestor chain. Default white. */
+	effective_bg(el){
+		let node = el, acc = { r: 255, g: 255, b: 255, a: 1 }, found_opaque = false;
+		const chain = [];
+		while (node){
+			const cs = getComputedStyle(node);
+			const bg = this.parse_color(cs.backgroundColor);
+			if (bg && bg.a > 0.01) chain.push(bg);
+			if (bg && bg.a >= 0.999){ found_opaque = true; break; }
+			node = node.parentElement;
+		}
+		if (!found_opaque) chain.push({ r: 255, g: 255, b: 255, a: 1 });
+		let result = chain.pop();
+		while (chain.length){
+			const top = chain.pop();
+			result = {
+				r: top.r * top.a + result.r * (1 - top.a),
+				g: top.g * top.a + result.g * (1 - top.a),
+				b: top.b * top.a + result.b * (1 - top.a),
+				a: 1,
+			};
+		}
+		return result;
+	}
+
+	rel_luminance(c){
+		const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+		return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+	}
+
+	contrast_ratio(c1, c2){
+		const l1 = this.rel_luminance(c1), l2 = this.rel_luminance(c2);
+		const [hi, lo] = l1 > l2 ? [l1, l2] : [l2, l1];
+		return (hi + 0.05) / (lo + 0.05);
+	}
+
+	/* direct, non-whitespace text nodes on an element, each as {node, rect} via a Range */
+	direct_text_rects(el){
+		const out = [];
+		for (const n of el.childNodes){
+			if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+			const range = document.createRange();
+			range.selectNodeContents(n);
+			const rects = [...range.getClientRects()].filter(r => r.width > 0 && r.height > 0);
+			for (const r of rects) out.push(r);
+		}
+		return out;
+	}
+
+	is_control(el){
+		if (["BUTTON", "INPUT", "TEXTAREA", "SELECT", "A"].includes(el.tagName)) return true;
+		const cls = (el.className || "").toString();
+		if (/\b(l42-button|l42-pill|l42-tab|l42-ctl|l42-field|btn|button)\b/.test(cls)) return true;
+		return !!el.querySelector(":scope > input, :scope > textarea, :scope > select");   // a field wrapper holding its own control
+	}
+
+	/* The law's exemption for "text inside an image overlay that has its own pad": a painted
+	 * ancestor that is itself a photo/background-image (a card cover, not a flat colour) counts
+	 * the same as a control once it has real padding. */
+	is_image_overlay(el){
+		return getComputedStyle(el).backgroundImage !== "none";
+	}
+
+	/* "Centred text never rides an edge" — an avatar's initials or a badge's number sit in the
+	 * middle of a round/small box on purpose; only text closer to one edge than another is a
+	 * real violation. */
+	is_centered(rect, ancestorRect){
+		const dx = Math.abs((rect.left + rect.right) / 2 - (ancestorRect.left + ancestorRect.right) / 2);
+		const dy = Math.abs((rect.top + rect.bottom) / 2 - (ancestorRect.top + ancestorRect.bottom) / 2);
+		return dx <= 2 && dy <= 2;
+	}
+
+	l42_scale_px(el){
+		let node = el;
+		while (node){
+			const v = getComputedStyle(node).getPropertyValue("--l42-s").trim();
+			if (v) return parseFloat(v) || null;
+			node = node.parentElement;
+		}
+		return null;
+	}
+
+	/* ---- checks ---- */
+
+	text_edge_and_bg_no_pad(){
+		for (const el of this.els){
+			const rects = this.direct_text_rects(el);
+			if (!rects.length) continue;
+			let ancestor = el;
+			while (ancestor && !this.is_painted(ancestor)) ancestor = ancestor.parentElement;
+			if (!ancestor) continue;
+			const minPad = Math.min(...["Top", "Right", "Bottom", "Left"].map(s => parseFloat(getComputedStyle(ancestor)[`padding${s}`])));
+			if ((this.is_control(ancestor) || this.is_image_overlay(ancestor)) && minPad >= 4) continue;
+			const s = this.l42_scale_px(ancestor);
+			const threshold = s ? s * 0.5 : 8;
+			const pr = ancestor.getBoundingClientRect();
+			const cs = getComputedStyle(ancestor);
+			const pad = { top: parseFloat(cs.paddingTop), right: parseFloat(cs.paddingRight), bottom: parseFloat(cs.paddingBottom), left: parseFloat(cs.paddingLeft) };
+			for (const r of rects){
+				if (this.is_centered(r, pr)) continue;   // initials in an avatar, a number in a badge: deliberate, not an edge violation
+				const near = {
+					left: r.left - pr.left,
+					right: pr.right - r.right,
+					top: r.top - pr.top,
+					bottom: pr.bottom - r.bottom,
+				};
+				for (const side of ["left", "right", "top", "bottom"]){
+					if (near[side] >= 0 && near[side] < threshold){
+						if (pad[side] < 1){
+							this.add("bg-no-pad", 1, "P0", ancestor, `painted box has no ${side} padding and text sits ${Math.round(near[side])}px from its ${side} edge`, Math.round(near[side]));
+						} else {
+							this.add("text-edge", 1, "P0", el, `text sits ${Math.round(near[side])}px from its painted ancestor's ${side} edge (under ${Math.round(threshold)}px)`, Math.round(near[side]));
+						}
+						break; // one finding per text rect is enough
+					}
+				}
+			}
+		}
+	}
+
+	pad_no_bg(){
+		for (const el of this.els){
+			if (this.is_painted(el)) continue;
+			if (this.is_control(el)) continue;   // a native input/textarea/button has its own padding by design, not a wrapper mistake
+			const cs = getComputedStyle(el);
+			const pads = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].map(k => parseFloat(cs[k]));
+			if (Math.max(...pads) < 8) continue;
+			const parent = el.parentElement;
+			if (!parent || !this.is_painted(parent)) continue;
+			const pcs = getComputedStyle(parent);
+			const ppads = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].map(k => parseFloat(pcs[k]));
+			if (Math.max(...ppads) < 1) continue;
+			this.add("pad-no-bg", 2, "P1", el, "unpainted wrapper has its own padding inside a painted, padded parent", Math.round(Math.max(...pads)));
+		}
+	}
+
+	double_pad(){
+		for (const el of this.els){
+			if (!this.is_painted(el)) continue;
+			const cs = getComputedStyle(el);
+			const pads = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].map(k => parseFloat(cs[k]));
+			if (Math.max(...pads) < 1) continue;
+			const children = [...el.children].filter(c => this.visible(c));
+			if (!children.length) continue;
+			const child = children[0];   // the only child, or the first child when it alone spans the row (checked below)
+			if (!this.is_painted(child)) continue;
+			const ccs = getComputedStyle(child);
+			const cpads = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].map(k => parseFloat(ccs[k]));
+			if (Math.max(...cpads) < 1) continue;
+			if (cs.backgroundColor !== ccs.backgroundColor) continue;
+			const pads2 = ["paddingLeft", "paddingRight"].map(k => parseFloat(cs[k]));
+			const contentWidth = el.getBoundingClientRect().width - pads2[0] - pads2[1];
+			const cr = child.getBoundingClientRect();
+			if (Math.abs(contentWidth - cr.width) > 4) continue; // child spans the parent's content width
+			this.add("double-pad", 2, "P0", child, "painted padded box's only child is another painted padded box, same background: doubled padding", null);
+		}
+	}
+
+	overflow(){
+		const docEl = document.documentElement;
+		if (docEl.scrollWidth > docEl.clientWidth + 1) this.add("overflow", 3, "P0", document.body, `page scrolls horizontally (scrollWidth ${docEl.scrollWidth} > clientWidth ${docEl.clientWidth})`, docEl.scrollWidth - docEl.clientWidth);
+		for (const el of this.els){
+			const cs = getComputedStyle(el);
+			if (cs.overflowX === "auto" || cs.overflowX === "scroll") continue;
+			if (el.scrollWidth > el.clientWidth + 1 && cs.overflow !== "hidden" && cs.overflowX !== "hidden"){
+				this.add("overflow", 3, "P0", el, `content (${el.scrollWidth}px) spills past its own box (${el.clientWidth}px)`, el.scrollWidth - el.clientWidth);
+			}
+			const parent = el.parentElement;
+			if (!parent) continue;
+			const pcs = getComputedStyle(parent);
+			if (pcs.overflowX === "auto" || pcs.overflowX === "scroll") continue;
+			const r = el.getBoundingClientRect(), pr = parent.getBoundingClientRect();
+			if (getComputedStyle(el).position === "absolute") continue;
+			if (r.right > pr.right + 1){
+				this.add("overflow", 3, "P0", el, `sticks out of its parent's right edge by ${Math.round(r.right - pr.right)}px`, Math.round(r.right - pr.right));
+			}
+		}
+	}
+
+	clip(){
+		for (const el of this.els){
+			let ancestor = el.parentElement, clipper = null;
+			while (ancestor){
+				if (getComputedStyle(ancestor).overflow === "hidden" || getComputedStyle(ancestor).overflowX === "hidden" || getComputedStyle(ancestor).overflowY === "hidden"){ clipper = ancestor; break; }
+				ancestor = ancestor.parentElement;
+			}
+			if (!clipper) continue;
+			const r = el.getBoundingClientRect(), cr = clipper.getBoundingClientRect();
+			const hasText = this.direct_text_rects(el).length > 0;
+			if (!hasText && !this.is_control(el)) continue;
+			if (r.right > cr.right + 1 || r.bottom > cr.bottom + 1){
+				this.add("clip", 3, "P0", el, "text or a control is cut off by an overflow:hidden ancestor", null);
+			}
+		}
+		for (const el of this.els){
+			const cs = getComputedStyle(el);
+			if (cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1){
+				this.add("clip", 3, "P1", el, "text truncates with an ellipsis", null);
+			}
+		}
+	}
+
+	fixed_width_text(){
+		for (const el of this.els){
+			if (!this.direct_text_rects(el).length) continue;
+			const inlineW = el.style.width;
+			if (inlineW && inlineW.endsWith("px")){
+				this.add("fixed-width-text", 7, "P1", el, `text element has a fixed inline width (${inlineW})`, inlineW);
+				continue;
+			}
+			const cs = getComputedStyle(el);
+			const w = parseFloat(cs.width);
+			const parent = el.parentElement;
+			if (!parent || !w) continue;
+			const pw = parent.getBoundingClientRect().width;
+			if (pw >= w * 2 && cs.display !== "inline" && cs.maxWidth === "none" && !cs.width.includes("%")){
+				// heuristic only: a text box far narrower than a much wider parent, with no max-width rule to explain it
+				if (w < 600 && pw > 900) this.add("fixed-width-text", 7, "P1", el, `text box (${Math.round(w)}px) is far narrower than its parent (${Math.round(pw)}px) with no max-width`, Math.round(w));
+			}
+		}
+	}
+
+	line_length(){
+		const canvas = this._canvas ??= document.createElement("canvas");
+		const ctx = canvas.getContext("2d");
+		for (const el of this.els){
+			const rects = this.direct_text_rects(el);
+			if (!rects.length) continue;
+			const cs = getComputedStyle(el);
+			ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+			const charW = ctx.measureText("x").width || 8;
+			for (const r of rects){
+				const chars = r.width / charW;
+				if (chars > 75) this.add("line-length", 7, "P1", el, `a text line is about ${Math.round(chars)} characters wide (cap ~65)`, Math.round(chars));
+			}
+		}
+	}
+
+	contrast(){
+		for (const el of this.els){
+			const rects = this.direct_text_rects(el);
+			if (!rects.length) continue;
+			const cs = getComputedStyle(el);
+			if (cs.backgroundImage !== "none") continue; // over an image: skip
+			let bgImgAncestor = false, node = el;
+			while (node){ if (getComputedStyle(node).backgroundImage !== "none"){ bgImgAncestor = true; break; } node = node.parentElement; }
+			if (bgImgAncestor) continue;
+			const fg = this.parse_color(cs.color);
+			if (!fg) continue;
+			const bg = this.effective_bg(el);
+			const ratio = this.contrast_ratio(fg, bg);
+			const size = parseFloat(cs.fontSize);
+			const bold = parseInt(cs.fontWeight) >= 700;
+			const large = size >= 24 || (size >= 18.66 && bold);
+			const min = large ? 3 : 4.5;
+			if (ratio < min) this.add("contrast", 6, "P0", el, `text-to-background contrast is ${ratio.toFixed(2)}:1 (needs ${min}:1)`, Number(ratio.toFixed(2)));
+		}
+	}
+
+	same_on_same(){
+		for (const el of this.els){
+			if (!this.is_painted(el)) continue;
+			const cs = getComputedStyle(el);
+			const pads = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].map(k => parseFloat(cs[k]));
+			if (Math.max(...pads) < 1) continue;
+			const bw = ["borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth"].map(k => parseFloat(cs[k]));
+			if (Math.max(...bw) > 0) continue;
+			const own = this.parse_color(cs.backgroundColor);
+			if (!own || own.a < 0.01) continue;
+			const parent = el.parentElement;
+			if (!parent) continue;
+			const behind = this.effective_bg(parent);
+			if (Math.abs(own.r - behind.r) < 3 && Math.abs(own.g - behind.g) < 3 && Math.abs(own.b - behind.b) < 3){
+				this.add("same-on-same", 6, "P1", el, "painted, padded box's background matches the background behind it, with no border", null);
+			}
+		}
+	}
+
+	raw_color(){
+		const scopes = this.root.querySelectorAll(".l42");
+		if (!scopes.length) return;
+		for (const scopeEl of scopes){
+			const tokenValues = new Map();
+			const cs = getComputedStyle(scopeEl);
+			for (const rule of this.all_style_rules()){
+				for (let i = 0; i < rule.style.length; i++){
+					const name = rule.style[i];
+					if (!name.startsWith("--l42-")) continue;
+					const v = cs.getPropertyValue(name).trim();
+					if (v && this.parse_color(v)) tokenValues.set(v, name);   // every --l42- custom property whose resolved value IS a colour, not a name guess
+				}
+			}
+			if (!tokenValues.size) continue;
+			const known = new Set(tokenValues.keys());
+			for (const el of scopeEl.querySelectorAll("*")){
+				if (!this.visible(el)) continue;
+				const ecs = getComputedStyle(el);
+				const checks = ["backgroundColor"];
+				if (parseFloat(ecs.borderTopWidth) > 0) checks.push("borderTopColor");
+				if (this.has_own_rule(el, "color")) checks.push("color");
+				for (const prop of checks){
+					const v = ecs[prop];
+					const parsed = this.parse_color(v);
+					if (!parsed || parsed.a < 0.01) continue;
+					if (!known.has(v) && !this.color_close_to_known(parsed, known)){
+						this.add("raw-color", 5, "P1", el, `${prop} (${v}) matches no --l42- colour token in scope`, v);
+					}
+				}
+			}
+		}
+	}
+
+	color_close_to_known(parsed, knownSet){
+		for (const k of knownSet){
+			const kc = this.parse_color(k);
+			if (kc && Math.abs(kc.r - parsed.r) < 2 && Math.abs(kc.g - parsed.g) < 2 && Math.abs(kc.b - parsed.b) < 2) return true;
+		}
+		return false;
+	}
+
+	raw_space(){
+		const scopes = this.root.querySelectorAll(".l42");
+		for (const scopeEl of scopes){
+			for (const el of scopeEl.querySelectorAll("*")){
+				if (!this.visible(el)) continue;
+				const s = this.l42_scale_px(el);   // nearest scale to THIS element: nested cards can be a different scale
+				if (!s) continue;
+				const quarter = s / 4;
+				const cs = getComputedStyle(el);
+				for (const prop of ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "gap", "rowGap", "columnGap"]){
+					const v = parseFloat(cs[prop]);
+					if (!v) continue;
+					const steps = v / quarter;
+					if (Math.abs(steps - Math.round(steps)) > 0.5 / quarter){
+						this.add("raw-space", 5, "P1", el, `${prop} (${v}px) is not a multiple of the quarter scale step (${quarter.toFixed(1)}px)`, v);
+					}
+				}
+			}
+		}
+	}
+
+	/* Whether `el` itself (inline style or a matched CSS rule) sets `prop`, as opposed to just
+	 * inheriting the browser default (black text, no border) — avoids flagging every untouched
+	 * element's default `color` as an off-token colour. */
+	has_own_rule(el, prop){
+		if (el.style.getPropertyValue(prop)) return true;
+		for (const rule of this.all_style_rules()){
+			if (!rule.style.getPropertyValue(prop)) continue;
+			try { if (el.matches(rule.selectorText)) return true; } catch {}
+		}
+		return false;
+	}
+
+	/* A matched CSS rule's own `height` (not min/max-height), excluding a custom property or a
+	 * value that is itself `auto`/a percentage-of-content keyword. */
+	css_fixed_height(el){
+		let last = null;   // last match wins (document order): a later rule resetting height:auto clears an earlier px one
+		for (const rule of this.all_style_rules()){
+			const h = rule.style.getPropertyValue("height");
+			if (!h) continue;
+			let matches; try { matches = el.matches(rule.selectorText); } catch { continue; }
+			if (!matches) continue;
+			last = /px$/.test(h.trim()) ? h : null;
+		}
+		return last;
+	}
+
+	fixed_height(){
+		for (const el of this.els){
+			const inlineH = el.style.height;
+			const inlineFixed = inlineH && inlineH.endsWith("px") ? inlineH : null;
+			const h = inlineFixed || this.css_fixed_height(el);
+			if (!h) continue;
+			if (["IMG", "VIDEO", "CANVAS", "SVG", "IMAGE"].includes(el.tagName.toUpperCase())) continue;
+			const cls = (el.className || "").toString();
+			if (/l42-screen|l42-board-frame|l42-icon/.test(cls) || this.is_control(el)) continue;
+			this.add("fixed-height", 4, "P1", el, `explicit fixed height (${h})`, h);
+		}
+	}
+}
+
+if (typeof module !== "undefined") module.exports = LintChecks;
