@@ -1,7 +1,7 @@
 import { Page, View, md, p, img } from "/app.js";
-import { DnStudy } from "./lab.js";
+import { DnStudy } from "/web/nav/doc/study/lab.js";
 
-View.stylesheet(import.meta, "navigation.css");
+View.stylesheet(import.meta, "/web/nav/doc/study/navigation.css");
 
 const here = new URL(".", import.meta.url).pathname;
 

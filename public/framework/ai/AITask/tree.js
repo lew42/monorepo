@@ -192,7 +192,7 @@ export async function tree_for_day(date){
 	const { default: QueryClient } = await import("../../ext/Query/QueryClient.js");
 	const res = await new QueryClient("tasks").ask({ where: [{ field: "day", op: "eq", value: date }], limit: 2000 });
 	if (res.rows?.length) return build(res.rows.map(row_manifest));
-	const dir = JSON.parse(await text("/framework/directory.json") ?? "null");
+	const dir = JSON.parse(await text(new URL("../../directory.json", import.meta.url).pathname) ?? "null");
 	const day = dir?.files?.find(f => f.name === "ai")?.children?.find(d => d.name === date);
 	const found = [];
 	const walk = (node, base) => {

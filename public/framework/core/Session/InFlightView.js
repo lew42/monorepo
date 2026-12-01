@@ -10,7 +10,7 @@ export default class InFlightView extends View {
 		this.ac("in-flight");
 		this.sessions = new Map();
 		this.branches = [];
-		fetch("/framework/ai/unmerged.json").then(r => r.ok ? r.json() : { rows: [] }).then(d => { this.branches = d.rows ?? []; this.redraw(); }).catch(() => {});   // written by `node Server/unmerged.mjs --write`
+		fetch(new URL("../../ai/unmerged.json", import.meta.url)).then(r => r.ok ? r.json() : { rows: [] }).then(d => { this.branches = d.rows ?? []; this.redraw(); }).catch(() => {});   // written by `node Server/unmerged.mjs --write`
 		this.readers = (this.urls ?? [this.url]).filter(Boolean).map(url => new SessionTasks({ url, on_session: s => { this.sessions.set(url, s); this.redraw(); } }).live());
 		this.empty_text ??= "Nothing is in flight.";
 		this.redraw();

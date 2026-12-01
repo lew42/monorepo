@@ -263,7 +263,7 @@ Collab.Decisions = class Decisions extends JSONL {
 	/** The live page's own link for the decision that named `member` on `module`,
 	 *  or `undefined` when nothing has. Reads the shared file once per page load. */
 	static async for(module, member){
-		this.cached ??= new this({ url: "/framework/ai/collab/decisions.jsonl" }).load();
+		this.cached ??= new this({ url: new URL("../../ai/collab/decisions.jsonl", import.meta.url).pathname }).load();
 		const rows = (await this.cached).rows;
 		const row = rows.find(r => r.module === module && (r.member === member || `${r.class}.${r.member}` === member));
 		return row && `/framework/ext/Collab/?src=/framework/ai/${row.collab}/collab.jsonl#${row.decision}`;

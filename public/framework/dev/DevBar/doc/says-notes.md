@@ -21,9 +21,9 @@ How long a card can grow a new text node without a fresh chunk before it is trea
 
 ## Why lazy-load the composer
 
-`ai/v/3/compose.js`'s own composer — talk to the assistant right here, and the reply types itself out above, in this same log (and in the V3 Now view, which mounts the identical box).
+`ai/v/3/Composer.js`'s own composer — talk to the assistant right here, and the reply types itself out above, in this same log (and in the V3 Now view, which mounts the identical box).
 
-**LAZY, deliberately:** `says.js` loads on EVERY page through the dev bar, so a static top-level import of V3-only code here would make one bad path in `compose.js` blank the WHOLE SITE, not just V3 (measured, 2026-09-19: it did, for about 80 seconds). A dynamic `import()` behind a `try` means a fault in the composer loses only the composer, never the rest of the rail. The host box is captured NOW, synchronously, and filled once the import resolves — the "no DOM after an await" rule above, obeyed for real this time.
+**LAZY, deliberately:** `says.js` loads on EVERY page through the dev bar, so a static top-level import of V3-only code here would make one bad path in `Composer.js` blank the WHOLE SITE, not just V3 (measured, 2026-09-19: it did, for about 80 seconds). A dynamic `import()` behind a `try` means a fault in the composer loses only the composer, never the rest of the rail. The host box is captured NOW, synchronously, and filled once the import resolves — the "no DOM after an await" rule above, obeyed for real this time.
 
 ## Entry map: patches in place
 

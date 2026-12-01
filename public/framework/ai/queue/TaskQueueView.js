@@ -42,8 +42,8 @@ export default class TaskQueueView extends View {
 
 	/** One read, not a poll: the snapshot Servex/Dropped.js rewrites every task-loop tick. Reload to refresh. No file = no section. */
 	async read_dropped(){
-		try { const res = await fetch("/framework/ai/queue/dropped.json", { cache: "no-store" }); if (res.ok) this.dropped = await res.json(); } catch {}
-		try { const res = await fetch("/framework/ai/queue/done-check.json", { cache: "no-store" }); if (res.ok) this.done_check = await res.json(); } catch {}
+		try { const res = await fetch(new URL("./dropped.json", import.meta.url), { cache: "no-store" }); if (res.ok) this.dropped = await res.json(); } catch {}
+		try { const res = await fetch(new URL("./done-check.json", import.meta.url), { cache: "no-store" }); if (res.ok) this.done_check = await res.json(); } catch {}
 		this.paint();
 	}
 

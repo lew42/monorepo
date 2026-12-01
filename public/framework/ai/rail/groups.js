@@ -6,7 +6,7 @@ import { NeedsRule } from "./NeedsRule.js";
 
 // history and reasons: doc/groups-notes.md
 
-export const GROUPS_URL = "/framework/ai/rail/groups.json";
+export const GROUPS_URL = new URL("groups.json", import.meta.url).pathname;
 
 // ⚠ `{"group": …}` IS NOT `assign.group` — the older `assign.group` replays as a field and would overwrite a method; caught in apply() before any verb runs.
 export class Member extends TaskJSONL {
@@ -106,7 +106,7 @@ export class Groups {
 			const key = date + "/" + slug;
 			if (files) this.task_files.set(key, files);
 			if (this.tasks.has(key)) return;
-			const url = `/framework/ai/${key}/task.jsonl`, m = new Member({ url, date, slug, files });
+			const url = new URL(`../${key}/task.jsonl`, import.meta.url).pathname, m = new Member({ url, date, slug, files });
 			this.tasks.set(key, m);
 			loads.push(m.live(() => this.changed()).then(loaded => {
 				if (loaded.loaded) return;
@@ -132,7 +132,7 @@ export class Groups {
 	static names(listing){ return [...listing.files, ...listing.dirs, ...listing.pages.keys()]; }
 
 	tree(){
-		return this.reading ??= fetch("/framework/directory.json", { priority: "low" })
+		return this.reading ??= fetch(new URL("../../directory.json", import.meta.url), { priority: "low" })
 			.then(res => res?.ok && !(res.headers.get("content-type") ?? "").includes("html") ? res.json() : null)
 			.catch(() => null)
 			.then(dir => this.dir = dir?.files?.find(f => f.name === "ai")?.children ?? []);

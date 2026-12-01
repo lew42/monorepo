@@ -57,7 +57,7 @@ export function live_model({ prompts, day }){
 	/* The raw snapshot: the meters need each limit's `group` and `resets_at`. */
 	async function poll_usage(){
 		if (document.hidden) return;
-		try { usage = await (await servex_fetch("/framework/ai/usage.json", { cache: "no-store" })).json(); }
+		try { usage = await (await servex_fetch(new URL("../usage.json", import.meta.url), { cache: "no-store" })).json(); }
 		catch { usage = null; }
 		changed();
 	}
@@ -67,7 +67,7 @@ export function live_model({ prompts, day }){
 	async function poll_tasks_json(){
 		if (document.hidden) return;
 		try {
-			const rows = (await (await servex_fetch("/framework/ai/tasks.json", { cache: "no-store" })).json())?.tasks ?? [];
+			const rows = (await (await servex_fetch(new URL("../tasks.json", import.meta.url), { cache: "no-store" })).json())?.tasks ?? [];
 			landed_dirs = new Set(rows.filter(r => r.landed).map(r => r.dir.split("/").pop()));
 		} catch { /* leave the last-known set in place — a fetch hiccup must never UN-hide a task that was already confirmed landed */ }
 		changed();

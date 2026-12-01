@@ -87,7 +87,7 @@ export class ShotsView extends View {
 		// re-establishes the captor the first await dropped (Research.js's own rule).
 		div.c("shots-view flow", async $v => {
 			this.$root = $v;
-			this.log = new ShotsJSONL({ url: this.log_url ?? "/framework/ext/Shots/runs.jsonl" });
+			this.log = new ShotsJSONL({ url: this.log_url ?? new URL("runs.jsonl", import.meta.url).pathname });
 			await this.log.live(() => this.draw());
 			this.draw();
 		});

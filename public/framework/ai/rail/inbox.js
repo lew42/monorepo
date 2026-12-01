@@ -20,9 +20,9 @@ export const inbox_order = (a, b) => (Inbox.rank(b) - Inbox.rank(a)) || (Date.pa
 /** The inbox model: board, prompts and day logs in, one list of cards out. doc/notes.md#the-inbox-model */
 
 
-export const BOARD_URL = "/framework/ai/board.jsonl";
-export const VERDICTS_URL = "/framework/ai/verdicts.jsonl";
-export const PROMPTS_FALLBACK = "/framework/ai/prompts.jsonl";
+export const BOARD_URL = new URL("../board.jsonl", import.meta.url).pathname;
+export const VERDICTS_URL = new URL("../verdicts.jsonl", import.meta.url).pathname;
+export const PROMPTS_FALLBACK = new URL("../prompts.jsonl", import.meta.url).pathname;
 
 /** `board.jsonl`: cards merged by id, newest fields winning. A titleless `say` is the composer's echo, not a card. */
 export class Board extends JSONL {
@@ -204,7 +204,7 @@ export const day_log = (date = today_str()) =>
 	new Day({ url: `/framework/ai/sessions/${date.replaceAll("-", "/")}/day.jsonl`, date });   // the day log lives in the sessions store (ai/doc/task-folders.md)
 
 // A stalled ask is one more row, from a background-refreshed cache, never a new poller: doc/notes.md#stalled-asks-as-rows
-const ASKS_URL = "/framework/ai/asks.jsonl";
+const ASKS_URL = new URL("../asks.jsonl", import.meta.url).pathname;
 let asks_cache = { rows: [], at: 0, loading: false };
 
 function hours_since(at, now = Date.now()){

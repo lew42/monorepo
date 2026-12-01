@@ -20,7 +20,7 @@ import { icon } from "../../core/View/View.js";
  */
 export default class AISessionCoverage {
 
-	static OUTCOMES = "/framework/ai/doc/asks-outcomes.jsonl";
+	static OUTCOMES = new URL("../doc/asks-outcomes.jsonl", import.meta.url).pathname;
 	static GLYPH = { ask: "task_alt", question: "help_outline", rule: "gavel", idea: "lightbulb", conversation: "chat_bubble_outline" };
 	static COLOR = { "done": "var(--ok)", "partly": "var(--warn)", "not done": "var(--hot)", "open": "var(--prim-ink)", "unreviewed": "var(--ink)" };
 

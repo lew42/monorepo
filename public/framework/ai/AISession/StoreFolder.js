@@ -19,9 +19,9 @@ export default class StoreFolder extends Page {
 	/** Every known task folder's url: the move manifest (all older tasks) + Servex's tasks.json (the last 7 days, dev only). Loaded once. */
 	static urls(){
 		return this._urls ??= Promise.all([
-			fetch("/framework/ai/sessions/task-moves.jsonl").then(r => r.ok ? r.text() : "", () => "")
+			fetch(new URL("../sessions/task-moves.jsonl", import.meta.url)).then(r => r.ok ? r.text() : "", () => "")
 				.then(t => t.split("\n").flatMap(l => { try { const e = JSON.parse(l); return ["task", "rename", "redirect"].includes(e.kind) ? [e.to] : []; } catch { return []; } })),
-			fetch("/framework/ai/tasks.json").then(r => r.ok ? r.json() : null, () => null).then(j => (j?.tasks ?? []).map(t => t.dir)),
+			fetch(new URL("../tasks.json", import.meta.url)).then(r => r.ok ? r.json() : null, () => null).then(j => (j?.tasks ?? []).map(t => t.dir)),
 		]).then(([a, b]) => [...new Set([...a, ...b])].filter(Boolean).map(d => "/" + d.replace(/^public\//, "") + "/").sort());
 	}
 
@@ -31,7 +31,7 @@ export default class StoreFolder extends Page {
 		if (!this._moves){
 			this._moves = new Map(); this._task_dirs = new Set();   // _task_dirs: where a moved TASK now lives (a redirect's target is a session folder, never a task)
 			const x = new XMLHttpRequest();
-			x.open("GET", "/framework/ai/sessions/task-moves.jsonl", false);
+			x.open("GET", new URL("../sessions/task-moves.jsonl", import.meta.url).pathname, false);
 			try { x.send(); } catch {}
 			if (x.status === 200 && !(x.getResponseHeader("content-type") ?? "").includes("html"))
 				for (const l of x.responseText.split("\n")) try { const e = JSON.parse(l); if (e.from && e.to && !e.undone && e.kind !== "stub"){ this._moves.set("/" + e.from.replace(/^public\//, ""), "/" + e.to.replace(/^public\//, "")); if (e.kind !== "redirect") this._task_dirs.add("/" + e.to.replace(/^public\//, "")); } } catch {}
@@ -66,7 +66,7 @@ export default class StoreFolder extends Page {
 	    find the slug in that day of the store through the task index (ext/Query `tasks`, dev), and go there; with no
 	    index (the static site) or no hit, link the store's day folder, which lists its tasks. Node twin: TaskDirs.locate(). */
 	static lookup(url, day, slug){
-		const store = "/framework/ai/sessions/" + day.replaceAll("-", "/") + "/";
+		const store = new URL("../sessions/", import.meta.url).pathname + day.replaceAll("-", "/") + "/";
 		return new Page({ title: slug, icon: "move_up", url, content(){
 			const tail = location.pathname.startsWith(url) ? location.pathname.slice(url.length) : "";
 			const box = p("Finding " + slug + " in the sessions store…");   // captured now; filled after the query (no DOM after an await)
@@ -87,7 +87,7 @@ export default class StoreFolder extends Page {
 		if (!this._known){
 			StoreFolder.moved("/");   // loads the move log
 			const x = new XMLHttpRequest();
-			x.open("GET", "/framework/ai/sessions/task-pages.json", false);
+			x.open("GET", new URL("../sessions/task-pages.json", import.meta.url).pathname, false);
 			try { x.send(); } catch {}
 			let pages = [];
 			if (x.status === 200 && !(x.getResponseHeader("content-type") ?? "").includes("html")) try { pages = JSON.parse(x.responseText).pages ?? []; } catch {}

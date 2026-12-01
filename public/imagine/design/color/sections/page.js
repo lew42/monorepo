@@ -1,10 +1,10 @@
 import { Page, View, h2, md } from "/app.js";
-import { SectionsStudy } from "./sections.js";
+import { SectionsStudy } from "/framework/styles/system/studies/color/sections/sections.js";
 
 // Two sheets on purpose. The sliders, the slider row and the takeaway box are the
 // sibling study's, worn as they are; only the walls are this page's own.
 View.stylesheet(import.meta, "../color-study.css");
-View.stylesheet(import.meta, "sections.css");
+View.stylesheet(import.meta, "/framework/styles/system/studies/color/sections/sections.css");
 
 /**
  * Where two grounds meet (2026-09-17). The owner's ask: "how white interacts with light
@@ -48,7 +48,7 @@ export default new Page({
 
 		study.nests();
 
-		md.details(import.meta, "decisions.md", "The record — what was measured, what was judged, and the alternative")
+		md.details(import.meta, "/framework/styles/system/studies/color/sections/decisions.md", "The record — what was measured, what was judged, and the alternative")
 			.ac("color-record");
 
 		// Nothing can be read until the browser has laid a wall out.

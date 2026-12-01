@@ -6,7 +6,7 @@ import PagePrefs from "../../Prefs.js";
  *  Two streamed indexes in, rows out; each row says which file it came from and its score. Doc: doc/inbox-data.md. */
 export default class Timeline {
 	static LANDINGS = new URL("./timeline/landings.jsonl", import.meta.url).pathname;
-	static CARDS = "/framework/ai/cards.jsonl";
+	static CARDS = new URL("../../../../ai/cards.jsonl", import.meta.url).pathname;
 	static AI = "/framework/ai/";
 	static OPEN = new Set(["needs-you", "blocked"]);
 

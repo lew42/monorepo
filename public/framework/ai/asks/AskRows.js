@@ -7,7 +7,7 @@
 import { div, span, small, a, details, summary } from "../../core/App/App.js";
 import { AskFold } from "./AskFold.js";
 
-const ASKS_URL = "/framework/ai/asks.jsonl";
+const ASKS_URL = new URL("../asks.jsonl", import.meta.url).pathname;
 const read_text = url => fetch(url, { cache: "no-store" }).then(r => (r.ok ? r.text() : "")).catch(() => "");
 const parse_lines = text => String(text ?? "").split(/\r?\n/).filter(l => l.trim())
 	.map(l => { try { return JSON.parse(l); } catch { return null; } });
