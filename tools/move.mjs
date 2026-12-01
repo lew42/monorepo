@@ -5,7 +5,7 @@
 //   node tools/move.mjs --undo <manifest> [--repo <dir>]
 //   <from>/<to> are repo paths (public/framework/ui/foo) or site urls (/framework/ui/foo).
 // A thin door over Server/ModuleMoveJson.mjs (Server/ModuleMove.mjs + every json value in files.jsonl/page.jsonl): it makes the plan, writes the manifest
-// to Server/moves/<date>-<slug>.json, and runs tools/imports-check.mjs before and after. Exit 1 if the move leaves more broken imports than it found.
+// to Server/moves/<date>-<slug>.json, and runs tools/imports-check.mjs before and after. Exit 1 if the move leaves any import broken that was not broken before.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -67,7 +67,7 @@ export default class Move {
 		out.warnings = m.warnings;
 		out.after = this.check();
 		out.fresh = Move.fresh(before, out.after, p => this.after(p));
-		out.ok = out.after.broken.length <= before.broken.length;
+		out.ok = out.fresh.length === 0;   // any newly broken import fails the move, even if it also fixed another
 		return out;
 	}
 
