@@ -1178,13 +1178,15 @@ export default class Servex extends Events {
                 + " it first writes {complete:{outcome, evidence}} (once), so the task reads complete; without `outcome` the task is recorded as stopped, not complete."
                 + " Appends {closed_by: <your id>,"
                 + " closed_at, closed_why} to its task.jsonl; the loop then never chases or escalates it again. It also runs the close-out: stops every server,"
-                + " health watcher, browser and idle agent the task started, returns or removes its worktrees, and answers {ok, closed:[…], left:[…]}; ok is false if anything is left.",
+                + " health watcher, browser and idle agent the task started, returns or removes its worktrees, and answers {ok, closed:[…], left:[…]}; ok is false if anything is left."
+                + " With `outcome`, the lint gate runs first: l42-lint on the pages the task's commits changed, base vs head; a NEW P0 refuses the close (nothing written) unless `lint_override`; P0/P1 go on the complete line.",
             inputSchema: { type: "object", required: ["dir"], properties: {
                 dir: { type: "string", description: "The task's directory, e.g. `public/framework/ai/2026-09-28/my-task` — repo-relative or absolute." },
                 why: { type: "string", description: "One line: why it is being closed (without landing, when no `outcome`)." },
                 outcome: { type: "string", description: "Optional. One line: what the task delivered. Given = the task landed; a `complete` line is written before the close." },
                 evidence: { type: "array", items: { type: "string" }, description: "Optional, with `outcome`: proof (test, commit, link) per item." },
-                by: { type: "string", description: "Your agent id (a pool slot you hold is returned under it)." }
+                by: { type: "string", description: "Your agent id (a pool slot you hold is returned under it)." },
+                lint_override: { type: "string", description: "Optional, with `outcome`: why to land even though the lint gate found NEW layout-law P0s on the pages this task's commits touched (Server/LintGate.mjs). Logged on the complete line." }
             } }
         }, async args => JSON.stringify(await this.task_loop.close_task(args)));
 

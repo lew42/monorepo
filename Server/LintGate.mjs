@@ -1,0 +1,184 @@
+/* LintGate.mjs — class LintGate: the layout-law gate on a landing. It lints the pages a change touched
+ * (public/framework/lew42/lint, l42-lint) twice, once with the changed files at their BASE version and once
+ * at their HEAD version, and blocks only on P0 findings the change ADDED. A legacy P0 that was already there
+ * never blocks unrelated work; a new page has no base, so every P0 on it is new.
+ *
+ * How both versions are served: the same live server answers every request, and only the changed web
+ * files are swapped in by the headless browser (`L42Lint.run(url, {overrides})`, from `git show <ref>:<file>`).
+ * No checkout, no second server, and the diff seen is exactly this change's.
+ *
+ *   node Server/LintGate.mjs --repo <dir> --base <ref> [--head <ref>] [--origin <url>] [--files a,b] [--json]
+ *   node Server/LintGate.mjs --task <task dir> [--json]     the task's own `commit` lines: what close_task runs
+ *
+ * Exit: 0 pass or skipped (no web file changed, or nothing could be linted), 1 a new P0, 2 the gate itself failed.
+ * Used by Server/merge.mjs (before a worktree lands) and Servex TaskLoop.close_task (a task landing with an outcome).
+ * Doc: Servex/doc/landing.md, "Lint gate". Test: Server/LintGate.test.mjs. */
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+
+export default class LintGate {
+	static MAX_PAGES = 5;
+	static SYSTEM_SHOWCASE = "http://design.localhost/system/components/";   // a design-system component change is checked here too
+	static TYPES = { ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".html": "text/html", ".json": "application/json", ".jsonl": "application/x-ndjson", ".svg": "image/svg+xml" };
+
+	/* A web file: something under public/ a browser loads to draw a page. Records, tests and fixtures are not. */
+	static is_web(f){
+		if (!f.startsWith("public/")) return false;
+		if (/^public\/framework\/ai\/sessions\//.test(f) || /\.test\.m?js$|fixture/.test(f)) return false;
+		return /\.(js|mjs|css|html)$/.test(f) || /\/page\.jsonl$/.test(f);
+	}
+
+	static web_files(changed){ return changed.filter(f => this.is_web(f)); }
+
+	/* The site path a file under public/ is served at. */
+	static url_path(f){ return "/" + f.slice("public/".length); }
+
+	/* The pages a change touches: a page.js/page.jsonl's own folder, else the nearest folder up the tree that
+	 * holds one (on disk at `root`); a change to the design system's components (public/framework/lew42/) also
+	 * checks the component wall on design.localhost. At most MAX_PAGES, an even spread. */
+	static pages(files, root, origin){
+		const out = new Set();
+		for (const f of files){
+			let dir = path.posix.dirname(f);
+			while (dir.startsWith("public")){
+				if (["page.js", "page.jsonl"].some(n => fs.existsSync(path.join(root, dir, n)))){ out.add(origin + (dir === "public" ? "/" : "/" + dir.slice("public/".length) + "/")); break; }
+				dir = path.posix.dirname(dir);
+			}
+			if (/^public\/framework\/lew42\/(?!lint\/)[^/]+\.(js|css)$/.test(f) && !/design\.localhost/.test(origin)) out.add(this.SYSTEM_SHOWCASE);
+		}
+		const all = [...out], step = Math.ceil(all.length / this.MAX_PAGES) || 1;
+		return all.filter((_, i) => i % step === 0);
+	}
+
+	/* 1000 and 1920 everywhere, plus 500 for the design system's own pages (they are the phone-first kit). */
+	static widths(url){ return new URL(url).pathname.startsWith("/system/") ? [500, 1000, 1920] : [1000, 1920]; }
+
+	/* {"/path": {body, type} | null}: every changed web file at `ref` (null = it did not exist there). */
+	static overrides(repo, ref, files){
+		const map = {};
+		for (const f of files){
+			const r = spawnSync("git", ["show", `${ref}:${f}`], { cwd: repo, encoding: "buffer", maxBuffer: 64 << 20, windowsHide: true });
+			map[this.url_path(f)] = r.status === 0 ? { body: r.stdout, type: this.TYPES[path.extname(f)] ?? "application/octet-stream" } : null;
+		}
+		return map;
+	}
+
+	/* P0 findings in `head` beyond what `base` already had, matched by width + check + selector (a count per key,
+	 * so a list that grows from 2 bad rows to 3 adds one, and a finding whose pixel numbers moved is still the same one). */
+	static new_p0(base, head){
+		const key = (r, f) => `${r.width}|${f.check}|${f.selector}`;
+		const seen = new Map();
+		for (const r of base) for (const f of r.findings) if (f.level === "P0") seen.set(key(r, f), (seen.get(key(r, f)) ?? 0) + 1);
+		const added = [];
+		for (const r of head) for (const f of r.findings){
+			if (f.level !== "P0") continue;
+			const k = key(r, f), left = seen.get(k) ?? 0;
+			if (left > 0) seen.set(k, left - 1); else added.push({ url: r.url, width: r.width, check: f.check, law: f.law, selector: f.selector, msg: f.msg });
+		}
+		return added;
+	}
+
+	/* The gate. `lint` is injected so the test can run without a browser; by default it is L42Lint.run. */
+	static async check({ repo, base, head = "HEAD", origin, files, lint } = {}){
+		const t0 = Date.now();
+		const changed = files ?? spawnSync("git", ["diff", "--name-only", "--no-renames", `${base}...${head}`], { cwd: repo, encoding: "utf8", windowsHide: true }).stdout.split(/\r?\n/).filter(Boolean);
+		const web = this.web_files(changed);
+		if (!web.length) return { ran: false, why: "no web files changed", ok: true, pages: [], P0: 0, P1: 0, new_p0: [] };
+		const pages = this.pages(web, repo, origin);
+		if (!pages.length) return { ran: false, why: `${web.length} web file(s) changed, but none sits under a page`, ok: true, pages: [], P0: 0, P1: 0, new_p0: [] };
+		if (!lint){ const { default: L42Lint } = await import(pathToFileURL(path.join(HERE, "..", "public", "framework", "lew42", "lint", "L42Lint.mjs")).href); lint = (u, o) => L42Lint.run(u, o); }
+		const before = this.overrides(repo, base, web), after = this.overrides(repo, head, web);
+		const rows = [];
+		for (const url of pages){
+			const widths = this.widths(url);
+			const [b, h] = await Promise.all([lint(url, { widths, modes: ["light"], overrides: before }), lint(url, { widths, modes: ["light"], overrides: after })]);
+			// a page that will not load at head is the smoke test's job, not this gate's: report it, don't block on it
+			const errors = h.filter(r => r.error).map(r => `${r.width}: ${r.error}`);
+			const base_ok = b.some(r => !r.error);
+			const sum = (rs, lvl) => rs.reduce((n, r) => n + (r.count?.[lvl] ?? 0), 0);
+			rows.push({ url, widths, base: base_ok ? { P0: sum(b, "P0"), P1: sum(b, "P1") } : null, P0: sum(h, "P0"), P1: sum(h, "P1"), new_p0: this.new_p0(base_ok ? b : [], h.filter(r => !r.error)), errors });
+		}
+		const new_p0 = rows.flatMap(r => r.new_p0);
+		return { ran: true, ok: !new_p0.length, pages: rows, P0: rows.reduce((n, r) => n + r.P0, 0), P1: rows.reduce((n, r) => n + r.P1, 0), new_p0, web: web.length, ms: Date.now() - t0 };
+	}
+
+	/* One line for a log or a close record. */
+	static sentence(r){
+		if (!r.ran) return `lint: skipped (${r.why})`;
+		const where = r.pages.map(p => `${new URL(p.url).pathname} P0 ${p.P0}${p.base ? ` (was ${p.base.P0})` : " (new)"} P1 ${p.P1}`).join("; ");
+		return `lint: ${r.ok ? "pass" : `${r.new_p0.length} NEW P0`} — ${r.pages.length} page(s): ${where}`;
+	}
+
+	/* The refusal text, or null. */
+	static refusal(r){
+		if (r.ok) return null;
+		return `${r.new_p0.length} new layout-law P0 finding(s) (l42-lint, against the base):\n` + r.new_p0.slice(0, 12).map(f => `  ${new URL(f.url).pathname} @${f.width}  Law ${f.law} ${f.check}: ${f.msg} (${f.selector})`).join("\n")
+			+ (r.new_p0.length > 12 ? `\n  … +${r.new_p0.length - 12} more` : "")
+			+ `\nSee them outlined: node public/framework/lew42/lint/lint.mjs <url> --widths 1000,1920`;
+	}
+
+	/* The origin a repo's own site answers on: Servex proxies every project as <folder name>.localhost. */
+	static origin_of(repo){ return `http://${path.basename(path.resolve(repo)).toLowerCase()}.localhost`; }
+
+	/* The main checkout a worktree belongs to (a commit made in a worktree is in the main repo's object store too). */
+	static main_of(dir){
+		const r = spawnSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: dir, encoding: "utf8", windowsHide: true });
+		return r.status === 0 ? path.dirname(r.stdout.trim()) : dir;
+	}
+
+	/* What a task changed, from its own `{"commit":{hash, files, worktree}}` lines, per repo: the files, and the
+	 * base (the parent of the task's first commit there) and head (its last commit there). close_task uses this, so other agents' commits in the
+	 * same window never count. */
+	static task_changes(task_dir){
+		const file = ["session.jsonl", "task.jsonl"].map(n => path.join(task_dir, n)).find(f => fs.existsSync(f));
+		if (!file) return [];
+		const by = new Map();
+		for (const l of fs.readFileSync(file, "utf8").split("\n")){
+			let c; try { c = JSON.parse(l)?.commit; } catch { continue; }
+			const hash = c?.hash ?? c?.sha;
+			if (!hash || !c.worktree) continue;
+			const repo = this.main_of(c.worktree);
+			if (!fs.existsSync(repo)) continue;
+			const e = by.get(repo) ?? { repo, first: hash, files: new Set() };
+			e.last = hash;
+			for (const f of c.files ?? []) e.files.add(f);
+			by.set(repo, e);
+		}
+		return [...by.values()].map(e => {
+			const base = spawnSync("git", ["rev-parse", `${e.first}^`], { cwd: e.repo, encoding: "utf8", windowsHide: true }).stdout.trim();
+			return { repo: e.repo, base, head: e.last, files: [...e.files] };
+		}).filter(e => e.base);
+	}
+
+	/* The gate over a whole task: one check per repo it committed to, merged into one answer. */
+	static async check_task(task_dir, opts = {}){
+		const parts = [];
+		for (const c of this.task_changes(task_dir)){
+			if (!this.web_files(c.files).length) continue;
+			parts.push(await this.check({ repo: c.repo, base: c.base, head: c.head, origin: opts.origin ?? this.origin_of(c.repo), files: c.files, lint: opts.lint }));
+		}
+		if (!parts.some(p => p.ran)) return { ran: false, why: parts[0]?.why ?? "no web files in the task's commits", ok: true, pages: [], P0: 0, P1: 0, new_p0: [] };
+		const ran = parts.filter(p => p.ran);
+		return { ran: true, ok: ran.every(p => p.ok), pages: ran.flatMap(p => p.pages), P0: ran.reduce((n, p) => n + p.P0, 0), P1: ran.reduce((n, p) => n + p.P1, 0), new_p0: ran.flatMap(p => p.new_p0) };
+	}
+}
+
+/* CLI */
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)){
+	const args = process.argv.slice(2), flag = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
+	let code = 0;
+	try {
+		const r = flag("--task") ? await LintGate.check_task(path.resolve(flag("--task")), { origin: flag("--origin") })
+			: await LintGate.check({ repo: path.resolve(flag("--repo") ?? "."), base: flag("--base") ?? "compliance/dev", head: flag("--head") ?? "HEAD",
+				origin: flag("--origin") ?? LintGate.origin_of(LintGate.main_of(flag("--repo") ?? ".")), files: flag("--files")?.split(",") });
+		if (args.includes("--json")) console.log(JSON.stringify(r));
+		else { console.log(LintGate.sentence(r)); const why = LintGate.refusal(r); if (why) console.log(why); }
+		code = r.ok ? 0 : 1;
+	} catch (e){ console.error(`lint gate failed: ${e.message}`); code = 2; }
+	try { const { default: Browser } = await import(pathToFileURL(path.join(HERE, "Browser.mjs")).href); await Browser.close(); } catch {}
+	process.exit(code);
+}

@@ -521,7 +521,7 @@ export default class TaskLoop {
 
     /* The only other way a task leaves the loop — the owner's `close_task` tool
      * (Servex.js) calls straight into this. */
-    async close_task({ dir, why, by, outcome, evidence } = {}){
+    async close_task({ dir, why, by, outcome, evidence, lint_override } = {}){
         if (!dir) return { ok: false, why: "dir is required" };
         const cdir = path.isAbsolute(dir) ? dir : path.join(this.root, dir), file = SessionRecord.log_file(cdir) ?? path.join(cdir, "task.jsonl");
         if (!fs.existsSync(file)) return { ok: false, why: `no task.jsonl at "${dir}"` };
@@ -529,13 +529,35 @@ export default class TaskLoop {
         // outcome given = the task landed: write the `complete` line first, once, so one call lands and cleans up (a bare close stays "stopped")
         if (outcome) {
             const has_complete = fs.readFileSync(file, "utf8").split("\n").some(l => { try { return JSON.parse(l)?.complete !== undefined; } catch { return false; } });
-            if (!has_complete) await this.write_line(file, { complete: { outcome, evidence: [].concat(evidence ?? []), at } });
+            if (!has_complete) {
+                // the lint gate (Server/LintGate.mjs): a landing that ADDED a layout-law P0 on a page it touched does not close
+                const lint = await this.lint_gate(cdir);
+                if (lint.refusal && !lint_override) return { ok: false, dir, why: `not closed: ${lint.refusal}\nFix the page(s), commit, and call close_task again; or pass lint_override: "why" to land anyway (logged).`, lint: lint.record };
+                await this.write_line(file, { complete: { outcome, evidence: [].concat(evidence ?? []), at, ...(lint.record ? { lint: lint_override && lint.refusal ? { ...lint.record, override: lint_override } : lint.record } : {}) } });
+            }
         }
         if (!fs.readFileSync(file, "utf8").includes("\"closed_by\"")) await this.write_line(file, { assign: { closed_by: by || "unknown caller", closed_at: at, closed_why: why ?? null } });   // the real caller, once (2026-11-05: it wrote "owner" for every caller, on every call)
         // the guarantee: closing a task stops what it started (Lifecycle.closeout) and says what it could not
         let out = { ok: true, closed: [], left: [] };
         try { out = await this.servex.lifecycle.closeout(cdir, { why: why ?? "closed", by }); } catch (e){ out = { ok: false, closed: [], left: [{ kind: "closeout", id: "error", why: String(e.message || e) }] }; }
         return { ok: out.ok, dir, closed_at: at, closed: out.closed, left: out.left };
+    }
+
+    /* Run Server/LintGate.mjs over the task's own commits (its `commit` lines), in a child process so a browser never
+     * runs inside Servex. Answers {record, refusal}: record is what the complete line carries ({ok, P0, P1, new, pages}),
+     * refusal the text when the task added a P0. Fails open: a gate that cannot run returns {record: {error}}.
+     * SERVEX_LINT_GATE=0 turns it off (the record then says so). */
+    lint_gate(cdir){
+        if (process.env.SERVEX_LINT_GATE === "0") return Promise.resolve({ record: { skipped: "SERVEX_LINT_GATE=0" } });
+        return new Promise(resolve => {
+            execFile(process.execPath, [path.join(this.root, "Server", "LintGate.mjs"), "--task", cdir, "--json"], { cwd: this.root, timeout: 240000, windowsHide: true, maxBuffer: 16 << 20 }, (err, stdout) => {
+                let r; try { r = JSON.parse(String(stdout).trim().split("\n").pop()); } catch { return resolve({ record: { error: String(err?.message || "no answer").split("\n")[0].slice(0, 200) } }); }
+                if (!r.ran) return resolve({ record: { skipped: r.why } });
+                const record = { ok: r.ok, P0: r.P0, P1: r.P1, new: r.new_p0.length, pages: r.pages.map(p => ({ url: p.url, P0: p.P0, P1: p.P1, was: p.base?.P0 ?? null })) };
+                const refusal = r.ok ? null : `${r.new_p0.length} new layout-law P0 finding(s):\n` + r.new_p0.slice(0, 12).map(f => `  ${f.url} @${f.width}  Law ${f.law} ${f.check}: ${f.msg} (${f.selector})`).join("\n");
+                resolve({ record, refusal });
+            });
+        });
     }
 
     /* One append at a time per file — a chase and a close_task landing at the

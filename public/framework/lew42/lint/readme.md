@@ -17,6 +17,10 @@ node public/framework/lew42/lint/lint.mjs <url> [--widths 500,1920] [--modes lig
 - `--framework dir`: serve every `/framework/*` request from this directory instead of the live one — lint a worktree's component fix against a page before merging it (`design.localhost` serves the monorepo MAIN tree's framework through a junction).
 - `--json`: print the full result array instead of the one-line summaries.
 
+## The landing gate
+
+Every landing that changes web files runs this checker on the pages it touched, at the base and at the head, and refuses only a P0 the change added: `Server/LintGate.mjs`, called by `merge.mjs` and `close_task` ([how it works](../../../../Servex/doc/landing.md#lint-gate-a-landing-may-not-add-a-layout-law-p0-2026-12-01)). `L42Lint.run(url, {overrides})` is the seam it uses: `{"/path": {body, type} | null}` serves those files at one version (null = 404).
+
 ## Files
 
 - [`LintChecks.js`](LintChecks.js) — the browser-side checker, one class, no imports (it is injected into the page with `page.addScriptTag`, so it must stay plain browser JS). `new LintChecks(opts).run(root = document.body)` returns `[{check, law, level, selector, rect:{x,y,w,h}, msg, value}]`.
