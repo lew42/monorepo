@@ -469,7 +469,7 @@ export default class Processes extends Events {
 				commit: Math.round(l.members.reduce((n, m) => n + (m.commit ?? 0), 0)) };
 			if (!this.reaping_leftovers){
 				const key = p.pid + "@" + p.born;
-				if (!this.flagged.has(key)){ this.flagged.add(key); this.log({ type: "leftover", at: stamp(), why, pid: p.pid, name: p.name, ...extra, cmd: String(p.cmd).slice(0, 200), action: "logged" }); }
+				if (!this.flagged.has(key)){ this.flagged.add(key); this.log({ type: "leftover", at: stamp(), why, pid: p.pid, name: p.name, ...extra, cmd: SpawnLog.redact(String(p.cmd)).slice(0, 200), action: "logged" }); }
 				continue;
 			}
 			this.kill(p, why, extra);
@@ -521,7 +521,7 @@ export default class Processes extends Events {
 
 	/* The entry is recorded at once; `ok` and the log line follow when taskkill answers. */
 	kill(p, why, extra = {}){
-		const entry = { type: "reaped", at: stamp(), why, pid: p.pid, name: p.name, mb: p.mb, ...extra, cmd: String(p.cmd).slice(0, 200), ok: null };
+		const entry = { type: "reaped", at: stamp(), why, pid: p.pid, name: p.name, mb: p.mb, ...extra, cmd: SpawnLog.redact(String(p.cmd)).slice(0, 200), ok: null };
 		this.reaped.push(entry);
 		if (this.reaped.length > 50) this.reaped.shift();
 		this.procs.delete(p.pid);
