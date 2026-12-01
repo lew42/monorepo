@@ -681,7 +681,8 @@
        (close to what most editors and GitHub use); `white-space: pre` is already the
        UA default for `pre` and was never the problem. */
     pre { padding: 0.75em 1em; line-height: 1.4; }
-    code { padding: 0.15em 0.4em; }
+    /* clone: an inline chip that wraps keeps its side padding on every line (slice left line 2's text touching its own fill, 2026-12-01). */
+    code { padding: 0.15em 0.4em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
     pre  { background: var(--code-bg, var(--wash)); color: var(--code-ink, inherit); }
     /* A FILL, so a rung — not `--wash`, which is a floor and vanished on one (`.app`);
        the hairline stayed to rescue it and is still here, because "can I see it" is

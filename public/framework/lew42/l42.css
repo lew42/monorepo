@@ -89,10 +89,8 @@
 	.l42 .l42-t.l42-muted { color: var(--l42-muted); }
 	.l42 .l42-t a { color: var(--l42-link); }
 	.l42 .l42-icon { font-size: var(--l42-size-1-5); line-height: 1; flex: none; color: inherit; }
-	/* Framework content inside an L42 scope: table rules flip with the mode (framework.css's --line is a fixed light grey),
-	 * and an inline code chip that wraps keeps its padding on every line, not only the first. */
+	/* Framework content inside an L42 scope: table rules flip with the mode (framework.css's --line is a fixed light grey). */
 	.l42 th, .l42 td { border-color: var(--l42-panel-border); }
-	.l42 code { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 	/* ── Wrappers: no background, no padding; they only space ─────────────── */
 	.l42 .l42-stack { display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; }
