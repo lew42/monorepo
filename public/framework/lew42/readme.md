@@ -10,7 +10,7 @@ From code:
 ```js
 import L42 from "/framework/lew42/L42.js";
 
-L42.scope({ scale: "auto" }, () => {                 // the token root; paints nothing
+L42.scope(() => {                 // the token root; paints nothing
 	L42.card({ title: "Sign up", buttons: ["Cancel", { label: "Join", role: "primary" }] }, () => {
 		L42.field({ label: "Email", placeholder: "you@site.com", icon: "mail" });
 	});
@@ -27,7 +27,7 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
 
 ## Modes (as in Figma)
 
-- **Scale**: `scale: "mobile" | "default" | "desktop" | "auto" | "fit"` on any node. One base size, `--l42-s`: 14px Mobile, 16px Default, 20px Desktop; every pad, gap, size and type size is a multiple of it. `auto` follows the window (under 760 Mobile, from 1500 Desktop); `fit` follows the box's own width (under 700 Mobile, under 1500 Default), the Figma kit's own rule: the mode goes on the column. Columns (`cols`) fit each child automatically.
+- **Scale**: not a prop any more (phase 1, 2026-12-01). One base size, `--l42-s`, is a `clamp()` in container units (`cqi`): it grows with the nearest `section`/`cols` column/`sidebar`/`screen` frame's own width, never the window's. Every pad, gap, size and type size is a multiple of it (`l42.css`, the scale block at the top). A section or column never needs to be told its size — it measures itself.
 - **Color Mode**: `mode: "light" | "dark"` on any node flips everything inside. Components never set it themselves.
 - **Row share**: `basis: 1200` (px) or `"36em"` on any node gives it that share of a row, shrinking when the row is narrower. A stage takes a `ratio`; a fixed height is only for a Screen or a Left/Right (a board frame's `height`).
 - **Tokens** are CSS custom properties named as in Figma with an `--l42-` prefix (`--l42-pad`, `--l42-card-fill`, `--l42-size-1-5`). The prefix is needed: the framework already declares `--pad`, `--gap`, `--text` on its own elements.
@@ -77,7 +77,7 @@ Before you write a CSS rule, climb this ladder. Stop at the first step that work
 - A `button` with `trail` reads label-left / icon-right (`justify-content: space-between`) once it is wider than its content: `full`, or inside a `buttons` row. Icon-only and leading-icon buttons stay centred.
 - Props live on `this.o`, never on the view: `View` already owns `text`, `href`, `toggle`, `show`. A prop named after a View method would silently replace it.
 - `L42View.classify()` adds only the component's own class (`l42-card`). View's default would also add `l42` from the base class name, which is the token root, and reset every nested scale and mode.
-- A token that refers to another (`--l42-pad: var(--l42-size-4)`) is declared in the same rule as what it refers to, in each scale rule: a custom property resolves `var()` where it is declared. The generator keeps it that way.
+- A token that refers to another (`--l42-h1: calc(var(--l42-s) * 3)`) is declared on every box the scale can differ at (`:where(.l42, .l42 *)`, not just `.l42`): a custom property resolves `var()` where it is declared, so writing it once at the root would freeze it to the root's own container width. Colour tokens don't have this problem — `light-dark()` resolves lazily, at whatever box reads the property.
 - A `page.jsonl` part's `id` must not be a name the page's list already has (`settings`, `pages`): the line is refused with only a console warning and the part never draws (the settings recipe and the /system/ nav cards, 2026-12-01). `l42-lint` lists that warning as a `console` P1.
 - No fixed heights except a Screen or a Left/Right (the owner, Dec 1): images take a `ratio`, text fills its column, button rows wrap.
 - Controls carry `l42-ctl`, whose doubled class beats the framework's control grammar (`framework.css`, `@layer theme`).
