@@ -1436,3 +1436,4 @@
 {"pid_exit":36612,"ended":"2026-12-01T02:51:50-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":37600,"ended":"2026-12-01T02:51:50-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":33888,"ended":"2026-12-01T02:51:50-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"log":{"at":"2026-12-01T02:55:16-06:00","msg":"session ended (other) without landing"},"by":"ledger","ts":"2026-12-01T08:55:16.750Z"}
