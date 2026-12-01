@@ -4,7 +4,9 @@ import L42Buttons from "./L42Buttons.js";
 import { div } from "../core/View/View.js";
 
 /* Section: the base behind cards (section-fill, pad, gap). { is: "section", kicker, title, size, text, actions, cols: 3, flush, children }.
- * With `cols`, the children sit in that many columns. `actions` (buttons) sit at the right of the title, on one row.
+ * With `cols`, the children sit in that many columns. `cols` with `masonry: true` reads down each column (L42Cols)
+ * instead of a row grid — use it when the children's heights vary, so no void is left under a shorter one.
+ * `actions` (buttons) sit at the right of the title, on one row.
  * A stage: `image` (a background photo or texture; `tile: 256` repeats it at that size in px, like Figma's Tile fill),`row` (children side by side, centred), `ratio` ("2/1": the section's
  * shape, never a fixed height), `card` (card-fill instead of section-fill), `center` (content centred vertically in a
  * section taller than it, as in a fixed-height Left/Right), `bottom` (content at the bottom of a taller section, as a hero's
@@ -17,6 +19,7 @@ export default class L42Section extends L42View {
 	static tag_for(){ return "section"; }
 	render(){
 		const o = this.o;
+		if (o.id) this.attr("id", o.id);
 		this.flag("flush");
 		this.flag("row");
 		this.flag("card");
@@ -39,7 +42,7 @@ export default class L42Section extends L42View {
 		});
 		else if (o.title) L42View.text(o.title, o.size || "h2");
 		if (o.text) L42View.text(o.text, "body");
-		if (o.cols) new L42Cols({ n: o.cols, stretch: o.stretch, fit: o.fit, floor: o.floor }, () => this.kids());
+		if (o.cols) new L42Cols({ n: o.cols, stretch: o.stretch, fit: o.fit, floor: o.floor, masonry: o.masonry }, () => this.kids());
 		else this.kids();
 	}
 	// One shared observer: data-folded while the section's own width (offsetWidth: unzoomed inside a Screen) is under its fold width.

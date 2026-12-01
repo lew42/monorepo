@@ -1,8 +1,10 @@
 import L42View from "./L42View.js";
 import { el } from "../core/View/View.js";
 
-/* Image: a placeholder until it has a src; photos are grayscale. { is: "image", src, ratio: "16/9", alt, icon, color, cutout }.
- * Height comes from the ratio, never a fixed height. `color` keeps the photo's colours; `cutout` is a figure with a transparent
+/* Image: a placeholder until it has a src; photos are grayscale. { is: "image", src, ratio: "16/9", alt, icon, color, cutout, focus }.
+ * Height comes from the ratio, never a fixed height. `focus` moves the crop (object-position) for a photo cropped tighter
+ * than its subject — "top" keeps a face from being cut off; any CSS object-position value works too ("50% 20%").
+ * `color` keeps the photo's colours; `cutout` is a figure with a transparent
  * background (a person) that stands on the bottom of its section at the section's full height. `cutout: "head"` hangs it from one pad of headroom instead,
  * cropped by the stage's bottom edge, and `crop: 2` scales it up (a bust from a full-body figure). `tint: {mask, color}`
  * (or a list) recolours one part of a cutout, Figma's Color-blend layer: a mask PNG the size of the image (its alpha is the
@@ -16,6 +18,7 @@ export default class L42Image extends L42View {
 		if (this.o.crop) this.style("--l42-crop", String(this.o.crop));
 		if (this.o.cutout) this.attr("data-cutout", this.o.cutout === true ? "" : String(this.o.cutout)).attr("data-color", "");
 		if (this.o.ratio) this.style("--l42-ratio", String(this.o.ratio).replace(":", "/"));
+		if (this.o.focus) this.style("--l42-focus", { top: "50% 0%", bottom: "50% 100%", center: "50% 50%" }[this.o.focus] ?? this.o.focus);
 		if (this.o.src) el("img").attr("src", this.o.src).attr("alt", this.o.alt ?? "").attr("loading", "lazy");
 		else L42View.icon(this.o.icon || "image");
 		for (const t of [].concat(this.o.tint ?? [])){
