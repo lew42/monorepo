@@ -62,6 +62,9 @@ const pairs = [
 	{ check: "word-break", bad: "bad-word-break", good: "good-word-url" },     // a url may break anywhere
 	{ check: "word-break", bad: "bad-number-break", good: "good-word-break" }, // a number split across lines is as broken as a word
 	{ check: "text-edge", bad: "bad-text-edge", good: "good-closed-details" }, // text in a closed <details> keeps its boxes in Chrome, but nobody sees it
+	// phase 1 (2026-12-01): data-scale is frozen, darken nests at most 3 deep on one opaque floor (law 11)
+	{ check: "data-scale", bad: "bad-data-scale", good: "good-data-scale" },
+	{ check: "darken-depth", bad: "bad-darken-depth", good: "good-darken-depth" },
 ];
 
 for (const p of pairs){

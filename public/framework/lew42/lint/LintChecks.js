@@ -37,6 +37,8 @@ class LintChecks {
 		this.raw_color();
 		this.raw_space();
 		this.fixed_height();
+		this.data_scale();
+		this.darken_depth();
 		return this.dedupe();
 	}
 
@@ -590,6 +592,37 @@ class LintChecks {
 		}
 		return false;
 	}
+
+	// Frozen (phase 1, 2026-12-01): the scale is container-driven now (l42.css); a data-scale attribute is
+	// leftover from the old mobile/default/desktop modes and does nothing any more.
+	data_scale(){
+		for (const el of this.els) if (el.hasAttribute("data-scale")) {
+			this.add("data-scale", null, "P0", el, `data-scale="${el.getAttribute("data-scale")}" is frozen: the scale is container-driven now, not a mode attribute`, el.getAttribute("data-scale"));
+		}
+	}
+
+	/* Law 11 (nest by darkening): at most 3 darken layers stacked on one opaque surface. Count the near-black,
+	 * translucent (a < 1) ancestors — including the element itself — from the box up to the first OPAQUE
+	 * background; past 3, the edge between layers has faded enough that it stops reading as a real nest. */
+	darken_depth(){
+		for (const el of this.els){
+			const own = this.parse_color(getComputedStyle(el).backgroundColor);
+			if (!this.is_darken(own)) continue;   // only a box that IS a darken layer can be the deepest one to report from
+			let depth = 0, node = el;
+			while (node){
+				const c = this.parse_color(getComputedStyle(node).backgroundColor);
+				if (c && c.a > 0.01){
+					if (c.a >= 0.999) break;   // the opaque floor: stop, it's not a darken layer itself
+					if (this.is_darken(c)) depth++;
+				}
+				node = node.parentElement;
+			}
+			if (depth > 3) this.add("darken-depth", 11, "P0", el, `${depth} darken layers stacked on one opaque surface (at most 3)`, depth);
+		}
+	}
+
+	// A near-black translucent fill (--l42-darken's own shape: #0000000d / #00000033), not just any translucent colour.
+	is_darken(c){ return !!c && c.a > 0 && c.a < 0.999 && c.r < 10 && c.g < 10 && c.b < 10; }
 
 	raw_space(){
 		const scopes = this.root.querySelectorAll(".l42");
