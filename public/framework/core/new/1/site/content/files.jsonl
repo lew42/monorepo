@@ -20,3 +20,4 @@
 {"file":"search/page.js","nav":{"title":"Search over content you actually have"}}
 {"file":"tags/page.js","nav":{"title":"Tags"}}
 {"file":"toc/page.js","nav":{"title":"A table of contents from headings"}}
+{"file":"failures.jsonl"}
