@@ -44,9 +44,13 @@
 	/* tokens:end */
 
 	/* Mode switches: color-scheme is what light-dark() above actually reads; a mode box only needs to set it
-	 * (and, for Light/Dark, its own `color`, as before). Primary is one small block of overrides — the same
-	 * accent orange in both root schemes, so it carries fixed values instead of a light-dark pair. */
-	[data-mode="light"] { color-scheme: light; color: var(--l42-text); }
+	 * (and, for Light/Dark, its own `color`, as before). `.l42` shares the light rule, so the scope ROOT itself
+	 * defaults to light (regardless of the OS/browser preference) when nothing names a mode — written here, not
+	 * after the mode rules, on purpose: a box that is BOTH the root and data-mode="dark" (the common case —
+	 * L42Part.js puts `mode` straight on the scope) needs the dark rule to win, and two rules of equal
+	 * specificity resolve by source order, so light-for-the-root has to come first. Primary is one small block
+	 * of overrides — the same accent orange in both root schemes, so it carries fixed values, not a light-dark pair. */
+	.l42, [data-mode="light"] { color-scheme: light; color: var(--l42-text); }
 	[data-mode="dark"]  { color-scheme: dark;  color: var(--l42-text); }
 	[data-mode="primary"] {
 		color-scheme: light;
@@ -79,7 +83,14 @@
 		--l42-small: calc(var(--l42-s) * .75);
 		--l42-text-gap: var(--l42-s);
 	}
-	.l42 .l42-section, .l42 .l42-cols > * { container-type: inline-size; }
+	/* The sidebar and the screen frame are size containers too (not just section/cols): the sidebar sits inside
+	 * .l42-shell, which is ALSO a container (below, for its own 900px breakpoint) but much wider, so without its
+	 * own container-type its text would size by the whole shell instead of its own 300-400px column — the old
+	 * data-scale="mobile" forcing (dropped from L42Sidebar.js, phase 1) was papering over exactly this. The
+	 * screen frame is a real Figma-width preview (500/1000/1920): without container-type, content that isn't
+	 * itself a section or a column (a bare sidebar or shell) would size by the PAGE'S width, not the frame's —
+	 * the old data-scale on the frame (dropped from L42Screen.js) was doing that job. */
+	.l42 .l42-section, .l42 .l42-cols > *, .l42 .l42-sidebar, .l42 .l42-screen-frame { container-type: inline-size; }
 
 	/* ── Hand-written tokens: not Figma variables (yet) ─────────────────────── */
 	:where(.l42, .l42 [data-mode]) {
