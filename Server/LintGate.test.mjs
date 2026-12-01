@@ -4,7 +4,9 @@
  *   2. a P0 that was already there (legacy) does not block a change that leaves it alone,
  *   3. a change with no web file never runs the linter at all,
  *   4. task mode reads the task's own `commit` lines (files, base, head) and finds the same regression,
- *   5. a repo whose commits are not logged (design, a starter) is checked by date: its commits since the task began. */
+ *   5. a repo whose commits are not logged (design, a starter) is checked by date: its commits since the task began,
+ *   6. a parent whose only web change came from a child minion's commit is linted too (the 2026-12-01 twins-round-2 gap),
+ *   7. a commit named only in the close's evidence is linted; 8. a child named by a `task` line; 9. a second repo. */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -91,6 +93,41 @@ try {
 	assert.equal(sc.base, c1, "base = the last commit before the task began");
 	const byDate = await LintGate.check_task(task, { origin, repo, since });
 	assert.equal(byDate.ok, false, "the regression is found by date too: " + LintGate.sentence(byDate));
+
+	// 6. a parent whose only web change came from a child minion: the child's log (a bare {"commit":"<short hash>"} line, as append.mjs writes it) is under the parent's folder
+	const lines = (...ls) => ls.map(l => JSON.stringify(l)).join("\n") + "\n", mk = (d, ...ls) => { fs.mkdirSync(path.join(repo, d), { recursive: true }); fs.writeFileSync(path.join(repo, d, "session.jsonl"), lines(...ls)); return path.join(repo, d); };
+	const short = c2.slice(0, 12);
+	const parent = mk("parent", { assign: { agent: "mastermind" } }), kid = mk("parent/kid", { assign: { agent: "minion" } }, { commit: short });
+	const pr = await LintGate.check_task(parent, { origin, main: repo });
+	assert.equal(pr.ran, true, "the child's commit is the parent's: " + LintGate.sentence(pr));
+	assert.equal(pr.ok, false, "and its regression blocks the parent's landing");
+	assert.equal((await LintGate.check_task(mk("lonely", { assign: { agent: "mastermind" } }), { origin, main: repo })).ran, false, "a parent with no child and no commit is still skipped");
+
+	// 7. a hash only in the evidence of the close (close_task passes the text: its own complete line is not written yet)
+	const ev = await LintGate.check_task(mk("evidence-only", { assign: { agent: "mastermind" } }), { origin, main: repo, evidence: `monorepo (local): ${short}; design (pushed): 7ea9664` });
+	assert.equal(ev.ok, false, "the evidence hash is linted: " + LintGate.sentence(ev));
+	assert.equal((await LintGate.check_task(mk("evidence-words", { assign: { agent: "mastermind" } }), { origin, main: repo, evidence: "P0 0 on 72 rows, deadbeef, 20261201, facade" })).ran, false, "numbers and words that are no commit are ignored");
+
+	// 8. a child placed elsewhere: the parent's {"task": "/<url>/"} line names its folder under public/
+	mk("public/x/kid", { commit: short });
+	const placed = mk("placed", { task: "/x/kid/", type: "Session" });
+	assert.equal((await LintGate.check_task(placed, { origin, main: repo })).ok, false, "a child named by a task line is followed");
+
+	// 9. a second repo (design, a starter): a hash in its evidence gets its own base and head
+	const repo2 = fs.mkdtempSync(path.join(os.tmpdir(), "lintgate2-"));
+	const git2 = (...a) => { const r = spawnSync("git", a, { cwd: repo2, encoding: "utf8", windowsHide: true }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
+	git2("init", "-q");
+	fs.mkdirSync(path.join(repo2, "public/q"), { recursive: true });
+	fs.writeFileSync(path.join(repo2, "public/q/page.js"), "// page\n"); git2("add", "-A"); git2("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "one");
+	fs.writeFileSync(path.join(repo2, "public/q/style.css"), "a{}\n"); git2("add", "-A"); git2("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "two");
+	const h2 = git2("rev-parse", "--short=10", "HEAD");
+	try {
+		const two = LintGate.task_changes(mk("two-repos", { assign: { agent: "mastermind" } }), repo, { repos: [repo2], evidence: `monorepo ${short}, design ${h2}` });
+		assert.equal(two.length, 2, "one change per repo: " + JSON.stringify(two));
+		const second = two.find(c => path.resolve(c.repo).toLowerCase() === path.resolve(repo2).toLowerCase());
+		assert.deepEqual(second.files, ["public/q/style.css"], "the second repo's own files");
+		assert.equal(second.base, git2("rev-parse", "HEAD~1"), "its base is the parent of its commit");
+	} finally { try { fs.rmSync(repo2, { recursive: true, force: true }); } catch {} }
 } finally {
 	server.close();
 	await Browser.close();

@@ -9,7 +9,8 @@
  *
  *   node Server/LintGate.mjs --repo <dir> --base <ref> [--head <ref>] [--origin <url>] [--files a,b] [--json]
  *   node Server/LintGate.mjs --task <task dir> [--repo <dir> --since <iso>] [--json]
- *       the task's own `commit` lines: what close_task runs; --repo/--since adds that repo's commits since then when none is logged
+ *       the commits of the task, of every task it started (child minions) and named in its evidence (--evidence "<text>"), in the main, design and
+ *       starter repos: what close_task runs; --repo/--since adds that repo's commits since then when none is found
  *
  * Exit: 0 pass or skipped (no web file changed, or nothing could be linted), 1 a new P0, 2 the gate itself failed.
  * Used by Server/merge.mjs (before a worktree lands) and Servex TaskLoop.close_task (a task landing with an outcome).
@@ -133,29 +134,93 @@ export default class LintGate {
 		return r.status === 0 ? path.dirname(r.stdout.trim()) : dir;
 	}
 
-	/* What a task changed, from its own `{"commit":{hash, files, worktree}}` lines, per repo: the files, and the
-	 * base (the parent of the task's first commit there) and head (its last commit there). close_task uses this, so other agents' commits in the
-	 * same window never count. */
-	static task_changes(task_dir, main = process.cwd()){
-		const file = ["session.jsonl", "task.jsonl"].map(n => path.join(task_dir, n)).find(f => fs.existsSync(f));
-		if (!file) return [];
-		const by = new Map();
-		for (const l of fs.readFileSync(file, "utf8").split("\n")){
-			let c; try { c = JSON.parse(l)?.commit; } catch { continue; }
-			const hash = c?.hash ?? c?.sha;
-			if (!hash || !c.worktree) continue;
-			// a removed worktree: its commits still sit in the main repo's object store (opts.main, default the repo this runs in)
-			const repo = fs.existsSync(c.worktree) ? this.main_of(c.worktree) : this.main_of(main);
-			if (!fs.existsSync(repo)) continue;
-			const e = by.get(repo) ?? { repo, first: hash, files: new Set() };
-			e.last = hash;
-			for (const f of c.files ?? []) e.files.add(f);
-			by.set(repo, e);
+	static git(repo, ...a){ return spawnSync("git", a, { cwd: repo, encoding: "utf8", windowsHide: true }); }
+
+	/* Every log of a task and of the tasks it started: the task's own session.jsonl/task.jsonl, the logs in the folders
+	 * below it, and the folders its `{"task": "/framework/..."}` lines name (a child placed elsewhere). A parent that hands
+	 * web work to a child minion never logs those commits itself. */
+	static task_logs(task_dir, main, seen = new Set(), depth = 0){
+		const dir = path.resolve(task_dir);
+		if (seen.has(dir) || depth > 4 || !fs.existsSync(dir)) return [];
+		seen.add(dir);
+		const out = [], own = ["session.jsonl", "task.jsonl"].map(n => path.join(dir, n)).find(f => fs.existsSync(f));
+		if (own){
+			out.push(own);
+			for (const l of fs.readFileSync(own, "utf8").split("\n")){
+				if (!l.startsWith('{"task":"/')) continue;
+				try { out.push(...this.task_logs(path.join(main, "public", JSON.parse(l).task), main, seen, depth + 1)); } catch {}
+			}
 		}
-		return [...by.values()].map(e => {
-			const base = spawnSync("git", ["rev-parse", `${e.first}^`], { cwd: e.repo, encoding: "utf8", windowsHide: true }).stdout.trim();
-			return { repo: e.repo, base, head: e.last, files: [...e.files] };
-		}).filter(e => e.base);
+		for (const e of fs.readdirSync(dir, { withFileTypes: true })){
+			if (e.isDirectory() && !/^(node_modules|\.git|shots|review)$/.test(e.name)) out.push(...this.task_logs(path.join(dir, e.name), main, seen, depth + 1));
+		}
+		return [...new Set(out)];
+	}
+
+	/* The commits a task claims, as {hash, files, repo?}: object lines `{"commit":{hash|sha, files, worktree}}` (the git hook), bare
+	 * `{"commit":"<hex>"}` lines (append.mjs: no repo, no files), and every hash written in the `complete` evidence (a line in the
+	 * logs, or `opts.evidence`, which close_task passes because its own complete line is not written yet). */
+	static claimed(logs, main, evidence = ""){
+		const out = [], hex = /\b[0-9a-f]{7,40}\b/g, add_text = t => { for (const h of String(t).match(hex) ?? []) if (/[a-f]/.test(h) || !/^\d+$/.test(h)) out.push({ hash: h }); };
+		for (const file of logs){
+			for (const l of fs.readFileSync(file, "utf8").split("\n")){
+				let o; try { o = JSON.parse(l); } catch { continue; }
+				const c = o?.commit;
+				if (typeof c === "string") out.push({ hash: c });
+				else if (c?.hash ?? c?.sha){
+					// a removed worktree: its commits still sit in the main repo's object store
+					const repo = c.worktree && fs.existsSync(c.worktree) ? this.main_of(c.worktree) : this.main_of(main);
+					out.push({ hash: c.hash ?? c.sha, files: c.files ?? [], repo });
+				}
+				if (o?.complete?.evidence) add_text([].concat(o.complete.evidence).join(" "));
+			}
+		}
+		add_text(evidence);
+		return out;
+	}
+
+	/* The repos a task may have committed to: the main checkout, its sibling design and starter repos, and `extra`. */
+	static repos(main, extra = []){
+		const root = this.main_of(main), sibs = ["design", "starter"].map(n => path.join(path.dirname(root), n));
+		const out = new Map();
+		for (const r of [root, ...sibs, ...extra]){
+			if (!r || !fs.existsSync(path.join(r, ".git"))) continue;
+			const top = this.main_of(r);
+			out.set(path.resolve(top).toLowerCase(), top);
+		}
+		return [...out.values()];
+	}
+
+	/* What a task changed, per repo: the files, and the base (the parent of its oldest commit there) and head (its newest).
+	 * It counts the task's own commit lines, those of every task it started (child minions), and the commits named in the
+	 * complete evidence, in the main repo and the design and starter repos. close_task uses this, so other agents' commits
+	 * in the same window never count. `opts.evidence`: the evidence text of the close in progress. */
+	static task_changes(task_dir, main = process.cwd(), opts = {}){
+		const logs = this.task_logs(task_dir, main), repos = this.repos(main, opts.repos);
+		const by = new Map();   // repo -> {hash -> logged files}
+		for (const c of this.claimed(logs, main, opts.evidence)){
+			const hit = c.repo ? [c.repo] : repos;
+			for (const repo of hit){
+				const r = this.git(repo, "rev-parse", "--verify", "-q", `${c.hash}^{commit}`);
+				if (r.status !== 0) continue;
+				const m = by.get(repo) ?? new Map();
+				m.set(r.stdout.trim(), c.files ?? []);
+				by.set(repo, m);
+				break;
+			}
+		}
+		const out = [];
+		for (const [repo, hashes] of by){
+			const sorted = this.git(repo, "rev-list", "--no-walk=sorted", ...hashes.keys()).stdout.split(/\r?\n/).filter(Boolean);   // newest first
+			const files = new Set();
+			for (const [h, logged] of hashes){
+				for (const f of logged) files.add(f);
+				for (const f of this.git(repo, "diff-tree", "--no-commit-id", "--name-only", "-r", "--no-renames", "--root", h).stdout.split(/\r?\n/).filter(Boolean)) files.add(f);
+			}
+			const base = this.git(repo, "rev-parse", "-q", "--verify", `${sorted.at(-1)}^`).stdout.trim();
+			if (base) out.push({ repo, base, head: sorted[0], files: [...files] });
+		}
+		return out;
 	}
 
 	/* A repo whose commits are not logged as `commit` lines (the design and starter repos have no CommitLog hook): its
@@ -171,7 +236,7 @@ export default class LintGate {
 	/* The gate over a whole task: one check per repo it committed to, merged into one answer. `opts.repo` + `opts.since`:
 	 * the agent's own repo, checked by date when the task log has no commit line from it. */
 	static async check_task(task_dir, opts = {}){
-		const parts = [], changes = this.task_changes(task_dir, opts.main);
+		const parts = [], changes = this.task_changes(task_dir, opts.main, { evidence: opts.evidence, repos: opts.repo ? [opts.repo] : [] });
 		if (opts.repo && opts.since && fs.existsSync(opts.repo) && !changes.some(c => path.resolve(c.repo) === path.resolve(this.main_of(opts.repo)))){
 			const c = this.since_changes(opts.repo, opts.since);
 			if (c) changes.push(c);
@@ -191,7 +256,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 	const args = process.argv.slice(2), flag = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 	let code = 0;
 	try {
-		const r = flag("--task") ? await LintGate.check_task(path.resolve(flag("--task")), { origin: flag("--origin"), repo: flag("--repo"), since: flag("--since") })
+		const r = flag("--task") ? await LintGate.check_task(path.resolve(flag("--task")), { origin: flag("--origin"), repo: flag("--repo"), since: flag("--since"), evidence: flag("--evidence") })
 			: await LintGate.check({ repo: path.resolve(flag("--repo") ?? "."), base: flag("--base") ?? "compliance/dev", head: flag("--head") ?? "HEAD",
 				origin: flag("--origin") ?? LintGate.origin_of(LintGate.main_of(flag("--repo") ?? ".")), files: flag("--files")?.split(",") });
 		if (args.includes("--json")) console.log(JSON.stringify({ ...r, sentence: LintGate.sentence(r), refusal: LintGate.refusal(r) }));
