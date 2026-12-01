@@ -147,6 +147,7 @@
 	.l42 a.l42-item:active, .l42 a.l42-item[data-state="pressed"] { filter: brightness(0.95); }
 	.l42 a.l42-item:focus-visible, .l42 a.l42-item[data-state="focus"] { outline: 2px solid var(--l42-prime); outline-offset: -2px; }
 	.l42 .l42-item-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+	.l42 .l42-item-text > .l42-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.l42 .l42-item-value { flex: none; color: var(--l42-muted); }
 	.l42 .l42-item > .l42-icon { color: var(--l42-muted); }
 	.l42 .l42-item-swatch { flex: none; width: var(--l42-size-1-5); height: var(--l42-size-1-5); border-radius: var(--l42-size-0-5); box-shadow: inset 0 0 0 1px var(--l42-panel-border); }
