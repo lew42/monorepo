@@ -58,7 +58,8 @@ export default class SpawnLog {
 	/* The machine's load as the queued line records it; the process monitor has no page-file reading yet, so page_file_mb is null until it grows one. */
 	static load(servex){
 		const pct = servex?.global?.commit_pct?.() ?? null;   // one rule: Global.commit_pct() (Servex/agents/Global.js)
-		return { commit_pct: pct == null ? null : Math.round(pct * 10) / 10, page_file_mb: servex?.procmon?.page_file_mb ?? null };
+		const headroom = servex?.global?.headroom_mb?.() ?? null;
+		return { commit_pct: pct == null ? null : Math.round(pct * 10) / 10, headroom_mb: headroom == null ? null : Math.round(headroom), page_file_mb: servex?.procmon?.page_file_mb ?? null };
 	}
 
 	/* Called by Crumbs after spawn/exec/execFile/fork. `result` is the ChildProcess, or (promisified exec/execFile) a promise carrying `.child`.

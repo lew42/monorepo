@@ -390,19 +390,18 @@ const reset = () => { for (const f of ["claims.json", "global.json"]) fs.rmSync(
 	t(g.admit({ role: "minion" }, 8000) === null, "4 working: admitted");
 }
 
-// The commit gate: 80% only masterminds and children of a live parent start; 90% nothing new; wakes and the desk never wait
+// The headroom gate (2026-11-30): a new agent waits only under 4 GB of commit headroom; wakes and the desk never wait
 {
 	reset();
 	const f = fake_servex();
 	const g = new Global({ servex: f.servex, cap: 30, min_free_mb: 10 });
-	f.servex.agents.live.set("task-mastermind-x", { state: "working" });
-	t(g.admit({ role: "minion" }, 8000, 70) === null, "70% commit: admitted");
-	t(/80%/.test(g.admit({ role: "minion" }, 8000, 85) ?? ""), "85% commit: a loose minion waits");
-	t(g.admit({ role: "mastermind" }, 8000, 85) === null, "85% commit: a mastermind starts");
-	t(g.admit({ role: "minion", parent: "task-mastermind-x" }, 8000, 85) === null, "85% commit: a child of a live parent starts");
-	t(/90%/.test(g.admit({ role: "mastermind" }, 8000, 92) ?? ""), "92% commit: nothing new starts");
-	t(g.admit({ role: "minion", resume: "sid" }, 8000, 95) === null && g.admit({ role: "assistant" }, 8000, 95) === null, "95% commit: a wake and the front desk are never held");
+	t(g.admit({ role: "minion" }, 8000, 20000) === null, "20 GB headroom: admitted");
+	t(g.admit({ role: "minion" }, 8000, 4096) === null, "exactly 4 GB: admitted");
+	t(/3.0 GB of commit headroom/.test(g.admit({ role: "mastermind" }, 8000, 3072) ?? ""), "3 GB: even a mastermind waits, and the reason says how much is left");
+	t(g.admit({ role: "minion", resume: "sid" }, 8000, 1000) === null && g.admit({ role: "assistant" }, 8000, 1000) === null, "1 GB: a wake and the front desk are never held");
 	t(g.admit({ role: "minion" }, 8000, null) === null, "no reading yet: admitted");
+	f.servex.procmon = { commit_mb: 60000, commit_limit_mb: 65000 };
+	t(g.headroom_mb() === 5000 && g.admit({ role: "minion" }, 8000) === null, "headroom_mb() reads the monitor: limit minus charge");
 }
 
 // The admission check: memory, then a ceiling a live parent's child skips

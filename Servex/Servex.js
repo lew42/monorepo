@@ -13,6 +13,7 @@ import Monitor from "./Monitor.js";
 import Processes from "./Processes.js";
 import Games from "./Games.js";
 import Relief from "./Relief.js";
+import Alarm from "./Alarm.js";
 import Worktrees from "./Worktrees.js";
 import TaskLoop from "./TaskLoop.js";
 import { hooks as page_tool_hooks, serve_item } from "./agents/page_tools.js";
@@ -283,7 +284,9 @@ export default class Servex extends Events {
          * Games.js says the rule; it reads idle time and RAM off `this.procmon`, so it
          * starts after it, same as Worktrees below. */
         if (!process.env.SERVEX_NO_GAMES) this.games = new this.constructor.Games({ servex: this }).start();
-        /* RELIEF (resources, 2026-11-06): at SERVEX_RELIEF_PCT (70) commit, once per 15 min, sweep + stop finished servers + sleep idle agents. Relief.js, doc/processes.md. */
+        /* THE ALARM (memory-zombies, 2026-11-30): one way to tell the owner loudly, in the Inbox and the voice app, repeated while it lasts. Alarm.js. */
+        this.alarm = new Alarm({ servex: this });
+        /* RELIEF (2026-11-06; on commit headroom since 2026-11-30): under SERVEX_RELIEF_HEADROOM_MB (10 GB) the alarm fires and, once per 15 min, sweep + stop finished servers + sleep idle agents. Relief.js, doc/processes.md. */
         if (!process.env.SERVEX_NO_RELIEF) this.relief = new this.constructor.Relief({ servex: this }).start();
         /* WORKTREE CLEAN-UP (same task): a finished worktree is removed, its branch kept,
          * and Servex forgets its project, port and subdomain. Worktrees.js says when. */
