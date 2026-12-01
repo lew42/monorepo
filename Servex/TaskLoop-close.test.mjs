@@ -26,6 +26,24 @@ make("stopped");
 await loop.close_task({ dir: "stopped", by: "t", why: "dropped" });
 assert.equal(lines("stopped").filter(x => x.complete).length, 0, "no outcome: no complete line");
 
+// the lint gate (Server/LintGate.mjs, run by lint_gate): a NEW P0 refuses the landing and writes nothing; lint_override lands it, logged
+const gate = { record: { ok: false, P0: 3, P1: 1, new: 1, pages: [] }, refusal: "1 new layout-law P0 finding(s)" };
+loop.lint_gate = async () => gate;
+make("regressed");
+const refused = await loop.close_task({ dir: "regressed", by: "t", outcome: "built it" });
+assert.equal(refused.ok, false, "a new P0 refuses the close");
+assert.match(refused.why, /new layout-law P0/);
+assert.equal(lines("regressed").length, 1, "nothing written: the task stays open");
+const forced = await loop.close_task({ dir: "regressed", by: "t", outcome: "built it", lint_override: "the P0 is the checker's false positive on X" });
+assert.equal(forced.ok, true);
+const done = lines("regressed").find(x => x.complete);
+assert.equal(done.complete.lint.new, 1, "P0/P1 counts on the complete line");
+assert.match(done.complete.lint.override, /false positive/, "the override's reason is logged");
+loop.lint_gate = async () => ({ record: { ok: true, P0: 2, P1: 5, new: 0, pages: [] } });
+make("legacy");
+await loop.close_task({ dir: "legacy", by: "t", outcome: "built it" });
+assert.deepEqual(lines("legacy").find(x => x.complete).complete.lint, { ok: true, P0: 2, P1: 5, new: 0, pages: [] }, "a pass records P0 and P1");
+
 console.log("TaskLoop close_task outcome: ok");
 try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}
 process.exit(0);

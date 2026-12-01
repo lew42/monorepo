@@ -12,7 +12,7 @@ const CHECKS_SRC = fs.readFileSync(path.join(HERE, "LintChecks.js"), "utf8");
 
 export default class L42Lint {
 	/** @param {string} url
-	 * @param {{widths?:number[], modes?:string[], out?:string, framework?:string}} opts
+	 * @param {{widths?:number[], modes?:string[], out?:string, framework?:string, overrides?:Object}} opts
 	 * @returns {Promise<Array>} one result per width x mode
 	 */
 	static async run(url, opts = {}){
@@ -26,6 +26,12 @@ export default class L42Lint {
 		for (const width of widths){
 			for (const mode of modes){
 				const page = await browser.newPage({ viewport: { width, height: 1000 } });
+				if (opts.overrides){   // {"/url/path.css": {body, type} | null}: serve one version of these files (null = 404); LintGate's base vs head
+					await page.route(u => Object.hasOwn(opts.overrides, new URL(u).pathname), async route => {
+						const hit = opts.overrides[new URL(route.request().url()).pathname];
+						return hit ? route.fulfill({ status: 200, body: hit.body, contentType: hit.type }) : route.fulfill({ status: 404, body: "" });
+					});
+				}
 				if (opts.framework){
 					await page.route("**/framework/**", async route => {
 						const u = new URL(route.request().url());

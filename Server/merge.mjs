@@ -11,6 +11,9 @@
  * NAV GATE (the owner, 2026-10-23: a page nobody can click to does not exist): every NEW page.js/page.jsonl must be
  * reachable by an `a[href]` on its parent page, loaded headless on the worktree's own server (`Server/NavCheck.mjs`).
  * An unlinked new page refuses the merge and prints each page with its parent; `--no-nav "why"` merges anyway, loudly.
+ * LINT GATE (2026-12-01, the owner: "we never again have any layout issue"): a branch that changes web files under public/
+ * is linted with l42-lint (Server/LintGate.mjs) on the pages it touches, at its merge base and at its head; a P0 the branch
+ * ADDED refuses the merge (a legacy P0 never does). Skipped when no web file changed; `--no-lint "why"` merges anyway, loudly.
  * A branch that changes a module's code but none of its readme.md or doc/ prints a "Docs:" warning (docsReminder, 2026-11-04); not a refusal.
  *
  * REVIEW GATE (2026-09-28, fresh-eyes-review; page report added 2026-09-30, review-gate): before
@@ -79,6 +82,7 @@ import IgnoredImageLinks from "./IgnoredImageLinks.mjs";
 import { DEV_BRANCH } from "./dev-branch.mjs";
 import DevPublish from "./DevPublish.mjs";
 import OwnCSS from "./OwnCSS.mjs";
+import LintGate from "./LintGate.mjs";
 
 const BASE = DEV_BRANCH;
 const argv = process.argv.slice(2);
@@ -91,6 +95,7 @@ const gateOnly = bool("--gate-only");   // print the review gate's answer for th
 const mainArg = flag("--main");
 const noReview = flag("--no-review");
 const ownCss = flag("--own-css");   // "why": merge a branch that adds CSS of its own outside the kit anyway (Server/doc/own-css.md)
+const noLint = flag("--no-lint");   // "why": merge a branch that adds new layout-law P0 findings anyway (Server/LintGate.mjs)
 const noNav = flag("--no-nav");   // "why": merge an unlinked new page anyway (Server/doc/nav-check.md)
 const reviewDir = flag("--review-dir");   // the task dir to look in when it sits under a session older than the 4-day scan (a long-lived mastermind's tasks)
 const quick = bool("--quick");
@@ -622,7 +627,19 @@ ${ownCssRefusal}`); ownCssRefusal = null; }
 			}
 		}
 		/* Tests (core/Test): every test that covers the diff runs on the branch; a failing one is run on the merge base too (Server/MergeTests.mjs). Only pass-on-base, fail-on-branch refuses. */
-		let testRefusal = null, navRefusal = null;
+		let testRefusal = null, navRefusal = null, lintRefusal = null, lintResult = null;
+		/* Lint gate: new layout-law P0s only, against the merge base (Server/LintGate.mjs). Fails open: a gate that cannot run warns. */
+		if (smoke.status === 0 && !skipSmoke && LintGate.web_files(changed.filter(f => !deleted.has(f))).length) {
+			try {
+				const mergeBase = git(MAIN, "merge-base", BASE, branch).stdout.trim();
+				lintResult = await LintGate.check({ repo: dir, base: mergeBase, head, origin: worktreeBase(dir) ?? LintGate.origin_of(MAIN), files: changed });
+				console.log(LintGate.sentence(lintResult));
+				lintRefusal = LintGate.refusal(lintResult);
+				if (lintRefusal && noLint) { console.warn(`!!! --no-lint: ${noLint} — merging with new layout-law P0 findings !!!
+${lintRefusal}`); lintRefusal = null; }
+			} catch (e) { console.warn(`lint gate: could not run (${e.message}); not blocking`); }
+			try { await Browser.close(); } catch {}
+		} else if (smoke.status === 0) console.log("lint: skipped (no web files changed)");
 		if (smoke.status === 0 && !skipTests && !dryRun) {
 			try {
 				const t = await MergeTests.gate({ dir, main: MAIN, base_ref: BASE, branch, changed: changed.filter(f => !deleted.has(f)) });
@@ -649,7 +666,7 @@ ${ownCssRefusal}`); ownCssRefusal = null; }
 				writeAll(plan);
 				const ledger = path.join(MAIN, ".merge-landed.json");
 				let landed; try { landed = JSON.parse(fs.readFileSync(ledger, "utf8")); } catch { landed = []; }
-				landed.push({ branch, head, at: new Date().toISOString(), files: changed });
+				landed.push({ branch, head, at: new Date().toISOString(), files: changed, ...(lintResult ? { lint: LintGate.sentence(lintResult) } : {}) });
 				fs.writeFileSync(ledger, JSON.stringify(landed, null, "\t"));
 				/* Commit exactly the landed paths, always, through a temporary index (commitLanded): a new file
 				 * written to the tree but never added reached compliance/dev untracked three times (2026-10-14), and
@@ -724,6 +741,7 @@ ${ownCssRefusal}`); ownCssRefusal = null; }
 		if (smoke.status !== 0) { console.error("smoke test failed; nothing merged"); code = 1; }
 		else if (testRefusal) { console.error(testRefusal); code = 1; }
 		else if (navRefusal) { console.error("merge.mjs refused: " + navRefusal); code = 1; }
+		else if (lintRefusal) { console.error("merge.mjs refused: " + lintRefusal); code = 1; }
 		else if (ownCssRefusal) { console.error("merge.mjs refused: " + ownCssRefusal); code = 1; }
 		else if (!changed.length) console.log(`nothing to land: ${branch} changes no file against ${BASE}`);
 		else if (!overlap.length) {
