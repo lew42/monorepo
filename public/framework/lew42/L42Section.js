@@ -6,7 +6,8 @@ import { div } from "../core/View/View.js";
 /* Section: the base behind cards (section-fill, pad, gap). { is: "section", kicker, title, size, text, actions, cols: 3, flush, children }.
  * With `cols`, the children sit in that many columns. `actions` (buttons) sit at the right of the title, on one row.
  * A stage: `image` (a background photo or texture), `row` (children side by side, centred), `ratio` ("2/1": the section's
- * shape, never a fixed height), `card` (card-fill instead of section-fill). */
+ * shape, never a fixed height), `card` (card-fill instead of section-fill), `center` (content centred vertically in a
+ * section taller than it, as in a fixed-height Left/Right). */
 export default class L42Section extends L42View {
 	static tag_for(){ return "section"; }
 	render(){
@@ -14,6 +15,7 @@ export default class L42Section extends L42View {
 		this.flag("flush");
 		this.flag("row");
 		this.flag("card");
+		this.flag("center");
 		if (o.image){ this.attr("data-image", ""); this.style("background-image", `url("${o.image}")`); }
 		if (o.ratio) this.style("aspect-ratio", String(o.ratio).replace(":", "/"));
 		if (o.kicker) L42View.text(o.kicker, "h4");

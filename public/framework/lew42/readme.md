@@ -27,20 +27,20 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
 
 - **Scale**: `scale: "mobile" | "default" | "desktop" | "auto" | "fit"` on any node. One base size, `--l42-s`: 14px Mobile, 16px Default, 20px Desktop; every pad, gap, size and type size is a multiple of it. `auto` follows the window (under 760 Mobile, from 1500 Desktop); `fit` follows the box's own width (under 700 Mobile, under 1500 Default), the Figma kit's own rule: the mode goes on the column. Columns (`cols`) fit each child automatically.
 - **Color Mode**: `mode: "light" | "dark"` on any node flips everything inside. Components never set it themselves.
-- **Row share**: `basis: 1200` (px) or `"36em"` on any node gives it that share of a row, shrinking when the row is narrower. Never a fixed height: a stage takes a `ratio`.
+- **Row share**: `basis: 1200` (px) or `"36em"` on any node gives it that share of a row, shrinking when the row is narrower. A stage takes a `ratio`; a fixed height is only for a Screen or a Left/Right (a board frame's `height`).
 - **Tokens** are CSS custom properties named as in Figma with an `--l42-` prefix (`--l42-pad`, `--l42-card-fill`, `--l42-size-1-5`). The prefix is needed: the framework already declares `--pad`, `--gap`, `--text` on its own elements. Values and the Figma dump: [l42.css](l42.css), top.
 
 ## Components (one class per file; the comment at the top of each file lists its props)
 
 | Group | `is` | Class |
 |---|---|---|
-| Roots and wrappers | `scope`, `stack` (gap only), `cols` (n columns that stack), `section` (section-fill, pad, gap, `cols`, `actions` beside the title; as a stage: `image` behind, `row`, `ratio`, `card` fill) | `L42Scope`, `L42Stack`, `L42Cols`, `L42Section` |
+| Roots and wrappers | `scope`, `stack` (gap only), `cols` (n columns that stack), `section` (section-fill, pad, gap, `cols`, `actions` beside the title; as a stage: `image` behind, `row`, `ratio`, `card` fill, `center` for content centred vertically in a taller section) | `L42Scope`, `L42Stack`, `L42Cols`, `L42Section` |
 | Containers | `card` (pad + gap, any children, `image`, `side`, `cover` = words on the photo, `buttons`), `panel` (0 pad, 0 gap, divided rows), `panel-section` (opens and closes), `sidebar`, `shell` (top, left, right, bottom, main) | `L42Card`, `L42Panel`, `L42PanelSection`, `L42Sidebar`, `L42Shell` |
 | Rows | `list` (items, no gap; `marker: "bullet" | "number"`), `item` (icon or avatar, label, sub, value, toggle, check, chevron; a tree row with `depth` and `caret`) | `L42List`, `L42Item` |
 | Controls | `button` (primary, secondary, ghost, danger; icon only = icon button), `buttons` (a wrapping row), `field` (input or textarea with icons), `toggle`, `check` (checkbox or radio) | `L42Button`, `L42Buttons`, `L42Field`, `L42Toggle`, `L42Check` |
 | Bars | `navbar`, `tabbar` (top, or `bottom` for phones) | `L42NavBar`, `L42TabBar` |
 | Media and text | `image` (placeholder or grayscale photo, by ratio), `avatar`, `stat`, `pill` (a small rounded tag: `prime`, `outline`), `text` (`as: "code"` for a code block) | `L42Image`, `L42Avatar`, `L42Stat`, `L42Pill`, `L42Text` |
-| Demo | `screen` (a frame at 500, 1000 or 1920 that zooms down to fit), `board` (Figma's bird's-eye view: 1920 frames at true layout, the whole board zoomed to the window, one across up to 2600px, two from 2600, three from 4100; each frame labelled with Open in Figma) | `L42Screen`, `L42Board` |
+| Demo | `screen` (a frame at 500, 1000 or 1920 that zooms down to fit), `board` (Figma's bird's-eye view: 1920 frames at true layout, the whole board zoomed to the window, one across up to 2600px, two from 2600, three from 4100; each frame labelled with Open in Figma; a frame can take `height` (a fixed Screen, 1080) and `scroll` (clips and scrolls at the fold)) | `L42Screen`, `L42Board` |
 
 `L42View` is the base (props on `this.o`, `build()` for JSON, `fit()`); `L42.js` imports them all; `L42Part.js` is the `part-view` entry for `page.jsonl`.
 
@@ -52,7 +52,7 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
 - Props live on `this.o`, never on the view: `View` already owns `text`, `href`, `toggle`, `show`. A prop named after a View method would silently replace it.
 - `L42View.classify()` adds only the component's own class (`l42-card`). View's default would also add `l42` from the base class name, which is the token root, and reset every nested scale and mode.
 - Derived tokens are declared beside `--l42-s` in each scale rule: a custom property resolves `var()` where it is declared.
-- Never a fixed height: images take a `ratio`, text fills its column, button rows wrap.
+- No fixed heights except a Screen or a Left/Right (the owner, Dec 1): images take a `ratio`, text fills its column, button rows wrap.
 - Controls carry `l42-ctl`, whose doubled class beats the framework's control grammar (`framework.css`, `@layer theme`).
 
 ## More

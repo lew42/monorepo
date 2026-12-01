@@ -6,7 +6,9 @@ import { div, span, el } from "../core/View/View.js";
  * (CSS zoom) to fit the window: one frame across up to ~2600px of window (1920 fills it, 1440 shows it at 75%), two side
  * by side from 2600 (3440), three from 4100. A narrow window zooms further (1000 shows it at half size) rather than reflowing:
  * a 1920 design squeezed to 1000 breaks (its masonry and app shell were drawn for 1920), and the twin must never show a broken layout.
- * `figma` is the frame's node id in `file`: its label gets an "Open in Figma" link to that exact node. */
+ * `figma` is the frame's node id in `file`: its label gets an "Open in Figma" link to that exact node.
+ * `height` fixes the frame's height (a Screen is 1080), and its one child fills it. With `scroll` the content runs past
+ * the bottom edge and scrolls, so the cut at the fold shows there is more below. */
 export default class L42Board extends L42View {
 	render(){
 		const o = this.o, gap = o.gap ?? 60;
@@ -16,7 +18,9 @@ export default class L42Board extends L42View {
 				if (f.figma && o.file) el.c("a", "", "Open in Figma").attr("target", "_blank").attr("rel", "noopener")
 					.attr("href", `https://www.figma.com/design/${o.file}/?node-id=${f.figma.replace(":", "-")}`);
 			});
-			div.c("l42-board-body", () => L42View.build(f.node));
+			const body = div.c("l42-board-body", () => L42View.build(f.node));
+			if (f.height) body.style("height", `${f.height}px`).attr("data-fixed", "");
+			if (f.scroll) body.attr("data-scroll", "");
 		})));
 		const fit = () => {
 			const avail = this.el.clientWidth; if (!avail) return;
