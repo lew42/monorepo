@@ -22,3 +22,5 @@
 {"inbox":{"id":"n-c2e0pmb8","from":"servex-task-loop","text":"minion-minion-scale-finish is started but silent: still no new line on its log. Close it, or keep chasing?","at":"2026-12-01T00:45:58.777-06:00"}}
 {"inbox":{"id":"n-cs3ahpvh","from":"servex-heartbeat","text":"minion-minion-scale-finish its agent is not running: it was stopped on purpose by mastermind-finish-cutouts-scale at 2026-11-30T18:00:43-06:00; not revived.","at":"2026-12-01T01:05:57.929-06:00"}}
 {"inbox":{"id":"n-edv576o9","from":"servex-task-loop","text":"minion-minion-scale-finish is started but silent: still no new line on its log. Close it, or keep chasing?","at":"2026-12-01T01:50:53.419-06:00"}}
+{"inbox":{"id":"n-fkq11brr","from":"servex-heartbeat","text":"minion-minion-scale-finish its agent is not running: it was stopped on purpose by mastermind-finish-cutouts-scale at 2026-11-30T18:00:43-06:00; not revived.","at":"2026-12-01T02:24:12.997-06:00"}}
+{"inbox":{"id":"n-fs1xkrdc","from":"servex-heartbeat","text":"minion-minion-scale-finish its agent is not running: its working directory C:/Code/lew42/worktrees/qf-4 no longer exists; not revived.","at":"2026-12-01T02:29:55.016-06:00"}}
