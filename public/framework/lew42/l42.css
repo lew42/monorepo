@@ -58,6 +58,12 @@
 		--l42-lighten: #ffffff; --l42-darken: #0000000d;
 		--l42-panel-border: #00000026; --l42-on-color: #ffffff;
 		--l42-placeholder: #e3e3e3;   /* no Figma variable yet (proposal): L42Image with no src, visible in both modes */
+		/* --l42-prime AS TEXT (a link, an active tab label) sits on a light background — 2.59:1 there
+		   too, the same pair, just read the other way around. --l42-prime itself can't move (it also
+		   has to read against a near-black Dark background as decoration/underline): a separate,
+		   mode-split text colour, same hue, darkened in Light / lightened in Dark until each passes
+		   4.5:1 on its own background. */
+		--l42-link: #de3400;   /* 4.57:1 on white */
 		color: var(--l42-text);
 	}
 	.l42[data-mode="dark"], .l42 [data-mode="dark"] {
@@ -67,6 +73,7 @@
 		--l42-lighten: #ffffff0d; --l42-darken: #00000033;
 		--l42-panel-border: #ffffff21; --l42-on-color: #ffffff;
 		--l42-placeholder: #ffffff1f;
+		--l42-link: #ff8863;   /* 4.52:1 on --l42-section-fill, 5.43:1 on --l42-card-fill */
 		color: var(--l42-text);
 	}
 
@@ -80,7 +87,7 @@
 	.l42 .l42-t.l42-label { font-size: var(--l42-s); font-weight: 700; line-height: 1.3; }
 	.l42 .l42-t.l42-small { font-size: var(--l42-small); font-weight: 600; line-height: 1.4; }
 	.l42 .l42-t.l42-muted { color: var(--l42-muted); }
-	.l42 .l42-t a { color: var(--l42-prime); }
+	.l42 .l42-t a { color: var(--l42-link); }
 	.l42 .l42-icon { font-size: var(--l42-size-1-5); line-height: 1; flex: none; color: inherit; }
 
 	/* ── Wrappers: no background, no padding; they only space ─────────────── */
@@ -89,6 +96,8 @@
 	.l42 .l42-stack[data-gap="0"] { gap: 0; }
 	.l42 .l42-stack[data-dir="row"] { flex-direction: row; flex-wrap: wrap; align-items: center; }
 	.l42 .l42-stack[data-dir="row"][data-split] > * { flex: 1 1 0; }
+	.l42 .l42-stack[data-dir="row"][data-scroll] { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+	.l42 .l42-stack[data-dir="row"][data-scroll] > * { flex: none; }
 	.l42 .l42-stack > * { min-width: 0; }
 
 	/* Columns: n columns when they fit, stacking when they don't. The column floor is --l42-col-min, capped so n fit. */
@@ -262,7 +271,7 @@
 	.l42 .l42-tab[data-active] { color: var(--l42-text); box-shadow: inset 0 -2px 0 var(--l42-prime); }
 	.l42 .l42-tab-bar[data-bottom] { border-top: 1px solid var(--l42-panel-border); }
 	.l42 .l42-tab-bar[data-bottom] > .l42-tab { flex: 1 1 0; flex-direction: column; gap: 0; font-size: var(--l42-small); padding: var(--l42-size-0-5); }
-	.l42 .l42-tab-bar[data-bottom] > .l42-tab[data-active] { color: var(--l42-prime); box-shadow: none; }
+	.l42 .l42-tab-bar[data-bottom] > .l42-tab[data-active] { color: var(--l42-link); box-shadow: none; }
 
 	.l42 .l42-sidebar { background: var(--l42-card-fill); display: flex; flex-direction: column; min-width: 0; width: 100%; }
 	.l42 .l42-sidebar > * + * { border-top: 1px solid var(--l42-panel-border); }
@@ -304,7 +313,7 @@
 	.l42 .l42-board-cols { column-gap: var(--l42-board-gap); }
 	.l42 .l42-board-frame { break-inside: avoid; display: flex; flex-direction: column; gap: calc(10px / var(--l42-z, 1)); padding-bottom: var(--l42-board-gap); width: var(--l42-frame-w); }
 	.l42 .l42-board-label { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; font-size: calc(14px / var(--l42-z, 1)); font-weight: 600; color: var(--l42-muted); }
-	.l42 .l42-board-label > a { color: var(--l42-prime); text-decoration: none; }
+	.l42 .l42-board-label > a { color: var(--l42-link); text-decoration: none; }
 	.l42 .l42-board-body { width: var(--l42-frame-w); overflow: hidden; color: var(--l42-text); }
 	/* A fixed-height frame (a Screen, a Left/Right): its one child fills the height; with scroll it clips and scrolls at the fold. */
 	.l42 .l42-board-body[data-fixed] { display: flex; flex-direction: column; }
