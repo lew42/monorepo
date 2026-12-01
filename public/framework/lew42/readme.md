@@ -37,7 +37,7 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
 | Roots and wrappers | `scope`, `stack` (gap only), `cols` (n columns that stack), `section` (section-fill, pad, gap, `cols`, `actions` beside the title; as a stage: `image` behind, `row`, `ratio`, `card` fill, `center` for content centred vertically in a taller section) | `L42Scope`, `L42Stack`, `L42Cols`, `L42Section` |
 | Containers | `card` (pad + gap, any children, `image`, `side`, `cover` = words on the photo, `buttons`), `panel` (0 pad, 0 gap, divided rows), `panel-section` (opens and closes), `sidebar`, `shell` (top, left, right, bottom, main) | `L42Card`, `L42Panel`, `L42PanelSection`, `L42Sidebar`, `L42Shell` |
 | Rows | `list` (items, no gap; `marker: "bullet" | "number"`), `item` (icon or avatar, label, sub, value, toggle, check, chevron; a tree row with `depth` and `caret`) | `L42List`, `L42Item` |
-| Controls | `button` (primary, secondary, ghost, danger; icon only = icon button), `buttons` (a wrapping row), `field` (input or textarea with icons), `toggle`, `check` (checkbox or radio) | `L42Button`, `L42Buttons`, `L42Field`, `L42Toggle`, `L42Check` |
+| Controls | `button` (primary, secondary, ghost, danger; icon only = icon button), `buttons` (a wrapping row), `field` (input or textarea with icons), `toggle`, `check` (checkbox or radio) — `button`/`field`/`toggle`/`check` all take `disabled` and a forced `state: "hover" \| "pressed" \| "focus" \| "disabled"` for a demo specimen | `L42Button`, `L42Buttons`, `L42Field`, `L42Toggle`, `L42Check` |
 | Bars | `navbar`, `tabbar` (top, or `bottom` for phones) | `L42NavBar`, `L42TabBar` |
 | Media and text | `image` (placeholder or grayscale photo, by ratio), `avatar`, `stat`, `pill` (a small rounded tag: `prime`, `outline`), `text` (`as: "code"` for a code block) | `L42Image`, `L42Avatar`, `L42Stat`, `L42Pill`, `L42Text` |
 | Demo | `screen` (a frame at 500, 1000 or 1920 that zooms down to fit), `board` (Figma's bird's-eye view: 1920 frames at true layout, the whole board zoomed to the window, one across up to 2600px, two from 2600, three from 4100; each frame labelled with Open in Figma; a frame can take `height` (a fixed Screen, 1080) and `scroll` (clips and scrolls at the fold)) | `L42Screen`, `L42Board` |
@@ -54,8 +54,10 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
 - Derived tokens are declared beside `--l42-s` in each scale rule: a custom property resolves `var()` where it is declared.
 - No fixed heights except a Screen or a Left/Right (the owner, Dec 1): images take a `ratio`, text fills its column, button rows wrap.
 - Controls carry `l42-ctl`, whose doubled class beats the framework's control grammar (`framework.css`, `@layer theme`).
+- No Figma master in this file carries a Hover/Pressed/Disabled/Focus variant (checked 2026-12-01: every component page is one static specimen), so every interactive control's `:hover`/`:active`/`:focus-visible`/`:disabled` rule in `l42.css` is a web-only addition from the existing darken/prime tokens, not a copied Figma value. A static shot can't hover or press, so each of those rules also answers a forced `data-state="hover" | "pressed" | "focus" | "disabled"` attribute — set it with the `state` prop (`button`, `field`, `toggle`, `check`, `item`, a `tabbar` tab).
 
 ## More
 
 - The Figma source and rules: design repo `docs/ui-kit/lew42-v3.md` and `docs/ui-kit/rules.md`.
 - Shots of every page at 500, 1000 and 1920, light and dark: design repo `tools/system-shots.mjs`.
+- Every component checked against its Figma master, state by state: [design.localhost/system/parity/](http://design.localhost/system/parity/) ([doc/figma-audit.md](doc/figma-audit.md) points here now).
