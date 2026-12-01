@@ -7,7 +7,8 @@ import { div } from "../core/View/View.js";
  * With `cols`, the children sit in that many columns. `actions` (buttons) sit at the right of the title, on one row.
  * A stage: `image` (a background photo or texture; `tile: 256` repeats it at that size in px, like Figma's Tile fill),`row` (children side by side, centred), `ratio` ("2/1": the section's
  * shape, never a fixed height), `card` (card-fill instead of section-fill), `center` (content centred vertically in a
- * section taller than it, as in a fixed-height Left/Right), `squeeze` (a full-bleed band whose content stops at
+ * section taller than it, as in a fixed-height Left/Right), `bottom` (content at the bottom of a taller section, as a hero's
+ * words and buttons over its photo, Figma Index 2 Layout), `squeeze` (a full-bleed band whose content stops at
  * --l42-squeeze, 1600px, and stays centred — Figma's "One column, squeezed to 1600"), `darken` (the darken token
  * instead of section-fill — a board frame's own canvas, one step under the section-fill panels it holds). */
 export default class L42Section extends L42View {
@@ -19,6 +20,7 @@ export default class L42Section extends L42View {
 		this.flag("card");
 		this.flag("darken");
 		this.flag("center");
+		this.flag("bottom");
 		this.flag("squeeze");
 		if (o.image){ this.attr("data-image", ""); this.style("background-image", `url("${o.image}")`); }
 		if (o.tile) this.attr("data-tile", "").style("background-size", `${o.tile}px`);

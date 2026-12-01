@@ -1,10 +1,11 @@
 import L42View from "./L42View.js";
 
-/* Stack: a wrapper that only spaces (no background, no padding). { is: "stack", row: true, gap: "text" | "0", align: "start", split: true, scroll: true, children }.
+/* Stack: a wrapper that only spaces (no background, no padding). { is: "stack", row: true, gap: "text" | "small" | "0" | "pad", align: "start", split: true, scroll: true, children }.
  * A row centres its children vertically; `align: "start"` tops them (two lists of different heights side by side).
  * `split` (a row) shares the width evenly between children instead of hugging each one's own content — a stat band
  * spread left/centre/right, not packed to the left. `scroll` (a row) never wraps and overflows sideways instead —
- * a carousel's cut-off card, not a second line. */
+ * a carousel's cut-off card, not a second line. `gap: "pad"` spaces the children by the scale's pad (80 at Desktop):
+ * Figma's gap between full-width bands, the frame's own fill showing between them, with no wrapper fill or pad (law 2). */
 export default class L42Stack extends L42View {
 	render(){
 		if (this.o.row) this.attr("data-dir", "row");

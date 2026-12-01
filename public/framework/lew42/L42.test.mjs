@@ -47,6 +47,8 @@ const got = await page.evaluate(async () => {
 		{ name: "C", col: 2, figma: "1:2", node: { is: "card", title: "c" } } ] });
 	const navbar = add({ is: "navbar", brand: { title: "Lew42", icon: "hexagon" } });
 	const sidebar = add({ is: "sidebar", children: [{ is: "list", title: "Studio", items: ["Home"] }] });
+	const gapOff = add({ is: "stack", scale: "desktop", children: ["a", "b"] }), gapPad = add({ is: "stack", scale: "desktop", gap: "pad", children: ["a", "b"] });
+	const bottomSection = add({ is: "section", bottom: true });
 	const bigTitle = add({ is: "list", title: "Studio", size: "h3", items: [{ label: "Home", value: "12" }] });
 	const darkBox = document.createElement("div");
 	darkBox.dataset.mode = "dark";
@@ -82,6 +84,8 @@ const got = await page.evaluate(async () => {
 		brand_logo: q(navbar, ".l42-navbar-brand > .l42-icon")?.hasAttribute("data-logo"),
 		sidebar_head_pad: getComputedStyle(q(sidebar, ".l42-list > h4")).paddingTop,
 		list_title_off: q(sidebar, ".l42-list-title")?.tagName, list_title_on: q(bigTitle, ".l42-list-title")?.tagName,
+		stack_gap_off: getComputedStyle(gapOff).rowGap, stack_gap_pad: getComputedStyle(gapPad).rowGap,
+		section_bottom_off: section.hasAttribute("data-bottom"), section_bottom_on: getComputedStyle(bottomSection).justifyContent,
 		item_value_small: q(bigTitle, ".l42-item-value")?.classList.contains("l42-small"),
 		dark_prime_kicker: getComputedStyle(q(darkPrime, "h4")).color, dark_prime_button: getComputedStyle(q(darkPrime, ".l42-button")).backgroundColor,
 		shell_side_off: getComputedStyle(q(wideShell, ".l42-sidebar")).width, shell_side_on: getComputedStyle(q(sideShell, ".l42-sidebar")).width,
@@ -121,6 +125,8 @@ eq([got.shell_side_off, got.shell_side_on], ["384px", "360px"], "shell: side is 
 eq(got.brand_logo, true, "navbar: the brand icon is marked data-logo (a logo mark, exempt from the contrast lint)");
 eq(got.sidebar_head_pad, "14px", "sidebar: a list heading starts one size-1 below the sidebar edge (Mobile 14px)");
 eq([got.list_title_off, got.list_title_on], ["H4", "H3"], "list: the title is h4 by default, size sets its style");
+eq([got.stack_gap_off, got.stack_gap_pad], ["60px", "80px"], "stack: the gap by default (Desktop 60), gap pad spaces bands by the pad (Desktop 80)");
+eq([got.section_bottom_off, got.section_bottom_on], [false, "flex-end"], "section: bottom is off by default, on it puts the content at the bottom");
 eq(got.item_value_small, true, "item: the value is small text (Figma Row Meta)");
 eq([got.dark_prime_kicker, got.dark_prime_button], ["rgba(0, 0, 0, 0.55)", "rgba(0, 0, 0, 0.05)"], "card: prime in Dark keeps the Light muted and darken (prime is the same orange in both modes)");
 eq(errors, [], "no page errors");
