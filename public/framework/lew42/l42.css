@@ -262,6 +262,9 @@
 
 	/* App shell: bars on top and bottom, sidebars beside main; below 900px of its own width the sidebars stack. */
 	.l42 .l42-shell { container-type: inline-size; background: var(--l42-section-fill); color: var(--l42-text); min-width: 0; }
+	.l42 .l42-shell[data-fixed] { display: flex; flex-direction: column; overflow: hidden; }
+	.l42 .l42-shell[data-fixed] > .l42-shell-body { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+	.l42 .l42-shell[data-scroll] .l42-shell-main { min-height: 0; overflow-y: auto; }
 	.l42 .l42-shell-body { display: grid; grid-template-columns: minmax(0, 1fr); }
 	.l42 .l42-shell-main { min-width: 0; padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); }
 	.l42 .l42-shell-main[data-flush] { padding: 0; gap: 0; }

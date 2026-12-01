@@ -35,6 +35,7 @@ const got = await page.evaluate(async () => {
 	const primeCard = add({ is: "card", prime: true, title: "p" });
 	const modeDarkCard = add({ is: "card", mode: "dark", title: "p" });
 	const coverCard = add({ is: "card", cover: true, image: "/x.jpg", title: "p" });
+	const fixedShell = add({ is: "shell", height: 1080, scroll: true, left: { is: "sidebar" }, children: ["body"] });
 	const image = add({ is: "section", children: [{ is: "image", src: "/s.png", cutout: "head", crop: 2, tint: { mask: "/m.png", color: "#B5532E", shade: 0.81 } }] });
 	const board = add({ is: "board", file: "F", frames: [
 		{ name: "A", col: 1, node: { is: "card", title: "a" } },
@@ -66,6 +67,7 @@ const got = await page.evaluate(async () => {
 		swatch: q(swatchItem, ".l42-item-swatch")?.style.background,
 		darken_card: darkenCard.hasAttribute("data-darken"), prime_card: primeCard.hasAttribute("data-prime"),
 		mode_dark_bg: getComputedStyle(modeDarkCard).backgroundColor, cover_bg: getComputedStyle(coverCard).backgroundColor,
+		shell_height: fixedShell.style.height, shell_fixed: fixedShell.hasAttribute("data-fixed"), shell_scroll: fixedShell.hasAttribute("data-scroll"),
 	};
 });
 await browser.close();
@@ -96,6 +98,7 @@ eq(got.swatch, "rgb(255, 121, 80)", "item: swatch paints a colour chip");
 eq([got.darken_card, got.prime_card], [true, true], "card: darken and prime set their data attrs");
 eq(got.mode_dark_bg, "rgb(67, 62, 55)", "card: a card forced dark (not nested in a dark parent) is solid dark, not a translucent grey");
 eq(got.cover_bg, "rgb(0, 0, 0)", "card: cover stays black under its photo, unaffected by the mode-dark fix");
+eq([got.shell_height, got.shell_fixed, got.shell_scroll], ["1080px", true, true], "shell: height and scroll fix its own height, no board needed");
 eq(errors, [], "no page errors");
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
