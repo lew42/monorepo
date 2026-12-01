@@ -30,7 +30,7 @@ export default class LintGate {
 	static is_web(f){
 		if (!f.startsWith("public/")) return false;
 		if (/^public\/framework\/ai\/sessions\//.test(f) || /\.test\.m?js$|fixture/.test(f)) return false;
-		return /\.(js|mjs|css|html)$/.test(f) || /\/page\.jsonl$/.test(f);
+		return /\.(js|css|html)$/.test(f) || /\/page\.jsonl$/.test(f);   // not .mjs: here that is a node script or test, never page code
 	}
 
 	static web_files(changed){ return changed.filter(f => this.is_web(f)); }
