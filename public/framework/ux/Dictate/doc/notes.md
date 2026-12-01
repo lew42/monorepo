@@ -86,7 +86,7 @@ ONE health check per tab, not one per `Dictate` on the page (dictate-one-engine,
 POST one entry to Servex's single-writer prompt log; `true` once it took,
  `false` on any failure — never throws, so a caller can fall back with no
  try/catch of its own. Shared by `Dictate`'s own `log_prompt()` (below) and
- `v/3/compose.js`'s typed `send()` — one shape for "did Servex take this
+ `v/3/Composer.js`'s typed `send()` — one shape for "did Servex take this
  prompt", not two.
 
  Every entry also gets `floor` ("speaking" | "done") and, after a dictation,
