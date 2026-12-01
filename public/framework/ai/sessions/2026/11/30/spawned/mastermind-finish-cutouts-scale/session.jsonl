@@ -137,3 +137,8 @@
 {"pid_exit":7932,"ended":"2026-11-30T18:27:00-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":25592,"ended":"2026-11-30T18:27:00-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":11964,"ended":"2026-11-30T18:27:01-06:00","code":0,"signal":null,"by":"servex"}
+{"commit":{"hash":"4bd8ff248cd7443ab7610bb8c74a9708cf3dd6b8","what":"finish-cutouts-scale: close lines","files":["public/framework/ai/sessions/2026/11/30/session-c94ad83b/mastermind-cutouts-finish/session.jsonl","public/framework/ai/sessions/2026/11/30/spawned/mastermind-finish-cutouts-scale/session.jsonl"],"branch":"compliance/dev","worktree":"C:/Code/lew42/monorepo"},"by":"git-hook","ts":"2026-12-01T00:27:22.658Z"}
+{"pid":20284,"cmd":"node C:\\Code\\lew42\\monorepo/.claude/hooks/ledger.mjs stop","why":"child of claude.exe","agent":"mastermind-finish-cutouts-scale","session":"c94ad83b-7639-47dd-bad3-b23578f15769","started":"2026-11-30T18:29:19-06:00","ppid":26524,"seen":"sample","by":"servex"}
+{"pid_exit":20284,"ended":"2026-11-30T18:29:31-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"log":{"at":"2026-11-30T18:33:01-06:00","msg":"session ended (other) without landing"},"by":"ledger","ts":"2026-12-01T00:33:01.802Z"}
+{"pid_exit":26524,"ended":"2026-11-30T18:33:02-06:00","code":null,"signal":"SIGKILL","by":"servex"}

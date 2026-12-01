@@ -27,28 +27,44 @@ The file a fresh assistant, mastermind or minion reads before anything else. Kee
 **What fell through, computed daily:** [doc/follow-up.md](doc/follow-up.md) (TaskLoop runs it each day and posts the count to the Inbox).
 
 <!-- NOW:start (written by Server/HandoverNow.mjs; do not edit by hand) -->
-## NOW (computed 2026-11-30 00:02 UTC, last 24 h)
+## NOW (computed 2026-12-01 00:09 UTC, last 24 h)
 
-**Pace:** Week: 4% used · 55% gone · 7% of pace (room to spend, 3 days 2 hours left)
+**Pace:** Week: 25% used · 70% gone · 36% of pace (room to spend, 2 days 2 hours left)
 
 **Connector:** servex.lew42.com/mcp/remote/… (changed 2026-10-20 22:42 UTC)
 
-**Landed (1):**
-- [Fix Servex's `check_usage` tool so it never reports stale usage.](/framework/ai/sessions/2026/11/29/spawned/mastermind-usage-refresh/) (mastermind-usage-refresh)
+**Landed (12):**
+- [Material 3: Figma page built and report written](/framework/ai/sessions/2026/11/30/session-8f9573b1/minion-ods-material/) (minion-ods-material)
+- [Your brief: public/framework/ai/sessions/2026/11/30/spawned/mastermind-finish-cutouts-scale/scale-brief.md — r](/framework/ai/sessions/2026/11/30/session-c94ad83b/mastermind-scale-finish/) (mastermind-scale-finish)
+- [Restarting two Lew42 v3 Figma pages that stopped part-way (cloud agents were killed when Mike switched to voic](/framework/ai/sessions/2026/11/30/spawned/mastermind-icons-photo3d/) (mastermind-icons-photo3d)
+- [Restarting Sofia work that was never finished. File: Lew42 v3, `JYGQX0WaBO4HcGMZTkL2rx`.](/framework/ai/sessions/2026/11/30/spawned/mastermind-sofia-props/) (mastermind-sofia-props)
+- [Job from Mike (voice, Nov 30, 2026, via the cloud chat "Design (Figma + FAL)"). Don't stop to ask; decide and ](/framework/ai/sessions/2026/11/30/spawned/mastermind-design-site/) (mastermind-design-site)
+- [Job from Mike (via the cloud chat "Design (Figma + FAL)", voice, Nov 30, 2026). Don't stop to ask; decide and ](/framework/ai/sessions/2026/11/30/spawned/mastermind-mpfb-sofia/) (mastermind-mpfb-sofia)
+- [Job from Mike (voice, via the cloud chat "Design (Figma + FAL)", Nov 30, 2026). Research and recommend only; c](/framework/ai/sessions/2026/11/30/spawned/mastermind-framework-shape/) (mastermind-framework-shape)
+- [Load the minion skill first. Budget: $1. Read-only: edit nothing except one file you write: public/framework/a](/framework/ai/sessions/2026/11/30/session-4849b1ec/minion-minion-framework-notes/) (minion-minion-framework-notes)
+- [Job from Mike (via the cloud chat "Design (Figma + FAL)", Nov 30, 2026). You run on his PC so the work survive](/framework/ai/sessions/2026/11/30/spawned/mastermind-avatar-system/) (mastermind-avatar-system)
+- [Job from Mike (via the cloud chat "Design (Figma + FAL)", Nov 30, 2026). You run on his PC so the work survive](/framework/ai/sessions/2026/11/30/spawned/mastermind-model-set/) (mastermind-model-set)
+- [Job from Mike (via the cloud chat "Design (Figma + FAL)", Nov 30, 2026). You run on his PC. Don't stop to ask;](/framework/ai/sessions/2026/11/30/spawned/mastermind-scenes-fix/) (mastermind-scenes-fix)
+- [Job from Mike (via the cloud chat "Design (Figma + FAL)", Nov 30, 2026): create a new **design repo** next to ](/framework/ai/sessions/2026/11/30/spawned/mastermind-design-repo/) (mastermind-design-repo)
 
-**Open, touched in the window (0):**
-- none
+**Open, touched in the window (6):**
+- [Restarting work that stopped part-way (the cloud agents were killed when Mike switched to voice). Mike: "we do](/framework/ai/sessions/2026/11/30/spawned/mastermind-ods-pages/) (mastermind-ods-pages)
+- [Your brief: public/framework/ai/sessions/2026/11/30/spawned/mastermind-finish-cutouts-scale/scale-brief.md. Re](/framework/ai/sessions/2026/11/30/session-c94ad83b/minion-minion-scale-finish/) (minion-minion-scale-finish)
+- [Your brief: public/framework/ai/sessions/2026/11/30/spawned/mastermind-finish-cutouts-scale/cutouts-brief.md —](/framework/ai/sessions/2026/11/30/session-c94ad83b/mastermind-cutouts-finish/) (mastermind-cutouts-finish)
+- [Restarting two Lew42 v3 Figma pages that stopped part-way (cloud agents were killed when Mike switched to voic](/framework/ai/sessions/2026/11/30/spawned/mastermind-finish-cutouts-scale/) (mastermind-finish-cutouts-scale)
+- [Job from Mike (voice, Nov 30, 2026): a reusable texture kit. Don't stop to ask.](/framework/ai/sessions/2026/11/30/spawned/mastermind-textures/) (mastermind-textures)
+- [Two jobs from Mike (owner).](/framework/ai/sessions/2026/11/30/spawned/mastermind-memory-zombies/) (mastermind-memory-zombies)
 
 **Latest commits on this branch:**
 ```
-5cc509869f servex: log sweep (2 files)
-98b4234237 servex: log sweep (1 files)
-732b81b22e servex: log sweep (3 files)
-89727a4e17 servex: check_usage refreshes a reading older than 15 min, and says loudly when it cannot
-98cff52399 servex: log sweep (10 files)
-a07be2f920 servex: log sweep (2 files)
-4b12b58531 servex: log sweep (5 files)
-c953dc87e5 servex: log sweep (1 files)
+d039743830 scale-finish: Scale page checked and void fix, report
+cfc0be4fc4 icons-photo3d: post-restart screenshots, both pages intact
+6f6b0528e9 icons-photo3d: close line
+2e838e4132 icons-photo3d: Hi-res Icons and Photo → 3D Figma pages, briefs, shots, background-test numbers
+23e1ad8c74 mpfb-sofia: soft look task log and card
+ae9f7d3d7f todo: Servex project rescan without a restart (design.localhost)
+5ecd2a47ac git-guard: judge the repo a command cd's into, so git pull in the design repo is not blocked as the main checkout
+827830c424 mpfb-sofia: card reply and close line
 ```
 
 The dated sections below are written by hand and go stale; this block does not.
