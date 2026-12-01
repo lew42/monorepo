@@ -115,7 +115,7 @@ column heights ≈ 1760 / 1820 / 2380 (+ the header) → about 2700 tall, with n
 - **Names, shown once.** Each preview's title is the page name, with a NODE hyperlink to that page. Under each row is one `small` caption: the master names and their home, e.g. "Card · Card · with media — Elements › Masters". The caption sits outside the instances, so it never scales.
 - **The approval mark is the existing `Review Set` tag** (`104:2072`), one per preview header. The owner flips it. An agent uses instances only from an Approved preview. A Draft preview is visible but is not canon.
 - **Lint checks it** (process.md item 10): every Index child is an instance of a local, non-Draft master, and no master appears twice. Zero remote instances is a third check.
-- **The text twin is `doc/index.md`.** It is the file process.md called `guidelines.md`; keep one, not both. A read-only `use_figma` script generates its table from the Index (law 7), so nobody types it by hand. Proposed outline:
+- **The text twin is `doc/index.md`.** It is the file process.md called `guidelines.md`; keep one, not both. A read-only `use_figma` script generates its table from the Index (law 8), so nobody types it by hand. Proposed outline:
   1. **What the Index is:** 3 sentences.
   2. **The build recipe:** read the Index; use instances only; override text, images and slots; set Scheme per section and Scale per region; a missing piece is a proposal.
   3. **The table** (generated): category · master · node id · home page › folder · Approved or Draft · what to override.

@@ -533,6 +533,13 @@ export default class TaskLoop {
                 // the lint gate (Server/LintGate.mjs): a landing that ADDED a layout-law P0 on a page it touched does not close
                 const lint = await this.lint_gate(cdir, by, [].concat(evidence ?? [], outcome ?? []).join(" "));
                 if (lint.refusal && !lint_override) return { ok: false, dir, why: `not closed: ${lint.refusal}\nFix the page(s), commit, and call close_task again; or pass lint_override: "why" to land anyway (logged).`, lint: lint.record };
+                // Layout law 1, "Look before you report" (design/docs/ui-kit/LAYOUT-LAW.md): the commits touched a
+                // page, so closing needs proof someone actually looked — evidence naming real screenshot files at
+                // both 1920 and 3440. lint_override (already logged above) covers this refusal too, on purpose.
+                if (lint.record?.pages?.length && !this.shots_evidence(evidence, this.root) && !lint_override) {
+                    const pages = lint.record.pages.map(p => p.url).join(", ");
+                    return { ok: false, dir, why: `not closed: layout law 1 ("look before you report") needs evidence naming screenshot files at 1920 and 3440 for the page(s) this touched (${pages}). Pass evidence: ["<path>/1920.png", "<path>/3440.png", ...], or lint_override: "why" to land anyway (logged).`, lint: lint.record };
+                }
                 await this.write_line(file, { complete: { outcome, evidence: [].concat(evidence ?? []), at, ...(lint.record ? { lint: lint_override && lint.refusal ? { ...lint.record, override: lint_override } : lint.record } : {}) } });
             }
         }
@@ -541,6 +548,15 @@ export default class TaskLoop {
         let out = { ok: true, closed: [], left: [] };
         try { out = await this.servex.lifecycle.closeout(cdir, { why: why ?? "closed", by }); } catch (e){ out = { ok: false, closed: [], left: [{ kind: "closeout", id: "error", why: String(e.message || e) }] }; }
         return { ok: out.ok, dir, closed_at: at, closed: out.closed, left: out.left };
+    }
+
+    /* Layout law 1 evidence check: does `evidence` name a real .png file with "1920" in its path/name,
+     * and a real one with "3440"? Used only when the lint gate found pages the landing touched.
+     * Exported-by-instance so TaskLoop-close.test.mjs can call it directly. */
+    shots_evidence(evidence, root){
+        const files = [].concat(evidence ?? []).join(" ").match(/[^\s"']+\.png/g) || [];
+        const has = w => files.some(f => new RegExp(`(^|[^0-9])${w}([^0-9]|$)`).test(f) && fs.existsSync(path.isAbsolute(f) ? f : path.join(root, f)));
+        return has(1920) && has(3440);
     }
 
     /* Run Server/LintGate.mjs over the task's own commits (its `commit` lines), in a child process so a browser never

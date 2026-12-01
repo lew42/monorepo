@@ -5,7 +5,7 @@ import L42View from "./L42View.js";
  * `split` (a row) shares the width evenly between children instead of hugging each one's own content — a stat band
  * spread left/centre/right, not packed to the left. `scroll` (a row) never wraps and overflows sideways instead —
  * a carousel's cut-off card, not a second line. `gap: "pad"` spaces the children by the scale's pad (80 at Desktop):
- * Figma's gap between full-width bands, the frame's own fill showing between them, with no wrapper fill or pad (law 2). */
+ * Figma's gap between full-width bands, the frame's own fill showing between them, with no wrapper fill or pad (law 3). */
 export default class L42Stack extends L42View {
 	render(){
 		if (this.o.row) this.attr("data-dir", "row");

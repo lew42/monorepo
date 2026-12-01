@@ -53,7 +53,7 @@ A design becomes a master only when it repeats or must stay in sync. A page desi
 7. **No explanations on the canvas beyond one line each.** The how-to lives in a text twin: `doc/guidelines.md`, written as Figma's `Guidelines.md` (entry point, reading order, links to short per-topic files such as [rules.md](../rules.md)). The canvas shows; the text tells.
 8. **Every item carries its node id in the text twin**, so an agent can `use_figma` / `get_design_context` it without searching the canvas.
 9. **An agent's build recipe** is two steps: read `guidelines.md` and the Index, then use instances only, override text, images and slots, and set Scheme per section and Scale per region. A missing piece is a proposal, not a new master.
-10. **Lint holds it:** every Index child is an instance of a non-Draft master, and no master appears twice. This is a lint rule to add, per law 7 (compute, don't recall).
+10. **Lint holds it:** every Index child is an instance of a non-Draft master, and no master appears twice. This is a lint rule to add, per law 8 (compute, don't recall).
 
 ## Previews: what to show at which widths
 

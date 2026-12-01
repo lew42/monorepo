@@ -44,6 +44,29 @@ make("legacy");
 await loop.close_task({ dir: "legacy", by: "t", outcome: "built it" });
 assert.deepEqual(lines("legacy").find(x => x.complete).complete.lint, { ok: true, P0: 2, P1: 5, new: 0, pages: [] }, "a pass records P0 and P1");
 
+// Layout law 1 ("look before you report"): the gate found a page the landing touched, so closing without evidence
+// naming real screenshot files at 1920 AND 3440 is refused — citing Law 1 — even though the lint itself passed.
+loop.lint_gate = async () => ({ record: { ok: true, P0: 0, P1: 0, new: 0, pages: [{ url: "http://design.localhost/", P0: 0, P1: 0 }] } });
+make("no-shots");
+const noShots = await loop.close_task({ dir: "no-shots", by: "t", outcome: "built it", evidence: "looks good" });
+assert.equal(noShots.ok, false, "a page touched with no shot evidence refuses");
+assert.match(noShots.why, /law 1/i);
+assert.equal(lines("no-shots").length, 1, "nothing written: the task stays open");
+
+const shot1920 = path.join(dir, "1920.png"), shot3440 = path.join(dir, "3440.png");
+fs.writeFileSync(shot1920, "x"); fs.writeFileSync(shot3440, "x");
+make("with-shots");
+const withShots = await loop.close_task({ dir: "with-shots", by: "t", outcome: "built it", evidence: [shot1920, shot3440] });
+assert.equal(withShots.ok, true, "real 1920 and 3440 screenshot files in evidence pass the law 1 gate");
+
+make("one-shot");
+const oneShot = await loop.close_task({ dir: "one-shot", by: "t", outcome: "built it", evidence: [shot1920] });
+assert.equal(oneShot.ok, false, "only 1920 named, no 3440: still refused");
+
+make("override-no-shots");
+const overridden = await loop.close_task({ dir: "override-no-shots", by: "t", outcome: "built it", lint_override: "shots taken by hand, not filed as evidence" });
+assert.equal(overridden.ok, true, "lint_override also lifts the law 1 evidence gate, logged the same way");
+
 console.log("TaskLoop close_task outcome: ok");
 try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}
 process.exit(0);
