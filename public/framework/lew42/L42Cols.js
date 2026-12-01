@@ -43,6 +43,10 @@ export default class L42Cols extends L42View {
 			const width = el.clientWidth;
 			if (!width) return;
 			const gap = parseFloat(getComputedStyle(el).gap) || 0;
+			// ⚠ Reset the probe to the floor before reading it: the last pass left it at that pass's column width,
+			// and reading that back as the floor dropped `n: 3` to 2 columns on the second pass (the fonts.ready or
+			// ResizeObserver re-run), for good, since 2 columns' width then reads back as 2 again.
+			probe.style.width = "var(--l42-floor,16em)";
 			const floorPx = probe.offsetWidth || 256;
 			const count = Math.max(1, Math.min(n, Math.floor((width + gap) / (floorPx + gap)) || 1));
 			const colWidth = (width - gap * (count - 1)) / count;
