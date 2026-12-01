@@ -241,3 +241,4 @@
 {"pid_exit":25124,"ended":"2026-11-30T21:10:18-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"log":{"at":"2026-11-30T21:11:03-06:00","msg":"session ended (other) without landing"},"by":"ledger","ts":"2026-12-01T03:11:03.267Z"}
 {"log":{"at":"2026-11-30T22:52:52-06:00","heartbeat":"refused","msg":"status check not sent to mastermind-framework-shape: its log says complete; only the merge is open"}}
+{"log":{"at":"2026-12-01T03:30:11-06:00","heartbeat":"refused","msg":"status check not sent to mastermind-framework-shape: its log says complete; only the merge is open"}}

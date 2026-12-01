@@ -13,3 +13,5 @@
 {"file":"layout-recipes-known-good-pages-to-copy/page.jsonl","nav":{"title":"Layout recipes: known-good pages to copy"}}
 {"file":"token-sync-figma-web/page.jsonl"}
 {"file":"token-sync-figma-web/page.jsonl","nav":{"title":"Token sync: Figma ↔ web"}}
+{"file":"token-sync-figma-l42-css-in-sync/page.jsonl"}
+{"file":"token-sync-figma-l42-css-in-sync/page.jsonl","nav":{"title":"Token sync: Figma ↔ l42.css, in sync"}}
