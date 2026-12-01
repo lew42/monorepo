@@ -12,7 +12,7 @@ const CHECKS_SRC = fs.readFileSync(path.join(HERE, "LintChecks.js"), "utf8");
 
 export default class L42Lint {
 	/** @param {string} url
-	 * @param {{widths?:number[], modes?:string[], out?:string, framework?:string, overrides?:Object}} opts
+	 * @param {{widths?:number[], modes?:string[], out?:string, framework?:string, site?:string, overrides?:Object}} opts
 	 * @returns {Promise<Array>} one result per width x mode
 	 */
 	static async run(url, opts = {}){
@@ -37,6 +37,23 @@ export default class L42Lint {
 						const u = new URL(route.request().url());
 						const rel = u.pathname.replace(/^.*\/framework\//, "framework/");
 						const file = path.join(opts.framework, rel);
+						if (fs.existsSync(file) && fs.statSync(file).isFile()) return route.fulfill({ path: file });
+						return route.continue();
+					});
+				}
+				// --site <dir>: a worktree's whole public/, any same-origin path (not just /framework/**) -- so a page
+				// can be linted against ANOTHER repo's checkout (css-theme-phases: the design worktree's own pages,
+				// with --framework pointing at the monorepo's framework at the same time). Falls through to the real
+				// network when the file isn't there, so the page's live API routes keep working.
+				if (opts.site){
+					await page.route(u => {
+						const p = new URL(u).pathname;
+						if (opts.framework && /\/framework\//.test(p)) return false;   // the --framework route owns these
+						if (opts.overrides && Object.hasOwn(opts.overrides, p)) return false;   // LintGate's base/head swap owns these
+						return true;
+					}, async route => {
+						const u = new URL(route.request().url());
+						const file = path.join(opts.site, u.pathname.replace(/^\//, ""));
 						if (fs.existsSync(file) && fs.statSync(file).isFile()) return route.fulfill({ path: file });
 						return route.continue();
 					});
