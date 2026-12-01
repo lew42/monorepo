@@ -1,6 +1,6 @@
-import { div, button, p, small } from "/app.js";
-import Socket from "/framework/dev/Socket/Socket.js";
-import { edit } from "/framework/ext/Ask/edit.js";
+import { div, button, p, small } from "../../../core/App/App.js";
+import Socket from "../../../dev/Socket/Socket.js";
+import { edit } from "../../../ext/Ask/edit.js";
 
 /**
  * `AskControls.draw()` — a prompt card's own Yes/No (or option-card) buttons, wired

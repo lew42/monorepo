@@ -1,9 +1,9 @@
-import { View, div, span, button } from "/app.js";
+import { View, div, span, button } from "../../core/App/App.js";
 import { chat } from "./Chat.js";
 import { composer } from "./Composer.js";
-import { watch as watch_session } from "/framework/ext/Session/Session.js";
-import { rename_options } from "/framework/ux/Rename/Rename.js";
-import { marks } from "/framework/ux/Understand/Understand.js";
+import { watch as watch_session } from "../Session/Session.js";
+import { rename_options } from "../../ux/Rename/Rename.js";
+import { marks } from "../../ux/Understand/Understand.js";
 import { ChatDrill } from "./Drill.js";
 
 // history and reasons: doc/ChatPanel-notes.md

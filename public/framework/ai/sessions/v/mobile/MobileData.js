@@ -1,4 +1,4 @@
-import Day from "/framework/core/Session/Day.js";
+import Day from "../../../../core/Session/Day.js";
 import SessionTree from "../../doc/variants/SessionTree.js";
 
 /* Everything the mobile variant reads, in one place (doc: readme.md here). Three files, all computed by node, nothing typed:

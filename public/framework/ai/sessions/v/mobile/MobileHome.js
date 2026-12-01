@@ -1,7 +1,7 @@
-import { Page } from "/app.js";
-import { div, span, a, small, strong, details, summary, icon } from "/framework/core/View/View.js";
+import { Page } from "../../../../core/App/App.js";
+import { div, span, a, small, strong, details, summary, icon } from "../../../../core/View/View.js";
 import AISessionsPage from "../../../AISession/AISessionsPage.js";
-import Day from "/framework/core/Session/Day.js";
+import Day from "../../../../core/Session/Day.js";
 import AISessionDetail from "../../../AISession/AISessionDetail.js";
 import MobileData from "./MobileData.js";
 import MobileRow from "./MobileRow.js";

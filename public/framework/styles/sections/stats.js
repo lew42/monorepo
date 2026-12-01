@@ -1,4 +1,4 @@
-import { div, p } from "/app.js";
+import { div, p } from "../../core/App/App.js";
 import { band } from "./tone.js";
 
 /* Dashboard, filled. The same `grid gap auto`, retuned with one token — which is

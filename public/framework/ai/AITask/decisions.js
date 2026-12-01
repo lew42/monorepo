@@ -4,7 +4,7 @@ import "../../ui/decision/decision.js";
 import Decision from "../../ux/Content/Decision/Decision.js";
 import { Ranking, stamp } from "./rank.js";
 import { reply } from "../../ext/Ask/reply.js";
-import FsFile from "/framework/ext/filesystem/FsFile.js";
+import FsFile from "../../ext/filesystem/FsFile.js";
 
 /**
  * The Decisions tab — every choice this task made, with the alternatives it was

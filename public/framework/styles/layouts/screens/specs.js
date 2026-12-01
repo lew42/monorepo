@@ -1,4 +1,4 @@
-import { div, span, h3, p, icon, input, button, progress } from "/app.js";
+import { div, span, h3, p, icon, input, button, progress } from "../../../core/App/App.js";
 
 /* Three screens from the Figma frame `Frame 14620` (node 181:1456) — a phone-width app
  * (home / profile / settings) that this file keeps as a phone-width app, plus a bottom

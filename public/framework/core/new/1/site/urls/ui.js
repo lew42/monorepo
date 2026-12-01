@@ -1,11 +1,11 @@
-import { View, div, a, code } from "/app.js";
+import { View, div, a, code } from "../../../../App/App.js";
 
 /* The two exts this section leans on, imported here so a page only imports one
    file. Both are additive: highlight enhances the `code` factory in place and
    installs code.fn(); markdown installs View.prototype.md() and the md()
    factory. Neither touches anything the rest of the site uses. */
-import "/framework/ext/highlight/highlight.js";
-export { default as md } from "/framework/ext/markdown/md.js";
+import "../../../../../ext/highlight/highlight.js";
+export { default as md } from "../../../../../ext/markdown/md.js";
 
 /* css: .claim, .claim-urls, .claim-url, .claim-note — and .md table, which is
    markdown's class, emitted by the md() re-exported directly above. */

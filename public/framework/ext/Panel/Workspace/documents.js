@@ -1,5 +1,5 @@
-import FileSaver from "/framework/ext/Saver/FileSaver.js";
-import LocalStorageSaver from "/framework/ext/Saver/LocalStorageSaver.js";
+import FileSaver from "../../Saver/FileSaver.js";
+import LocalStorageSaver from "../../Saver/LocalStorageSaver.js";
 import Panel from "../Panel.js";
 
 /* Documents are FILES: one Saver per name, an index the Workspace writes itself — no

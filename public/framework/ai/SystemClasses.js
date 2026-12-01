@@ -1,5 +1,5 @@
-import { div, a, span, small, strong, icon } from "/app.js";
-import { file_link } from "/framework/ext/filesystem/file_link.js";
+import { div, a, span, small, strong, icon } from "../core/App/App.js";
+import { file_link } from "../ext/filesystem/file_link.js";
 
 /* THE AI SYSTEM AS CLASSES (the owner, 2026-10-08: "show structure, not prose").
    `SystemClasses.CLASSES` is the hand-picked core API of each Servex class: the few members a newcomer

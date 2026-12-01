@@ -1,5 +1,5 @@
-import View, { div, button } from "/framework/core/View/View.js";
-import grip from "/framework/ext/grip/grip.js";
+import View, { div, button } from "../../core/View/View.js";
+import grip from "../grip/grip.js";
 
 /* The right rail — one per document, and it PUSHES rather than covers: `--drawer` is the
    inline-end strip `.app` yields (framework.css), declared here on the same element the

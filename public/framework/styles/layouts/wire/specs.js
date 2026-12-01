@@ -1,4 +1,4 @@
-import { div, h3, p } from "/app.js";
+import { div, h3, p } from "../../../core/App/App.js";
 
 /* Eight wireframes from the Figma frame "AI Slop" (node 51:1477), each as ONE class
  * string. The file draws boxes with labels in them and nothing else — the question the

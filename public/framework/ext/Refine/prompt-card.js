@@ -1,4 +1,4 @@
-import { View, div, span, ol, li, ul, small, s as strike } from "/app.js";
+import { View, div, span, ol, li, ul, small, s as strike } from "../../core/App/App.js";
 
 /* Its own stylesheet, loaded once no matter which page imports this file
  * first — `ai/v/3/prompts.js` and `ai2/faces.js` both do, and neither needs

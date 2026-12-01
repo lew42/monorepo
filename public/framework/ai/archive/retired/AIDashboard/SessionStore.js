@@ -1,4 +1,4 @@
-import Day from "/framework/core/Session/Day.js";
+import Day from "../../../../core/Session/Day.js";
 import DashState from "../rail/DashState.js";
 import SessionTree from "./SessionTree.js";
 

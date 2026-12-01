@@ -1,4 +1,4 @@
-import { div, h3, p } from "/app.js";
+import { div, h3, p } from "../../../core/App/App.js";
 
 /* Seven "generic layouts" from the Figma frame Frame 12 (node 181:1457) — Burger, 3x
  * Burgers, Burger with Columns, Burger with Columns with Burger, Columns, Columns with

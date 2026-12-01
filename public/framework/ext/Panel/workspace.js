@@ -1,4 +1,4 @@
-import View, { div } from "/framework/core/View/View.js";
+import View, { div } from "../../core/View/View.js";
 import Panel from "./Panel.js";
 import { PanelDrag, handle } from "./PanelDrag.js";
 import { grip } from "./grip.js";

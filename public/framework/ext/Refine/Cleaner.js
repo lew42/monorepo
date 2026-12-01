@@ -192,7 +192,7 @@ async function nodeCall(text, prev, model, cwd, call){
 }
 
 async function browserCall(text, prev, model){
-	const { servex_url } = await import("/framework/dev/servex_url.js");
+	const { servex_url } = await import("../../dev/servex_url.js");
 	const res = await fetch(servex_url("/api/tidy"), {
 		method: "POST", headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ text, before: prev, level: "clean", model }),

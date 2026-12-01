@@ -1,6 +1,6 @@
-import { div, span } from "/framework/core/View/View.js";
-import { money } from "/framework/ai/AITask/cost.js";
-import { progress } from "/framework/ai/AITask/stats.js";
+import { div, span } from "../../core/View/View.js";
+import { money } from "../AITask/cost.js";
+import { progress } from "../AITask/stats.js";
 
 /**
  * THE FACE OF A CARD — a SHORT bar that says what it counts, and what was spent:

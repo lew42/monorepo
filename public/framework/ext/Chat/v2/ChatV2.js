@@ -3,9 +3,9 @@
 // Prompt's title, a Reply drawn beside the sentence it answers (instead of in the trailing list), and its own CSS.
 // The marks now read straight off the Prompt MESSAGE (step 3): `Sessions.mark_sent` writes `{messages:{<mid>:{sent:{<to>:{at}}}}}`
 // through `ChatWriter.sent_line`, and `Prompt.sent` on `core/Session/Chat/Prompt.js` reads it back as `{fast?, smart?}` — no lookup needed.
-import View, { span, div } from "/framework/core/View/View.js";
+import View, { span, div } from "../../../core/View/View.js";
 import ChatV3 from "../v3/ChatV3.js";
-import Prompt from "/framework/core/Session/Chat/Prompt.js";
+import Prompt from "../../../core/Session/Chat/Prompt.js";
 import { cursor_el, smart_cursor_el } from "../cursors.js";
 View.stylesheet(import.meta, "ChatV2.css");
 View.stylesheet(import.meta, "../cursors.css");

@@ -1,15 +1,15 @@
 // The sheet chain before 2026-10-16's fold: DrawerRailSheetV1 → DrawerRailSheet → DrawerRailSheetPanel → DrawerRailSheetChat, moved here verbatim
 // when Sheet.js folded the live path into one class, Sheet.Panel. Opt-in: import this file to reach them; it attaches Sheet.SheetV1, .SheetLinksV1,
 // .SheetPanel, .SheetChat and Sheet.V2 (the full-label strip on the mic-only sheet). The "⚠ see doc/…" pointers mean ../doc/rail-notes.md.
-import { View, div, span, button } from "/framework/core/View/View.js";
-import Dictate from "/framework/ux/Dictate/Dictate.js";
-import grip from "/framework/ext/grip/grip.js";
-import floor from "/framework/ux/Dictate/floor.js";
-import Widget from "/framework/ux/Dictate/Widget.js";
-import chat, { ago, new_session_button as chat_new_session_button } from "/framework/ux/Dictate/chat.js";
+import { View, div, span, button } from "../../../core/View/View.js";
+import Dictate from "../../../ux/Dictate/Dictate.js";
+import grip from "../../grip/grip.js";
+import floor from "../../../ux/Dictate/floor.js";
+import Widget from "../../../ux/Dictate/Widget.js";
+import chat, { ago, new_session_button as chat_new_session_button } from "../../../ux/Dictate/chat.js";
 import Inbox from "../inbox.js";
-import { servex_url } from "/framework/dev/servex_url.js";
-import * as Session from "/framework/ext/Session/Session.js";
+import { servex_url } from "../../../dev/servex_url.js";
+import * as Session from "../../Session/Session.js";
 import tabs from "../tabs.js";
 import drawer from "../drawer.js";
 import Sheet from "../Sheet.js";
@@ -164,7 +164,7 @@ export class DrawerRailSheetV1 extends View {
 			return;
 		}
 		const token = this.sync_token = (this.sync_token ?? 0) + 1;
-		import("/framework/ai/cards/CardChat.js").then(m => {
+		import("../../../ai/cards/CardChat.js").then(m => {
 			if (this.sync_token !== token) return;
 			this.$thread.empty(() => {
 				this.talk = m.CardChat.chat({ source: () => card.chat_entries(), re: () => card.id });

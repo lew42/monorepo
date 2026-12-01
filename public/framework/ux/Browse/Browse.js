@@ -1,5 +1,5 @@
-import { View, div, span, small, a, button, details, summary } from "/framework/core/View/View.js";
-import grip from "/framework/ext/grip/grip.js";
+import { View, div, span, small, a, button, details, summary } from "../../core/View/View.js";
+import grip from "../../ext/grip/grip.js";
 
 View.stylesheet({ url: import.meta.url }, "Browse.css");
 

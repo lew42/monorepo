@@ -1,4 +1,4 @@
-import { View, div, pre, a, span, p, table, thead, tbody, tr, th, td } from "/app.js";
+import { View, div, pre, a, span, p, table, thead, tbody, tr, th, td } from "../../../../App/App.js";
 
 View.stylesheet(import.meta, "versus.css");
 

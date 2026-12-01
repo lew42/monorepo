@@ -4,7 +4,7 @@
    point — a demo that only shows boxes proves nothing, so every row on every page prints
    its intended ratio beside its measured one and marks them agreeing or not. */
 
-import { View, div, span } from "/app.js";
+import { View, div, span } from "../../../core/App/App.js";
 
 /* css: every `.cols-*` class below and on the two pages. Loaded HERE rather than in
    page.js because both pages import this module and either can be the first one routed. */

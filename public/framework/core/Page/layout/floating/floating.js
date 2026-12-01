@@ -1,4 +1,4 @@
-import { div, nav, a, span } from "/framework/core/View/View.js";
+import { div, nav, a, span } from "../../../View/View.js";
 
 /*
  * THE FLOATING PAGE — a page with its own left nav, floating in a gray "well"

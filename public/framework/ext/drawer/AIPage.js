@@ -1,8 +1,8 @@
 // AIPage: `<path>/ai/`, the AI about the page at <path>. Page.child() mints one for any path that has no
 // declared `ai` child (a declared one wins: /framework/ai/ stays the AI system). The phone shows it in the
 // Sheet; wider screens show it in the page. Its views were DrawerTabs' rows. doc/sheet.md
-import { Page } from "/framework/core/Page/Page.class.js";
-import { div, span, p, a } from "/framework/core/View/View.js";
+import { Page } from "../../core/Page/Page.class.js";
+import { div, span, p, a } from "../../core/View/View.js";
 import drawer from "./drawer.js";
 import tabs from "./tabs.js";
 

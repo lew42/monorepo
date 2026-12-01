@@ -1,4 +1,4 @@
-import { View, div, span, a, h2 } from "/app.js";
+import { View, div, span, a, h2 } from "../../core/App/App.js";
 
 /** DashBig — the big things now: each "### N. Title" in ai/priority.md with its "Now" line, cut short and linked to the full text. Read once from the file; the file is the only source. */
 export default class DashBig extends View {

@@ -1,4 +1,4 @@
-import { Page, div, span, a, input, button } from "/app.js";
+import { Page, div, span, a, input, button } from "../../App/App.js";
 import { MODEL } from "./gen.js";
 
 // history and reasons: doc/generator-export-notes.md
@@ -205,7 +205,7 @@ export async function run(host, name){
 
 	const list = files(host, name);
 
-	const { default: FsFile } = await import("/framework/ext/filesystem/FsFile.js");
+	const { default: FsFile } = await import("../../../ext/filesystem/FsFile.js");
 	const write = (path, text) => raced(FsFile.write(path, text));
 
 	for (const [file, source] of list){

@@ -1,5 +1,5 @@
-import Events from "/framework/core/Events/Events.js";
-import { View, div, span } from "/framework/core/View/View.js";
+import Events from "../../core/Events/Events.js";
+import { View, div, span } from "../../core/View/View.js";
 
 // The one base for every lab view. A lab class (WorkerHost, NotificationManager, ...) is an
 // Events object with a `change` event; its static View extends this and writes only draw().

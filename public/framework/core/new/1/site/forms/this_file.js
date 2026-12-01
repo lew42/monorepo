@@ -1,5 +1,5 @@
-import { details, summary } from "/app.js";
-import { code } from "/framework/ext/highlight/highlight.js";
+import { details, summary } from "../../../../App/App.js";
+import { code } from "../../../../../ext/highlight/highlight.js";
 
 /* The page prints its own source, verbatim, from the file the browser loaded.
  *

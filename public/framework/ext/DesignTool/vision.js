@@ -1,4 +1,4 @@
-import { div, p, button, span } from "/app.js";
+import { div, p, button, span } from "../../core/App/App.js";
 import { ask, available } from "../Ask/Ask.js";
 
 /* The backup path, not the detector. The numbers decide what is broken; this

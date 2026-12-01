@@ -5,9 +5,9 @@
  * line the page is about.
  */
 
-import { View, div } from "/app.js";
+import { View, div } from "../../../../App/App.js";
 import { code } from "../ui.js";
-import { source } from "/framework/util/source/source.js";
+import { source } from "../../../../../util/source/source.js";
 
 // The module that EMITS the classes loads the stylesheet. /state/ imports live()
 // too, and a cold load of /state/scroll/ never touches /async/page.js — so this

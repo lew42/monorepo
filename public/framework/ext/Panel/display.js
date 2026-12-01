@@ -1,4 +1,4 @@
-import View, { div, span } from "/framework/core/View/View.js";
+import View, { div, span } from "../../core/View/View.js";
 
 /* `display` as a panel word: the class a leaf's body actually lays its children out with,
    plus an overlay that draws what that mode is doing — on by default like every other

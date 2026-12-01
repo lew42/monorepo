@@ -1,8 +1,8 @@
-import { View, div, span, a, p, small, button } from "/app.js";
-import QueryClient from "/framework/ext/Query/QueryClient.js";
-import { fold } from "/framework/ai/AITask/message.js";
-import Approvals from "/framework/ai/AISession/Approvals.js";
-import ReadyToMerge from "/framework/ai/merge/ReadyToMerge.js";
+import { View, div, span, a, p, small, button } from "../../core/App/App.js";
+import QueryClient from "../../ext/Query/QueryClient.js";
+import { fold } from "../AITask/message.js";
+import Approvals from "../AISession/Approvals.js";
+import ReadyToMerge from "../merge/ReadyToMerge.js";
 
 View.stylesheet(import.meta, "AIDay.css");
 

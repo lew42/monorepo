@@ -1,4 +1,4 @@
-import View, { div } from "/framework/core/View/View.js";
+import View, { div } from "../../core/View/View.js";
 import Panel from "./Panel.js";
 import { sizing } from "./size.js";
 import { coalesce } from "./grip.js";

@@ -1,4 +1,4 @@
-import ErrorLog from "/framework/ext/ErrorLog/ErrorLog.js";
+import ErrorLog from "../../ext/ErrorLog/ErrorLog.js";
 
 /**
  * class DictateHealth — what each stage of dictation is doing right now: eight lights, one per stage a spoken sentence

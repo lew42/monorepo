@@ -1,4 +1,4 @@
-import View, { div, icon } from "/framework/core/View/View.js";
+import View, { div, icon } from "../../core/View/View.js";
 import Panel from "./Panel.js";
 
 /* A "+" that rides the pointer along a split's gaps and drops a new panel where it snaps.

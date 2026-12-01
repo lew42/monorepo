@@ -1,4 +1,6 @@
-import { div, md, demo } from "/app.js";
+import { div } from "../../core/App/App.js";
+import md from "../../ext/markdown/md.js";
+import demo from "../../ext/demo/demo.js";
 import layout from "../../ext/layout/layout.js";
 import { shape } from "./preview.js";
 

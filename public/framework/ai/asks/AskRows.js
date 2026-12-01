@@ -4,7 +4,7 @@
  * reason to pay for. This file has no `Page` in it at all, just the shared ROW LOOK and the
  * module filter — the ledger's own page (`page.js`) imports `ask_row` from here now too, so
  * there is still only one way an ask row is drawn, never two copies of it. */
-import { div, span, small, a, details, summary } from "/app.js";
+import { div, span, small, a, details, summary } from "../../core/App/App.js";
 import { AskFold } from "./AskFold.js";
 
 const ASKS_URL = "/framework/ai/asks.jsonl";

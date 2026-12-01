@@ -1,4 +1,4 @@
-import { View, div, p, h4, span, code } from "/app.js";
+import { View, div, p, h4, span, code } from "../../core/App/App.js";
 import { locate } from "./address.js";
 
 View.stylesheet(import.meta, "DesignTool.css");

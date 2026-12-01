@@ -1,4 +1,4 @@
-import { Page, div, p, h2, h3, small, strong, code, table, thead, tbody, tr, th, td } from "/app.js";
+import { Page, div, p, h2, h3, small, strong, code, table, thead, tbody, tr, th, td } from "../../core/App/App.js";
 
 /* Which agent runs on which model: the tables are drawn from now.json, which
  * `node Server/ModelsNow.mjs --write` computes from roles.js, the live registry and the spend logs. */

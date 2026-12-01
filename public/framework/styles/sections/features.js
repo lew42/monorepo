@@ -1,4 +1,4 @@
-import { div, p, icon } from "/app.js";
+import { div, p, icon } from "../../core/App/App.js";
 import { band } from "./tone.js";
 
 /* Cards, filled. `grid gap auto` inside a measured band — the wall re-counts

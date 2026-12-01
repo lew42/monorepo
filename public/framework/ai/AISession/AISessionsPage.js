@@ -1,11 +1,12 @@
-import { Prompts } from "/framework/ai/v/3/Prompts.js";
-import { Page, md, h3, div, a, span, small, p, label, input, button, View } from "/app.js";
-import { nav, icon } from "/framework/core/View/View.js";
-import Panel2 from "/framework/ext/panel2/Panel2.js";
-import { usage_rail } from "/framework/ai/AITask/usage.js";
-import DataGrid from "/framework/ext/DataGrid/DataGrid.js";
-import { page_settings } from "/framework/core/Page/settings/settings.js";
-import PageNav from "/framework/ai/AIDashboard/PageNav.js";
+import { Prompts } from "../v/3/Prompts.js";
+import { Page, h3, div, a, span, small, p, label, input, button, View } from "../../core/App/App.js";
+import md from "../../ext/markdown/md.js";
+import { nav, icon } from "../../core/View/View.js";
+import Panel2 from "../../ext/panel2/Panel2.js";
+import { usage_rail } from "../AITask/usage.js";
+import DataGrid from "../../ext/DataGrid/DataGrid.js";
+import { page_settings } from "../../core/Page/settings/settings.js";
+import PageNav from "../AIDashboard/PageNav.js";
 import AISessionRows from "./AISessionRows.js";
 import AISessionView from "./AISessionView.js";
 import AISessionBuckets from "./AISessionBuckets.js";
@@ -16,14 +17,14 @@ import AgentUrl from "./AgentUrl.js";
 import AISessionFlags from "./AISessionFlags.js";
 import StoreFolder from "./StoreFolder.js";
 AISessionFlags.usd_of = r => AISessionRows.claude_usd_of(r);   // flags_of reads the row's Claude $ from the session index here
-import QueryClient from "/framework/ext/Query/QueryClient.js";
-import Day from "/framework/core/Session/Day.js";
-import PageWork from "/framework/core/Page/ai/PageWork.js";
+import QueryClient from "../../ext/Query/QueryClient.js";
+import Day from "../../core/Session/Day.js";
+import PageWork from "../../core/Page/ai/PageWork.js";
 import SessionPopover from "./SessionPopover.js";
 
 const sessions_dir = { url: new URL("../sessions/", import.meta.url).href };   // the page's folder: its stylesheet and docs stay beside page.js
 View.stylesheet(sessions_dir, "sessions.css");
-View.stylesheet("/framework/ai/AITask/ai.css");   // the usage rail's bars
+View.stylesheet(import.meta, "../AITask/ai.css");   // the usage rail's bars
 
 // THE SESSIONS TAB: a grid of every Claude session that has an id (a VS Code tab, a Servex agent, a CLI run).
 // `page.js` instantiates it. The data side is AISessionRows, one row is a AISessionView, a clicked row opens a

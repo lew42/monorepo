@@ -1,12 +1,12 @@
-import { View, div, p, h3, button, code } from "/app.js";
-import "/framework/ext/highlight/highlight.js";   // adds code.js / code.css / code.fn / code.file
+import { View, div, p, h3, button, code } from "../../../../App/App.js";
+import "../../../../../ext/highlight/highlight.js";   // adds code.js / code.css / code.fn / code.file
 
 // the section's own stylesheet — every page here imports this module, so it
 // arrives with the first /motion/ page and not once per child
 View.stylesheet(import.meta, "motion.css");
 
 export { section } from "../ui.js";
-export { default as demo } from "/framework/ext/demo/demo.js";
+export { default as demo } from "../../../../../ext/demo/demo.js";
 export { code };
 
 /* Show a file BY FETCHING IT.

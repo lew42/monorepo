@@ -1,8 +1,9 @@
-import { div, p, span, small, a, details, summary, strong, md } from "/app.js";
-import RefinedCard from "/framework/ext/Refine/RefinedCard.js";
+import { div, p, span, small, a, details, summary, strong } from "../../core/App/App.js";
+import md from "../../ext/markdown/md.js";
+import RefinedCard from "../../ext/Refine/RefinedCard.js";
 import AISessionConversation from "./AISessionConversation.js";
-import PromptRun from "/framework/ext/Refine/PromptRun.js";
-import { icon } from "/framework/core/View/View.js";
+import PromptRun from "../../ext/Refine/PromptRun.js";
+import { icon } from "../../core/View/View.js";
 
 /**
  * class AISessionCoverage — the session page's Coverage tab: every ask found in the owner's prompts (the `refined` cards

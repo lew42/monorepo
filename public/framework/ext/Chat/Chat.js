@@ -1,4 +1,4 @@
-import { View, div, p, span, button } from "/app.js";
+import { View, div, p, span, button } from "../../core/App/App.js";
 import { md_into } from "./md.js";
 import { who_label, WHO } from "./roles.js";
 import { last_finished_sentence_end, last_fast_chunk_end } from "./chunks.js";

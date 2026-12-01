@@ -1,4 +1,4 @@
-import JSONL from "/framework/ext/JSONL/JSONL.js";
+import JSONL from "../../../../ext/JSONL/JSONL.js";
 import { Inbox } from "./Inbox.js";
 import PagePrefs from "../../Prefs.js";
 

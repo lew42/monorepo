@@ -1,6 +1,7 @@
 // history and reasons: doc/generator-tree-notes.md
 
-import { Page, div, span, a, icon, code, md } from "/app.js";
+import { Page, div, span, a, icon, code } from "../../App/App.js";
+import md from "../../../ext/markdown/md.js";
 import { WIDTHS, INPLACE } from "./gen.js";
 import { parse, read, serialize } from "./spec.js";
 import { kind, width, tune, shape } from "./controls.js";

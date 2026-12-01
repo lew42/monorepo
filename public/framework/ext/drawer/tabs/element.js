@@ -1,6 +1,6 @@
-import { div, span, small, a, button, h4 } from "/framework/core/View/View.js";
-import { context } from "/framework/ext/Ask/pick.js";
-import { section, row } from "/framework/dev/DevBar/parts.js";
+import { div, span, small, a, button, h4 } from "../../../core/View/View.js";
+import { context } from "../../Ask/pick.js";
+import { section, row } from "../../../dev/DevBar/parts.js";
 import select, { item, word } from "../select.js";
 
 /* THE ELEMENT TAB — the properties of whatever is selected on the page (select.js).

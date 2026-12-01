@@ -3,7 +3,7 @@ import { edit } from "../../ext/Ask/edit.js";
 import Draggable from "../../ext/Draggable/Draggable.js";
 import Sortable from "../../ext/Draggable/Sortable.js";
 import { ranked } from "../../ext/JSONL/JSONL.js";
-import FsFile from "/framework/ext/filesystem/FsFile.js";
+import FsFile from "../../ext/filesystem/FsFile.js";
 
 // Overview and reasoning: doc/rank-notes.md
 const WIRE = 2000;

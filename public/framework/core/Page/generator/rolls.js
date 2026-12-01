@@ -1,4 +1,5 @@
-import { div, span, a, button, icon, md } from "/app.js";
+import { div, span, a, button, icon } from "../../App/App.js";
+import md from "../../../ext/markdown/md.js";
 import { gen } from "./gen.js";
 import { parse, read } from "./spec.js";
 import { PAIRS, NOTES } from "./rules.js";

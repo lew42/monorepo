@@ -1,4 +1,4 @@
-import { View, div, span } from "/framework/core/View/View.js";
+import { View, div, span } from "../../core/View/View.js";
 
 View.stylesheet(import.meta, "ask.css");
 

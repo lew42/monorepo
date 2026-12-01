@@ -1,4 +1,4 @@
-import { div, p, span, button } from "/app.js";
+import { div, p, span, button } from "../../core/App/App.js";
 import { band } from "./tone.js";
 
 /* Split, filled. `flex gap auto` gives both panes an equal basis, so they are

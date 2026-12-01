@@ -1,5 +1,5 @@
-import { View } from "/app.js";
-import UsagePace from "/framework/ai/usage/UsagePace.js";
+import { View } from "../../core/App/App.js";
+import UsagePace from "../usage/UsagePace.js";
 
 View.stylesheet(import.meta, "../usage/usage.css");
 

@@ -1,4 +1,4 @@
-import { Page, div, p, a } from "/app.js";
+import { Page, div, p, a } from "../../core/App/App.js";
 import System from "./System.js";
 import DemoSystem from "./DemoSystem.js";
 

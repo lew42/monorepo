@@ -1,4 +1,4 @@
-import { servex_url, DEV_SITE } from "/framework/dev/servex_url.js";
+import { servex_url, DEV_SITE } from "../../../../dev/servex_url.js";
 
 /* SERVEX'S ADDRESS, AND WHETHER IT IS UP — moved here from `ai2/inbox.js` (2026-09-30,
    review #3 of inbox-ext) so the Inbox extension imports nothing from AI 2. `ai2/inbox.js`

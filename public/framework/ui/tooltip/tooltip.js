@@ -1,7 +1,7 @@
 import { css } from "../parts.js";
 
 /* The one ui import of a ux (with ui/menu): the bubble IS a popover box, so it loads the popover stylesheet. */
-import "/framework/ux/Popover/Popover.js";
+import "../../ux/Popover/Popover.js";
 
 /* This one cannot be built from utilities and the reason is worth naming: the
  * bubble resolves against a positioned ancestor (a RELATIONSHIP between two

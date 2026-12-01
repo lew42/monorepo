@@ -1,4 +1,4 @@
-import { View, button } from "/app.js";
+import { View, button } from "../../../../core/App/App.js";
 
 /** DayStrip — the last seven days as chips (Today, Yesterday, then the weekday). Picking one writes `?day=` through the dashboard. */
 export default class DayStrip extends View {

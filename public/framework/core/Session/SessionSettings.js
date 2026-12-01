@@ -1,8 +1,8 @@
 // SessionSettings.js — the session's Settings sub-page (the first entry of Session.MENU), at <session url>/settings/.
 // A form drawn from the session class's SETTINGS; each change appends ONE {"settings":{<key>:<value>}} line to the
 // session's session.jsonl through the dev socket (FsFile.append → rpc:append). Reading replays the file. Doc: doc/menu.md.
-import { Page, div, p, label, input, select, option, span, small } from "/app.js";
-import FsFile from "/framework/ext/filesystem/FsFile.js";
+import { Page, div, p, label, input, select, option, span, small } from "../App/App.js";
+import FsFile from "../../ext/filesystem/FsFile.js";
 import Session from "./Session.js";
 
 export default class SessionSettings extends Page {

@@ -1,4 +1,4 @@
-import Popover from "/framework/ux/Popover/Popover.js";
+import Popover from "../../ux/Popover/Popover.js";
 
 /** The one way the Sessions pages open a menu from a button: a ux Popover that wears `sessions-pop` (framework/ai/sessions/sessions.css).
  *  The list header's range and Filters menus and the session page's Timeline filters all call it. `content` runs with the Popover as `this`

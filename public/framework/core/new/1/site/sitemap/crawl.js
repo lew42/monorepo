@@ -1,4 +1,4 @@
-import { View } from "/app.js";
+import { View } from "../../../../App/App.js";
 
 /* The walker, the renderer and the link classifier — everything the four
  * sitemap pages share, and nothing that decides how any of it looks.

@@ -1,5 +1,5 @@
-import View, { div, span, a, small, strong, icon } from "/framework/core/View/View.js";
-import TaskView from "/framework/core/Task/TaskView.js";
+import View, { div, span, a, small, strong, icon } from "../../../../core/View/View.js";
+import TaskView from "../../../../core/Task/TaskView.js";
 import MobileData from "./MobileData.js";
 
 View.stylesheet(import.meta, "mobile.css");

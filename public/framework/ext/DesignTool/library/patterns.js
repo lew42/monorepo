@@ -5,7 +5,8 @@
  * Breakage is never in here. The don'ts are `bad/traps.js`, and each of these
  * entries is what one of those links to. */
 
-import { div, p, h2, h3, h4, span, a, button, ui } from "/app.js";
+import { div, p, h2, h3, h4, span, a, button } from "../../../core/App/App.js";
+import { ui } from "../../../ui/ui.js";
 
 const LIB = "/framework/ext/DesignTool/library/";
 

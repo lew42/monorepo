@@ -15,8 +15,8 @@
  *   same shape `type/anchors/anchors.js` uses, and for the same reason.
  */
 
-import { View, div, p, h3 } from "/app.js";
-import Tree from "/framework/ux/Tree/Tree.js";
+import { View, div, p, h3 } from "../../../../../core/App/App.js";
+import Tree from "../../../../../ux/Tree/Tree.js";
 
 View.stylesheet(import.meta, "nesting.css");
 

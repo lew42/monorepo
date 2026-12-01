@@ -1,5 +1,5 @@
-import { View, div, p, a, h2, small } from "/app.js";
-import DataGrid from "/framework/ext/DataGrid/DataGrid.js";
+import { View, div, p, a, h2, small } from "../../core/App/App.js";
+import DataGrid from "../../ext/DataGrid/DataGrid.js";
 
 View.stylesheet(import.meta, "TrackingView.css");
 

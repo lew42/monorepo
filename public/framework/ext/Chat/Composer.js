@@ -1,4 +1,4 @@
-import { View, div, textarea, button, small } from "/app.js";
+import { View, div, textarea, button, small } from "../../core/App/App.js";
 import { ComposerMic, SETTINGS, CLEAN_CHANGED_EVENT } from "./Mic.js";
 
 View.stylesheet(import.meta, "Chat.css");

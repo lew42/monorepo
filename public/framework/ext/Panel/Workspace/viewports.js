@@ -1,6 +1,6 @@
-import { div, span, button } from "/framework/core/View/View.js";
-import { simulate, watch, magnifier, ruler, WIDTHS } from "/framework/ext/demo/stage.js";
-import { pane } from "/framework/ext/demo/pane.js";
+import { div, span, button } from "../../../core/View/View.js";
+import { simulate, watch, magnifier, ruler, WIDTHS } from "../../demo/stage.js";
+import { pane } from "../../demo/pane.js";
 
 /* The viewport SET — `fill` (default, one bare box; the drawer's grip is the handle,
    zero code here) · `one` (a single device width) · `all` (all four tiled) · `twin`

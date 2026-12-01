@@ -1,6 +1,6 @@
 import LiveView, { Lab, row } from "../LiveView/LiveView.js";
 import NotificationHandle from "./NotificationHandle.js";
-import { div, span, button } from "/framework/core/View/View.js";
+import { div, span, button } from "../../core/View/View.js";
 
 // The one app-level notification object. Wraps permission, maxActions, showNotification and
 // getNotifications. Never uses `new Notification()`: Android Chrome throws on it, so

@@ -1,4 +1,4 @@
-import { View, div, pre } from "/app.js";
+import { View, div, pre } from "../../../../App/App.js";
 
 View.stylesheet(import.meta, "nav.css");
 

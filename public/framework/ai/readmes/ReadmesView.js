@@ -1,5 +1,5 @@
-import { View, div, p, a, input, small } from "/app.js";
-import DataGrid from "/framework/ext/DataGrid/DataGrid.js";
+import { View, div, p, a, input, small } from "../../core/App/App.js";
+import DataGrid from "../../ext/DataGrid/DataGrid.js";
 
 View.stylesheet(import.meta, "ReadmesView.css");
 

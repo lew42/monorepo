@@ -1,7 +1,7 @@
-import { button } from "/app.js";
-import Popover from "/framework/ux/Popover/Popover.js";
-import Tree from "/framework/ux/Tree/Tree.js";
-import { edit } from "/framework/ext/Ask/edit.js";
+import { button } from "../../core/App/App.js";
+import Popover from "../../ux/Popover/Popover.js";
+import Tree from "../../ux/Tree/Tree.js";
+import { edit } from "../../ext/Ask/edit.js";
 import { NewVersion } from "./NewVersion.js";
 
 /* The versions of the AI dashboard, and the ONE picker every version wears, so you

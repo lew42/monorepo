@@ -1,4 +1,4 @@
-import { Page } from "/app.js";
+import { Page } from "../../../../core/App/App.js";
 import MobileHome from "./MobileHome.js";
 
 /* `2026/` and `2026/10/` are not pages, only the way to `2026/10/22/`: each step hands on to the next, the third is the day list. */

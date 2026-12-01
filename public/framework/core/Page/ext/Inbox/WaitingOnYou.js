@@ -1,7 +1,7 @@
-import JSONL from "/framework/ext/JSONL/JSONL.js";
-import Browse from "/framework/ux/Browse/Browse.js";
+import JSONL from "../../../../ext/JSONL/JSONL.js";
+import Browse from "../../../../ux/Browse/Browse.js";
 import Timeline from "./Timeline.js";
-import DashRow from "/framework/ai/rail/DashRow.js";
+import DashRow from "../../../../ai/rail/DashRow.js";
 
 /** WaitingOnYou — every open owner decision, one line each, its card linked; ticked → gone (the card archived, never deleted).
  *  Pinned at the top of the Inbox (AIRail). Reads ai/cards.jsonl and ai/asks.jsonl, both streamed. Doc: doc/next.md. */

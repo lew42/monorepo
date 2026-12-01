@@ -1,6 +1,6 @@
-import View, { div, span, button, a, p, small } from "/framework/core/View/View.js";
-import Task from "/framework/core/Task/Task.js";
-import FsFile from "/framework/ext/filesystem/FsFile.js";
+import View, { div, span, button, a, p, small } from "../../core/View/View.js";
+import Task from "../../core/Task/Task.js";
+import FsFile from "../../ext/filesystem/FsFile.js";
 
 View.stylesheet(import.meta, "triage.css");
 

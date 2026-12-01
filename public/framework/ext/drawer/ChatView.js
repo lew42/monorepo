@@ -1,9 +1,9 @@
-import { View, div, button } from "/framework/core/View/View.js";
-import ChatV2 from "/framework/ext/Chat/v2/ChatV2.js";
-import ChatV3 from "/framework/ext/Chat/v3/ChatV3.js";
-import ChatV1Dot2 from "/framework/ext/Chat/v1-2/ChatV1Dot2.js";
-import { sticky_scroll } from "/framework/ext/Chat/Chat.js";
-import { menu as popover_menu } from "/framework/ux/Popover/Popover.js";
+import { View, div, button } from "../../core/View/View.js";
+import ChatV2 from "../Chat/v2/ChatV2.js";
+import ChatV3 from "../Chat/v3/ChatV3.js";
+import ChatV1Dot2 from "../Chat/v1-2/ChatV1Dot2.js";
+import { sticky_scroll } from "../Chat/Chat.js";
+import { menu as popover_menu } from "../../ux/Popover/Popover.js";
 
 View.stylesheet(import.meta, "ChatView.css");
 

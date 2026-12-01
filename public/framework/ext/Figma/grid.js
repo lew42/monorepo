@@ -1,4 +1,4 @@
-import { div, a, img, h2, p } from "/app.js";
+import { div, a, img, h2, p } from "../../core/App/App.js";
 
 /* The one card-grid renderer every browse level shares (files' pages, a file's pages, a
    page's frames) — a small JPEG, lazy-loaded, and (when a framework page was built from

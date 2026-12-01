@@ -1,0 +1,5680 @@
+{
+	"tool": "tools/relative-imports.mjs",
+	"at": "2026-12-01T03:20:59.550Z",
+	"status": "done",
+	"counts": {
+		"files": 314,
+		"edits": 680,
+		"framework": 505,
+		"app": 169,
+		"stylesheet": 6,
+		"scanned": 1148
+	},
+	"hand_fix": [
+		{
+			"file": "public/framework/core/new/1/site/a11y/ui.js",
+			"line": 1,
+			"why": "default import of /app.js",
+			"text": "import app, { div, p, span, button, View } from \"/app.js\";"
+		},
+		{
+			"file": "public/framework/styles/layouts/space/ruler.js",
+			"line": 1,
+			"why": "default import of /app.js",
+			"text": "import View, { div } from \"/app.js\";"
+		}
+	],
+	"files": [
+		{
+			"file": "public/framework/ai/AIDashboard/AIDashboard.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, h2 } from \"/app.js\"",
+					"new": "import { View, div, h2 } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/chat.js",
+					"new": "../../ux/Dictate/chat.js"
+				},
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/core/Session/InFlightView.js",
+					"new": "../../core/Session/InFlightView.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/ext/Query/QueryClient.js",
+					"new": "../../ext/Query/QueryClient.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AIDashboard/DashBig.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span, a, h2 } from \"/app.js\"",
+					"new": "import { View, div, span, a, h2 } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AIDashboard/DashNeeds.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span, a, h2 } from \"/app.js\"",
+					"new": "import { View, div, span, a, h2 } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AIDashboard/DashQueue.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span, a, h2 } from \"/app.js\"",
+					"new": "import { View, div, span, a, h2 } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/Query/QueryClient.js",
+					"new": "../../ext/Query/QueryClient.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AIDashboard/PageNav.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, a, span } from \"/app.js\"",
+					"new": "import { View, a, span } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AIDashboard/UsageLine.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View } from \"/app.js\"",
+					"new": "import { View } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ai/usage/UsagePace.js",
+					"new": "../usage/UsagePace.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AIDay/AIDay.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span, a, p, small, button } from \"/app.js\"",
+					"new": "import { View, div, span, a, p, small, button } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/Query/QueryClient.js",
+					"new": "../../ext/Query/QueryClient.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/message.js",
+					"new": "../AITask/message.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ai/AISession/Approvals.js",
+					"new": "../AISession/Approvals.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ai/merge/ReadyToMerge.js",
+					"new": "../merge/ReadyToMerge.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AIOverview.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../core/View/View.js"
+				},
+				{
+					"line": 4,
+					"kind": "app",
+					"old": "import { Page, md, div, a, span, small, strong, icon, h2, h3 } from \"/app.js\"",
+					"new": "import { Page, div, a, span, small, strong, icon, h2, h3 } from \"../core/App/App.js\";\nimport md from \"../ext/markdown/md.js\""
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ext/highlight/highlight.js",
+					"new": "../ext/highlight/highlight.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/file_link.js",
+					"new": "../ext/filesystem/file_link.js"
+				},
+				{
+					"line": 11,
+					"kind": "framework",
+					"old": "/framework/ux/Content/structure/Structure.js",
+					"new": "../ux/Content/structure/Structure.js"
+				},
+				{
+					"line": 12,
+					"kind": "framework",
+					"old": "/framework/ui/table/table.js",
+					"new": "../ui/table/table.js"
+				},
+				{
+					"line": 13,
+					"kind": "framework",
+					"old": "/framework/core/Page/settings/settings.js",
+					"new": "../core/Page/settings/settings.js"
+				},
+				{
+					"line": 14,
+					"kind": "framework",
+					"old": "/framework/ext/DataGrid/DataGrid.js",
+					"new": "../ext/DataGrid/DataGrid.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/AISession.js",
+			"edits": [
+				{
+					"line": 482,
+					"kind": "framework",
+					"old": "/framework/core/Router/listing.js",
+					"new": "../../core/Router/listing.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/AISessionConversation.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/Chat.js",
+					"new": "../../ext/Chat/Chat.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/AISessionCoverage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, span, small, a, details, summary, strong, md } from \"/app.js\"",
+					"new": "import { div, p, span, small, a, details, summary, strong } from \"../../core/App/App.js\";\nimport md from \"../../ext/markdown/md.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/Refine/RefinedCard.js",
+					"new": "../../ext/Refine/RefinedCard.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ext/Refine/PromptRun.js",
+					"new": "../../ext/Refine/PromptRun.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/AISessionDetail.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				},
+				{
+					"line": 2,
+					"kind": "app",
+					"old": "import { Page, div, span, small, p, a, button } from \"/app.js\"",
+					"new": "import { Page, div, span, small, p, a, button } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/core/Page/ext/Inbox/Inbox.js",
+					"new": "../../core/Page/ext/Inbox/Inbox.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/replay.js",
+					"new": "../AITask/replay.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/AITask.js",
+					"new": "../AITask/AITask.js"
+				},
+				{
+					"line": 15,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../ext/JSONL/JSONL.js"
+				},
+				{
+					"line": 16,
+					"kind": "framework",
+					"old": "/framework/ext/Refine/stages/VoiceFlow.js",
+					"new": "../../ext/Refine/stages/VoiceFlow.js"
+				},
+				{
+					"line": 17,
+					"kind": "framework",
+					"old": "/framework/core/Item/Item.js",
+					"new": "../../core/Item/Item.js"
+				},
+				{
+					"line": 18,
+					"kind": "framework",
+					"old": "/framework/core/Router/listing.js",
+					"new": "../../core/Router/listing.js"
+				},
+				{
+					"line": 19,
+					"kind": "framework",
+					"old": "/framework/core/Role/Role.js",
+					"new": "../../core/Role/Role.js"
+				},
+				{
+					"line": 20,
+					"kind": "framework",
+					"old": "/framework/core/Role/RoleView.js",
+					"new": "../../core/Role/RoleView.js"
+				},
+				{
+					"line": 21,
+					"kind": "framework",
+					"old": "/framework/core/Property/Property.js",
+					"new": "../../core/Property/Property.js"
+				},
+				{
+					"line": 22,
+					"kind": "framework",
+					"old": "/framework/core/Session/SessionMenu.js",
+					"new": "../../core/Session/SessionMenu.js"
+				},
+				{
+					"line": 23,
+					"kind": "framework",
+					"old": "/framework/core/Session/SessionSettings.js",
+					"new": "../../core/Session/SessionSettings.js"
+				},
+				{
+					"line": 24,
+					"kind": "framework",
+					"old": "/framework/core/Session/SessionTasks.js",
+					"new": "../../core/Session/SessionTasks.js"
+				},
+				{
+					"line": 28,
+					"kind": "framework",
+					"old": "/framework/core/Session/InFlightView.js",
+					"new": "../../core/Session/InFlightView.js"
+				},
+				{
+					"line": 29,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/AICost.js",
+					"new": "../AITask/AICost.js"
+				},
+				{
+					"line": 30,
+					"kind": "framework",
+					"old": "/framework/core/Session/Day.js",
+					"new": "../../core/Session/Day.js"
+				},
+				{
+					"line": 34,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/v2/ChatV2.js",
+					"new": "../../ext/Chat/v2/ChatV2.js"
+				},
+				{
+					"line": 35,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/v3/ChatV3.js",
+					"new": "../../ext/Chat/v3/ChatV3.js"
+				},
+				{
+					"line": 36,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/v1-2/ChatV1Dot2.js",
+					"new": "../../ext/Chat/v1-2/ChatV1Dot2.js"
+				},
+				{
+					"line": 38,
+					"kind": "framework",
+					"old": "/framework/core/Page/parts/kinds.js",
+					"new": "../../core/Page/parts/kinds.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/AISessionLive.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../dev/Socket/Socket.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/AISessionRows.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/stats.js",
+					"new": "../AITask/stats.js"
+				},
+				{
+					"line": 58,
+					"kind": "framework",
+					"old": "/framework/core/Router/listing.js",
+					"new": "../../core/Router/listing.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/AISessionsPage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ai/v/3/Prompts.js",
+					"new": "../v/3/Prompts.js"
+				},
+				{
+					"line": 2,
+					"kind": "app",
+					"old": "import { Page, md, h3, div, a, span, small, p, label, input, button, View } from \"/app.js\"",
+					"new": "import { Page, h3, div, a, span, small, p, label, input, button, View } from \"../../core/App/App.js\";\nimport md from \"../../ext/markdown/md.js\""
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ext/panel2/Panel2.js",
+					"new": "../../ext/panel2/Panel2.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/usage.js",
+					"new": "../AITask/usage.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ext/DataGrid/DataGrid.js",
+					"new": "../../ext/DataGrid/DataGrid.js"
+				},
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/core/Page/settings/settings.js",
+					"new": "../../core/Page/settings/settings.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/ai/AIDashboard/PageNav.js",
+					"new": "../AIDashboard/PageNav.js"
+				},
+				{
+					"line": 19,
+					"kind": "framework",
+					"old": "/framework/ext/Query/QueryClient.js",
+					"new": "../../ext/Query/QueryClient.js"
+				},
+				{
+					"line": 20,
+					"kind": "framework",
+					"old": "/framework/core/Session/Day.js",
+					"new": "../../core/Session/Day.js"
+				},
+				{
+					"line": 21,
+					"kind": "framework",
+					"old": "/framework/core/Page/ai/PageWork.js",
+					"new": "../../core/Page/ai/PageWork.js"
+				},
+				{
+					"line": 26,
+					"kind": "stylesheet",
+					"old": "\"/framework/ai/AITask/ai.css\"",
+					"new": "import.meta, \"../AITask/ai.css\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/AISessionTrace.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, small, p, a } from \"/app.js\"",
+					"new": "import { div, span, small, p, a } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/AISessionView.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span, small, p, a } from \"/app.js\"",
+					"new": "import { View, div, span, small, p, a } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/Page/ext/Inbox/Inbox.js",
+					"new": "../../core/Page/ext/Inbox/Inbox.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/stats.js",
+					"new": "../AITask/stats.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/AICost.js",
+					"new": "../AITask/AICost.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/Approvals.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../ext/JSONL/JSONL.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../../ext/filesystem/FsFile.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/Session/Day.js",
+					"new": "../../core/Session/Day.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/SessionFeed.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/Task/TaskView.js",
+					"new": "../../core/Task/TaskView.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/SessionOutlineView.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/core/Session/Day.js",
+					"new": "../../core/Session/Day.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/SessionOverview.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/Task/TaskView.js",
+					"new": "../../core/Task/TaskView.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/Task/Task.js",
+					"new": "../../core/Task/Task.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/SessionPopover.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ux/Popover/Popover.js",
+					"new": "../../ux/Popover/Popover.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/SessionStats.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/Router/listing.js",
+					"new": "../../core/Router/listing.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/Task/TaskView.js",
+					"new": "../../core/Task/TaskView.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/core/Task/Task.js",
+					"new": "../../core/Task/Task.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/stats.js",
+					"new": "../AITask/stats.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/AICost.js",
+					"new": "../AITask/AICost.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/SessionTaskRow.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/SessionTasksGrid.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/DataGrid/DataGrid.js",
+					"new": "../../ext/DataGrid/DataGrid.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/SessionTimeline.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../ext/JSONL/JSONL.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/SessionWork.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span, small, strong, a, button, details, summary } from \"/app.js\"",
+					"new": "import { View, div, span, small, strong, a, button, details, summary } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/Task/Task.js",
+					"new": "../../core/Task/Task.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ux/Filter/TimeFilter.js",
+					"new": "../../ux/Filter/TimeFilter.js"
+				},
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/core/Session/Day.js",
+					"new": "../../core/Session/Day.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/core/Router/listing.js",
+					"new": "../../core/Router/listing.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AISession/StoreFolder.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, div, a, p, small } from \"/app.js\"",
+					"new": "import { Page, div, a, p, small } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/AITask.js",
+					"new": "../AITask/AITask.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ai/cards/CardDir.js",
+					"new": "../cards/CardDir.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/core/Router/listing.js",
+					"new": "../../core/Router/listing.js"
+				},
+				{
+					"line": 73,
+					"kind": "framework",
+					"old": "/framework/ext/Query/QueryClient.js",
+					"new": "../../ext/Query/QueryClient.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AITask/decisions.js",
+			"edits": [
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../../ext/filesystem/FsFile.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AITask/rank.js",
+			"edits": [
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../../ext/filesystem/FsFile.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/AITask/tree/design.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, div, p, a, span, md } from \"/app.js\"",
+					"new": "import { Page, div, p, a, span } from \"../../../core/App/App.js\";\nimport md from \"../../../ext/markdown/md.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/archive/retired/AIDashboard/DayStrip.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, button } from \"/app.js\"",
+					"new": "import { View, button } from \"../../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/archive/retired/AIDashboard/OriginChips.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, button } from \"/app.js\"",
+					"new": "import { View, button } from \"../../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/archive/retired/AIDashboard/SessionRow.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span, a, button } from \"/app.js\"",
+					"new": "import { View, div, span, a, button } from \"../../../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/Page/ext/Inbox/Inbox.js",
+					"new": "../../../../core/Page/ext/Inbox/Inbox.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/stats.js",
+					"new": "../../../AITask/stats.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/archive/retired/AIDashboard/SessionStore.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/Session/Day.js",
+					"new": "../../../../core/Session/Day.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/asks/AskRows.js",
+			"edits": [
+				{
+					"line": 7,
+					"kind": "app",
+					"old": "import { div, span, small, a, details, summary } from \"/app.js\"",
+					"new": "import { div, span, small, a, details, summary } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/asks/ProposalTriage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/Task/Task.js",
+					"new": "../../core/Task/Task.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../../ext/filesystem/FsFile.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/asks/undone/UndoneAsksPage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, div, p, span, small, a, button } from \"/app.js\"",
+					"new": "import { Page, div, p, span, small, a, button } from \"../../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ux/Browse/Browse.js",
+					"new": "../../../ux/Browse/Browse.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/audits/paging/types/PageTypePages.js",
+			"edits": [
+				{
+					"line": 3,
+					"kind": "app",
+					"old": "import { Page, p, b, div, a, span, iframe } from \"/app.js\"",
+					"new": "import { Page, p, b, div, a, span, iframe } from \"../../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/cards/Activity.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, small } from \"/app.js\"",
+					"new": "import { div, span, small } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/cards/Agents.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, small, button } from \"/app.js\"",
+					"new": "import { div, span, small, button } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/cards/card.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, View, div, p, span, small, a, button, input, select, option, details, summary } from \"/app.js\"",
+					"new": "import { Page, View, div, p, span, small, a, button, input, select, option, details, summary } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/core/List/List.js",
+					"new": "../../core/List/List.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/cost.js",
+					"new": "../AITask/cost.js"
+				},
+				{
+					"line": 10,
+					"kind": "framework",
+					"old": "/framework/ext/grip/grip.js",
+					"new": "../../ext/grip/grip.js"
+				},
+				{
+					"line": 11,
+					"kind": "framework",
+					"old": "/framework/ux/Menu/Menu.js",
+					"new": "../../ux/Menu/Menu.js"
+				},
+				{
+					"line": 18,
+					"kind": "framework",
+					"old": "/framework/ui/row/row.js",
+					"new": "../../ui/row/row.js"
+				},
+				{
+					"line": 19,
+					"kind": "framework",
+					"old": "/framework/ext/tabs/tabs.js",
+					"new": "../../ext/tabs/tabs.js"
+				},
+				{
+					"line": 25,
+					"kind": "stylesheet",
+					"old": "\"/framework/ux/Card/Card.css\"",
+					"new": "import.meta, \"../../ux/Card/Card.css\""
+				},
+				{
+					"line": 274,
+					"kind": "framework",
+					"old": "/framework/ext/drawer/rail.js",
+					"new": "../../ext/drawer/rail.js"
+				},
+				{
+					"line": 373,
+					"kind": "framework",
+					"old": "/framework/ext/drawer/rail.js",
+					"new": "../../ext/drawer/rail.js"
+				},
+				{
+					"line": 378,
+					"kind": "framework",
+					"old": "/framework/ext/drawer/tabs/ai.js",
+					"new": "../../ext/drawer/tabs/ai.js"
+				},
+				{
+					"line": 680,
+					"kind": "framework",
+					"old": "/framework/ux/Objects/Objects.js",
+					"new": "../../ux/Objects/Objects.js"
+				},
+				{
+					"line": 691,
+					"kind": "framework",
+					"old": "/framework/ux/Objects/Objects.js",
+					"new": "../../ux/Objects/Objects.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/cards/CardChat.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/Chat.js",
+					"new": "../../ext/Chat/Chat.js"
+				},
+				{
+					"line": 9,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/Chat.js",
+					"new": "../../ext/Chat/Chat.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/cards/Compose.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/Composer.js",
+					"new": "../../ext/Chat/Composer.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/Dictate.js",
+					"new": "../../ux/Dictate/Dictate.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/cards/Faces.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, span, small, a, details, summary, button, input, md } from \"/app.js\"",
+					"new": "import { div, p, span, small, a, details, summary, button, input } from \"../../core/App/App.js\";\nimport md from \"../../ext/markdown/md.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/Mention/Mention.js",
+					"new": "../../ext/Mention/Mention.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ui/row/row.js",
+					"new": "../../ui/row/row.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/ext/Refine/prompt-card.js",
+					"new": "../../ext/Refine/prompt-card.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/cards/floating.js",
+			"edits": [
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/Page/layout/floating/floating.js",
+					"new": "../../core/Page/layout/floating/floating.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/core/Page/layout/floating/floating.js",
+					"new": "../../core/Page/layout/floating/floating.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/cards/Meter.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/cost.js",
+					"new": "../AITask/cost.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/stats.js",
+					"new": "../AITask/stats.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/cards/Outline.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, small, a, p, button } from \"/app.js\"",
+					"new": "import { div, span, small, a, p, button } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/cost.js",
+					"new": "../AITask/cost.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/cards/real.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, Doc, div, span, small, p, a, drawer } from \"/app.js\"",
+					"new": "import { Page, div, span, small, p, a } from \"../../core/App/App.js\";\nimport { Doc } from \"../../ext/Doc/Doc.js\";\nimport drawer from \"../../ext/drawer/drawer.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/cards/Tasks.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/cost.js",
+					"new": "../AITask/cost.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/core/Page/Log.js",
+					"new": "../../core/Page/Log.js"
+				},
+				{
+					"line": 36,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/AITask.js",
+					"new": "../AITask/AITask.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/classes/ClassIndexPage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page } from \"/app.js\"",
+					"new": "import { Page } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/classes/Session/SessionClassPage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, View, div, h3, small, strong, button } from \"/app.js\"",
+					"new": "import { Page, View, div, h3, small, strong, button } from \"../../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ux/Content/ContentModule.js",
+					"new": "../../../ux/Content/ContentModule.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ux/Content/Object/Inspect.js",
+					"new": "../../../ux/Content/Object/Inspect.js"
+				},
+				{
+					"line": 10,
+					"kind": "stylesheet",
+					"old": "\"/framework/ai/sessions/sessions.css\"",
+					"new": "import.meta, \"../../sessions/sessions.css\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/health/log.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../ext/JSONL/JSONL.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/merge/ReadyToMerge.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span, a, p, button } from \"/app.js\"",
+					"new": "import { View, div, span, a, p, button } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/models/ModelsPage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, div, p, h2, h3, small, strong, code, table, thead, tbody, tr, th, td } from \"/app.js\"",
+					"new": "import { Page, div, p, h2, h3, small, strong, code, table, thead, tbody, tr, th, td } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/now/AINow.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span, a, p } from \"/app.js\"",
+					"new": "import { View, div, span, a, p } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/Query/QueryClient.js",
+					"new": "../../ext/Query/QueryClient.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/Page/ext/Inbox/Inbox.js",
+					"new": "../../core/Page/ext/Inbox/Inbox.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/objects.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, a, span, small, strong, icon } from \"/app.js\"",
+					"new": "import { div, a, span, small, strong, icon } from \"../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/queue/TaskQueueView.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span, a, p, h2 } from \"/app.js\"",
+					"new": "import { View, div, span, a, p, h2 } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/Query/QueryClient.js",
+					"new": "../../ext/Query/QueryClient.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/Task/TaskQueue.js",
+					"new": "../../core/Task/TaskQueue.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/rail/DashChips.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/rail/DayIndexLog.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../ext/JSONL/JSONL.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/Session/Day.js",
+					"new": "../../core/Session/Day.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/rail/groups.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../ext/JSONL/JSONL.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/cost.js",
+					"new": "../AITask/cost.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/core/Page/Log.js",
+					"new": "../../core/Page/Log.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/rail/inbox.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../ext/JSONL/JSONL.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../dev/Socket/Socket.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ai/log/fold.js",
+					"new": "../log/fold.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/core/Page/ext/Inbox/Inbox.js",
+					"new": "../../core/Page/ext/Inbox/Inbox.js"
+				},
+				{
+					"line": 9,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../../ext/filesystem/FsFile.js"
+				},
+				{
+					"line": 64,
+					"kind": "framework",
+					"old": "/framework/core/Page/ext/Inbox/servex.js",
+					"new": "../../core/Page/ext/Inbox/servex.js"
+				},
+				{
+					"line": 65,
+					"kind": "framework",
+					"old": "/framework/core/Page/ext/Inbox/servex.js",
+					"new": "../../core/Page/ext/Inbox/servex.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/rail/live.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, small, button, h3, p, a, form, input, details, summary } from \"/app.js\"",
+					"new": "import { div, span, small, button, h3, p, a, form, input, details, summary } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/usage.js",
+					"new": "../AITask/usage.js"
+				},
+				{
+					"line": 12,
+					"kind": "stylesheet",
+					"old": "\"/framework/ai/AITask/ai.css\"",
+					"new": "import.meta, \"../AITask/ai.css\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/rail/Log.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, a, span, small, button } from \"/app.js\"",
+					"new": "import { div, a, span, small, button } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/rail/Needs.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, small, a, textarea, button } from \"/app.js\"",
+					"new": "import { div, span, small, a, textarea, button } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/Mention/Mention.js",
+					"new": "../../ext/Mention/Mention.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/rail/Overview.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, small, p, a, h3, label, input, details, summary } from \"/app.js\"",
+					"new": "import { div, span, small, p, a, h3, label, input, details, summary } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/cost.js",
+					"new": "../AITask/cost.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/rail/Processes.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span, small, h3, details, summary } from \"/app.js\"",
+					"new": "import { View, div, span, small, h3, details, summary } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/rail/rail.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, View, div, span, small, a, button, label, input, details, summary } from \"/app.js\"",
+					"new": "import { Page, View, div, span, small, a, button, label, input, details, summary } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/Page/ext/Inbox/Inbox.js",
+					"new": "../../core/Page/ext/Inbox/Inbox.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/Mention/Mention.js",
+					"new": "../../ext/Mention/Mention.js"
+				},
+				{
+					"line": 14,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/chat.js",
+					"new": "../../ux/Dictate/chat.js"
+				},
+				{
+					"line": 16,
+					"kind": "framework",
+					"old": "/framework/ai/AITask/cost.js",
+					"new": "../AITask/cost.js"
+				},
+				{
+					"line": 22,
+					"kind": "framework",
+					"old": "/framework/core/Page/ext/Inbox/WaitingOnYou.js",
+					"new": "../../core/Page/ext/Inbox/WaitingOnYou.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/readmes/ReadmesView.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, p, a, input, small } from \"/app.js\"",
+					"new": "import { View, div, p, a, input, small } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/DataGrid/DataGrid.js",
+					"new": "../../ext/DataGrid/DataGrid.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/sessions/doc/variants/SegBar.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/sessions/doc/variants/VariantsPage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page } from \"/app.js\"",
+					"new": "import { Page } from \"../../../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/sessions/v/mobile/MobileAll.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/sessions/v/mobile/MobileData.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/Session/Day.js",
+					"new": "../../../../core/Session/Day.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/sessions/v/mobile/MobileHome.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page } from \"/app.js\"",
+					"new": "import { Page } from \"../../../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../../core/View/View.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/core/Session/Day.js",
+					"new": "../../../../core/Session/Day.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/sessions/v/mobile/MobilePath.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page } from \"/app.js\"",
+					"new": "import { Page } from \"../../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/sessions/v/mobile/MobileRow.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/Task/TaskView.js",
+					"new": "../../../../core/Task/TaskView.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/sessions/v/mobile/MobileRun.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/Task/TaskPage.js",
+					"new": "../../../../core/Task/TaskPage.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/Task/Task.js",
+					"new": "../../../../core/Task/Task.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/core/Task/TaskView.js",
+					"new": "../../../../core/Task/TaskView.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/sessions/v/mobile/MobileSession.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page } from \"/app.js\"",
+					"new": "import { Page } from \"../../../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/sessions/v/mobile/MobileTask.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, md } from \"/app.js\"",
+					"new": "import { Page } from \"../../../../core/App/App.js\";\nimport md from \"../../../../ext/markdown/md.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../../core/View/View.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/Task/TaskView.js",
+					"new": "../../../../core/Task/TaskView.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/core/Task/TaskPage.js",
+					"new": "../../../../core/Task/TaskPage.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/sessions/v/mobile/MobileTaskRow.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/Task/TaskView.js",
+					"new": "../../../../core/Task/TaskView.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/sessions/v/mobile/SwipeTabs.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/SystemClasses.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, a, span, small, strong, icon } from \"/app.js\"",
+					"new": "import { div, a, span, small, strong, icon } from \"../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/file_link.js",
+					"new": "../ext/filesystem/file_link.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/tasks/SavedFilter.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, p, a } from \"/app.js\"",
+					"new": "import { Page, p, a } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ai/rail/DashChips.js",
+					"new": "../rail/DashChips.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/tasks/TaskLanes.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/tasks/TaskStateLog.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../ext/JSONL/JSONL.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/tests/AITest.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, div, p, h2, ul, li, small, table, thead, tbody, tr, th, td, a } from \"/app.js\"",
+					"new": "import { Page, div, p, h2, ul, li, small, table, thead, tbody, tr, th, td, a } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/tests/keys-to-success/KeysTest.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, div, p, h2, ul, li, table, thead, tbody, tr, th, td, small } from \"/app.js\"",
+					"new": "import { Page, div, p, h2, ul, li, table, thead, tbody, tr, th, td, small } from \"../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/tracking/TrackingView.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, p, a, h2, small } from \"/app.js\"",
+					"new": "import { View, div, p, a, h2, small } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/DataGrid/DataGrid.js",
+					"new": "../../ext/DataGrid/DataGrid.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/usage/UsagePage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, div, p, h2 } from \"/app.js\"",
+					"new": "import { Page, div, p, h2 } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/v/3/AgentsStrip.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, button, pre } from \"/app.js\"",
+					"new": "import { div, button, pre } from \"../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/v/3/AskControls.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, button, p, small } from \"/app.js\"",
+					"new": "import { div, button, p, small } from \"../../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../../dev/Socket/Socket.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/Ask/edit.js",
+					"new": "../../../ext/Ask/edit.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/v/3/Composer.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, textarea, button, small } from \"/app.js\"",
+					"new": "import { View, div, textarea, button, small } from \"../../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/Ask/stream.js",
+					"new": "../../../ext/Ask/stream.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/Ask/edit.js",
+					"new": "../../../ext/Ask/edit.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/Dictate.js",
+					"new": "../../../ux/Dictate/Dictate.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/v/3/Demos.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, h3, p } from \"/app.js\"",
+					"new": "import { div, h3, p } from \"../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/v/3/Prompts.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, button, p, small, ol, li, input } from \"/app.js\"",
+					"new": "import { div, span, button, p, small, ol, li, input } from \"../../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../../dev/servex_url.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ai/log/fold.js",
+					"new": "../../log/fold.js"
+				},
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/ext/Refine/prompt-card.js",
+					"new": "../../../ext/Refine/prompt-card.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/v/NewVersion.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../dev/Socket/Socket.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../../ext/filesystem/FsFile.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/Ask/edit.js",
+					"new": "../../ext/Ask/edit.js"
+				},
+				{
+					"line": 68,
+					"kind": "framework",
+					"old": "/framework/ai/v/page.js",
+					"new": "./page.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/v/Versions.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { button } from \"/app.js\"",
+					"new": "import { button } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ux/Popover/Popover.js",
+					"new": "../../ux/Popover/Popover.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ux/Tree/Tree.js",
+					"new": "../../ux/Tree/Tree.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ext/Ask/edit.js",
+					"new": "../../ext/Ask/edit.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/audio/MicStream/MicStream.js",
+			"edits": [
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/Dictate.js",
+					"new": "../../ux/Dictate/Dictate.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/audio/Part.js",
+			"edits": [
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ux/Content/Object/DefaultView.js",
+					"new": "../ux/Content/Object/DefaultView.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/audio/v1/MicPicker/MicPicker.js",
+			"edits": [
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/Dictate.js",
+					"new": "../../../ux/Dictate/Dictate.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/catalog/CatalogPage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, View, div } from \"/app.js\"",
+					"new": "import { Page, View, div } from \"../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/a11y/ui.js",
+			"edits": [
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/util/source/source.js",
+					"new": "../../../../../util/source/source.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/app.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/new/1/App.js",
+					"new": "../App.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../View/View.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../../../dev/Socket/Socket.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../View/View.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/core/new/1/Page.class.js",
+					"new": "../Page.class.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/async/lab.js",
+			"edits": [
+				{
+					"line": 8,
+					"kind": "app",
+					"old": "import { View, div } from \"/app.js\"",
+					"new": "import { View, div } from \"../../../../App/App.js\""
+				},
+				{
+					"line": 10,
+					"kind": "framework",
+					"old": "/framework/util/source/source.js",
+					"new": "../../../../../util/source/source.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/chrome/chrome.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, Page, div, span, a, button, code } from \"/app.js\"",
+					"new": "import { View, Page, div, span, a, button, code } from \"../../../../App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/demo/demo.js",
+					"new": "../../../../../ext/demo/demo.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ext/highlight/highlight.js",
+					"new": "../../../../../ext/highlight/highlight.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/compound/recipe.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, pre, p } from \"/app.js\"",
+					"new": "import { div, pre, p } from \"../../../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/content/list.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, a, time } from \"/app.js\"",
+					"new": "import { div, a, time } from \"../../../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/content/show.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, details, summary } from \"/app.js\"",
+					"new": "import { div, details, summary } from \"../../../../App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/util/source/source.js",
+					"new": "../../../../../util/source/source.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/highlight/highlight.js",
+					"new": "../../../../../ext/highlight/highlight.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/deep/probe.js",
+			"edits": [
+				{
+					"line": 20,
+					"kind": "app",
+					"old": "import { View, div, pre, button, code, details, summary } from \"/app.js\"",
+					"new": "import { View, div, pre, button, code, details, summary } from \"../../../../App/App.js\""
+				},
+				{
+					"line": 24,
+					"kind": "framework",
+					"old": "/framework/ext/highlight/highlight.js",
+					"new": "../../../../../ext/highlight/highlight.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/forms/field.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, label, input, textarea } from \"/app.js\"",
+					"new": "import { div, label, input, textarea } from \"../../../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/forms/this_file.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { details, summary } from \"/app.js\"",
+					"new": "import { details, summary } from \"../../../../App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/highlight/highlight.js",
+					"new": "../../../../../ext/highlight/highlight.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/kit/kit.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, a, el, input, label } from \"/app.js\"",
+					"new": "import { View, div, a, el, input, label } from \"../../../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/motion/ui.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, p, h3, button, code } from \"/app.js\"",
+					"new": "import { View, div, p, h3, button, code } from \"../../../../App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/highlight/highlight.js",
+					"new": "../../../../../ext/highlight/highlight.js"
+				},
+				{
+					"line": 9,
+					"kind": "framework",
+					"old": "/framework/ext/demo/demo.js",
+					"new": "../../../../../ext/demo/demo.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/nav/ui.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, pre } from \"/app.js\"",
+					"new": "import { View, div, pre } from \"../../../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/patterns/recipe.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, pre } from \"/app.js\"",
+					"new": "import { div, pre } from \"../../../../App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/util/source/source.js",
+					"new": "../../../../../util/source/source.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/perf/ui.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, pre, table, thead, tbody, tr, th, td, button } from \"/app.js\"",
+					"new": "import { View, div, pre, table, thead, tbody, tr, th, td, button } from \"../../../../App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/util/source/source.js",
+					"new": "../../../../../util/source/source.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/sitemap/crawl.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View } from \"/app.js\"",
+					"new": "import { View } from \"../../../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/start/floor.app.js",
+			"edits": [
+				{
+					"line": 9,
+					"kind": "framework",
+					"old": "/framework/core/new/1/App.js",
+					"new": "../../App.js"
+				},
+				{
+					"line": 11,
+					"kind": "framework",
+					"old": "/framework/core/new/1/App.js",
+					"new": "../../App.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/ui.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, pre, h2 } from \"/app.js\"",
+					"new": "import { div, pre, h2 } from \"../../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/urls/proposals.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/new/1/Page.class.js",
+					"new": "../../Page.class.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/new/1/Router.js",
+					"new": "../../Router.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/urls/ui.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, a, code } from \"/app.js\"",
+					"new": "import { View, div, a, code } from \"../../../../App/App.js\""
+				},
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/ext/highlight/highlight.js",
+					"new": "../../../../../ext/highlight/highlight.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/ext/markdown/md.js",
+					"new": "../../../../../ext/markdown/md.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/new/1/site/versus/ui.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, pre, a, span, p, table, thead, tbody, tr, th, td } from \"/app.js\"",
+					"new": "import { View, div, pre, a, span, p, table, thead, tbody, tr, th, td } from \"../../../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/ai/live.js",
+			"edits": [
+				{
+					"line": 24,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/ai/work.js",
+			"edits": [
+				{
+					"line": 48,
+					"kind": "app",
+					"old": "import { div, small, span, a, details, summary, icon } from \"/app.js\"",
+					"new": "import { div, small, span, a, details, summary, icon } from \"../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/card/mini-pages/MiniPages.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, div, h3, p, a } from \"/app.js\"",
+					"new": "import { Page, div, h3, p, a } from \"../../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/content-shapes/class-body/ClassBody.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, p, h4 } from \"/app.js\"",
+					"new": "import { Page, p, h4 } from \"../../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/ext/demo.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, h4, span, small, p } from \"/app.js\"",
+					"new": "import { div, h4, span, small, p } from \"../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/ext/Inbox/Inbox.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/ext/Inbox/Rail.js",
+			"edits": [
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../View/View.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ux/Browse/Browse.js",
+					"new": "../../../../ux/Browse/Browse.js"
+				},
+				{
+					"line": 6,
+					"kind": "stylesheet",
+					"old": "\"/framework/ux/Inbox/Inbox.css\"",
+					"new": "import.meta, \"../../../../ux/Inbox/Inbox.css\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/ext/Inbox/servex.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/ext/Inbox/timeline/TimelinePage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, View, div, span, small, a, p, h3, button } from \"/app.js\"",
+					"new": "import { Page, View, div, span, small, a, p, h3, button } from \"../../../../App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/markdown/md.js",
+					"new": "../../../../../ext/markdown/md.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/DataGrid/DataGrid.js",
+					"new": "../../../../../ext/DataGrid/DataGrid.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../../../../ext/JSONL/JSONL.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/ext/Inbox/timeline/TimelineTalk.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, small, a } from \"/app.js\"",
+					"new": "import { div, small, a } from \"../../../../App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../../../../ext/JSONL/JSONL.js"
+				},
+				{
+					"line": 44,
+					"kind": "framework",
+					"old": "/framework/ai/cards/CardChat.js",
+					"new": "../../../../../ai/cards/CardChat.js"
+				},
+				{
+					"line": 44,
+					"kind": "framework",
+					"old": "/framework/ai/cards/Compose.js",
+					"new": "../../../../../ai/cards/Compose.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/ext/Inbox/Timeline.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../../../ext/JSONL/JSONL.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/ext/Inbox/WaitingOnYou.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../../../ext/JSONL/JSONL.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ux/Browse/Browse.js",
+					"new": "../../../../ux/Browse/Browse.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ai/rail/DashRow.js",
+					"new": "../../../../ai/rail/DashRow.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/ext/paths.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, h4, a, span, small } from \"/app.js\"",
+					"new": "import { div, h4, a, span, small } from \"../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/generator/controls.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, select, option, button } from \"/app.js\"",
+					"new": "import { div, span, select, option, button } from \"../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/generator/export.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, div, span, a, input, button } from \"/app.js\"",
+					"new": "import { Page, div, span, a, input, button } from \"../../App/App.js\""
+				},
+				{
+					"line": 208,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../../../ext/filesystem/FsFile.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/generator/fill.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, icon } from \"/app.js\"",
+					"new": "import { div, span, icon } from \"../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/generator/rolls.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, a, button, icon, md } from \"/app.js\"",
+					"new": "import { div, span, a, button, icon } from \"../../App/App.js\";\nimport md from \"../../../ext/markdown/md.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/generator/specs.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, a, button, input, icon, md } from \"/app.js\"",
+					"new": "import { div, span, a, button, input, icon } from \"../../App/App.js\";\nimport md from \"../../../ext/markdown/md.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/generator/tree.js",
+			"edits": [
+				{
+					"line": 3,
+					"kind": "app",
+					"old": "import { Page, div, span, a, icon, code, md } from \"/app.js\"",
+					"new": "import { Page, div, span, a, icon, code } from \"../../App/App.js\";\nimport md from \"../../../ext/markdown/md.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/jsonl/full/content.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { p, h2, pre } from \"/app.js\"",
+					"new": "import { p, h2, pre } from \"../../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/jsonl/system.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { p, h2, h3, div, a, span, icon, pre } from \"/app.js\"",
+					"new": "import { p, h2, h3, div, a, span, icon, pre } from \"../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/layout/floating/floating.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/navigation/model/NavModelPage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, View, Sidebar, md, h2, div, span, a, toc } from \"/app.js\"",
+					"new": "import { Page, View, h2, div, span, a } from \"../../../App/App.js\";\nimport { Sidebar } from \"../../../Sidebar/Sidebar.js\";\nimport md from \"../../../../ext/markdown/md.js\";\nimport toc from \"../../../../ext/toc/toc.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/PageInbox.js",
+			"edits": [
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ai/AISession/AISession.js",
+					"new": "../../ai/AISession/AISession.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Page/parts/Parts.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page } from \"/app.js\"",
+					"new": "import { Page } from \"../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Role/RoleView.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, a, small } from \"/app.js\"",
+					"new": "import { div, span, a, small } from \"../App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ai/AISession/AISession.js",
+					"new": "../../ai/AISession/AISession.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Session/SessionSettings.js",
+			"edits": [
+				{
+					"line": 4,
+					"kind": "app",
+					"old": "import { Page, div, p, label, input, select, option, span, small } from \"/app.js\"",
+					"new": "import { Page, div, p, label, input, select, option, span, small } from \"../App/App.js\""
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../../ext/filesystem/FsFile.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Session/SessionTasks.js",
+			"edits": [
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../ext/JSONL/JSONL.js"
+				},
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../../ext/filesystem/FsFile.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Sidebar/variants/preview-nav.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span } from \"/app.js\"",
+					"new": "import { div, span } from \"../../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Task/TaskPage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, div } from \"/app.js\"",
+					"new": "import { Page, div } from \"../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Task/TasksPage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, div, a, span, small, icon } from \"/app.js\"",
+					"new": "import { Page, div, a, span, small, icon } from \"../App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/core/Test/TestResults.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../ext/JSONL/JSONL.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/dev/DevBar/says.js",
+			"edits": [
+				{
+					"line": 25,
+					"kind": "framework",
+					"old": "/framework/ai/v/3/compose.js",
+					"new": "../../ai/v/3/compose.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Ask/Ask.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../dev/Socket/Socket.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Ask/chat.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Ask/EditSwitch.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../dev/Socket/Socket.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Ask/pick.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Ask/reply.js",
+			"edits": [
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../filesystem/FsFile.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Ask/stream.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../dev/Socket/Socket.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Ask/verdict.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Chat/Chat.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, p, span, button } from \"/app.js\"",
+					"new": "import { View, div, p, span, button } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Chat/ChatPanel.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span, button } from \"/app.js\"",
+					"new": "import { View, div, span, button } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ext/Session/Session.js",
+					"new": "../Session/Session.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ux/Rename/Rename.js",
+					"new": "../../ux/Rename/Rename.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ux/Understand/Understand.js",
+					"new": "../../ux/Understand/Understand.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Chat/Composer.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, textarea, button, small } from \"/app.js\"",
+					"new": "import { View, div, textarea, button, small } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Chat/cursors.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { span } from \"/app.js\"",
+					"new": "import { span } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Chat/Drill.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View } from \"/app.js\"",
+					"new": "import { View } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Chat/list/ChatList.js",
+			"edits": [
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../JSONL/JSONL.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/core/Session/Session.js",
+					"new": "../../../core/Session/Session.js"
+				},
+				{
+					"line": 9,
+					"kind": "framework",
+					"old": "/framework/core/Session/Chat/Message.js",
+					"new": "../../../core/Session/Chat/Message.js"
+				},
+				{
+					"line": 10,
+					"kind": "framework",
+					"old": "/framework/core/Session/Chat/Prompt.js",
+					"new": "../../../core/Session/Chat/Prompt.js"
+				},
+				{
+					"line": 11,
+					"kind": "framework",
+					"old": "/framework/core/Session/Chat/Reply.js",
+					"new": "../../../core/Session/Chat/Reply.js"
+				},
+				{
+					"line": 12,
+					"kind": "framework",
+					"old": "/framework/core/Item/Ref.js",
+					"new": "../../../core/Item/Ref.js"
+				},
+				{
+					"line": 13,
+					"kind": "framework",
+					"old": "/framework/core/List/List.js",
+					"new": "../../../core/List/List.js"
+				},
+				{
+					"line": 14,
+					"kind": "framework",
+					"old": "/framework/ux/Content/Object/DefaultView.js",
+					"new": "../../../ux/Content/Object/DefaultView.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Chat/md.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/markdown/md.js",
+					"new": "../markdown/md.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/Mention/Mention.js",
+					"new": "../Mention/Mention.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Chat/Mic.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../dev/Socket/Socket.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/Dictate.js",
+					"new": "../../ux/Dictate/Dictate.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/capture.js",
+					"new": "../../ux/Dictate/capture.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../filesystem/FsFile.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ext/Refine/RefineSystem.js",
+					"new": "../Refine/RefineSystem.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ext/Session/Session.js",
+					"new": "../Session/Session.js"
+				},
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/DictateHealth.js",
+					"new": "../../ux/Dictate/DictateHealth.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/repeat.js",
+					"new": "../../ux/Dictate/repeat.js"
+				},
+				{
+					"line": 403,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				},
+				{
+					"line": 450,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Chat/roles.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { span } from \"/app.js\"",
+					"new": "import { span } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Chat/v1-2/ChatV1Dot2.js",
+			"edits": [
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 9,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../JSONL/JSONL.js"
+				},
+				{
+					"line": 10,
+					"kind": "framework",
+					"old": "/framework/core/Session/Session.js",
+					"new": "../../../core/Session/Session.js"
+				},
+				{
+					"line": 11,
+					"kind": "framework",
+					"old": "/framework/core/Session/Chat/V1Bubbles.js",
+					"new": "../../../core/Session/Chat/V1Bubbles.js"
+				},
+				{
+					"line": 12,
+					"kind": "framework",
+					"old": "/framework/core/Item/LineKey.js",
+					"new": "../../../core/Item/LineKey.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Chat/v1-2/SendCursor.js",
+			"edits": [
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/core/Session/Chat/Prompt.js",
+					"new": "../../../core/Session/Chat/Prompt.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Chat/v2/ChatV2.js",
+			"edits": [
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/core/Session/Chat/Prompt.js",
+					"new": "../../../core/Session/Chat/Prompt.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Chat/v2/report.js",
+			"edits": [
+				{
+					"line": 9,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Chat/v3/ChatV3.js",
+			"edits": [
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../JSONL/JSONL.js"
+				},
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/core/Session/Session.js",
+					"new": "../../../core/Session/Session.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/core/Session/Chat/Message.js",
+					"new": "../../../core/Session/Chat/Message.js"
+				},
+				{
+					"line": 9,
+					"kind": "framework",
+					"old": "/framework/core/Session/Chat/Prompt.js",
+					"new": "../../../core/Session/Chat/Prompt.js"
+				},
+				{
+					"line": 10,
+					"kind": "framework",
+					"old": "/framework/core/Session/Chat/Reply.js",
+					"new": "../../../core/Session/Chat/Reply.js"
+				},
+				{
+					"line": 11,
+					"kind": "framework",
+					"old": "/framework/core/Session/Chat/Sentence.js",
+					"new": "../../../core/Session/Chat/Sentence.js"
+				},
+				{
+					"line": 12,
+					"kind": "framework",
+					"old": "/framework/core/List/List.js",
+					"new": "../../../core/List/List.js"
+				},
+				{
+					"line": 13,
+					"kind": "framework",
+					"old": "/framework/core/Task/Question.js",
+					"new": "../../../core/Task/Question.js"
+				},
+				{
+					"line": 14,
+					"kind": "framework",
+					"old": "/framework/core/Task/TaskView.js",
+					"new": "../../../core/Task/TaskView.js"
+				},
+				{
+					"line": 15,
+					"kind": "framework",
+					"old": "/framework/core/Item/LineKey.js",
+					"new": "../../../core/Item/LineKey.js"
+				},
+				{
+					"line": 17,
+					"kind": "framework",
+					"old": "/framework/audio/Recite/ReciteBubble.js",
+					"new": "../../../audio/Recite/ReciteBubble.js"
+				},
+				{
+					"line": 18,
+					"kind": "framework",
+					"old": "/framework/ext/Session/Session.js",
+					"new": "../../Session/Session.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Classify/Classify.js",
+			"edits": [
+				{
+					"line": 16,
+					"kind": "framework",
+					"old": "/framework/core/App/App.js",
+					"new": "../../core/App/App.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/DesignTool/audit/twin.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, span, button, code, iframe } from \"/app.js\"",
+					"new": "import { div, p, span, button, code, iframe } from \"../../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../../filesystem/FsFile.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/DesignTool/highlight.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span } from \"/app.js\"",
+					"new": "import { View, div, span } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/DesignTool/library/bad/traps.js",
+			"edits": [
+				{
+					"line": 9,
+					"kind": "app",
+					"old": "import { div, p, h2, h3, h4, span, a, ui } from \"/app.js\"",
+					"new": "import { div, p, h2, h3, h4, span, a } from \"../../../../core/App/App.js\";\nimport { ui } from \"../../../../ui/ui.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/DesignTool/library/entry.js",
+			"edits": [
+				{
+					"line": 12,
+					"kind": "app",
+					"old": "import { div, p, code, md, ui } from \"/app.js\"",
+					"new": "import { div, p, code } from \"../../../core/App/App.js\";\nimport md from \"../../markdown/md.js\";\nimport { ui } from \"../../../ui/ui.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/DesignTool/library/patterns.js",
+			"edits": [
+				{
+					"line": 8,
+					"kind": "app",
+					"old": "import { div, p, h2, h3, h4, span, a, button, ui } from \"/app.js\"",
+					"new": "import { div, p, h2, h3, h4, span, a, button } from \"../../../core/App/App.js\";\nimport { ui } from \"../../../ui/ui.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/DesignTool/live.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, p, span, code } from \"/app.js\"",
+					"new": "import { View, div, p, span, code } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/DesignTool/mirror.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, p, h4, span, code } from \"/app.js\"",
+					"new": "import { View, div, p, h4, span, code } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/DesignTool/report.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, p, h3, h4, span, code, ul, li, button } from \"/app.js\"",
+					"new": "import { View, div, p, h3, h4, span, code, ul, li, button } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/DesignTool/tests/cases.js",
+			"edits": [
+				{
+					"line": 15,
+					"kind": "app",
+					"old": "import { div, p, h2, h3, a, button, span, table, thead, tbody, tr, th, td } from \"/app.js\"",
+					"new": "import { div, p, h2, h3, a, button, span, table, thead, tbody, tr, th, td } from \"../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/DesignTool/vision/browse.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, a, ul, li, img, span, code, select, option, form, textarea, button, details, summary, md } from \"/app.js\"",
+					"new": "import { div, p, a, ul, li, img, span, code, select, option, form, textarea, button, details, summary } from \"../../../core/App/App.js\";\nimport md from \"../../markdown/md.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/DesignTool/vision.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, button, span } from \"/app.js\"",
+					"new": "import { div, p, button, span } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/DesignTool/widths/urls.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page } from \"/app.js\"",
+					"new": "import { Page } from \"../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Draggable/Draggable.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/AIFeed.js",
+			"edits": [
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../JSONL/JSONL.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/AIPage.js",
+			"edits": [
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/core/Page/Page.class.js",
+					"new": "../../core/Page/Page.class.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/archive/sheet-chain-2026-10-16.js",
+			"edits": [
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/Dictate.js",
+					"new": "../../../ux/Dictate/Dictate.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ext/grip/grip.js",
+					"new": "../../grip/grip.js"
+				},
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/floor.js",
+					"new": "../../../ux/Dictate/floor.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/Widget.js",
+					"new": "../../../ux/Dictate/Widget.js"
+				},
+				{
+					"line": 9,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/chat.js",
+					"new": "../../../ux/Dictate/chat.js"
+				},
+				{
+					"line": 11,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../../dev/servex_url.js"
+				},
+				{
+					"line": 12,
+					"kind": "framework",
+					"old": "/framework/ext/Session/Session.js",
+					"new": "../../Session/Session.js"
+				},
+				{
+					"line": 167,
+					"kind": "framework",
+					"old": "/framework/ai/cards/CardChat.js",
+					"new": "../../../ai/cards/CardChat.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/ChatView.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/v2/ChatV2.js",
+					"new": "../Chat/v2/ChatV2.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/v3/ChatV3.js",
+					"new": "../Chat/v3/ChatV3.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/v1-2/ChatV1Dot2.js",
+					"new": "../Chat/v1-2/ChatV1Dot2.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/Chat.js",
+					"new": "../Chat/Chat.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ux/Popover/Popover.js",
+					"new": "../../ux/Popover/Popover.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/drawer.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/grip/grip.js",
+					"new": "../grip/grip.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/menu.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/MicIndicator.js",
+					"new": "../../ux/Dictate/MicIndicator.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/Sheet.js",
+			"edits": [
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/grip/grip.js",
+					"new": "../grip/grip.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/MicIndicator.js",
+					"new": "../../ux/Dictate/MicIndicator.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/chat.js",
+					"new": "../../ux/Dictate/chat.js"
+				},
+				{
+					"line": 11,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/DictationBar.js",
+					"new": "../../ux/Dictate/DictationBar.js"
+				},
+				{
+					"line": 12,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../dev/Socket/Socket.js"
+				},
+				{
+					"line": 14,
+					"kind": "framework",
+					"old": "/framework/audio/Recite/Recite.js",
+					"new": "../../audio/Recite/Recite.js"
+				},
+				{
+					"line": 15,
+					"kind": "framework",
+					"old": "/framework/ext/Session/Session.js",
+					"new": "../Session/Session.js"
+				},
+				{
+					"line": 16,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/v2/report.js",
+					"new": "../Chat/v2/report.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/tabs/admin.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/dev/DevBar/parts.js",
+					"new": "../../../dev/DevBar/parts.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/dev/DevBar/tools.js",
+					"new": "../../../dev/DevBar/tools.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/dev/DevBar/hold.js",
+					"new": "../../../dev/DevBar/hold.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/tabs/ai.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/markdown/md.js",
+					"new": "../../markdown/md.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/Widget.js",
+					"new": "../../../ux/Dictate/Widget.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/chat.js",
+					"new": "../../../ux/Dictate/chat.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/Composer.js",
+					"new": "../../Chat/Composer.js"
+				},
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/Dictate.js",
+					"new": "../../../ux/Dictate/Dictate.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/ai/rail/inbox.js",
+					"new": "../../../ai/rail/inbox.js"
+				},
+				{
+					"line": 9,
+					"kind": "framework",
+					"old": "/framework/ext/Ask/Ask.js",
+					"new": "../../Ask/Ask.js"
+				},
+				{
+					"line": 10,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../../dev/servex_url.js"
+				},
+				{
+					"line": 14,
+					"kind": "framework",
+					"old": "/framework/ext/Session/Session.js",
+					"new": "../../Session/Session.js"
+				},
+				{
+					"line": 15,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/floor.js",
+					"new": "../../../ux/Dictate/floor.js"
+				},
+				{
+					"line": 460,
+					"kind": "framework",
+					"old": "/framework/ai/cards/CardChat.js",
+					"new": "../../../ai/cards/CardChat.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/tabs/debug.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/DictateDebug.js",
+					"new": "../../../ux/Dictate/DictateDebug.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/tabs/dictation.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/tabs/docs.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/DictateDocs.js",
+					"new": "../../../ux/Dictate/DictateDocs.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/tabs/element.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/Ask/pick.js",
+					"new": "../../Ask/pick.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/dev/DevBar/parts.js",
+					"new": "../../../dev/DevBar/parts.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/tabs/sessions.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/JSONL/JSONL.js",
+					"new": "../../JSONL/JSONL.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/Ask/Ask.js",
+					"new": "../../Ask/Ask.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/core/Page/Log.js",
+					"new": "../../../core/Page/Log.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/chat.js",
+					"new": "../../../ux/Dictate/chat.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ext/Session/Session.js",
+					"new": "../../Session/Session.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/tabs/settings.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/Ask/edit.js",
+					"new": "../../Ask/edit.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/dev/DevBar/parts.js",
+					"new": "../../../dev/DevBar/parts.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/dev/DevBar/width.js",
+					"new": "../../../dev/DevBar/width.js"
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/dev/DevBar/blocked.js",
+					"new": "../../../dev/DevBar/blocked.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/core/Page/settings/settings.js",
+					"new": "../../../core/Page/settings/settings.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../../filesystem/FsFile.js"
+				},
+				{
+					"line": 10,
+					"kind": "framework",
+					"old": "/framework/ux/Hotkeys/row.js",
+					"new": "../../../ux/Hotkeys/row.js"
+				},
+				{
+					"line": 11,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/push-to-talk.js",
+					"new": "../../../ux/Dictate/push-to-talk.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/drawer/tabs.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/Ask/Ask.js",
+					"new": "../Ask/Ask.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Dropdown/dropdown.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/editor/blocks.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/Item/Item.js",
+					"new": "../../core/Item/Item.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/List/List.js",
+					"new": "../../core/List/List.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Figma/FigmaBrowse.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, View, div, a, p, md } from \"/app.js\"",
+					"new": "import { Page, View, div, a, p } from \"../../core/App/App.js\";\nimport md from \"../markdown/md.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Figma/FigmaComparePage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, a, h2, h3, p, div, img } from \"/app.js\"",
+					"new": "import { Page, a, h2, h3, p, div, img } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Figma/FigmaFilePage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, a, h2 } from \"/app.js\"",
+					"new": "import { Page, a, h2 } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Figma/FigmaPagePage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, a, h2, img } from \"/app.js\"",
+					"new": "import { Page, a, h2, img } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Figma/grid.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, a, img, h2, p } from \"/app.js\"",
+					"new": "import { div, a, img, h2, p } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/highlight/example.js",
+			"edits": [
+				{
+					"line": 2,
+					"kind": "app",
+					"old": "import { div, h1 } from \"/app.js\"",
+					"new": "import { div, h1 } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Inspect/DeltaHistory.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/Item/Item.js",
+					"new": "../../core/Item/Item.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/Page/Page.class.js",
+					"new": "../../core/Page/Page.class.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Inspect/ItemInspector.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/Item/Item.js",
+					"new": "../../core/Item/Item.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/JSONL/live.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../dev/Socket/Socket.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/display.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/flow.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/Item/Item.js",
+					"new": "../../core/Item/Item.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/focus.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/generate.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, button, icon } from \"/app.js\"",
+					"new": "import { div, span, button, icon } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/styles/layouts/space/gen.js",
+					"new": "../../styles/layouts/space/gen.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/styles/layouts/space/spec.js",
+					"new": "../../styles/layouts/space/spec.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/styles/layouts/space/presets.js",
+					"new": "../../styles/layouts/space/presets.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/grip.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/Draggable/Draggable.js",
+					"new": "../Draggable/Draggable.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/insert.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/Panel.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/Item/Item.js",
+					"new": "../../core/Item/Item.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/List/List.js",
+					"new": "../../core/List/List.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/PanelDrag.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/Draggable/Draggable.js",
+					"new": "../Draggable/Draggable.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/Draggable/Sortable.js",
+					"new": "../Draggable/Sortable.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/PanelGlyphs.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/persist.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/properties.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, button, input } from \"/app.js\"",
+					"new": "import { div, span, button, input } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/Dropdown/dropdown.js",
+					"new": "../Dropdown/dropdown.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/styles/layouts/space/presets.js",
+					"new": "../../styles/layouts/space/presets.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/repeat.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/seam.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/size.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/split.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/templates.js",
+			"edits": [
+				{
+					"line": 15,
+					"kind": "app",
+					"old": "import { View, div, span, icon } from \"/app.js\"",
+					"new": "import { View, div, span, icon } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/text.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/toolbar.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/tools.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/drawer/drawer.js",
+					"new": "../drawer/drawer.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/Workspace/documents.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/Saver/FileSaver.js",
+					"new": "../../Saver/FileSaver.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/Saver/LocalStorageSaver.js",
+					"new": "../../Saver/LocalStorageSaver.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/Workspace/viewports.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/demo/stage.js",
+					"new": "../../demo/stage.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/demo/pane.js",
+					"new": "../../demo/pane.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/Workspace/Workspace.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/Item/Item.js",
+					"new": "../../../core/Item/Item.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Panel/workspace.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Query/QueryClient.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../dev/Socket/Socket.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Refine/Cleaner.js",
+			"edits": [
+				{
+					"line": 195,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Refine/prompt-card.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span, ol, li, ul, small, s as strike } from \"/app.js\"",
+					"new": "import { View, div, span, ol, li, ul, small, s as strike } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Refine/PromptView.js",
+			"edits": [
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ai/AISession/AISession.js",
+					"new": "../../ai/AISession/AISession.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Refine/RefineSystem.js",
+			"edits": [
+				{
+					"line": 33,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				},
+				{
+					"line": 102,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				},
+				{
+					"line": 187,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Refine/stages/CardsStage.js",
+			"edits": [
+				{
+					"line": 18,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Refine/stages/VoiceFlow.js",
+			"edits": [
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../../dev/Socket/Socket.js"
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Saver/FileSaver.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../dev/Socket/Socket.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/Session/Session.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/floor.js",
+					"new": "../../ux/Dictate/floor.js"
+				},
+				{
+					"line": 215,
+					"kind": "framework",
+					"old": "/framework/audio/Whisper/WhisperLog.js",
+					"new": "../../audio/Whisper/WhisperLog.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/System/SystemPage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, div, p, a } from \"/app.js\"",
+					"new": "import { Page, div, p, a } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ext/tabs/switcher.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, View, div, details, summary, icon } from \"/app.js\"",
+					"new": "import { Page, View, div, details, summary, icon } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 9,
+					"kind": "stylesheet",
+					"old": "\"/framework/core/Page/layout/switcher/switcher.css\"",
+					"new": "import.meta, \"../../core/Page/layout/switcher/switcher.css\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/lab/EventLog/EventLog.js",
+			"edits": [
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/lab/LiveView/LiveView.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/Events/Events.js",
+					"new": "../../core/Events/Events.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/lab/NotificationManager/NotificationHandle.js",
+			"edits": [
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/lab/NotificationManager/NotificationManager.js",
+			"edits": [
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/lab/notifications/cards.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, button } from \"/app.js\"",
+					"new": "import { div, button } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/library/Library.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { Page, View, div, a, p, img, button } from \"/app.js\"",
+					"new": "import { Page, View, div, a, p, img, button } from \"../core/App/App.js\""
+				},
+				{
+					"line": 35,
+					"kind": "framework",
+					"old": "/framework/ui/page.js",
+					"new": "../ui/page.js"
+				},
+				{
+					"line": 49,
+					"kind": "framework",
+					"old": "/framework/ux/page.js",
+					"new": "../ux/page.js"
+				},
+				{
+					"line": 62,
+					"kind": "framework",
+					"old": "/framework/styles/sections/page.js",
+					"new": "../styles/sections/page.js"
+				},
+				{
+					"line": 74,
+					"kind": "framework",
+					"old": "/framework/styles/layouts/catalog/LayoutCatalog.js",
+					"new": "../styles/layouts/catalog/LayoutCatalog.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/library/Rail.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/demo/stage.js",
+					"new": "../ext/demo/stage.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/library/Stage.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/demo/stage.js",
+					"new": "../ext/demo/stage.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/start/example/app.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/App/App.js",
+					"new": "../../core/App/App.js"
+				},
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/core/App/App.js",
+					"new": "../../core/App/App.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/stats.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div } from \"/app.js\"",
+					"new": "import { div } from \"./core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/layouts/400/entry.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { demo } from \"/app.js\"",
+					"new": "import demo from \"../../../ext/demo/demo.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/layouts/400/specs.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span } from \"/app.js\"",
+					"new": "import { div, span } from \"../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/layouts/anatomy/specs.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, h3, p } from \"/app.js\"",
+					"new": "import { div, h3, p } from \"../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/layouts/cols/words.js",
+			"edits": [
+				{
+					"line": 7,
+					"kind": "app",
+					"old": "import { View, div, span } from \"/app.js\"",
+					"new": "import { View, div, span } from \"../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/layouts/full.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, a, icon } from \"/app.js\"",
+					"new": "import { View, div, a, icon } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/layouts/preview.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div } from \"/app.js\"",
+					"new": "import { View, div } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/layouts/screens/specs.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, h3, p, icon, input, button, progress } from \"/app.js\"",
+					"new": "import { div, span, h3, p, icon, input, button, progress } from \"../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/layouts/space/gen.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/DesignTool/taste/ranges.js",
+					"new": "../../../ext/DesignTool/taste/ranges.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/layouts/space/search.js",
+			"edits": [
+				{
+					"line": 3,
+					"kind": "app",
+					"old": "import { View } from \"/app.js\"",
+					"new": "import { View } from \"../../../core/App/App.js\""
+				},
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ext/DesignTool/taste/taste.js",
+					"new": "../../../ext/DesignTool/taste/taste.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/layouts/space/spec.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span } from \"/app.js\"",
+					"new": "import { div, span } from \"../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/layouts/web.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, h1, h2, p, button, icon } from \"/app.js\"",
+					"new": "import { div, span, h1, h2, p, button, icon } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/layouts/wire/specs.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, h3, p } from \"/app.js\"",
+					"new": "import { div, h3, p } from \"../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/layouts/word.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, md, demo } from \"/app.js\"",
+					"new": "import { div } from \"../../core/App/App.js\";\nimport md from \"../../ext/markdown/md.js\";\nimport demo from \"../../ext/demo/demo.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/rules/demos.js",
+			"edits": [
+				{
+					"line": 5,
+					"kind": "app",
+					"old": "import { View, div, p, h3, h4, span, code, table, thead, tbody, tr, th, td } from \"/app.js\"",
+					"new": "import { View, div, p, h3, h4, span, code, table, thead, tbody, tr, th, td } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ext/DesignTool/DesignTool.js",
+					"new": "../../ext/DesignTool/DesignTool.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/callout.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, button } from \"/app.js\"",
+					"new": "import { div, p, button } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/changelog.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p } from \"/app.js\"",
+					"new": "import { div, p } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ui/timeline/timeline.js",
+					"new": "../../ui/timeline/timeline.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/contact.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, form, label, input, textarea, button, icon } from \"/app.js\"",
+					"new": "import { div, p, form, label, input, textarea, button, icon } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/faq.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, details, summary } from \"/app.js\"",
+					"new": "import { div, p, details, summary } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/features.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, icon } from \"/app.js\"",
+					"new": "import { div, p, icon } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/footer.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, a, p, span } from \"/app.js\"",
+					"new": "import { div, a, p, span } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/hero.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, button } from \"/app.js\"",
+					"new": "import { div, p, button } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/logos.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, span } from \"/app.js\"",
+					"new": "import { div, p, span } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/navbar.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, a, span, button } from \"/app.js\"",
+					"new": "import { div, a, span, button } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/pricing.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, span, button } from \"/app.js\"",
+					"new": "import { div, p, span, button } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/signup.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, form, input, button } from \"/app.js\"",
+					"new": "import { div, p, form, input, button } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/split.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, button } from \"/app.js\"",
+					"new": "import { div, p, button } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/stats.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p } from \"/app.js\"",
+					"new": "import { div, p } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/team.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, span } from \"/app.js\"",
+					"new": "import { div, p, span } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ui/avatar/avatar.js",
+					"new": "../../ui/avatar/avatar.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/testimonials.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, p, span, blockquote } from \"/app.js\"",
+					"new": "import { div, p, span, blockquote } from \"../../core/App/App.js\""
+				},
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ui/avatar/avatar.js",
+					"new": "../../ui/avatar/avatar.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/sections/tone.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span } from \"/app.js\"",
+					"new": "import { div, span } from \"../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/system/studies/color/adaptive.js",
+			"edits": [
+				{
+					"line": 14,
+					"kind": "app",
+					"old": "import { div, span, figure, figcaption } from \"/app.js\"",
+					"new": "import { div, span, figure, figcaption } from \"../../../../core/App/App.js\""
+				},
+				{
+					"line": 15,
+					"kind": "framework",
+					"old": "/framework/styles/stacks/stacks.js",
+					"new": "../../../stacks/stacks.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/system/studies/color/sections/sections.js",
+			"edits": [
+				{
+					"line": 14,
+					"kind": "app",
+					"old": "import { div, figure, figcaption, h3, h4, p, ul, li, span } from \"/app.js\"",
+					"new": "import { div, figure, figcaption, h3, h4, p, ul, li, span } from \"../../../../../core/App/App.js\""
+				},
+				{
+					"line": 16,
+					"kind": "framework",
+					"old": "/framework/styles/stacks/stacks.js",
+					"new": "../../../../stacks/stacks.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/system/studies/color/study.js",
+			"edits": [
+				{
+					"line": 12,
+					"kind": "app",
+					"old": "import { div, span, label, input, figure, figcaption } from \"/app.js\"",
+					"new": "import { div, span, label, input, figure, figcaption } from \"../../../../core/App/App.js\""
+				},
+				{
+					"line": 13,
+					"kind": "framework",
+					"old": "/framework/styles/stacks/stacks.js",
+					"new": "../../../stacks/stacks.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/system/studies/spacing/nesting/nesting.js",
+			"edits": [
+				{
+					"line": 18,
+					"kind": "app",
+					"old": "import { View, div, p, h3 } from \"/app.js\"",
+					"new": "import { View, div, p, h3 } from \"../../../../../core/App/App.js\""
+				},
+				{
+					"line": 19,
+					"kind": "framework",
+					"old": "/framework/ux/Tree/Tree.js",
+					"new": "../../../../../ux/Tree/Tree.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/system/studies/themes/mock.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { div, span, a, p, pre, button, figure } from \"/app.js\"",
+					"new": "import { div, span, a, p, pre, button, figure } from \"../../../../core/App/App.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/styles/system/studies/type/anchors/anchors.js",
+			"edits": [
+				{
+					"line": 18,
+					"kind": "app",
+					"old": "import { div, figure, figcaption, h1, h2, p, span } from \"/app.js\"",
+					"new": "import { div, figure, figcaption, h1, h2, p, span } from \"../../../../../core/App/App.js\""
+				},
+				{
+					"line": 19,
+					"kind": "framework",
+					"old": "/framework/styles/stacks/stacks.js",
+					"new": "../../../../stacks/stacks.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ui/menu/menu.js",
+			"edits": [
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ux/Popover/Popover.js",
+					"new": "../../ux/Popover/Popover.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ui/tooltip/tooltip.js",
+			"edits": [
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/ux/Popover/Popover.js",
+					"new": "../../ux/Popover/Popover.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Browse/Browse.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/grip/grip.js",
+					"new": "../../ext/grip/grip.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Content/ContentModule.js",
+			"edits": [
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ext/Ask/edit.js",
+					"new": "../../ext/Ask/edit.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../../ext/filesystem/FsFile.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Content/Disclosure/Disclosure.js",
+			"edits": [
+				{
+					"line": 2,
+					"kind": "app",
+					"old": "import { md } from \"/app.js\"",
+					"new": "import md from \"../../../ext/markdown/md.js\""
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Dictate/chat.js",
+			"edits": [
+				{
+					"line": 5,
+					"kind": "framework",
+					"old": "/framework/ext/Session/Session.js",
+					"new": "../../ext/Session/Session.js"
+				},
+				{
+					"line": 6,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/v2/old/ChatV2Model.js",
+					"new": "../../ext/Chat/v2/old/ChatV2Model.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Link.js",
+					"new": "../../dev/Socket/Link.js"
+				},
+				{
+					"line": 9,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../dev/Socket/Socket.js"
+				},
+				{
+					"line": 10,
+					"kind": "framework",
+					"old": "/framework/audio/Recite/Recite.js",
+					"new": "../../audio/Recite/Recite.js"
+				},
+				{
+					"line": 11,
+					"kind": "framework",
+					"old": "/framework/audio/Recite/BargeIn.js",
+					"new": "../../audio/Recite/BargeIn.js"
+				},
+				{
+					"line": 12,
+					"kind": "framework",
+					"old": "/framework/audio/Whisper/WhisperLog.js",
+					"new": "../../audio/Whisper/WhisperLog.js"
+				},
+				{
+					"line": 14,
+					"kind": "framework",
+					"old": "/framework/ext/Chat/v2/report.js",
+					"new": "../../ext/Chat/v2/report.js"
+				},
+				{
+					"line": 20,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Dictate/Connection.js",
+			"edits": [
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Dictate/Dictate.js",
+			"edits": [
+				{
+					"line": 4,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				},
+				{
+					"line": 7,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../../ext/filesystem/FsFile.js"
+				},
+				{
+					"line": 8,
+					"kind": "framework",
+					"old": "/framework/dev/Socket/Socket.js",
+					"new": "../../dev/Socket/Socket.js"
+				},
+				{
+					"line": 9,
+					"kind": "framework",
+					"old": "/framework/audio/Whisper/WhisperLog.js",
+					"new": "../../audio/Whisper/WhisperLog.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Dictate/DictateHealth.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/ext/ErrorLog/ErrorLog.js",
+					"new": "../../ext/ErrorLog/ErrorLog.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Dictate/DictationBar.js",
+			"edits": [
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/audio/Recite/Recite.js",
+					"new": "../../audio/Recite/Recite.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Dictate/variants/parts/Parts.js",
+			"edits": [
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/audio/MicStream/MicStream.js",
+					"new": "../../../../audio/MicStream/MicStream.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/audio/Transcriber/index.js",
+					"new": "../../../../audio/Transcriber/index.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Dictate/variants/v1/Dictate.js",
+			"edits": [
+				{
+					"line": 18,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../../core/View/View.js"
+				},
+				{
+					"line": 19,
+					"kind": "framework",
+					"old": "/framework/ux/Dictate/capture.js",
+					"new": "../../capture.js"
+				},
+				{
+					"line": 20,
+					"kind": "framework",
+					"old": "/framework/ext/filesystem/FsFile.js",
+					"new": "../../../../ext/filesystem/FsFile.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Dictate/workspace/Workspace.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../../core/View/View.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/ext/Draggable/Draggable.js",
+					"new": "../../../ext/Draggable/Draggable.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Popover/Popover.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Rename/Rename.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Revise/Revise.js",
+			"edits": [
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Understand/Understand.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "framework",
+					"old": "/framework/core/View/View.js",
+					"new": "../../core/View/View.js"
+				},
+				{
+					"line": 2,
+					"kind": "framework",
+					"old": "/framework/ux/Content/Decision/Decision.js",
+					"new": "../Content/Decision/Decision.js"
+				},
+				{
+					"line": 3,
+					"kind": "framework",
+					"old": "/framework/dev/servex_url.js",
+					"new": "../../dev/servex_url.js"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ux/Wizard/Wizard.js",
+			"edits": [
+				{
+					"line": 1,
+					"kind": "app",
+					"old": "import { View, div, span, h3, h4, p, button, progress } from \"/app.js\"",
+					"new": "import { View, div, span, h3, h4, p, button, progress } from \"../../core/App/App.js\""
+				}
+			]
+		}
+	],
+	"note": "First apply also converted 44 .mjs files; their import(\"/framework/…\") strings run inside page.evaluate (a browser page), so a relative path broke 3 core tests. Those files were restored from HEAD, the tool now skips every .mjs file, and this manifest lists only what remains. First-apply counts: {\"files\":358,\"edits\":763,\"framework\":588,\"app\":169,\"stylesheet\":6,\"scanned\":1383}"
+}

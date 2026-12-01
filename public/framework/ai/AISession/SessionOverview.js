@@ -1,6 +1,6 @@
-import View, { div, span, small, strong, a, p, icon } from "/framework/core/View/View.js";
-import TaskView from "/framework/core/Task/TaskView.js";
-import Task from "/framework/core/Task/Task.js";
+import View, { div, span, small, strong, a, p, icon } from "../../core/View/View.js";
+import TaskView from "../../core/Task/TaskView.js";
+import Task from "../../core/Task/Task.js";
 import SessionWork from "./SessionWork.js";
 import SessionTaskRow from "./SessionTaskRow.js";
 import MobileData from "../sessions/v/mobile/MobileData.js";

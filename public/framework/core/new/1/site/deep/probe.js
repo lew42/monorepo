@@ -17,11 +17,11 @@
  * navigate, throw, or mount things in the wrong container. Run-on-click keeps
  * the blast radius inside a button press, and the reader chooses to fire it.
  */
-import { View, div, pre, button, code, details, summary } from "/app.js";
+import { View, div, pre, button, code, details, summary } from "../../../../App/App.js";
 
 // adds code.fn / code.file / code.js to core's `code` factory. Importing an ext
 // patches View globally for the rest of the session — see the register.
-import "/framework/ext/highlight/highlight.js";
+import "../../../../../ext/highlight/highlight.js";
 
 View.stylesheet(import.meta, "deep.css");
 

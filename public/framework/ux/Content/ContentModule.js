@@ -1,6 +1,6 @@
 import View from "../../core/View/View.js";
-import { edit } from "/framework/ext/Ask/edit.js";
-import FsFile from "/framework/ext/filesystem/FsFile.js";
+import { edit } from "../../ext/Ask/edit.js";
+import FsFile from "../../ext/filesystem/FsFile.js";
 
 View.stylesheet(import.meta, "content.css");
 

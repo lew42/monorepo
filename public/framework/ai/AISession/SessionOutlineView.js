@@ -1,8 +1,8 @@
-import View, { div, span, small, strong, a, p, button, details, summary, icon } from "/framework/core/View/View.js";
+import View, { div, span, small, strong, a, p, button, details, summary, icon } from "../../core/View/View.js";
 import AICost from "../AITask/AICost.js";
 import PromptLog from "./PromptLog.js";
 import SessionOutline from "./SessionOutline.js";
-import Day from "/framework/core/Session/Day.js";
+import Day from "../../core/Session/Day.js";
 
 View.stylesheet(import.meta, "SessionOutline.css");
 

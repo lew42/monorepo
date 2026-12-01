@@ -1,5 +1,5 @@
-import View, { div, span, button, icon } from "/framework/core/View/View.js";
-import drawer from "/framework/ext/drawer/drawer.js";
+import View, { div, span, button, icon } from "../../core/View/View.js";
+import drawer from "../drawer/drawer.js";
 import { ALIGN, COMPASS, PLACE, glyph, place } from "./glyphs.js";
 import { coalesce } from "./grip.js";
 

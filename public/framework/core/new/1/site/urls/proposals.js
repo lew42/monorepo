@@ -1,5 +1,5 @@
-import { Page } from "/framework/core/new/1/Page.class.js";
-import { Router } from "/framework/core/new/1/Router.js";
+import { Page } from "../../Page.class.js";
+import { Router } from "../../Router.js";
 
 /* PROTOTYPES — the Router changes still pending, installed here so this section
  * can measure them instead of describing them. Importing this file patches

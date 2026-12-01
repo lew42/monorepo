@@ -1,4 +1,4 @@
-import { Page, div, a, span, small, icon } from "/app.js";
+import { Page, div, a, span, small, icon } from "../App/App.js";
 import Task from "./Task.js";
 import "./TaskView.js";   // sets Task.View (and loads TaskView.css, which styles the groups too)
 

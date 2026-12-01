@@ -1,9 +1,9 @@
 // history and reasons: doc/InboxRail-notes.md
 
-import { View, div, span, small, a, button, label, input, h4, icon } from "/framework/core/View/View.js";
-import Browse from "/framework/ux/Browse/Browse.js";
+import { View, div, span, small, a, button, label, input, h4, icon } from "../../../View/View.js";
+import Browse from "../../../../ux/Browse/Browse.js";
 
-View.stylesheet("/framework/ux/Inbox/Inbox.css");
+View.stylesheet(import.meta, "../../../../ux/Inbox/Inbox.css");
 
 /** The Inbox's rows (ranking, read, archive, filters) on Browse's list-and-detail shell: ux/Browse/doc/architecture.md. */
 export default class Rail extends Browse {

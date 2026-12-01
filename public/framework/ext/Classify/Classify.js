@@ -13,7 +13,7 @@
  *
  * Reuse: the CSS classes come from `el.classList`; `ext/CSSDoc` is the tool for the rules behind them.
  */
-import { App } from "/framework/core/App/App.js";
+import { App } from "../../core/App/App.js";
 
 const KEY = "classify", STYLE_KEY = "classify-style";
 export const STYLES = {

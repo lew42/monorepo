@@ -1,4 +1,4 @@
-import View, { div, span, small } from "/framework/core/View/View.js";
+import View, { div, span, small } from "../../../../core/View/View.js";
 
 View.stylesheet(import.meta, "variants.css");
 

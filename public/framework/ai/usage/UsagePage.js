@@ -1,4 +1,4 @@
-import { Page, div, p, h2 } from "/app.js";
+import { Page, div, p, h2 } from "../../core/App/App.js";
 import { View } from "../../core/View/View.js";
 import { usage_rail } from "../AITask/usage.js";
 import UsagePace from "./UsagePace.js";

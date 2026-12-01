@@ -1,11 +1,11 @@
-import View, { div, span, small, strong, a, button } from "/framework/core/View/View.js";
-import { names } from "/framework/core/Router/listing.js";
-import TaskView from "/framework/core/Task/TaskView.js";
-import Task from "/framework/core/Task/Task.js";
+import View, { div, span, small, strong, a, button } from "../../core/View/View.js";
+import { names } from "../../core/Router/listing.js";
+import TaskView from "../../core/Task/TaskView.js";
+import Task from "../../core/Task/Task.js";
 import SessionWork from "./SessionWork.js";
-import { span_active } from "/framework/ai/AITask/stats.js";
+import { span_active } from "../AITask/stats.js";
 import AISessionRows from "./AISessionRows.js";
-import AICost from "/framework/ai/AITask/AICost.js";
+import AICost from "../AITask/AICost.js";
 
 View.stylesheet(import.meta, "SessionOverview.css");
 

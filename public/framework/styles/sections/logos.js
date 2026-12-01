@@ -1,4 +1,4 @@
-import { div, p, span } from "/app.js";
+import { div, p, span } from "../../core/App/App.js";
 import { band } from "./tone.js";
 
 /* A logo wall with no logo files: wordmarks in the type scale, dimmed with the

@@ -1,6 +1,6 @@
-import { Page, View, div, span, small, a, button, label, input, details, summary } from "/app.js";
-import Inbox from "/framework/core/Page/ext/Inbox/Inbox.js";
-import { mentions } from "/framework/ext/Mention/Mention.js";
+import { Page, View, div, span, small, a, button, label, input, details, summary } from "../../core/App/App.js";
+import Inbox from "../../core/Page/ext/Inbox/Inbox.js";
+import { mentions } from "../../ext/Mention/Mention.js";
 import { Groups } from "./groups.js";
 import { Tasks } from "../cards/Tasks.js";
 import { Faces } from "../cards/Faces.js";
@@ -11,15 +11,15 @@ import Card, { card_link } from "../cards/card.js";
 import { Needs } from "./Needs.js";
 import { NeedsRule } from "./NeedsRule.js";
 import { CardChat } from "../cards/CardChat.js";
-import mount_chat from "/framework/ux/Dictate/chat.js";
+import mount_chat from "../../ux/Dictate/chat.js";
 import { LIVE, live_model, live_full, usage_head } from "./live.js";
-import { cost_of } from "/framework/ai/AITask/cost.js";
+import { cost_of } from "../AITask/cost.js";
 import { Meter } from "../cards/Meter.js";
 import { Agents } from "../cards/Agents.js";
 import workspace from "../cards/workspace.js";
 import { RealPage, page_events, real_title } from "../cards/real.js";
 import { Rules } from "../cards/Rules.js";
-import WaitingOnYou from "/framework/core/Page/ext/Inbox/WaitingOnYou.js";
+import WaitingOnYou from "../../core/Page/ext/Inbox/WaitingOnYou.js";
 import DashState from "./DashState.js";
 import DashChips from "./DashChips.js";
 

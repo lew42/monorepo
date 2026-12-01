@@ -1,4 +1,4 @@
-import { AUTHOR } from "/framework/ext/DesignTool/taste/ranges.js";
+import { AUTHOR } from "../../../ext/DesignTool/taste/ranges.js";
 import { SHAPES, CLAIM, COUNTS, DEPTHS, INNER, TONES } from "./model.js";
 import { draws } from "./draw.js";
 

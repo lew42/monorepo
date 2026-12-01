@@ -1,4 +1,4 @@
-import { JSONL } from "/framework/ext/JSONL/JSONL.js";
+import { JSONL } from "../../ext/JSONL/JSONL.js";
 
 /** index.jsonl, written by Server/AIIndex.mjs: each line is the whole picture, the last line is now. */
 export default class TaskStateLog extends JSONL {

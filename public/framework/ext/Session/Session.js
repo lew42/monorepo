@@ -1,5 +1,5 @@
-import { servex_url } from "/framework/dev/servex_url.js";
-import mic_floor from "/framework/ux/Dictate/floor.js";   // `floor` is the verb below
+import { servex_url } from "../../dev/servex_url.js";
+import mic_floor from "../../ux/Dictate/floor.js";   // `floor` is the verb below
 
 /* VOICE SESSIONS, the browser half (Servex/agents/Sessions.js is the other).
  *
@@ -212,7 +212,7 @@ export function stream(session, on_event, { on_state } = {}){
 stream.state = "open";
 /** Every connection failure, one line in the Whisper bucket: written through the dev server, which is up when Servex is not.
  *  Open it at /framework/audio/Whisper/log/. Decision and the alternative: ext/drawer/doc/sheet.md#the-log */
-stream.log = (kind, fields) => import("/framework/audio/Whisper/WhisperLog.js")
+stream.log = (kind, fields) => import("../../audio/Whisper/WhisperLog.js")
 	.then(m => m.default.event("connection", kind, fields)).catch(() => {});
 
 /** The owner moved from one page to another while the session is open. `card` (one-dictation,

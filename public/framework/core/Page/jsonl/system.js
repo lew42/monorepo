@@ -1,4 +1,4 @@
-import { p, h2, h3, div, a, span, icon, pre } from "/app.js";
+import { p, h2, h3, div, a, span, icon, pre } from "../../App/App.js";
 
 /* Placed by the line {"place": {"module": "system.js"}} — level 1 of the page.jsonl
    SYSTEM, not just the format. The owner, 2026-09-29: "the core slash page slash, maybe

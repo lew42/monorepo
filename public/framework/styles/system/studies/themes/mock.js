@@ -1,4 +1,4 @@
-import { div, span, a, p, pre, button, figure } from "/app.js";
+import { div, span, a, p, pre, button, figure } from "../../../../core/App/App.js";
 
 /* The mock mini-UI, built ONCE and painted by whatever theme class its wrapper
  * wears. Every colour in it comes from a token — there is not one literal here,

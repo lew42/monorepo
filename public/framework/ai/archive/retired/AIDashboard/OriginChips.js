@@ -1,4 +1,4 @@
-import { View, button } from "/app.js";
+import { View, button } from "../../../../core/App/App.js";
 import SessionTree from "./SessionTree.js";
 import SessionRow from "./SessionRow.js";
 

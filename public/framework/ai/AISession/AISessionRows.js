@@ -1,4 +1,4 @@
-import { elapsed } from "/framework/ai/AITask/stats.js";
+import { elapsed } from "../AITask/stats.js";
 import AISession from "./AISession.js";
 import AISessionBuckets from "./AISessionBuckets.js";
 
@@ -55,7 +55,7 @@ export default class AISessionRows {
 	static async not_listed(url){
 		const u = String(url).startsWith("/") && !String(url).includes("?") ? new URL(url, "http://x").pathname : "", at = u.lastIndexOf("/");
 		if (!u) return false;
-		const listed = (await import("/framework/core/Router/listing.js")).names(u.slice(0, at + 1));
+		const listed = (await import("../../core/Router/listing.js")).names(u.slice(0, at + 1));
 		return !!listed && !listed.includes(u.slice(at + 1));
 	}
 

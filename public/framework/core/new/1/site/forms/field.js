@@ -1,4 +1,4 @@
-import { div, label, input, textarea } from "/app.js";
+import { div, label, input, textarea } from "../../../../App/App.js";
 
 /* A labelled control, and nothing else.
  *

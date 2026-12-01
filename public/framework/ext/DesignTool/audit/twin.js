@@ -1,5 +1,5 @@
-import { div, p, span, button, code, iframe } from "/app.js";
-import FsFile from "/framework/ext/filesystem/FsFile.js";
+import { div, p, span, button, code, iframe } from "../../../core/App/App.js";
+import FsFile from "../../filesystem/FsFile.js";
 
 const QUEUE = "/framework/ext/DesignTool/audit/accepted.css";
 

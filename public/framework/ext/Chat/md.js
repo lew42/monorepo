@@ -1,5 +1,5 @@
-import { marked } from "/framework/ext/markdown/md.js";
-import { mentions } from "/framework/ext/Mention/Mention.js";
+import { marked } from "../markdown/md.js";
+import { mentions } from "../Mention/Mention.js";
 
 /* MARKDOWN IN A CHAT, SAFELY (the owner, 2026-09-24: "the bold markers show as
    raw asterisks"). ext/Markdown's `.md()` writes marked's output straight in and

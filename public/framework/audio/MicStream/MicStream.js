@@ -1,7 +1,7 @@
 import track from "../../core/track/track.js";
 import Part, { PartView } from "../Part.js";
 import { View, div, span, select, option, button } from "../../core/View/View.js";
-import { DEVICE_KEY, remembered_device, remember_device } from "/framework/ux/Dictate/Dictate.js";
+import { DEVICE_KEY, remembered_device, remember_device } from "../../ux/Dictate/Dictate.js";
 
 View.stylesheet(import.meta, "MicStream.css");
 

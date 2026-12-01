@@ -1,4 +1,4 @@
-import { p, h2, pre } from "/app.js";
+import { p, h2, pre } from "../../../App/App.js";
 
 // Placed by the line {"place": "content.js"}: the escape hatch for anything a line
 // cannot say. The box is the one the page captured for me before this file arrived.
