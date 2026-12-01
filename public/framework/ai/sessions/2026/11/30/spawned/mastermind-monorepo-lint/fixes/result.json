@@ -1,0 +1,166 @@
+{
+  "causes": [
+    {
+      "cause": "AI drawer and chat composer",
+      "files": [
+        "public/framework/ext/drawer/drawer.css:45 (--drawer-pad em->rem)"
+      ],
+      "commit": "60a7b0a11",
+      "p0_before": 115,
+      "p0_after": 115
+    },
+    {
+      "cause": "Inline code chips: contrast",
+      "files": [
+        "public/framework/framework.css:698 (code color)"
+      ],
+      "commit": "2faba9069",
+      "p0_before": 264,
+      "p0_after": 4
+    },
+    {
+      "cause": "Markdown details/summary",
+      "files": [
+        "public/framework/ext/markdown/md.css:28 (.md-details-body padding-inline)"
+      ],
+      "commit": "b6ad67a41",
+      "p0_before": 143,
+      "p0_after": 0
+    },
+    {
+      "cause": "Demo buttons: contrast",
+      "files": [
+        "public/framework/ext/demo/demo.css:40 (.demo-btn color)"
+      ],
+      "commit": "653cdce9e",
+      "p0_before": 98,
+      "p0_after": 0
+    }
+  ],
+  "pages": [
+    {
+      "url": "/",
+      "p0_before": 16,
+      "p0_after": 14
+    },
+    {
+      "url": "/framework/audio/MicStream/",
+      "p0_before": 72,
+      "p0_after": 21
+    },
+    {
+      "url": "/framework/",
+      "p0_before": 36,
+      "p0_after": 11
+    },
+    {
+      "url": "/framework/ai/2026/11/30/index-3-honest-layout-sofia-textures/",
+      "p0_before": 625,
+      "p0_after": 155
+    },
+    {
+      "url": "/framework/styles/layouts/",
+      "p0_before": 1771,
+      "p0_after": 1054
+    },
+    {
+      "url": "/framework/catalog/",
+      "p0_before": 1081,
+      "p0_after": 13
+    },
+    {
+      "url": "/framework/servex/fs/",
+      "p0_before": 717,
+      "p0_after": 490
+    },
+    {
+      "url": "/framework/ext/filesystem/",
+      "p0_before": 704,
+      "p0_after": 27
+    },
+    {
+      "url": "/framework/core/Sidebar/",
+      "p0_before": 542,
+      "p0_after": 38
+    },
+    {
+      "url": "/framework/ext/DataGrid/",
+      "p0_before": 476,
+      "p0_after": 459
+    },
+    {
+      "url": "/live/audit/",
+      "p0_before": 471,
+      "p0_after": 47
+    },
+    {
+      "url": "/framework/ui/background/",
+      "p0_before": 453,
+      "p0_after": 443
+    },
+    {
+      "url": "/framework/ext/demo/",
+      "p0_before": 407,
+      "p0_after": 74
+    },
+    {
+      "url": "/framework/ext/Panel/",
+      "p0_before": 343,
+      "p0_after": 56
+    },
+    {
+      "url": "/framework/styles/stacks/",
+      "p0_before": 260,
+      "p0_after": 181
+    },
+    {
+      "url": "/framework/ux/Tree/",
+      "p0_before": 229,
+      "p0_after": 142
+    },
+    {
+      "url": "/framework/ux/Course/",
+      "p0_before": 215,
+      "p0_after": 183
+    },
+    {
+      "url": "/framework/core/Shell/",
+      "p0_before": 209,
+      "p0_after": 96
+    },
+    {
+      "url": "/framework/ext/editor/",
+      "p0_before": 201,
+      "p0_after": 120
+    },
+    {
+      "url": "/framework/library/",
+      "p0_before": 182,
+      "p0_after": 182
+    },
+    {
+      "url": "/live/plan/figma-components/",
+      "p0_before": 169,
+      "p0_after": 169
+    },
+    {
+      "url": "/framework/styles/sections/",
+      "p0_before": 159,
+      "p0_after": 110
+    },
+    {
+      "url": "/framework/ux/Dictate/surfaces/",
+      "p0_before": 158,
+      "p0_after": 15
+    }
+  ],
+  "numbers_agree": true,
+  "sum_per_page_p0_after": 4100,
+  "total_p0_after_from_files": 4100,
+  "shots": [
+    { "url": "/", "width": 1920, "before_png": "shots/drawer-before.png", "after_png": "shots/drawer-after.png" },
+    { "url": "/framework/audio/MicStream/", "width": 1000, "before_png": "shots/code-contrast-before.png", "after_png": "shots/code-contrast-after.png" },
+    { "url": "/framework/", "width": 1000, "before_png": "shots/md-details-before.png", "after_png": "shots/md-details-after.png" },
+    { "url": "/", "width": 1000, "before_png": "shots/demo-btn-before.png", "after_png": "shots/demo-btn-after.png" }
+  ]
+}
