@@ -281,3 +281,21 @@ console.log(`processes.test (idle: stale sessions + games): ${pass} checks pass`
 	ok(!ended.includes(820), "a dormant agent's busy child is kept (it may wake for it)");
 }
 console.log(`processes.test (leftovers): ${pass} checks pass`);
+
+// AN AGENT'S WHOLE TREE ENDS WITH IT: listed before the abort, ended if still running after a fresh sample.
+{
+	const m = new Processes({ reaping: false, servex: { agents: { live: new Map() } } });
+	const P = (pid, ppid, name, cmd = name) => [pid, { pid, ppid, name, cmd, born: pid * 10, mb: 10 }];
+	m.procs = new Map([P(900, 1, "claude.exe"), P(901, 900, "bash.exe"), P(902, 901, "python.exe", "python peek.py"), P(903, 900, "node.exe", "node C:/x/Server/run.js"),
+		P(904, 900, "conhost.exe"), P(905, 900, "blender.exe", "blender.exe -b a.blend")]);
+	const lines = []; m.log = e => lines.push(e);
+	const ended = []; m.end_tree = pid => { ended.push(pid); return true; };
+	ok(m.end_agent_tree(900, { agent: "minion-z", why: "stopped", wait_ms: 0 }) === 3, "lists bash, python and blender -b under it; never the dev server or the console host");
+	m.procs.delete(900); m.procs.delete(901);                       // the abort took claude.exe and its shell
+	m.procs.set(905, { ...m.procs.get(905), born: 1 });             // pid 905 now belongs to a different process: never ended
+	await new Promise(r => setTimeout(r, 20));
+	ok(ended.join() === "902", "only the python still running is ended (claude.exe and bash already went; a reused pid is left alone)");
+	ok(lines[0]?.type === "agent-tree" && lines[0].agent === "minion-z" && lines[0].ended[0] === "python.exe 902", "one agent-tree line names what was ended");
+	ok(m.end_agent_tree(12345) === 0, "an unknown pid lists nothing");
+}
+console.log(`processes.test (agent tree): ${pass} checks pass`);

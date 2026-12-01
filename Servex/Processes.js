@@ -477,6 +477,28 @@ export default class Processes extends Events {
 		}
 	}
 
+	/* AN AGENT'S WHOLE TREE ENDS WITH IT (memory-zombies, 2026-11-30). Agent.stop() and sleep() abort the claude.exe, and Node's
+	 * abort ends that one process (TerminateProcess), not what it started. Called just BEFORE the abort: the processes under
+	 * `root` are listed now, from the live table; after two samples (so the table is fresh), claude.exe itself if it survived and
+	 * every listed process still running (same pid, same birth time) are ended with their trees. Servers and watchers Lifecycle
+	 * owns, and the owner's apps, are left alone (NEVER_REAP). One `agent-tree` line on the `processes` log when anything was ended. */
+	end_agent_tree(root, { agent = null, why = "stopped", wait_ms = 2 * this.every } = {}){
+		const r = root && this.procs.get(root);
+		if (!r) return 0;
+		const kids = new Map();
+		for (const p of this.procs.values()){ const q = this.up(p); if (q) (kids.get(q.pid) ?? kids.set(q.pid, []).get(q.pid)).push(p.pid); }
+		const under = tree(root, kids).filter(pid => pid !== root).map(pid => this.procs.get(pid))
+			.filter(p => p && !NEVER_REAP(p) && !/^conhost\.exe$/i.test(p.name ?? "")).map(p => ({ pid: p.pid, born: p.born, name: p.name }));
+		const t = setTimeout(() => {
+			const ended = [], same = q => { const now = this.procs.get(q.pid); return now && now.born === q.born; };
+			if (same(r) && this.end_tree(root)) ended.push({ pid: root, name: r.name });
+			for (const q of under) if (same(q) && this.end_tree(q.pid)) ended.push(q);
+			if (ended.length) this.log({ type: "agent-tree", at: stamp(), agent, why, root, ended: ended.map(e => `${e.name} ${e.pid}`) });
+		}, wait_ms);
+		t.unref?.();
+		return under.length;
+	}
+
 	/* End a process AND everything under it (taskkill /T): a reaped bash used to take only itself, and a python or blender it
 	 * ran lived on with no parent (memory-zombies, 2026-11-30). True when it is gone. */
 	end_tree(pid){

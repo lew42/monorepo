@@ -182,7 +182,7 @@ export class Agents {
 		 * clear error and can wait, retry, or spawn a `mastermind` at the work's path instead (session-smart.md). */
 		if (spec.role === "minion" && !again && !worktree_of(spec.cwd) && this.servex?.pool){
 			const slot = this.servex.pool.take_sync(spec.parent ?? id);
-			if (!slot) throw new Error(`No pool worktree is ready for minion "${id}" — main stays refused for minions. Wait for the pool (take_worktree/return_worktree), or spawn a mastermind (role "mastermind", at the work's path) instead.`);
+			if (!slot) throw new Error(`No pool worktree is ready for minion "${id}" — main stays refused for minions. The slots now: ${this.servex.pool.describe?.() ?? "unknown"}; a new one starts preparing at once (a few minutes). Retry then, or spawn a mastermind (role "mastermind", at the work's path) instead.`);
 			spec = { ...spec, cwd: slot.path };
 			this.servex.say?.(`minion ${id} moved into pool worktree ${slot.id} — a minion never writes to the main tree`, { event: "pool", id: slot.id });
 		}
@@ -925,7 +925,7 @@ export class Agents {
 	 * the slots. Not counted: the standing front desk (assistants, managers,
 	 * master-assistant, voice sessions, the Dispatcher stand-in) and an agent
 	 * blocked in wait_for_agent. Global.admit() queues a new spawn above it. */
-	get working_cap(){ return Number(process.env.SERVEX_WORKING_CAP) || 8; }
+	get working_cap(){ return Number(process.env.SERVEX_WORKING_CAP) || 40; }   // 8 until 2026-11-30 (the owner raised it to 40; memory is held by the headroom gate instead)
 
 	/* NEVER-LOSE-A-WAKE, item 2 (2026-10-01): a row counts toward the cap only while its
 	 * claude.exe is actually alive — `claude_pid` and a direct `process.kill(pid, 0)`, the same
@@ -1636,6 +1636,7 @@ Agents.Agent = class Agent {
 		 * `mark_phantom()`'s own copy of this same guard. */
 		const pending = this.queue.items.splice(0);
 		if (pending.length) (this.held_messages ??= []).push(...pending);
+		this.end_tree(why);
 		this.queue.close();
 		try { this.query.close(); } catch {}
 		try { this.aborter.abort(); } catch {}
@@ -1824,11 +1825,19 @@ Agents.Agent = class Agent {
 		return true;
 	}
 
+	/* THE WHOLE TREE (memory-zombies, 2026-11-30): the abort below ends claude.exe alone; a python, blender -b or node script it
+	 * started could live on with no parent. The monitor lists what is under it now and ends whatever is still running a little
+	 * later (Processes.end_agent_tree). Never throws: a stop must always go through. */
+	end_tree(why){
+		try { return this.host?.servex?.procmon?.end_agent_tree?.(this.claude_pid, { agent: this.id, why }) ?? 0; } catch { return 0; }
+	}
+
 	/* Three things end a session, and a long-lived host needs all three: close the
 	 * prompt stream so nothing new starts, close the query so the SDK tears its
 	 * transport down, and abort so the `claude` child process actually exits —
 	 * one survived `close()` alone on 2026-09-22 and sat there burning memory. */
 	stop(){
+		if (this.state !== "stopped") this.end_tree("stopped");
 		this.queue.close();
 		try { this.query.close(); } catch {}
 		try { this.aborter.abort(); } catch {}
