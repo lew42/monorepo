@@ -30,7 +30,17 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
 - **Scale**: `scale: "mobile" | "default" | "desktop" | "auto" | "fit"` on any node. One base size, `--l42-s`: 14px Mobile, 16px Default, 20px Desktop; every pad, gap, size and type size is a multiple of it. `auto` follows the window (under 760 Mobile, from 1500 Desktop); `fit` follows the box's own width (under 700 Mobile, under 1500 Default), the Figma kit's own rule: the mode goes on the column. Columns (`cols`) fit each child automatically.
 - **Color Mode**: `mode: "light" | "dark"` on any node flips everything inside. Components never set it themselves.
 - **Row share**: `basis: 1200` (px) or `"36em"` on any node gives it that share of a row, shrinking when the row is narrower. A stage takes a `ratio`; a fixed height is only for a Screen or a Left/Right (a board frame's `height`).
-- **Tokens** are CSS custom properties named as in Figma with an `--l42-` prefix (`--l42-pad`, `--l42-card-fill`, `--l42-size-1-5`). The prefix is needed: the framework already declares `--pad`, `--gap`, `--text` on its own elements. Values and the Figma dump: [l42.css](l42.css), top.
+- **Tokens** are CSS custom properties named as in Figma with an `--l42-` prefix (`--l42-pad`, `--l42-card-fill`, `--l42-size-1-5`). The prefix is needed: the framework already declares `--pad`, `--gap`, `--text` on its own elements.
+
+## Tokens come from Figma
+
+**Figma variables are the source of truth for tokens; to change a token, change it in Figma, export, run gen.** The token block at the top of [l42.css](l42.css), between `/* tokens:begin */` and `/* tokens:end */`, is generated; never edit inside it. In the design repo:
+
+1. **Export:** paste `figma/tokens-export.js` as one read-only `use_figma` call on Lew42 v3; save what it returns to `figma/tokens.json`.
+2. **Diff:** `node tools/tokens-diff.mjs` lists every token that differs, is missing, or is web only (exit 1 on drift). Live: [design.localhost/system/tokens/](http://design.localhost/system/tokens/), "Figma ↔ web".
+3. **Gen:** `node tools/tokens-gen.mjs --apply` rewrites the block, only when the diff finds drift. Then lint the /system/ pages (P0 0) and run [L42.test.mjs](L42.test.mjs).
+
+Web-only tokens (`--l42-on-prime`, `--l42-placeholder`, `--l42-h4`) are hand-written below the block. The class: design repo `public/system/tokens/TokenSync.js`.
 
 ## Components (one class per file; the comment at the top of each file lists its props)
 
@@ -53,7 +63,7 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
 - A `button` with `trail` reads label-left / icon-right (`justify-content: space-between`) once it is wider than its content: `full`, or inside a `buttons` row. Icon-only and leading-icon buttons stay centred.
 - Props live on `this.o`, never on the view: `View` already owns `text`, `href`, `toggle`, `show`. A prop named after a View method would silently replace it.
 - `L42View.classify()` adds only the component's own class (`l42-card`). View's default would also add `l42` from the base class name, which is the token root, and reset every nested scale and mode.
-- Derived tokens are declared beside `--l42-s` in each scale rule: a custom property resolves `var()` where it is declared.
+- A token that refers to another (`--l42-pad: var(--l42-size-4)`) is declared in the same rule as what it refers to, in each scale rule: a custom property resolves `var()` where it is declared. The generator keeps it that way.
 - No fixed heights except a Screen or a Left/Right (the owner, Dec 1): images take a `ratio`, text fills its column, button rows wrap.
 - Controls carry `l42-ctl`, whose doubled class beats the framework's control grammar (`framework.css`, `@layer theme`).
 - No Figma master in this file carries a Hover/Pressed/Disabled/Focus variant (checked 2026-12-01: every component page is one static specimen), so every interactive control's `:hover`/`:active`/`:focus-visible`/`:disabled` rule in `l42.css` is a web-only addition from the existing darken/prime tokens, not a copied Figma value. A static shot can't hover or press, so each of those rules also answers a forced `data-state="hover" | "pressed" | "focus" | "disabled"` attribute — set it with the `state` prop (`button`, `field`, `toggle`, `check`, `item`, a `tabbar` tab).
