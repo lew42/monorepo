@@ -169,7 +169,24 @@ class LintChecks {
 	is_control(el){
 		if (["BUTTON", "INPUT", "TEXTAREA", "SELECT", "A"].includes(el.tagName)) return true;
 		const cls = (el.className || "").toString();
-		return /\b(l42-button|l42-pill|l42-tab|btn|button)\b/.test(cls);
+		if (/\b(l42-button|l42-pill|l42-tab|l42-ctl|l42-field|btn|button)\b/.test(cls)) return true;
+		return !!el.querySelector(":scope > input, :scope > textarea, :scope > select");   // a field wrapper holding its own control
+	}
+
+	/* The law's exemption for "text inside an image overlay that has its own pad": a painted
+	 * ancestor that is itself a photo/background-image (a card cover, not a flat colour) counts
+	 * the same as a control once it has real padding. */
+	is_image_overlay(el){
+		return getComputedStyle(el).backgroundImage !== "none";
+	}
+
+	/* "Centred text never rides an edge" — an avatar's initials or a badge's number sit in the
+	 * middle of a round/small box on purpose; only text closer to one edge than another is a
+	 * real violation. */
+	is_centered(rect, ancestorRect){
+		const dx = Math.abs((rect.left + rect.right) / 2 - (ancestorRect.left + ancestorRect.right) / 2);
+		const dy = Math.abs((rect.top + rect.bottom) / 2 - (ancestorRect.top + ancestorRect.bottom) / 2);
+		return dx <= 2 && dy <= 2;
 	}
 
 	l42_scale_px(el){
@@ -191,13 +208,15 @@ class LintChecks {
 			let ancestor = el;
 			while (ancestor && !this.is_painted(ancestor)) ancestor = ancestor.parentElement;
 			if (!ancestor) continue;
-			if (this.is_control(ancestor) && Math.min(...["Top", "Right", "Bottom", "Left"].map(s => parseFloat(getComputedStyle(ancestor)[`padding${s}`]))) >= 4) continue;
+			const minPad = Math.min(...["Top", "Right", "Bottom", "Left"].map(s => parseFloat(getComputedStyle(ancestor)[`padding${s}`])));
+			if ((this.is_control(ancestor) || this.is_image_overlay(ancestor)) && minPad >= 4) continue;
 			const s = this.l42_scale_px(ancestor);
 			const threshold = s ? s * 0.5 : 8;
 			const pr = ancestor.getBoundingClientRect();
 			const cs = getComputedStyle(ancestor);
 			const pad = { top: parseFloat(cs.paddingTop), right: parseFloat(cs.paddingRight), bottom: parseFloat(cs.paddingBottom), left: parseFloat(cs.paddingLeft) };
 			for (const r of rects){
+				if (this.is_centered(r, pr)) continue;   // initials in an avatar, a number in a badge: deliberate, not an edge violation
 				const near = {
 					left: r.left - pr.left,
 					right: pr.right - r.right,
@@ -241,8 +260,8 @@ class LintChecks {
 			const pads = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].map(k => parseFloat(cs[k]));
 			if (Math.max(...pads) < 1) continue;
 			const children = [...el.children].filter(c => this.visible(c));
-			if (children.length !== 1) continue;
-			const child = children[0];
+			if (!children.length) continue;
+			const child = children[0];   // the only child, or the first child when it alone spans the row (checked below)
 			if (!this.is_painted(child)) continue;
 			const ccs = getComputedStyle(child);
 			const cpads = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].map(k => parseFloat(ccs[k]));
@@ -454,12 +473,15 @@ class LintChecks {
 	/* A matched CSS rule's own `height` (not min/max-height), excluding a custom property or a
 	 * value that is itself `auto`/a percentage-of-content keyword. */
 	css_fixed_height(el){
+		let last = null;   // last match wins (document order): a later rule resetting height:auto clears an earlier px one
 		for (const rule of this.all_style_rules()){
 			const h = rule.style.getPropertyValue("height");
-			if (!h || h === "auto" || !/px$/.test(h.trim())) continue;
-			try { if (el.matches(rule.selectorText)) return h; } catch {}
+			if (!h) continue;
+			let matches; try { matches = el.matches(rule.selectorText); } catch { continue; }
+			if (!matches) continue;
+			last = /px$/.test(h.trim()) ? h : null;
 		}
-		return null;
+		return last;
 	}
 
 	fixed_height(){

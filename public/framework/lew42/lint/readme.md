@@ -30,10 +30,10 @@ Each finding's `law` is its number in the [layout law](../../../../../design/doc
 
 | check | law | level | what it flags |
 |---|---|---|---|
-| `text-edge` | 1 | P0 | text sits within 8px (half `--l42-s` where set) of a painted ancestor's edge, where that side is padded enough that it isn't `bg-no-pad` instead |
+| `text-edge` | 1 | P0 | text sits within 8px (half `--l42-s` where set) of a painted ancestor's edge, where that side is padded enough that it isn't `bg-no-pad` instead. Exempt: text centred in its ancestor (an avatar's initials, a badge's number), a control or image-overlay ancestor with ≥4px padding |
 | `bg-no-pad` | 1 | P0 | a painted box holding text has (near) zero padding on the side the text is close to — folds into `text-edge` where both would fire |
-| `pad-no-bg` | 2 | P1 | an unpainted box has its own padding inside a painted, padded parent (an invisible wrapper); native controls (`input`, `textarea`, `button`…) are exempt — their own padding is normal |
-| `double-pad` | 2 | P0 | a painted, padded box's only child (spanning its content width) is another painted, padded box with the same background — doubled padding |
+| `pad-no-bg` | 2 | P1 | an unpainted box has its own padding inside a painted, padded parent (an invisible wrapper); native controls and field wrappers are exempt — their own padding is normal |
+| `double-pad` | 2 | P0 | a painted, padded box's first child (spanning its parent's content width, whether or not it has siblings) is another painted, padded box with the same background — doubled padding |
 | `overflow` | 3 | P0 | the page scrolls sideways, an element's own content spills past its box, or it sticks out past its parent's right edge |
 | `clip` | 3 | P0/P1 | text or a control cut off by an `overflow:hidden` ancestor (P0), or an ellipsis actually truncating (P1) |
 | `fixed-width-text` | 7 | P1 | a text element with a fixed inline px width, or one much narrower than a much wider parent with nothing to explain it |
@@ -46,10 +46,11 @@ Each finding's `law` is its number in the [layout law](../../../../../design/doc
 
 ## Tuned on real pages (2026-11-30)
 
-Run on `http://design.localhost/system/components/` at 1000×light: 15 P0, 1 P1 (16 total: 2 `text-edge`, 4 `bg-no-pad`, 1 `pad-no-bg`, 9 `contrast`; `raw-color` and `raw-space` both find 0, which is the expected answer on a page where every colour and space already is a token). Hand-checked 3 at random:
+Run on `http://design.localhost/system/components/` at 1000×light, the full page (this app's outer box is one window tall with an inner scroller, so the viewport is grown to the real content height first — `grow_to_content()` — or a `fullPage` shot and the checks both silently stop at the first screenful): 11 P0, 1 P1 (12 total: 2 `text-edge`, 1 `pad-no-bg`, 9 `contrast`; `raw-color` and `raw-space` both find 0, which is the expected answer on a page where every colour and space already is a token). Hand-checked at random:
 - an icon button's icon sitting 7px from its edge (padding under 4px) — real, matches the law's own exemption wording (a control is exempt only once its padding reaches 4px)
 - a primary button's white label on its orange fill at 2.59:1 — real, below the 4.5:1 floor
 - an `<input>`'s own padding flagged as an invisible wrapper — false positive, fixed by exempting native controls from `pad-no-bg`
+- an avatar's centred initials flagged as text riding the edge of its round background — false positive, fixed by exempting text whose box is centred in its painted ancestor (`is_centered`)
 
 ## Add a check
 

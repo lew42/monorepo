@@ -39,7 +39,10 @@ export default class L42Lint {
 				try {
 					const full = mode === "dark" && !/[?&]mode=/.test(url) ? url + (url.includes("?") ? "&" : "?") + "mode=dark" : url;
 					await page.goto(full, { waitUntil: "networkidle", timeout: 30000 });
+					await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
 					await page.waitForTimeout(400);
+					await this.wait_fonts_and_images(page);
+					await this.grow_to_content(page, width);
 					await page.addScriptTag({ content: CHECKS_SRC });
 					const findings = await page.evaluate(() => new LintChecks().run());
 					const count = { P0: findings.filter(f => f.level === "P0").length, P1: findings.filter(f => f.level === "P1").length };
@@ -48,7 +51,7 @@ export default class L42Lint {
 						await this.outline(page, findings);
 						const slug = this.slug(url);
 						shot = path.join(out, `${slug}-${width}-${mode}.png`);
-						await page.screenshot({ path: shot, fullPage: true });
+						await page.screenshot({ path: shot });   // the viewport was already grown to the content: not fullPage
 						await this.unoutline(page);
 						fs.writeFileSync(path.join(out, `${slug}-${width}-${mode}.json`), JSON.stringify({ url, width, mode, count, findings }, null, 2));
 					}
@@ -61,6 +64,33 @@ export default class L42Lint {
 			}
 		}
 		return results;
+	}
+
+	static async wait_fonts_and_images(page){
+		await page.evaluate(() => Promise.race([
+			document.fonts ? document.fonts.ready : Promise.resolve(),
+			new Promise(r => setTimeout(r, 2000)),   // never let a stalled @font-face hang the whole run
+		])).catch(() => {});
+		await page.evaluate(() => Promise.race([
+			Promise.all([...document.images].filter(i => !i.complete).map(i => new Promise(r => { i.onload = i.onerror = r; }))),
+			new Promise(r => setTimeout(r, 2000)),
+		])).catch(() => {});
+	}
+
+	/* This app's own outer box is one window tall with an inner scroller (`.pages`), so a
+	 * `fullPage` screenshot (or any check that reads `document.documentElement.scrollHeight`)
+	 * stops at the window's height: the rest of the page measures and shoots as blank space,
+	 * same bug `design/tools/system-shots.mjs` already works around. Measure every `.pages`
+	 * descendant's real bottom and grow the viewport to fit it, so everything below renders. A
+	 * page with no `.pages` wrapper (outside this app) just keeps its own natural height. */
+	static async grow_to_content(page, width){
+		const h = await page.evaluate(() => {
+			const els = [...document.querySelectorAll(".pages *")];
+			if (!els.length) return document.documentElement.scrollHeight;
+			return Math.ceil(Math.max(...els.map(e => e.getBoundingClientRect().bottom + scrollY), 900)) + 40;
+		});
+		await page.setViewportSize({ width, height: Math.min(h, 16000) });
+		await page.waitForTimeout(300);
 	}
 
 	static slug(url){
