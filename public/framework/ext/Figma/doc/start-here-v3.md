@@ -16,6 +16,7 @@ AI · Index · Scale · Proposal · Split squeeze · Images · Icons · Colors �
 - **Content** and the size pages are the owner's, built by hand.
 - **Archive** holds retired masters (`.Proposal/Media`).
 - **Images** holds the Image placeholder master and an Image Set (placeholder plus grayscale fillers); masters are marked with a purple dashed frame: [v3-images.md](./v3-images.md).
+- **Index 3** (183:955, master `Index 3 Root` 187:2) is the brand guide on one page: only on-brand items. Heights are honest: a section fills only inside a fixed 1920×1080 frame (Left / Right, Contact us, Isle of Skye, which clips and cuts a card at the fold); everything else hugs, and leftover space sits at the bottom. Image Cards lock their photo at 3:2. Meet Sofia sits on the plaster texture from **Textures** (271:2, off-brand items tagged there), and her shirt is one editable colour: variable `Avatar/Sofia shirt` over a grayscale shirt in Color blend, variant 290:2 of set 222:229 (outfits: section 290:1546 on **Avatars**). Audit and changes: [report](/framework/ai/sessions/2026/11/30/session-b5ae2e9c/minion-index3/report.md).
 
 ## Collections (variables)
 
