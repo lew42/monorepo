@@ -52,6 +52,15 @@ Run on `http://design.localhost/system/components/` at 1000×light, the full pag
 - an `<input>`'s own padding flagged as an invisible wrapper — false positive, fixed by exempting native controls from `pad-no-bg`
 - an avatar's centred initials flagged as text riding the edge of its round background — false positive, fixed by exempting text whose box is centred in its painted ancestor (`is_centered`)
 
+Then on all nine `/system/` pages × 500/1000/1920/3440 × light/dark (2026-11-30; [the page](http://design.localhost/system/lint/), built from `design/public/system/lint/{before,after}/summary.json`): P0 1022 → 146 and P1 4324 → 1492 (contrast 648 → 8, raw-space 3008 → 48) on the eight pages both runs share. Most of the drop was the checker measuring wrong, not the components: see the zoom and scope rules below. The real component fixes were `--l42-on-prime` (text on an orange fill) and `--l42-link` (orange text on a page), both in `l42.css`.
+
+## What it does not flag, and why
+
+- **Zoomed previews.** A board preview (`.l42-board-body`, CSS `zoom: var(--l42-z)`, about 0.24 at 500 wide) draws a real 20px pad as 5px on screen. Every gap is divided by `effective_zoom(el)` (the product of the ancestors' `zoom`), so the check judges the CSS, not the shrunken picture.
+- **Board scaffolding.** `.l42-board-body`/`-frame` are fixed frames by design: exempt from `clip` and `fixed-height` (match the class itself; `.closest('.l42-board')` never matches them).
+- **Framework content.** `th`, `td` and `code` take their padding from `framework.css` (`--pad-cell`, a fixed em value), not the L42 scale: exempt from `raw-space`.
+- **The dev bar** (`.dev-bar`) is local-dev tooling on every page: skipped entirely.
+
 ## Add a check
 
 Add a method to `LintChecks`, call it from `run()`, and push findings with `this.add(check, law, level, el, msg, value)`. Add its row to the table above; when the fix repeats, add a Do/Don't row for it to the layout law's own table ([LAYOUT-LAW.md](../../../../../design/docs/ui-kit/LAYOUT-LAW.md), "Fix the component, not the page"). Add one bad/good pair to `fixture.html` and a pair to `L42Lint.test.mjs`'s `pairs` array — a check with no fixture pair is a check nobody is proving still works.
@@ -60,4 +69,4 @@ Add a method to `LintChecks`, call it from `run()`, and push findings with `this
 
 - `LintChecks.js` is injected as a plain `<script>`, not a module: no `import`, no top-level `await`.
 - `--framework dir` only rewrites `/framework/*` requests; a page that imports from elsewhere in a worktree still hits the live site.
-- The checks are heuristics tuned on one page so far — expect more false positives on pages with unusual markup; tune thresholds in `LintChecks.js` rather than suppressing a whole check.
+- The checks are heuristics tuned on the nine `/system/` pages — expect more false positives on pages with unusual markup; tune thresholds in `LintChecks.js` rather than suppressing a whole check.
