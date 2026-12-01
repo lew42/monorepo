@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>pin proof</title>
+<body><div id="root"></div>
+<script type="module">
+// Everything here is imported from THIS folder (relative), never from /framework/.
+const out = { loaded: [], errors: [] };
+window.__proof = out;
+const mods = [
+  "./core/Session/InFlightView.js", "./ai/queue/TaskQueueView.js", "./ux/Content/Spend/Spend.js",
+  "./ext/DesignTool/vision/browse.js", "./ai/AITask/dashboard.js", "./ai/AISession/StoreFolder.js",
+  "./ai/AISession/SessionWork.js", "./ai/AISession/SessionOutlineView.js", "./ai/AIDay/AIDay.js",
+  "./ai/rail/live.js", "./ai/rail/groups.js", "./core/App/App.js", "./core/Item/Item.js",
+];
+for (const m of mods) { try { await import(m); out.loaded.push(m); } catch (e) { out.errors.push(m + ": " + e.message); } }
+const tryit = async (name, f) => { try { await f(); out.loaded.push("ran " + name); } catch (e) { out.errors.push(name + ": " + e.message); } };
+const { View, div } = await import("./core/View/View.js");
+await tryit("InFlightView", async () => { const m = await import("./core/Session/InFlightView.js"); const host = div(); new m.default({ urls: [], all: true }); });
+await tryit("TaskQueueView", async () => { const m = await import("./ai/queue/TaskQueueView.js"); new m.default({}); });
+await tryit("Spend", async () => { const m = await import("./ux/Content/Spend/Spend.js"); new m.default({ task: "2026-11-30/x" }); });
+await tryit("Groups", async () => { const m = await import("./ai/rail/groups.js"); const g = new m.Groups({}); await (g.load?.() ?? g.read?.()); });
+await tryit("browse", async () => { const m = await import("./ext/DesignTool/vision/browse.js"); await m.browse(); });
+await new Promise(r => setTimeout(r, 1500));
+document.title = "done";
+</script>

@@ -1,0 +1,17 @@
+const { chromium } = await import("file:///C:/Users/mike/AppData/Roaming/npm/node_modules/playwright/index.mjs");
+const base = process.argv[2], prefix = process.env.PREFIX;
+const b = await chromium.launch(), page = await b.newPage();
+const reqs = [];
+page.on("request", r => { const p = new URL(r.url()).pathname; reqs.push(p); if (p.startsWith("/framework/")) (globalThis.ref ??= new Map()).set(p, r.headers().referer); });
+page.on("response", r => { if (r.status() >= 400) console.log("HTTP", r.status(), new URL(r.url()).pathname); });
+page.on("pageerror", e => console.log("PAGEERROR", e.message));
+await page.route("**/layouts/browse/verdicts.js", r => r.fulfill({ contentType: "text/javascript", body: "export const verdicts = new Proxy({}, { get: () => () => {} });" }));
+await page.goto(base + prefix + "proof.html");
+await page.waitForFunction(() => document.title === "done", null, { timeout: 60000 });
+const proof = await page.evaluate(() => window.__proof);
+console.log(JSON.stringify(proof, null, 1));
+const own = reqs.filter(p => p.startsWith(prefix)).length;
+const escaped = [...new Set(reqs.filter(p => p.startsWith("/framework/")))];
+console.log(`requests ${reqs.length}, under ${prefix}: ${own}, escaped to /framework/: ${escaped.length}`);
+escaped.slice(0, 80).forEach(p => console.log("  ESCAPE", p, "<-", globalThis.ref.get(p)));
+await b.close();

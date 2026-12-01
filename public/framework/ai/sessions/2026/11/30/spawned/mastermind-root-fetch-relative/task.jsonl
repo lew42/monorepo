@@ -1,0 +1,37 @@
+{"review":{"answer":{"n":1,"reply":"fixed: requirements.md added to the task folder (brief, result, evidence)."}}}
+{"review":{"answer":{"n":2,"reply":"fixed: outcome and the proof numbers are in requirements.md; close_task logs the outcome."}}}
+{"review":{"answer":{"n":3,"reply":"declined: the demos (lab.js/DnStudy, sections.js/SectionsStudy, their css and decisions.md) were never in git history (git log --all finds nothing), so there is nothing to restore; the brief said to drop the import and leave a one-line note, which each page now carries."}}}
+{"review":{"answer":{"n":4,"reply":"fixed: distribution.md now lists the same three remaining items as todo.md, and links it."}}}
+{"review":{"answer":{"n":5,"reply":"fixed: tools/readme.md has the data-fetch rule and a grep recipe for stragglers."}}}
+{"review":{"answer":{"n":6,"reply":"noted: nothing to change."}}}
+{"review":{"answer":{"n":1,"reply":"declined: the reviewer read the main tree, not the worktree. live.js, groups.js, TaskQueueView.js and StoreFolder.js are converted in the diff (commit b7e1ef709c); ai/v/3/page.js is a page.js (a consumer, which keeps root paths by rule). The real remainder is in todo.md."}}}
+{"review":{"answer":{"n":2,"reply":"fixed: public/framework/readme.md Rules now states the data-fetch rule (and tools/readme.md has the straggler grep)."}}}
+{"review":{"answer":{"n":3,"reply":"fixed: pin-proof.mjs and pin-proof.html are saved in the task folder and distribution.md says how to re-run them."}}}
+{"review":{"answer":{"n":4,"reply":"fixed: the framework-pin-test-* review shots (scratch of the deleted copy) are removed; the rest are the review shots of the changed pages."}}}
+{"review":{"answer":{"n":5,"reply":"noted: intended."}}}
+{"review":{"answer":{"n":6,"reply":"noted."}}}
+{"review":{"answer":{"n":1,"reply":"fixed: the temp copy is deleted from the worktree, and the generated index files the dev server left behind in the main tree are removed (commit e1c31094d0)."}}}
+{"review":{"answer":{"n":2,"reply":"fixed: requirements.md now has a Files section naming pin-proof.html and pin-proof.mjs."}}}
+{"review":{"answer":{"n":3,"reply":"fixed: distribution.md names verdict.js as one of the three remaining root-bound things; requirements.md says the proof stubs it and fails without the stub."}}}
+{"review":{"answer":{"n":4,"reply":"noted: intended."}}}
+{"review":{"answer":{"n":5,"reply":"noted."}}}
+{"review":{"answer":{"n":1,"reply":"fixed: AISessionCoverage OUTCOMES, ShotsView default url and seven more constants (tree.js, inbox PROMPTS_FALLBACK, SessionTree, PageWork, Inbox Timeline and WaitingOnYou, browse FIXTURE) are relative now; the todo and distribution.md claims name the recipe as the check instead of claiming completeness."}}}
+{"review":{"answer":{"n":2,"reply":"declined: the rule is in the framework readme Rules and tools/readme.md, which every agent reads first; repeating it in each touched module readme would be the restating the repo laws forbid."}}}
+{"review":{"answer":{"n":3,"reply":"noted: distribution.md says the proof covers 21 modules and what it stubs."}}}
+{"review":{"answer":{"n":4,"reply":"noted."}}}
+{"review":{"answer":{"n":5,"reply":"noted."}}}
+{"review":{"at":"2026-11-30T22:59:16-06:00","answer":{"n":1,"reply":"declined: the reviewer read the main checkout, not worktree/qf-1. In the worktree no loader (non-page.js) fetch(\"/framework/...\") remains; the grep hits are page.js consumers, which keep root paths by rule."}}}
+{"review":{"at":"2026-11-30T22:59:16-06:00","answer":{"n":2,"reply":"fixed: the static AI constants are page-link hrefs, not loaders; they are now named file by file in todo.md item (c)."}}}
+{"review":{"at":"2026-11-30T22:59:16-06:00","answer":{"n":3,"reply":"noted: a prose-only stub is what the brief allows for features that never existed."}}}
+{"review":{"at":"2026-11-30T22:59:16-06:00","answer":{"n":4,"reply":"noted"}}}
+{"review":{"at":"2026-11-30T23:04:24-06:00","answer":{"n":1,"reply":"fixed: ux/Dictate/doc/notes.md now says Composer.js (commit 926527257d). The other compose.js mentions are dated decision records or AITask's own compose.js."}}}
+{"review":{"at":"2026-11-30T23:04:24-06:00","answer":{"n":2,"reply":"fixed: requirements.md Result now names the root-bound files and links the straggler grep in tools/readme.md."}}}
+{"review":{"at":"2026-11-30T23:04:24-06:00","answer":{"n":3,"reply":"noted: the reviewer read the main checkout, not the worktree branch. The count is one number now (about 45; the brief's 30 was its estimate), stated in requirements.md."}}}
+{"review":{"at":"2026-11-30T23:04:24-06:00","answer":{"n":4,"reply":"noted: pre-existing, the diff does not touch the rail."}}}
+{"review":{"at":"2026-11-30T23:05:50-06:00","answer":{"n":1,"reply":"noted: the verdicts.js stub is the one known framework-to-site import, recorded in todo.md and distribution.md."}}}
+{"review":{"at":"2026-11-30T23:05:50-06:00","answer":{"n":2,"reply":"noted: pages are consumers and may keep root paths."}}}
+{"review":{"at":"2026-11-30T23:05:50-06:00","answer":{"n":3,"reply":"noted: the drawer rail is pre-existing and not in the diff."}}}
+{"review":{"at":"2026-11-30T23:07:17-06:00","answer":{"n":1,"reply":"noted: the brief's 30-site estimate is corrected in requirements.md (about 45); the brief line stays as the owner's record."}}}
+{"review":{"at":"2026-11-30T23:07:17-06:00","answer":{"n":2,"reply":"noted: the conversions are in worktree/qf-1; the straggler grep is re-run after the merge."}}}
+{"review":{"at":"2026-11-30T23:07:17-06:00","answer":{"n":3,"reply":"noted: the verdicts.js site import is recorded in todo.md and distribution.md."}}}
+{"review":{"at":"2026-11-30T23:07:17-06:00","answer":{"n":4,"reply":"noted: the drawer rail wrap is pre-existing."}}}

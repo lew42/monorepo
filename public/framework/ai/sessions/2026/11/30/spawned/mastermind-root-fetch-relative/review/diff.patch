@@ -1,0 +1,643 @@
+diff --git a/public/framework/ai/AIDay/AIDay.js b/public/framework/ai/AIDay/AIDay.js
+index a2db4a1d82..38e9176f9e 100644
+--- a/public/framework/ai/AIDay/AIDay.js
++++ b/public/framework/ai/AIDay/AIDay.js
+@@ -81,7 +81,7 @@ export default class AIDay extends View {
+ 	 *  session's LAST active day, so this reads every day index from the folder's day to today (at most 31), as SessionWork.find_snaps does. */
+ 	async find_snaps(){
+ 		const roots = this.tree().filter(s => s.kids.length), days = new Map();
+-		const index = d => days.get(d) ?? days.set(d, fetch(`/framework/ai/sessions/${d}/index.json`).then(r => r.ok && !(r.headers.get("content-type") ?? "").includes("html") ? r.json() : null).catch(() => null)).get(d);
++		const index = d => days.get(d) ?? days.set(d, fetch(new URL(`../sessions/${d}/index.json`, import.meta.url)).then(r => r.ok && !(r.headers.get("content-type") ?? "").includes("html") ? r.json() : null).catch(() => null)).get(d);
+ 		await Promise.all(roots.map(async s => {
+ 			const day = (s.r?.day ?? s.day ?? this.day).replaceAll("-", "/"), key = day + "/" + s.rel;
+ 			if (this.snaps.has(key)) return;
+@@ -188,7 +188,7 @@ export default class AIDay extends View {
+ 	// ── the folds below the list ─────────────────────────────────────────
+ 	log_lines(){
+ 		return div.c("aid-lines", async $l => {
+-			const res = await fetch(`/framework/ai/sessions/${this.day.replaceAll("-", "/")}/day.jsonl`).catch(() => null);
++			const res = await fetch(new URL(`../sessions/${this.day.replaceAll("-", "/")}/day.jsonl`, import.meta.url)).catch(() => null);
+ 			const ok = res?.ok && !(res.headers.get("content-type") ?? "").includes("html");
+ 			const lines = ok ? (await res.text()).split("\n").flatMap(l => { try { const o = JSON.parse(l).log; return o ? [o] : []; } catch { return []; } }) : [];
+ 			$l.append(() => lines.length
+diff --git a/public/framework/ai/AISession/AISessionCoverage.js b/public/framework/ai/AISession/AISessionCoverage.js
+index b0624b8f16..c1c3c26bfb 100644
+--- a/public/framework/ai/AISession/AISessionCoverage.js
++++ b/public/framework/ai/AISession/AISessionCoverage.js
+@@ -20,7 +20,7 @@ import { icon } from "../../core/View/View.js";
+  */
+ export default class AISessionCoverage {
+ 
+-	static OUTCOMES = "/framework/ai/doc/asks-outcomes.jsonl";
++	static OUTCOMES = new URL("../doc/asks-outcomes.jsonl", import.meta.url).pathname;
+ 	static GLYPH = { ask: "task_alt", question: "help_outline", rule: "gavel", idea: "lightbulb", conversation: "chat_bubble_outline" };
+ 	static COLOR = { "done": "var(--ok)", "partly": "var(--warn)", "not done": "var(--hot)", "open": "var(--prim-ink)", "unreviewed": "var(--ink)" };
+ 
+diff --git a/public/framework/ai/AISession/AISessionDetail.js b/public/framework/ai/AISession/AISessionDetail.js
+index 9bc877f9a6..a5e8149b6c 100644
+--- a/public/framework/ai/AISession/AISessionDetail.js
++++ b/public/framework/ai/AISession/AISessionDetail.js
+@@ -520,7 +520,7 @@ export default class AISessionDetail extends Page {
+ 
+ 	/** Every `ai/<Y>/<M>/<D>/<slug>-<id8>/` folder, keyed by its id8: one walk of /framework/directory.json, shared by the grid and the detail page. */
+ 	static async dir_index(){
+-		const dir = await AISessionRows.get_json("/framework/directory.json");
++		const dir = await AISessionRows.get_json(new URL("../../directory.json", import.meta.url).pathname);
+ 		const ai = dir?.files?.find(f => f.name === "ai")?.children ?? [];
+ 		const index = new Map();
+ 		for (const y of ai){
+diff --git a/public/framework/ai/AISession/AgentUrl.js b/public/framework/ai/AISession/AgentUrl.js
+index 47fff7fc62..963c02df05 100644
+--- a/public/framework/ai/AISession/AgentUrl.js
++++ b/public/framework/ai/AISession/AgentUrl.js
+@@ -6,7 +6,7 @@
+  * A name with none of these (a proof agent that never opened a folder) has no page: `of()` and `find()` answer null.
+  */
+ export default class AgentUrl {
+-	static URL = "/framework/ai/index.json";
++	static URL = new URL("../index.json", import.meta.url).pathname;
+ 	static urls = null;     // Map name -> url, once loaded
+ 	static pending = null;
+ 
+diff --git a/public/framework/ai/AISession/SessionOutlineView.js b/public/framework/ai/AISession/SessionOutlineView.js
+index 7f8ad6d2cf..1de561d0bd 100644
+--- a/public/framework/ai/AISession/SessionOutlineView.js
++++ b/public/framework/ai/AISession/SessionOutlineView.js
+@@ -35,7 +35,7 @@ export default class SessionOutlineView extends View {
+ 	/** Every session's index snapshot (name, parent, state, model, cost) from the session's folder day to today: the day files the tree is built from. */
+ 	async read_snaps(tree){
+ 		const days = Day.range(tree?.day);
+-		const files = await Promise.all(days.map(day => fetch(`/framework/ai/sessions/${day}/index.json`).then(res => res.ok && !(res.headers.get("content-type") ?? "").includes("html") ? res.json() : null).catch(() => null)));
++		const files = await Promise.all(days.map(day => fetch(new URL(`../sessions/${day}/index.json`, import.meta.url)).then(res => res.ok && !(res.headers.get("content-type") ?? "").includes("html") ? res.json() : null).catch(() => null)));
+ 		return files.flatMap(json => json?.snapshots ?? []);
+ 	}
+ 
+diff --git a/public/framework/ai/AISession/SessionStats.js b/public/framework/ai/AISession/SessionStats.js
+index 86d52687cf..ee1ac08a40 100644
+--- a/public/framework/ai/AISession/SessionStats.js
++++ b/public/framework/ai/AISession/SessionStats.js
+@@ -77,7 +77,7 @@ export default class SessionStats extends View {
+ 	static running($run, work, root){
+ 		const own = SessionStats.elapsed(root.ms());   // the Task's banked time, only if the index has no row for this session
+ 		if (!work.id) return void $run.text(own);
+-		AISessionRows.load_index("/framework/ai/sessions/").then(index => {
++		AISessionRows.load_index(new URL("../sessions/", import.meta.url).pathname).then(index => {
+ 			const ix = AISessionRows.row_of(index, work.id), ok = ix?.wall_ms > 0;
+ 			$run.text(ok ? span_active(ix.wall_ms, ix.active_ms) : own).attr("title", ok ? "From the session's first line to its last (a stop and restart does not reset it), and the hours it was working: the session index's wall_ms and active_ms" : "This session is not in the session index yet, so this is the Task's banked running time");
+ 		}).catch(() => $run.text(own));   // an index that fails to load keeps the banked time, never a stuck ellipsis
+diff --git a/public/framework/ai/AISession/SessionWork.js b/public/framework/ai/AISession/SessionWork.js
+index 8cab32251f..0d4a343f95 100644
+--- a/public/framework/ai/AISession/SessionWork.js
++++ b/public/framework/ai/AISession/SessionWork.js
+@@ -58,7 +58,7 @@ export default class SessionWork extends View {
+ 		const base = new Date(day.replaceAll("/", "-") + "T12:00:00"), today = Day.of(), by_id = new Map();
+ 		for (let i = 0; i <= 31; i++){
+ 			const d = Day.of(new Date(base.getTime() + i * 864e5)); if (d > today) break;
+-			const res = await fetch(`/framework/ai/sessions/${Day.path(d)}/index.json`).catch(() => null);
++			const res = await fetch(new URL(`../sessions/${Day.path(d)}/index.json`, import.meta.url)).catch(() => null);
+ 			const json = res?.ok && !(res.headers.get("content-type") ?? "").includes("html") ? await res.json().catch(() => null) : null;
+ 			json?.snapshots?.forEach(s => by_id.set(s.id, s));
+ 		}
+diff --git a/public/framework/ai/AISession/StoreFolder.js b/public/framework/ai/AISession/StoreFolder.js
+index beebded6a6..921e7fd2c6 100644
+--- a/public/framework/ai/AISession/StoreFolder.js
++++ b/public/framework/ai/AISession/StoreFolder.js
+@@ -19,9 +19,9 @@ export default class StoreFolder extends Page {
+ 	/** Every known task folder's url: the move manifest (all older tasks) + Servex's tasks.json (the last 7 days, dev only). Loaded once. */
+ 	static urls(){
+ 		return this._urls ??= Promise.all([
+-			fetch("/framework/ai/sessions/task-moves.jsonl").then(r => r.ok ? r.text() : "", () => "")
++			fetch(new URL("../sessions/task-moves.jsonl", import.meta.url)).then(r => r.ok ? r.text() : "", () => "")
+ 				.then(t => t.split("\n").flatMap(l => { try { const e = JSON.parse(l); return ["task", "rename", "redirect"].includes(e.kind) ? [e.to] : []; } catch { return []; } })),
+-			fetch("/framework/ai/tasks.json").then(r => r.ok ? r.json() : null, () => null).then(j => (j?.tasks ?? []).map(t => t.dir)),
++			fetch(new URL("../tasks.json", import.meta.url)).then(r => r.ok ? r.json() : null, () => null).then(j => (j?.tasks ?? []).map(t => t.dir)),
+ 		]).then(([a, b]) => [...new Set([...a, ...b])].filter(Boolean).map(d => "/" + d.replace(/^public\//, "") + "/").sort());
+ 	}
+ 
+@@ -31,7 +31,7 @@ export default class StoreFolder extends Page {
+ 		if (!this._moves){
+ 			this._moves = new Map(); this._task_dirs = new Set();   // _task_dirs: where a moved TASK now lives (a redirect's target is a session folder, never a task)
+ 			const x = new XMLHttpRequest();
+-			x.open("GET", "/framework/ai/sessions/task-moves.jsonl", false);
++			x.open("GET", new URL("../sessions/task-moves.jsonl", import.meta.url).pathname, false);
+ 			try { x.send(); } catch {}
+ 			if (x.status === 200 && !(x.getResponseHeader("content-type") ?? "").includes("html"))
+ 				for (const l of x.responseText.split("\n")) try { const e = JSON.parse(l); if (e.from && e.to && !e.undone && e.kind !== "stub"){ this._moves.set("/" + e.from.replace(/^public\//, ""), "/" + e.to.replace(/^public\//, "")); if (e.kind !== "redirect") this._task_dirs.add("/" + e.to.replace(/^public\//, "")); } } catch {}
+@@ -66,7 +66,7 @@ export default class StoreFolder extends Page {
+ 	    find the slug in that day of the store through the task index (ext/Query `tasks`, dev), and go there; with no
+ 	    index (the static site) or no hit, link the store's day folder, which lists its tasks. Node twin: TaskDirs.locate(). */
+ 	static lookup(url, day, slug){
+-		const store = "/framework/ai/sessions/" + day.replaceAll("-", "/") + "/";
++		const store = new URL("../sessions/", import.meta.url).pathname + day.replaceAll("-", "/") + "/";
+ 		return new Page({ title: slug, icon: "move_up", url, content(){
+ 			const tail = location.pathname.startsWith(url) ? location.pathname.slice(url.length) : "";
+ 			const box = p("Finding " + slug + " in the sessions store…");   // captured now; filled after the query (no DOM after an await)
+@@ -87,7 +87,7 @@ export default class StoreFolder extends Page {
+ 		if (!this._known){
+ 			StoreFolder.moved("/");   // loads the move log
+ 			const x = new XMLHttpRequest();
+-			x.open("GET", "/framework/ai/sessions/task-pages.json", false);
++			x.open("GET", new URL("../sessions/task-pages.json", import.meta.url).pathname, false);
+ 			try { x.send(); } catch {}
+ 			let pages = [];
+ 			if (x.status === 200 && !(x.getResponseHeader("content-type") ?? "").includes("html")) try { pages = JSON.parse(x.responseText).pages ?? []; } catch {}
+diff --git a/public/framework/ai/AITask/dashboard.js b/public/framework/ai/AITask/dashboard.js
+index e9b5176758..8abc684348 100644
+--- a/public/framework/ai/AITask/dashboard.js
++++ b/public/framework/ai/AITask/dashboard.js
+@@ -55,7 +55,7 @@ function on_directory(page, $v, reread){
+ export function warm(date){
+ 	if (!day_cache.has(date)){
+ 		const entry = { value: undefined };
+-		json("/framework/directory.json").then(dir => {
++		json(new URL("../../directory.json", import.meta.url).pathname).then(dir => {
+ 			const day = ai_dir(dir).find(d => d.name === date);
+ 			entry.value = Object.fromEntries(kids_of(day ?? { children: [] })
+ 				.map(kid => [kid.name, kid.children?.map(k => k.name) ?? []]));
+@@ -80,7 +80,7 @@ function fetch_sync(url){
+ export function has_page_js(date, name){
+ 	const entry = warm(date);
+ 	if (entry.value === undefined){
+-		const dir = fetch_sync("/framework/directory.json");
++		const dir = fetch_sync(new URL("../../directory.json", import.meta.url).pathname);
+ 		const day = dir && ai_dir(dir).find(d => d.name === date);
+ 		entry.value = Object.fromEntries(kids_of(day ?? { children: [] })
+ 			.map(kid => [kid.name, kid.children?.map(k => k.name) ?? []]));
+@@ -91,7 +91,7 @@ export function has_page_js(date, name){
+ /* day.jsonl is plain JSONL, not a directory manifest — its own small reader,
+    same SPA-fallback guard as json() above. */
+ async function day_log(date){
+-	const res = await fetch(`/framework/ai/sessions/${date.replaceAll("-", "/")}/day.jsonl`).catch(() => null);   // the day log lives in the sessions store (ai/doc/task-folders.md)
++	const res = await fetch(new URL(`../sessions/${date.replaceAll("-", "/")}/day.jsonl`, import.meta.url)).catch(() => null);   // the day log lives in the sessions store (ai/doc/task-folders.md)
+ 	if (!res?.ok || (res.headers.get("content-type") ?? "").includes("html")) return [];
+ 	const text = await res.text();
+ 	return text.split("\n").filter(Boolean).flatMap(line => {
+@@ -122,7 +122,7 @@ async function load(base, name, files, child, nav, live){
+ 
+ async function tasks(page, live){
+ 	const date = page.url.split("/").filter(Boolean).at(-1);
+-	const day = ai_dir(await json("/framework/directory.json")).find(d => d.name === date);
++	const day = ai_dir(await json(new URL("../../directory.json", import.meta.url).pathname)).find(d => d.name === date);
+ 	const dirs = day && kids_of(day);
+ 	const names = dirs?.map(kid => kid.name) ?? [...page.children.keys()];
+ 
+@@ -133,7 +133,7 @@ async function tasks(page, live){
+ 
+ /** Every task of every day — the ai index's rail reaches across dates. */
+ async function all_tasks(){
+-	const days = ai_dir(await json("/framework/directory.json"))
++	const days = ai_dir(await json(new URL("../../directory.json", import.meta.url).pathname))
+ 		.filter(d => d.type === "dir" && /^\d{4}-\d{2}-\d{2}$/.test(d.name));
+ 
+ 	return Promise.all(days.flatMap(day => kids_of(day).map(kid =>
+@@ -226,7 +226,7 @@ function merge_usage(claude, openrouter){
+ export function rail(page){
+ 	return div.c("ai-index-rail flow", async $r => {
+ 		let [usage, or_usage, list] = await Promise.all(
+-			[json("/framework/ai/usage.json"), json("/framework/ai/openrouter-usage.json"), all_tasks()]);
++			[json(new URL("../usage.json", import.meta.url).pathname), json(new URL("../openrouter-usage.json", import.meta.url).pathname), all_tasks()]);
+ 
+ 		const draw = () => $r.empty(() => {
+ 			// ⚠ Blocker items first: they stop whole threads until the owner acts
+diff --git a/public/framework/ai/AITask/tree.js b/public/framework/ai/AITask/tree.js
+index e34909e477..e9b94f7497 100644
+--- a/public/framework/ai/AITask/tree.js
++++ b/public/framework/ai/AITask/tree.js
+@@ -192,7 +192,7 @@ export async function tree_for_day(date){
+ 	const { default: QueryClient } = await import("../../ext/Query/QueryClient.js");
+ 	const res = await new QueryClient("tasks").ask({ where: [{ field: "day", op: "eq", value: date }], limit: 2000 });
+ 	if (res.rows?.length) return build(res.rows.map(row_manifest));
+-	const dir = JSON.parse(await text("/framework/directory.json") ?? "null");
++	const dir = JSON.parse(await text(new URL("../../directory.json", import.meta.url).pathname) ?? "null");
+ 	const day = dir?.files?.find(f => f.name === "ai")?.children?.find(d => d.name === date);
+ 	const found = [];
+ 	const walk = (node, base) => {
+diff --git a/public/framework/ai/asks/AskRows.js b/public/framework/ai/asks/AskRows.js
+index f6aee11e8d..e7b83706b5 100644
+--- a/public/framework/ai/asks/AskRows.js
++++ b/public/framework/ai/asks/AskRows.js
+@@ -7,7 +7,7 @@
+ import { div, span, small, a, details, summary } from "../../core/App/App.js";
+ import { AskFold } from "./AskFold.js";
+ 
+-const ASKS_URL = "/framework/ai/asks.jsonl";
++const ASKS_URL = new URL("../asks.jsonl", import.meta.url).pathname;
+ const read_text = url => fetch(url, { cache: "no-store" }).then(r => (r.ok ? r.text() : "")).catch(() => "");
+ const parse_lines = text => String(text ?? "").split(/\r?\n/).filter(l => l.trim())
+ 	.map(l => { try { return JSON.parse(l); } catch { return null; } });
+diff --git a/public/framework/ai/queue/TaskQueueView.js b/public/framework/ai/queue/TaskQueueView.js
+index fe920c3b86..ac08a38062 100644
+--- a/public/framework/ai/queue/TaskQueueView.js
++++ b/public/framework/ai/queue/TaskQueueView.js
+@@ -42,8 +42,8 @@ export default class TaskQueueView extends View {
+ 
+ 	/** One read, not a poll: the snapshot Servex/Dropped.js rewrites every task-loop tick. Reload to refresh. No file = no section. */
+ 	async read_dropped(){
+-		try { const res = await fetch("/framework/ai/queue/dropped.json", { cache: "no-store" }); if (res.ok) this.dropped = await res.json(); } catch {}
+-		try { const res = await fetch("/framework/ai/queue/done-check.json", { cache: "no-store" }); if (res.ok) this.done_check = await res.json(); } catch {}
++		try { const res = await fetch(new URL("./dropped.json", import.meta.url), { cache: "no-store" }); if (res.ok) this.dropped = await res.json(); } catch {}
++		try { const res = await fetch(new URL("./done-check.json", import.meta.url), { cache: "no-store" }); if (res.ok) this.done_check = await res.json(); } catch {}
+ 		this.paint();
+ 	}
+ 
+diff --git a/public/framework/ai/rail/DayIndexLog.js b/public/framework/ai/rail/DayIndexLog.js
+index 80937d5e5a..64a0a67e05 100644
+--- a/public/framework/ai/rail/DayIndexLog.js
++++ b/public/framework/ai/rail/DayIndexLog.js
+@@ -5,7 +5,7 @@ import Day from "../../core/Session/Day.js";
+  *  One line per task or session that was created or changed that day; `latest` keeps the newest line per id, so a reader patches one row instead of refetching ai/index.json. */
+ export default class DayIndexLog extends JSONL {
+ 	latest = new Map();   // id -> the newest { id, path, url, title, state, … at } of a task or session
+-	constructor(day = Day.of()){ super(); this.day = day; this.url = `/framework/ai/sessions/${Day.path(day)}/index.jsonl`; }
++	constructor(day = Day.of()){ super(); this.day = day; this.url = `${new URL("../sessions/", import.meta.url).pathname}${Day.path(day)}/index.jsonl`; }
+ 	apply(entry){
+ 		for (const kind of ["task", "session"]) if (entry?.[kind]?.id) this.latest.set(entry[kind].id, { ...entry[kind], kind });
+ 	}
+diff --git a/public/framework/ai/rail/Needs.js b/public/framework/ai/rail/Needs.js
+index 53285bab8f..3f00a21cb5 100644
+--- a/public/framework/ai/rail/Needs.js
++++ b/public/framework/ai/rail/Needs.js
+@@ -24,7 +24,7 @@ import { AskFold } from "../asks/AskFold.js";
+  * (asks-ledger/view, deliverable 2) so `need_row()` and `importance()` treat one exactly like
+  * the other — one row renderer, one ranking rule, for both sources. */
+ 
+-const ASKS_URL = "/framework/ai/asks.jsonl";
++const ASKS_URL = new URL("../asks.jsonl", import.meta.url).pathname;
+ 
+ const KIND_LABEL = { blocker: "Blocker", decision: "Decision", question: "Question", fyi: "Asked you", stalled: "Stalled" };
+ const KIND_ICON = { blocker: "block", decision: "fork_right", question: "help", fyi: "chat_bubble", stalled: "hourglass_disabled" };
+diff --git a/public/framework/ai/rail/groups.js b/public/framework/ai/rail/groups.js
+index 61e90303e5..90d30bff7c 100644
+--- a/public/framework/ai/rail/groups.js
++++ b/public/framework/ai/rail/groups.js
+@@ -6,7 +6,7 @@ import { NeedsRule } from "./NeedsRule.js";
+ 
+ // history and reasons: doc/groups-notes.md
+ 
+-export const GROUPS_URL = "/framework/ai/rail/groups.json";
++export const GROUPS_URL = new URL("groups.json", import.meta.url).pathname;
+ 
+ // ⚠ `{"group": …}` IS NOT `assign.group` — the older `assign.group` replays as a field and would overwrite a method; caught in apply() before any verb runs.
+ export class Member extends TaskJSONL {
+@@ -106,7 +106,7 @@ export class Groups {
+ 			const key = date + "/" + slug;
+ 			if (files) this.task_files.set(key, files);
+ 			if (this.tasks.has(key)) return;
+-			const url = `/framework/ai/${key}/task.jsonl`, m = new Member({ url, date, slug, files });
++			const url = new URL(`../${key}/task.jsonl`, import.meta.url).pathname, m = new Member({ url, date, slug, files });
+ 			this.tasks.set(key, m);
+ 			loads.push(m.live(() => this.changed()).then(loaded => {
+ 				if (loaded.loaded) return;
+@@ -132,7 +132,7 @@ export class Groups {
+ 	static names(listing){ return [...listing.files, ...listing.dirs, ...listing.pages.keys()]; }
+ 
+ 	tree(){
+-		return this.reading ??= fetch("/framework/directory.json", { priority: "low" })
++		return this.reading ??= fetch(new URL("../../directory.json", import.meta.url), { priority: "low" })
+ 			.then(res => res?.ok && !(res.headers.get("content-type") ?? "").includes("html") ? res.json() : null)
+ 			.catch(() => null)
+ 			.then(dir => this.dir = dir?.files?.find(f => f.name === "ai")?.children ?? []);
+diff --git a/public/framework/ai/rail/inbox.js b/public/framework/ai/rail/inbox.js
+index dcd0e1341b..62dc6052ad 100644
+--- a/public/framework/ai/rail/inbox.js
++++ b/public/framework/ai/rail/inbox.js
+@@ -20,9 +20,9 @@ export const inbox_order = (a, b) => (Inbox.rank(b) - Inbox.rank(a)) || (Date.pa
+ /** The inbox model: board, prompts and day logs in, one list of cards out. doc/notes.md#the-inbox-model */
+ 
+ 
+-export const BOARD_URL = "/framework/ai/board.jsonl";
+-export const VERDICTS_URL = "/framework/ai/verdicts.jsonl";
+-export const PROMPTS_FALLBACK = "/framework/ai/prompts.jsonl";
++export const BOARD_URL = new URL("../board.jsonl", import.meta.url).pathname;
++export const VERDICTS_URL = new URL("../verdicts.jsonl", import.meta.url).pathname;
++export const PROMPTS_FALLBACK = new URL("../prompts.jsonl", import.meta.url).pathname;
+ 
+ /** `board.jsonl`: cards merged by id, newest fields winning. A titleless `say` is the composer's echo, not a card. */
+ export class Board extends JSONL {
+@@ -204,7 +204,7 @@ export const day_log = (date = today_str()) =>
+ 	new Day({ url: `/framework/ai/sessions/${date.replaceAll("-", "/")}/day.jsonl`, date });   // the day log lives in the sessions store (ai/doc/task-folders.md)
+ 
+ // A stalled ask is one more row, from a background-refreshed cache, never a new poller: doc/notes.md#stalled-asks-as-rows
+-const ASKS_URL = "/framework/ai/asks.jsonl";
++const ASKS_URL = new URL("../asks.jsonl", import.meta.url).pathname;
+ let asks_cache = { rows: [], at: 0, loading: false };
+ 
+ function hours_since(at, now = Date.now()){
+diff --git a/public/framework/ai/rail/live.js b/public/framework/ai/rail/live.js
+index 655c42834c..15c904fd77 100644
+--- a/public/framework/ai/rail/live.js
++++ b/public/framework/ai/rail/live.js
+@@ -57,7 +57,7 @@ export function live_model({ prompts, day }){
+ 	/* The raw snapshot: the meters need each limit's `group` and `resets_at`. */
+ 	async function poll_usage(){
+ 		if (document.hidden) return;
+-		try { usage = await (await servex_fetch("/framework/ai/usage.json", { cache: "no-store" })).json(); }
++		try { usage = await (await servex_fetch(new URL("../usage.json", import.meta.url), { cache: "no-store" })).json(); }
+ 		catch { usage = null; }
+ 		changed();
+ 	}
+@@ -67,7 +67,7 @@ export function live_model({ prompts, day }){
+ 	async function poll_tasks_json(){
+ 		if (document.hidden) return;
+ 		try {
+-			const rows = (await (await servex_fetch("/framework/ai/tasks.json", { cache: "no-store" })).json())?.tasks ?? [];
++			const rows = (await (await servex_fetch(new URL("../tasks.json", import.meta.url), { cache: "no-store" })).json())?.tasks ?? [];
+ 			landed_dirs = new Set(rows.filter(r => r.landed).map(r => r.dir.split("/").pop()));
+ 		} catch { /* leave the last-known set in place — a fetch hiccup must never UN-hide a task that was already confirmed landed */ }
+ 		changed();
+diff --git a/public/framework/ai/sessions/doc/variants/SessionTree.js b/public/framework/ai/sessions/doc/variants/SessionTree.js
+index ba0e88dbc7..a6b9dd6d6e 100644
+--- a/public/framework/ai/sessions/doc/variants/SessionTree.js
++++ b/public/framework/ai/sessions/doc/variants/SessionTree.js
+@@ -3,8 +3,8 @@
+    computed. A prototype for doc/views-plan.md. */
+ export default class SessionTree {
+ 
+-	static INDEX = "/framework/ai/index.json";
+-	static day_file = day => `/framework/ai/sessions/${day}/index.json`;
++	static INDEX = new URL("../../../index.json", import.meta.url).pathname;
++	static day_file = day => `${new URL("../../../sessions/", import.meta.url).pathname}${day}/index.json`;
+ 
+ 	constructor(o){ Object.assign(this, o); }
+ 
+diff --git a/public/framework/ai/todo.md b/public/framework/ai/todo.md
+index 1fb0b115af..e4323eb585 100644
+--- a/public/framework/ai/todo.md
++++ b/public/framework/ai/todo.md
+@@ -295,4 +295,4 @@ here instead of starting it. You pick what runs next. Each line links to its bri
+ - 2026-11-19 — Tool diet follow-ups (tool list cut landed, [tool-collapse.md](/framework/ai/doc/tool-collapse.md)): (1) fold record-only handlers into `item` (the 11-08 plan, /live/plan/item-tool/), a code cleanup; (2) RemoteMCP.tools()/catalog() reuse MCP.visible()/catalog() instead of a thin copy; (3) trim `item` (2.9k chars) and `send_to_agent` (1.9k) descriptions. (4) the Sonnet probe found `item({path})` on a plain `.md` file answers an empty Page instead of the text: return the file text, or an error that points to read_file. Sonnet, ~$5 each. (mastermind-mcp)
+ - 2026-11-30 — `.claude/hooks/git-guard.mjs` blocks `git pull`/`git merge` in OTHER repos (C:/Code/lew42/design) because its RISKY check uses the hook cwd (always the monorepo), not `git -C <path>`; `effective_cwd()` already resolves `-C` for deletes. Fix: run the RISKY check against `effective_cwd(raw_cmd, cwd)` and allow when that is outside MAIN. Worked around with a design-repo worktree. Sonnet $1. (mastermind-mpfb-sofia)
+ - 2026-11-30 — Servex finds projects only at boot (`Servex.js` `scan()` from the constructor): a new repo with a package.json (design/, 2026-11-30) needed a whole Servex restart to get its `<name>.localhost`. Fix: rescan once when the proxy meets an unknown `<name>.localhost` (or a `rescan` tool). Sonnet ~$2. (mastermind-design-site)
+-- 2026-11-30 — Import follow-ups after the relative-imports change ([tools/readme.md](/tools/readme.md)): (1) three live broken imports: `dev/DevBar/says.js:25` (composer `ai/v/3/compose.js` never existed, the catch hides it), `imagine/design/navigation/page.js:2` (`./lab.js`), `imagine/design/color/sections/page.js:2` (`./sections.js`); (2) two `/app.js` hand-fix cases: `core/new/1/site/a11y/ui.js:1` (`import app`), `styles/layouts/space/ruler.js:1` (`import View` default = the app object, likely a bug); (3) 11 framework files `fetch("/framework/…")` from the site root: make them `new URL("…", import.meta.url)` before the framework can be served from a version folder. Sonnet ~$3. (mastermind-move-imports)
++- 2026-11-30 — Import follow-ups after the relative-imports change ([tools/readme.md](/tools/readme.md)): two `/app.js` hand-fix cases: `core/new/1/site/a11y/ui.js:1` (`import app`), `styles/layouts/space/ruler.js:1` (`import View` default = the app object, likely a bug). Sonnet ~$1. (mastermind-move-imports) Done 2026-11-30 (mastermind-root-fetch-relative): the three broken imports and the root-path data fetches found by the recipe in tools/readme.md (about 45 sites; the grep is the check, run it again after any new loader). Still root-bound, found by the pin proof: (a) `ext/Ask/verdict.js:4` imports the site module `/layouts/browse/verdicts.js`, which itself imports `/framework/...` (framework depending on a site page); (b) dynamic-import tables and `page.jsonl` module names that spell `/framework/...` (`core/Item/Item.js`, `ext/Panel/templates.js`, `library/Library.js`); (c) `View.stylesheet(import.meta, ...)` is already relative, but the `static AI = "/framework/ai/"` link constants (`ai/cards/CardDir.js`, `ai/rail/DashRow.js`, `ai/rail/DashChips.js`, `core/Page/ext/Inbox/Timeline.js`, `WaitingOnYou.js`, `timeline/TimelineTalk.js`) and the `/framework/servex/fs/?file=` URLs are still root paths (page links, not loaders; the `page.js` files `audit/browsable`, `ext/DesignTool/audit`, `ai/v/2`, `ai/v/3` and `ai/sessions/.../record` also keep root fetches because pages are consumers). Sonnet ~$2.
+diff --git a/public/framework/core/Page/ai/PageWork.js b/public/framework/core/Page/ai/PageWork.js
+index 7d27891348..fe9f094682 100644
+--- a/public/framework/core/Page/ai/PageWork.js
++++ b/public/framework/core/Page/ai/PageWork.js
+@@ -5,8 +5,8 @@ import { div, a, span, details, summary } from "../../View/View.js";
+ // render, so a task that landed or woke up never shows as stalled. (ai/doc/page-work-line.md, 2026-10-12 sessions-detail)
+ export default class PageWork {
+ 
+-	static INDEX = "/framework/ai/page-work.json";
+-	static TASKS = "/framework/ai/tasks.json";
++	static INDEX = new URL("../../../ai/page-work.json", import.meta.url).pathname;
++	static TASKS = new URL("../../../ai/tasks.json", import.meta.url).pathname;
+ 	static #index;
+ 
+ 	static #json(url){
+diff --git a/public/framework/core/Page/ext/Inbox/Timeline.js b/public/framework/core/Page/ext/Inbox/Timeline.js
+index 002a05e883..779b50b9e9 100644
+--- a/public/framework/core/Page/ext/Inbox/Timeline.js
++++ b/public/framework/core/Page/ext/Inbox/Timeline.js
+@@ -6,7 +6,7 @@ import PagePrefs from "../../Prefs.js";
+  *  Two streamed indexes in, rows out; each row says which file it came from and its score. Doc: doc/inbox-data.md. */
+ export default class Timeline {
+ 	static LANDINGS = new URL("./timeline/landings.jsonl", import.meta.url).pathname;
+-	static CARDS = "/framework/ai/cards.jsonl";
++	static CARDS = new URL("../../../../ai/cards.jsonl", import.meta.url).pathname;
+ 	static AI = "/framework/ai/";
+ 	static OPEN = new Set(["needs-you", "blocked"]);
+ 
+diff --git a/public/framework/core/Page/ext/Inbox/WaitingOnYou.js b/public/framework/core/Page/ext/Inbox/WaitingOnYou.js
+index 33ac8df619..acf63c7993 100644
+--- a/public/framework/core/Page/ext/Inbox/WaitingOnYou.js
++++ b/public/framework/core/Page/ext/Inbox/WaitingOnYou.js
+@@ -6,8 +6,8 @@ import DashRow from "../../../../ai/rail/DashRow.js";
+ /** WaitingOnYou — every open owner decision, one line each, its card linked; ticked → gone (the card archived, never deleted).
+  *  Pinned at the top of the Inbox (AIRail). Reads ai/cards.jsonl and ai/asks.jsonl, both streamed. Doc: doc/next.md. */
+ export default class WaitingOnYou extends Browse.Pinned {
+-	static CARDS = "/framework/ai/cards.jsonl";
+-	static ASKS = "/framework/ai/asks.jsonl";
++	static CARDS = new URL("../../../../ai/cards.jsonl", import.meta.url).pathname;
++	static ASKS = new URL("../../../../ai/asks.jsonl", import.meta.url).pathname;
+ 	static AI = "/framework/ai/";
+ 	static CLOSED = new Set(["done", "archived"]);
+ 	static ASK_WAITING = DashRow.ASK_WAITING;   // one rule with the dashboard chip "Needs you" (DashRow)
+diff --git a/public/framework/core/Session/InFlightView.js b/public/framework/core/Session/InFlightView.js
+index 8dcbd13192..8260ab1daa 100644
+--- a/public/framework/core/Session/InFlightView.js
++++ b/public/framework/core/Session/InFlightView.js
+@@ -10,7 +10,7 @@ export default class InFlightView extends View {
+ 		this.ac("in-flight");
+ 		this.sessions = new Map();
+ 		this.branches = [];
+-		fetch("/framework/ai/unmerged.json").then(r => r.ok ? r.json() : { rows: [] }).then(d => { this.branches = d.rows ?? []; this.redraw(); }).catch(() => {});   // written by `node Server/unmerged.mjs --write`
++		fetch(new URL("../../ai/unmerged.json", import.meta.url)).then(r => r.ok ? r.json() : { rows: [] }).then(d => { this.branches = d.rows ?? []; this.redraw(); }).catch(() => {});   // written by `node Server/unmerged.mjs --write`
+ 		this.readers = (this.urls ?? [this.url]).filter(Boolean).map(url => new SessionTasks({ url, on_session: s => { this.sessions.set(url, s); this.redraw(); } }).live());
+ 		this.empty_text ??= "Nothing is in flight.";
+ 		this.redraw();
+diff --git a/public/framework/dev/DevBar/doc/says-notes.md b/public/framework/dev/DevBar/doc/says-notes.md
+index 9bcf241e14..96d2091324 100644
+--- a/public/framework/dev/DevBar/doc/says-notes.md
++++ b/public/framework/dev/DevBar/doc/says-notes.md
+@@ -21,9 +21,9 @@ How long a card can grow a new text node without a fresh chunk before it is trea
+ 
+ ## Why lazy-load the composer
+ 
+-`ai/v/3/compose.js`'s own composer — talk to the assistant right here, and the reply types itself out above, in this same log (and in the V3 Now view, which mounts the identical box).
++`ai/v/3/Composer.js`'s own composer — talk to the assistant right here, and the reply types itself out above, in this same log (and in the V3 Now view, which mounts the identical box).
+ 
+-**LAZY, deliberately:** `says.js` loads on EVERY page through the dev bar, so a static top-level import of V3-only code here would make one bad path in `compose.js` blank the WHOLE SITE, not just V3 (measured, 2026-09-19: it did, for about 80 seconds). A dynamic `import()` behind a `try` means a fault in the composer loses only the composer, never the rest of the rail. The host box is captured NOW, synchronously, and filled once the import resolves — the "no DOM after an await" rule above, obeyed for real this time.
++**LAZY, deliberately:** `says.js` loads on EVERY page through the dev bar, so a static top-level import of V3-only code here would make one bad path in `Composer.js` blank the WHOLE SITE, not just V3 (measured, 2026-09-19: it did, for about 80 seconds). A dynamic `import()` behind a `try` means a fault in the composer loses only the composer, never the rest of the rail. The host box is captured NOW, synchronously, and filled once the import resolves — the "no DOM after an await" rule above, obeyed for real this time.
+ 
+ ## Entry map: patches in place
+ 
+diff --git a/public/framework/dev/DevBar/says.js b/public/framework/dev/DevBar/says.js
+index 1e842ca1cf..fb51a23c15 100644
+--- a/public/framework/dev/DevBar/says.js
++++ b/public/framework/dev/DevBar/says.js
+@@ -22,8 +22,8 @@ export default function says() {
+ 
+ 		// ⚠ Lazy-load composer to prevent SITE-wide outage on V3 error: doc/says-notes.md
+ 		const $compose_host = div.c("dev-says-compose-host");
+-		import("../../ai/v/3/compose.js")
+-			.then(m => $compose_host.append(() => m.default()))
++		import("../../ai/v/3/Composer.js")
++			.then(m => $compose_host.append(() => m.Composer.box()))
+ 			.catch(e => console.warn("says(): the composer failed to load —", e));
+ 
+ 		const $sect = $list.el.closest(".dev-sect");
+diff --git a/public/framework/doc/distribution.md b/public/framework/doc/distribution.md
+index 1b7d9423fa..898e2a598a 100644
+--- a/public/framework/doc/distribution.md
++++ b/public/framework/doc/distribution.md
+@@ -50,7 +50,7 @@ Earlier research (your notes from 2025 to 2026, how serving works today): [repor
+ - The framework's own imports are already relative (long-term step 1, done 2026-11-30), so the design repo needs nothing changed inside the framework; its pages keep importing `/framework/...` and `/app.js`.
+ 
+ ### Long term: works on anyone's machine, and can be sold or licensed
+-1. **Make the framework location-independent: done 2026-11-30** by [tools/relative-imports.mjs](../../../tools/relative-imports.mjs) (one commit, revert it with one `git revert`; manifest `Server/moves/2026-12-01-relative-imports.json`). 680 import lines in 314 files: 505 `/framework/...` paths made relative, 169 `/app.js` imports pointed at the real module (split per name), 6 root-path stylesheets moved to `stylesheet(import.meta, "<relative>")`. `page.js` files, `*.fixture.js` files and `.mjs` scripts keep `/framework/...` and `/app.js` (pages are consumers; a `.mjs` test's `import()` runs inside a browser page). Two `/app.js` cases are left for hand-fixing (listed in [tools/readme.md](../../../tools/readme.md)); two dynamic imports built at runtime (`ext/Panel/templates.js`, `library/Library.js`) were made relative by hand. **Still root-bound:** 11 framework files `fetch("/framework/…")` data from the site root; they are the next thing to make relative (`new URL("…", import.meta.url)`) before the framework can be served from a version folder.
++1. **Make the framework location-independent: done 2026-11-30** by [tools/relative-imports.mjs](../../../tools/relative-imports.mjs) (one commit, revert it with one `git revert`; manifest `Server/moves/2026-12-01-relative-imports.json`). 680 import lines in 314 files: 505 `/framework/...` paths made relative, 169 `/app.js` imports pointed at the real module (split per name), 6 root-path stylesheets moved to `stylesheet(import.meta, "<relative>")`. `page.js` files, `*.fixture.js` files and `.mjs` scripts keep `/framework/...` and `/app.js` (pages are consumers; a `.mjs` test's `import()` runs inside a browser page). Two `/app.js` cases are left for hand-fixing (listed in [tools/readme.md](../../../tools/readme.md)); two dynamic imports built at runtime (`ext/Panel/templates.js`, `library/Library.js`) were made relative by hand. **Data fetches are relative too (2026-11-30):** about 45 loader sites that read `/framework/…` JSON or JSONL from the site root (11 files with a literal `fetch`, plus constants like `GROUPS_URL`, `ASKS_URL`, `AgentUrl.URL`) now use `new URL("<relative>", import.meta.url)`. **Pinning is proven:** a copy of the framework served at `/framework-pin-test/` loaded 21 data-fetching modules and made 332 requests, none of them to `/framework/` (the two not under the copy were a stubbed `/layouts/browse/verdicts.js` and the favicon); the copy is deleted. To re-run it: copy `public/framework` (minus `ai/sessions/20*`) to `public/framework-pin-test/`, copy [pin-proof.html](/framework/ai/sessions/2026/11/30/spawned/mastermind-root-fetch-relative/pin-proof.html) into that folder as `proof.html` (it `import()`s the modules with `./` paths), then run `PREFIX=/framework-pin-test/ node <task folder>/pin-proof.mjs http://monorepo.localhost` ([pin-proof.mjs](/framework/ai/sessions/2026/11/30/spawned/mastermind-root-fetch-relative/pin-proof.mjs), Playwright; it prints any request that starts with `/framework/`). Three things still reach out and need the next pass ([todo](../ai/todo.md)): `ext/Ask/verdict.js` imports the site module `/layouts/browse/verdicts.js` (a framework file depending on a site page); a few dynamic-import tables spell `/framework/…`; and some `href` and link constants are root paths (links, not loaders).
+ 2. **One version number for the whole browser framework**, cut from a git tag by a release script that copies **code only** (about 1.2 MB). There are no per-extension versions.
+ 3. **One release, three outlets:** `cdn.lew42.com/framework/<version>/` (static, immutable), the npm package `@lew42/framework@<version>`, and `node fw.mjs pull <version>` for a vendored copy (2). Each project picks live, CDN or copy with one import-map line.
+ 4. **The node side ships separately, because its dependencies are heavy:** `@lew42/server` (the dev server) and `@lew42/servex`, plus plugins with native installs (Whisper) as their own packages, each checked at install time. A browser widget (the dictation and chat widget) is framework code; without its server plugin it shows "dictation needs @lew42/whisper" instead of failing silently.
+diff --git a/public/framework/ext/Collab/Collab.js b/public/framework/ext/Collab/Collab.js
+index 95214f1f6c..7286b94499 100644
+--- a/public/framework/ext/Collab/Collab.js
++++ b/public/framework/ext/Collab/Collab.js
+@@ -263,7 +263,7 @@ Collab.Decisions = class Decisions extends JSONL {
+ 	/** The live page's own link for the decision that named `member` on `module`,
+ 	 *  or `undefined` when nothing has. Reads the shared file once per page load. */
+ 	static async for(module, member){
+-		this.cached ??= new this({ url: "/framework/ai/collab/decisions.jsonl" }).load();
++		this.cached ??= new this({ url: new URL("../../ai/collab/decisions.jsonl", import.meta.url).pathname }).load();
+ 		const rows = (await this.cached).rows;
+ 		const row = rows.find(r => r.module === module && (r.member === member || `${r.class}.${r.member}` === member));
+ 		return row && `/framework/ext/Collab/?src=/framework/ai/${row.collab}/collab.jsonl#${row.decision}`;
+diff --git a/public/framework/ext/DesignTool/vision/browse.js b/public/framework/ext/DesignTool/vision/browse.js
+index 7c7afaac40..832270166c 100644
+--- a/public/framework/ext/DesignTool/vision/browse.js
++++ b/public/framework/ext/DesignTool/vision/browse.js
+@@ -14,12 +14,12 @@ const image_src = (path, dir) => path.startsWith("/") ? path : new URL(path, loc
+ 
+ // The build-time fixture — written until vision-pilot/vision.jsonl lands.
+ // Named "fixture", not "vision.jsonl", so known_runs() never lists it.
+-const FIXTURE = "/framework/ai/sessions/2026/08/17/vision-browse-page/fixture.jsonl";
++const FIXTURE = new URL("../../../ai/sessions/2026/08/17/vision-browse-page/fixture.jsonl", import.meta.url).pathname;
+ 
+ /** Every `ai/*\/*\/vision.jsonl` the directory manifest knows about — same source
+  * `ai/AITask/dashboard.js` reads, one level of walking. */
+ async function known_runs(){
+-	const dir = await fetch("/framework/directory.json").then(r => r.json()).catch(() => null);
++	const dir = await fetch(new URL("../../../directory.json", import.meta.url)).then(r => r.json()).catch(() => null);
+ 	const ai = dir?.files?.find(f => f.name === "ai");
+ 	const found = [];
+ 
+diff --git a/public/framework/ext/Figma/FigmaComparePage.js b/public/framework/ext/Figma/FigmaComparePage.js
+index 93828fad10..7b0c1486b2 100644
+--- a/public/framework/ext/Figma/FigmaComparePage.js
++++ b/public/framework/ext/Figma/FigmaComparePage.js
+@@ -30,7 +30,7 @@ export class FigmaComparePage extends Page {
+ 
+ 		div.c("figma-overlay flow", $v => {
+ 			this.$overlay = $v;
+-			this.overlayLog = new ShotsJSONL({ url: "/framework/ext/Shots/runs.jsonl" });
++			this.overlayLog = new ShotsJSONL({ url: new URL("../Shots/runs.jsonl", import.meta.url).pathname });
+ 			this.overlayLog.live(() => this.draw_overlay(url));
+ 			this.draw_overlay(url);
+ 		});
+diff --git a/public/framework/ext/Shots/ShotsView.js b/public/framework/ext/Shots/ShotsView.js
+index b86070ffee..88c94635a1 100644
+--- a/public/framework/ext/Shots/ShotsView.js
++++ b/public/framework/ext/Shots/ShotsView.js
+@@ -87,7 +87,7 @@ export class ShotsView extends View {
+ 		// re-establishes the captor the first await dropped (Research.js's own rule).
+ 		div.c("shots-view flow", async $v => {
+ 			this.$root = $v;
+-			this.log = new ShotsJSONL({ url: this.log_url ?? "/framework/ext/Shots/runs.jsonl" });
++			this.log = new ShotsJSONL({ url: this.log_url ?? new URL("runs.jsonl", import.meta.url).pathname });
+ 			await this.log.live(() => this.draw());
+ 			this.draw();
+ 		});
+diff --git a/public/framework/readme.md b/public/framework/readme.md
+index 4515eceb69..bc675a86ad 100644
+--- a/public/framework/readme.md
++++ b/public/framework/readme.md
+@@ -54,7 +54,7 @@
+ - **Pages, cards, review:** pages are live, written in small steps through the page tools, the first line before any long step; every task reports on its card; `merge.mjs` refuses a page change with no review report; check at 400, 1200, 1920 and 3440.
+ - **The site is live while you edit it:** `node Server/hold.mjs on "<you> — <what>"` before a batch of writes the site loads, `off` once it works.
+ - **Traps that never throw:** a class's folder, file and name match; no DOM after an `await`; every CSS rule inside a layer; resolve URLs against `import.meta`; only `p()`/`h1`–`h6` read backticks; imports flow down.
+-- **Imports: relative inside the framework, absolute in pages.** A file under `public/framework/` imports with `./` and `../` paths (and `View.stylesheet(import.meta, "./x.css")`), never `/framework/...` or `/app.js`, so the folder works wherever it is served. Exceptions on purpose: `.mjs` scripts and tests (their `import()` runs inside a browser page) and `*.fixture.js` page stand-ins. A `page.js` is a consumer and imports `/framework/...` and `/app.js`. `node tools/imports-check.mjs` finds broken ones; `node tools/relative-imports.mjs --dry-run` shows any that slipped back in ([tools/readme.md](../../tools/readme.md)).
++- **Imports: relative inside the framework, absolute in pages.** A file under `public/framework/` imports with `./` and `../` paths (and `View.stylesheet(import.meta, "./x.css")`), never `/framework/...` or `/app.js`, so the folder works wherever it is served. Exceptions on purpose: `.mjs` scripts and tests (their `import()` runs inside a browser page) and `*.fixture.js` page stand-ins. A `page.js` is a consumer and imports `/framework/...` and `/app.js`. Data files too: a module reads its JSON/JSONL with `new URL("../x.json", import.meta.url)`, never `fetch("/framework/...")`. `node tools/imports-check.mjs` finds broken ones; `node tools/relative-imports.mjs --dry-run` shows any that slipped back in ([tools/readme.md](../../tools/readme.md)).
+ - **Law: code streams, AI does not:** a view plugs into raw data (a JSONL file, a log) and code streams the change; a card an agent has to rewrite is not live.
+ 
+ ## Use
+diff --git a/public/framework/ux/Content/Spend/Spend.js b/public/framework/ux/Content/Spend/Spend.js
+index 2c4504b4c4..129b9a353b 100644
+--- a/public/framework/ux/Content/Spend/Spend.js
++++ b/public/framework/ux/Content/Spend/Spend.js
+@@ -23,7 +23,7 @@ export default class Spend extends ContentModule {
+ 	async load(){
+ 		const list = this.tasks || [this.task];
+ 		const all = await Promise.all(list.map(t =>
+-			fetch(`/framework/ai/${t}/spend.json`).then(r => r.ok ? r.json() : { points: [] }).catch(() => ({ points: [] }))));
++			fetch(new URL(`../../../ai/${t}/spend.json`, import.meta.url)).then(r => r.ok ? r.json() : { points: [] }).catch(() => ({ points: [] }))));
+ 		this.points = all.flatMap(x => x.points);
+ 	}
+ 
+diff --git a/public/framework/ux/Dictate/doc/notes.md b/public/framework/ux/Dictate/doc/notes.md
+index b4c64e13ab..ca7f72a232 100644
+--- a/public/framework/ux/Dictate/doc/notes.md
++++ b/public/framework/ux/Dictate/doc/notes.md
+@@ -86,7 +86,7 @@ ONE health check per tab, not one per `Dictate` on the page (dictate-one-engine,
+ POST one entry to Servex's single-writer prompt log; `true` once it took,
+  `false` on any failure — never throws, so a caller can fall back with no
+  try/catch of its own. Shared by `Dictate`'s own `log_prompt()` (below) and
+- `v/3/compose.js`'s typed `send()` — one shape for "did Servex take this
++ `v/3/Composer.js`'s typed `send()` — one shape for "did Servex take this
+  prompt", not two.
+ 
+  Every entry also gets `floor` ("speaking" | "done") and, after a dictation,
+diff --git a/public/framework/ux/Dictate/variants/v1/doc/Dictate-v1-notes.md b/public/framework/ux/Dictate/variants/v1/doc/Dictate-v1-notes.md
+index 4bd6fcec35..ee173a7e19 100644
+--- a/public/framework/ux/Dictate/variants/v1/doc/Dictate-v1-notes.md
++++ b/public/framework/ux/Dictate/variants/v1/doc/Dictate-v1-notes.md
+@@ -48,7 +48,7 @@ The remembered `{ id, label }`, or null. Tolerates the bare id string an earlier
+ 
+ `fetch_timeout(url, opts, ms)` — `fetch`, but it gives up after `ms` instead of hanging silently forever — the exact failure mode that made the old dictation look "stuck".
+ 
+-`post_prompt(entry, url)` — POST one entry to Servex's single-writer prompt log; `true` once it took, `false` on any failure — never throws, so a caller can fall back with no try/catch of its own. Shared by `Dictate`'s own `log_prompt()` (below) and `v/3/compose.js`'s typed `send()` — one shape for "did Servex take this prompt", not two.
++`post_prompt(entry, url)` — POST one entry to Servex's single-writer prompt log; `true` once it took, `false` on any failure — never throws, so a caller can fall back with no try/catch of its own. Shared by `Dictate`'s own `log_prompt()` (below) and `v/3/Composer.js`'s typed `send()` — one shape for "did Servex take this prompt", not two.
+ 
+ ## Rendering and state
+ 
+diff --git a/public/imagine/design/color/sections/page.js b/public/imagine/design/color/sections/page.js
+index 2a31841eea..85b5358db7 100644
+--- a/public/imagine/design/color/sections/page.js
++++ b/public/imagine/design/color/sections/page.js
+@@ -1,10 +1,10 @@
+ import { Page, View, h2, md } from "/app.js";
+-import { SectionsStudy } from "./sections.js";
++import { SectionsStudy } from "/framework/styles/system/studies/color/sections/sections.js";
+ 
+ // Two sheets on purpose. The sliders, the slider row and the takeaway box are the
+ // sibling study's, worn as they are; only the walls are this page's own.
+ View.stylesheet(import.meta, "../color-study.css");
+-View.stylesheet(import.meta, "sections.css");
++View.stylesheet(import.meta, "/framework/styles/system/studies/color/sections/sections.css");
+ 
+ /**
+  * Where two grounds meet (2026-09-17). The owner's ask: "how white interacts with light
+@@ -48,7 +48,7 @@ export default new Page({
+ 
+ 		study.nests();
+ 
+-		md.details(import.meta, "decisions.md", "The record — what was measured, what was judged, and the alternative")
++		md.details(import.meta, "/framework/styles/system/studies/color/sections/decisions.md", "The record — what was measured, what was judged, and the alternative")
+ 			.ac("color-record");
+ 
+ 		// Nothing can be read until the browser has laid a wall out.
+diff --git a/public/imagine/design/navigation/page.js b/public/imagine/design/navigation/page.js
+index 3b7e7cc742..1e0654cfe3 100644
+--- a/public/imagine/design/navigation/page.js
++++ b/public/imagine/design/navigation/page.js
+@@ -1,7 +1,7 @@
+ import { Page, View, md, p, img } from "/app.js";
+-import { DnStudy } from "./lab.js";
++import { DnStudy } from "/web/nav/doc/study/lab.js";
+ 
+-View.stylesheet(import.meta, "navigation.css");
++View.stylesheet(import.meta, "/web/nav/doc/study/navigation.css");
+ 
+ const here = new URL(".", import.meta.url).pathname;
+ 
+diff --git a/tools/readme.md b/tools/readme.md
+index 14c736a72e..26b169491b 100644
+--- a/tools/readme.md
++++ b/tools/readme.md
+@@ -33,7 +33,7 @@ node tools/imports-check.mjs public          # the whole site
+ - Case matters: `../foo.js` for a real `Foo.js` is reported with the real name (it works on Windows and breaks on a Linux host).
+ - Comments, strings that only look like imports, and `data:`/`http:` urls are not counted. Dated session history (`framework/ai/sessions/YYYY`, `framework/ai/YYYY`) is skipped unless `--all`.
+ - Output is `file:line  spec  (→ resolved path; why)` and a last line `N broken of M imports in K files`. `--json` prints `{scanned, imports, broken}`. Exit 1 when anything is broken.
+-- The first run on this repo is in [checker-run.txt](../public/framework/ai/sessions/2026/11/30/spawned/mastermind-move-imports/checker-run.txt): 69 broken under `public/framework`, 74 under `public`. Most are generated or gitignored data, deliberate test fixtures, and retired or sandbox code. Three are live and were left for a follow-up (their targets were never in git, so no fix was trivial): `framework/dev/DevBar/says.js:25` (the composer `ai/v/3/compose.js`; the error is caught, so it silently never loads), `imagine/design/navigation/page.js:2` and `imagine/design/color/sections/page.js:2`.
++- The first run on this repo is in [checker-run.txt](../public/framework/ai/sessions/2026/11/30/spawned/mastermind-move-imports/checker-run.txt): 69 broken under `public/framework`, 74 under `public`. Most are generated or gitignored data, deliberate test fixtures, and retired or sandbox code. Three were live and are fixed (2026-11-30): `framework/dev/DevBar/says.js:25` now imports the composer under its new name `ai/v/3/Composer.js`, and the two `/imagine/design/` pages import their study classes and stylesheets from where the files now live (`/web/nav/doc/study/lab.js`, `/framework/styles/system/studies/color/sections/`).
+ 
+ ## Make the framework location-independent: `node tools/relative-imports.mjs [--dry-run]`
+ 
+@@ -48,6 +48,7 @@ node tools/relative-imports.mjs              # writes Server/moves/<date>-relati
+ - `import { Page, md, div } from "/app.js"` is split by where each name really lives, read from the `export` lines of `public/app.js` and the files it re-exports: `import { Page, div } from "../core/App/App.js"; import md from "../ext/markdown/md.js"`. Aliases (`x as y`) are kept.
+ - `View.stylesheet("/framework/ux/Inbox/Inbox.css")` becomes `View.stylesheet(import.meta, "../../ux/Inbox/Inbox.css")`, the form `View.stylesheet(meta, url)` already supports. Other `/framework/` strings (hrefs, labels, doc links) are not imports and stay.
+ - Left alone: `page.js` and `*.fixture.js` files (consumers; they keep `/framework/…` and `/app.js`), every `.mjs` file (node scripts and tests: their `import("/framework/…")` strings run inside a browser page via `page.evaluate`, where a relative path would resolve against the page URL; the first apply converted them and broke three tests, so they were restored), dated session history, `node_modules`, and any `scratch/` or `shots/` folder.
++- Data fetches: a framework module reads its JSON/JSONL as `new URL("<relative>", import.meta.url)` (`.pathname` where a string is needed), never `"/framework/..."`, so a copy served from any folder stays self-contained. Find stragglers with `git grep -nE "[`\"']/framework/[^`\"' ]*.jsonl?" -- 'public/framework/**/*.js' ':!**/page.js'` (the `ai/sessions/20*` folders are records, not code).
+ - Left for a person, and listed by the run as hand-fix cases: a default import of `/app.js` (`import app, {…}`), a side-effect-only `import "/app.js"`, and a dynamic `import("/app.js")`. After the 2026-11-30 run two remain: `core/new/1/site/a11y/ui.js:1` (`import app, {…}`) and `styles/layouts/space/ruler.js:1` (`import View, {…}`, where `View` is the app object, which looks like an old mistake).
+ - Reverting is one `git revert` of the conversion commit; the manifest lists every file, line, old and new text.
+ - Test: `relative-imports.test.mjs` (a temp site, 14 checks).
