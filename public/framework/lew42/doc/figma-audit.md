@@ -19,7 +19,7 @@ One row per master checked against its web twin (file `JYGQX0WaBO4HcGMZTkL2rx`).
 | Card `186:564` | Pad + gap, optional image (edge-to-edge or `side`), kicker/title/text, buttons | `L42Card` | ✅ had it |
 | Checkbox `195:218`, Radio `195:227` | Checkbox and radio states | `L42Check` with `radio: true` | ✅ had it |
 | Tab `195:202` | A tab, active state | `tabbar`'s `tabs` | ✅ had it |
-| Pill `195:181` | A small rounded label/status chip | **no web component** | ⬜ open — the index rebuild (`mastermind-web-design-system`) is adding `L42Pill.js` right now; not duplicated here |
+| Pill `195:181` | A small rounded label/status chip | `L42Pill` (`is: "pill"`; `role: "prime"` count, `"outline"` pending) | ✅ fixed (f10863d83c) |
 | Image `195:239` | Placeholder box, grayscale photo by ratio | `L42Image` | ✅ **fixed this batch too** — the placeholder was barely visible (`--l42-darken`, a 5% tint); now `--l42-placeholder` (light `#e3e3e3`, dark `#ffffff1f`), a proposed token with no Figma match yet |
 | Image Card `195:265` | A Card with a bleeding image | `L42Card` with `image` | ✅ had it |
 
