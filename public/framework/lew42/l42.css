@@ -148,7 +148,7 @@
 		font-size: var(--l42-s);
 	}
 	.l42 {
-		/* White (--l42-on-color) on prime is 2.59:1 (law 6 needs 4.5:1); --l42-on-color itself stays
+		/* White (--l42-on-color) on prime is 2.59:1 (law 7 needs 4.5:1); --l42-on-color itself stays
 		   white in both modes (the switch knob and the danger button, already 5.89:1 on --l42-error,
 		   both need it white) so a dedicated, mode-invariant dark reads instead, only where prime is
 		   the background: 6.55:1 on the unchanged --l42-prime. */
@@ -177,7 +177,7 @@
 	.l42 .l42-t.l42-h4 { font-size: var(--l42-h4); font-weight: 700; line-height: 1.4; letter-spacing: 0.07em; text-transform: uppercase; color: var(--l42-muted); }
 	.l42 .l42-t.l42-body { font-size: var(--l42-s); font-weight: 500; line-height: 1.8; max-width: 65ch; }
 	.l42 .l42-t.l42-label { font-size: var(--l42-s); font-weight: 700; line-height: 1.3; }
-	.l42 .l42-t:is(.l42-h1, .l42-h2, .l42-h3, .l42-h4) { max-width: 65ch; }   /* a long heading wraps at the body's line cap, law 7 */
+	.l42 .l42-t:is(.l42-h1, .l42-h2, .l42-h3, .l42-h4) { max-width: 65ch; }   /* a long heading wraps at the body's line cap, law 8 */
 	.l42 .l42-t.l42-small { font-size: var(--l42-small); font-weight: 600; line-height: 1.4; max-width: 65ch; }   /* the body's line cap (law: about 65 characters a line) */
 	.l42 .l42-t.l42-muted { color: var(--l42-muted); }
 	.l42 .l42-t a { color: var(--l42-link); }
@@ -203,6 +203,10 @@
 	}
 	.l42 .l42-cols[data-gap="0"] { gap: 0; }
 	.l42 .l42-cols[data-stretch] { align-items: stretch; }
+	/* masonry: CSS columns, so a shorter card in the row leaves no void below it. `columns` takes width-or-count,
+	   using whichever yields fewer columns, so it still stacks to one column under `--l42-floor`. */
+	.l42 .l42-cols[data-masonry] { display: block; columns: var(--l42-floor, 16em) var(--l42-n, 2); column-gap: var(--l42-gap); }
+	.l42 .l42-cols[data-masonry] > * { break-inside: avoid; margin-block-end: var(--l42-gap); width: 100%; }
 
 	/* ── Section: the base behind cards ────────────────────────────────────── */
 	.l42 .l42-section { background: var(--l42-section-fill); padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; }
@@ -213,7 +217,7 @@
 	.l42 .l42-card { background: var(--l42-card-fill); padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; color: var(--l42-text); }
 	.l42 .l42-card[data-section] { background: var(--l42-section-fill); }
 	.l42 .l42-card[data-darken] { background: var(--l42-darken); }
-	/* One rule for text on prime: --l42-on-prime (law 6, 6.55:1 on the unchanged --l42-prime), not
+	/* One rule for text on prime: --l42-on-prime (law 7, 6.55:1 on the unchanged --l42-prime), not
 	 * --l42-on-color (white, 2.59:1) — the card's own text and a nested secondary/ghost button (which
 	 * would otherwise inherit on-color white, still barely readable under the darken overlay those
 	 * buttons use in Dark mode) both read it, so a card-on-prime never needs a second fix. */
@@ -404,7 +408,7 @@
 	/* The one grid cell is the box (minmax(0, 1fr)), so the photo is cropped by object-fit around its centre (Figma's Fill).
 	   An auto track grew to the photo's own ratio and the box clipped it: every photo showed its top instead. */
 	.l42 .l42-image { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
-	.l42 .l42-image > img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); display: block; }
+	.l42 .l42-image > img { width: 100%; height: 100%; object-fit: cover; object-position: var(--l42-focus, 50% 50%); filter: grayscale(1); display: block; }
 	.l42 .l42-image > .l42-icon { font-size: var(--l42-size-3); opacity: 0.6; }
 	.l42 .l42-avatar { flex: none; width: var(--l42-av, var(--l42-size-2)); height: var(--l42-av, var(--l42-size-2)); border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--l42-darken); color: var(--l42-text); font-weight: 700; font-size: calc(var(--l42-av, var(--l42-size-2)) * 0.4); }
 	.l42 .l42-avatar > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; filter: grayscale(1); }
@@ -467,7 +471,7 @@
 	.l42 .l42-section[data-row] { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 	.l42 .l42-section[data-squeeze] { align-items: center; }
 	.l42 .l42-section[data-squeeze] > * { width: 100%; max-width: var(--l42-squeeze); }
-	/* Prose in a squeezed column keeps its 65ch cap (law 7) and starts at the column's left edge, as the headings above it do. */
+	/* Prose in a squeezed column keeps its 65ch cap (law 8) and starts at the column's left edge, as the headings above it do. */
 	.l42 .l42-section[data-squeeze] > .l42-t:is(.l42-body, .l42-small) { max-width: min(var(--l42-squeeze), 65ch); margin-inline: max(0px, calc((100% - var(--l42-squeeze)) / 2)) auto; }
 	.l42 .l42-section-head { display: flex; align-items: center; gap: var(--l42-gap); flex-wrap: wrap; min-width: 0; }
 	.l42 .l42-section-head > .l42-t { flex: 1 1 auto; min-width: 0; }
@@ -526,7 +530,7 @@
 	.l42 .l42-item > .l42-caret[data-caret="none"] { visibility: hidden; }
 
 	/* Table: { is: "table", columns, rows }. Rows split by panel-border lines. A ruled cell is a painted box, so every cell keeps
-	 * its side padding (law 1); inside a card the table bleeds by that padding instead, like a list, so its words line up. */
+	 * its side padding (law 2); inside a card the table bleeds by that padding instead, like a list, so its words line up. */
 	.l42 .l42-table { width: 100%; border-collapse: collapse; margin: 0; background: none; }
 	.l42 .l42-card > .l42-table { margin-inline: calc(var(--l42-size-1) * -1); width: calc(100% + 2 * var(--l42-size-1)); }
 	.l42 .l42-table th, .l42 .l42-table td { padding: var(--l42-size-0-75) var(--l42-size-1); border: 0; border-bottom: 1px solid var(--l42-panel-border); text-align: start; vertical-align: middle; background: none; color: var(--l42-text); }

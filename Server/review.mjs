@@ -640,6 +640,15 @@ async function waitAgent(id, total_s = 900) {
 // Both reviewer prompts end with this one check (2026-10-24): docs are final before merge, and the files are the truth.
 const DOCS_CHECK = "Also: re-read the readme and doc/ of each module the diff touches. Is anything new unindexed or anything now stale? Could a fresh agent continue from this task folder alone? Report each gap as a [fix].";
 
+// Layout law 1, "Look before you report" (design/docs/ui-kit/LAYOUT-LAW.md): the reviewer must
+// open the shots before writing anything, work the checklist in this order, and call out big
+// breakage before quibbling over a subtle detail. Only used when this review actually took shots.
+const LAW1_CHECK = "FIRST, before anything else: open and actually look at the screenshots at 1920 and 3440 (and 500/1000 if present). Work this checklist in order, big problems first — never argue over a subtle detail while a big breakage sits unseen: "
+	+ "(a) is anything plainly broken — cropped faces, voids, tiny cards, overflow? "
+	+ "(b) does it follow our rules — compact, roughly 2:1 layouts at 1920; one root container; masonry for card groups; no voids? "
+	+ "(c) is this what the owner wants, and could it be better — if unsure, say so as a [note]. "
+	+ "Report anything from (a) before anything from (b) or (c).";
+
 function buildPrompt(root, taskDir, cardDir, ownerWordsFiles, diffPath, shotPaths, size) {
 	const rel = p => path.relative(root, p).replaceAll("\\", "/");
 	const files = [rel(path.join(taskDir, "requirements.md")), ...ownerWordsFiles.map(rel), ...(cardDir ? [rel(cardDir)] : []), rel(diffPath), ...shotPaths.map(rel)];
@@ -647,7 +656,7 @@ function buildPrompt(root, taskDir, cardDir, ownerWordsFiles, diffPath, shotPath
 		+ (size === "full" && shotPaths.length ? " Also, from the screenshots: is the space used well, is the order right, can the reader find everything, is the navigation clear?" : "")
 		+ " " + DOCS_CHECK;
 	return `You are reviewing someone else's finished work with fresh eyes — you have never seen their conversation, only these files. Repo root: ${root.replaceAll("\\", "/")}.\n\n`
-		+ `Read: ${files.join(", ")}.\n\n${q}\n\n`
+		+ `Read: ${files.join(", ")}.\n\n${shotPaths.length ? LAW1_CHECK + "\n\n" : ""}${q}\n\n`
 		+ `Write ${rel(path.join(taskDir, "review.md"))}: its first line is exactly "verdict: pass" or "verdict: fix". Then numbered findings, one per line: "N. [fix] ..." for something that must change, or "N. [note] ..." for an observation worth a look — one or two plain sentences each, naming a file:line or a screenshot's file name.\n\n`
 		+ `Make no code edits. One pass, then stop.`;
 }
@@ -665,6 +674,7 @@ function buildPagePrompt(root, taskDir, cardDir, ownerWordsFiles, diffPath, shot
 	const files = [rel(path.join(taskDir, "requirements.md")), ...ownerWordsFiles.map(rel), ...(cardDir ? [rel(cardDir)] : []), rel(diffPath), rel(shotsDir) + "/"];
 	return `Load the review skill at ${reviewSkillPath().replaceAll("\\", "/")} and follow it — you are the fresh-eyes reviewer it describes.\n\n`
 		+ `Read: ${files.join(", ")} (and each page's own layout.json inside ${rel(shotsDir)}/<page>/, as evidence under the layout, sizing, wrapping and spacing questions).\n\n`
+		+ `${LAW1_CHECK}\n\n`
 		+ `Write ${rel(path.join(taskDir, "review", "report.md"))} in the exact shape the review skill gives.\n\n`
 		+ `${DOCS_CHECK}\n\n`
 		+ `Make no code edits. One pass, then stop.`;

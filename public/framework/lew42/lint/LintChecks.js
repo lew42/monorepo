@@ -6,7 +6,7 @@
  *   [{check, law, level: "P0"|"P1", selector, rect:{x,y,w,h}, msg, value}]
  *
  * The law is docs/ui-kit/LAYOUT-LAW.md in the design repo; each check below is tagged with its
- * law number so a finding reads "Law 1: text 2px from the card's left edge".
+ * law number so a finding reads "Law 2: text 2px from the card's left edge".
  */
 class LintChecks {
 	// A Figma-twin frame (a board, or a screen frame standing in for a page) shows a specimen at the design's own fixed size, truncation and fill, so the P1 shape checks (ellipsis, fixed height, same-on-same) skip what is inside it.
@@ -281,9 +281,9 @@ class LintChecks {
 				for (const side of checked){
 					if (near[side] >= 0 && near[side] + slack < threshold){
 						if (pad[side] < 1){
-							this.add("bg-no-pad", 1, "P0", ancestor, `painted box has no ${side} padding and text sits ${Math.round(near[side])}px from its ${side} edge`, Math.round(near[side]));
+							this.add("bg-no-pad", 2, "P0", ancestor, `painted box has no ${side} padding and text sits ${Math.round(near[side])}px from its ${side} edge`, Math.round(near[side]));
 						} else {
-							this.add("text-edge", 1, "P0", el, `text sits ${Math.round(near[side])}px from its painted ancestor's ${side} edge (under ${Math.round(threshold)}px)`, Math.round(near[side]));
+							this.add("text-edge", 2, "P0", el, `text sits ${Math.round(near[side])}px from its painted ancestor's ${side} edge (under ${Math.round(threshold)}px)`, Math.round(near[side]));
 						}
 						break; // one finding per text rect is enough
 					}
@@ -304,7 +304,7 @@ class LintChecks {
 			const pcs = getComputedStyle(parent);
 			const ppads = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].map(k => parseFloat(pcs[k]));
 			if (Math.max(...ppads) < 1) continue;
-			this.add("pad-no-bg", 2, "P1", el, "unpainted wrapper has its own padding inside a painted, padded parent", Math.round(Math.max(...pads)));
+			this.add("pad-no-bg", 3, "P1", el, "unpainted wrapper has its own padding inside a painted, padded parent", Math.round(Math.max(...pads)));
 		}
 	}
 
@@ -326,13 +326,13 @@ class LintChecks {
 			const contentWidth = el.getBoundingClientRect().width - pads2[0] - pads2[1];
 			const cr = child.getBoundingClientRect();
 			if (Math.abs(contentWidth - cr.width) > 4) continue; // child spans the parent's content width
-			this.add("double-pad", 2, "P0", child, "painted padded box's only child is another painted padded box, same background: doubled padding", null);
+			this.add("double-pad", 3, "P0", child, "painted padded box's only child is another painted padded box, same background: doubled padding", null);
 		}
 	}
 
 	overflow(){
 		const docEl = document.documentElement;
-		if (docEl.scrollWidth > docEl.clientWidth + 1) this.add("overflow", 3, "P0", document.body, `page scrolls horizontally (scrollWidth ${docEl.scrollWidth} > clientWidth ${docEl.clientWidth})`, docEl.scrollWidth - docEl.clientWidth);
+		if (docEl.scrollWidth > docEl.clientWidth + 1) this.add("overflow", 4, "P0", document.body, `page scrolls horizontally (scrollWidth ${docEl.scrollWidth} > clientWidth ${docEl.clientWidth})`, docEl.scrollWidth - docEl.clientWidth);
 		for (const el of this.els){
 			const cs = getComputedStyle(el);
 			if (cs.overflowX === "auto" || cs.overflowX === "scroll") continue;
@@ -340,7 +340,7 @@ class LintChecks {
 			// 920px input): its own scrollWidth is never a spill. Sticking out of its parent still counts, below.
 			const field = el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !["checkbox", "radio", "range", "color", "button", "submit", "reset", "image", "file"].includes(el.type));
 			if (!field && el.scrollWidth > el.clientWidth + 1 && cs.overflow !== "hidden" && cs.overflowX !== "hidden"){
-				this.add("overflow", 3, "P0", el, `content (${el.scrollWidth}px) spills past its own box (${el.clientWidth}px)`, el.scrollWidth - el.clientWidth);
+				this.add("overflow", 4, "P0", el, `content (${el.scrollWidth}px) spills past its own box (${el.clientWidth}px)`, el.scrollWidth - el.clientWidth);
 			}
 			const parent = el.parentElement;
 			if (!parent) continue;
@@ -349,12 +349,12 @@ class LintChecks {
 			const r = el.getBoundingClientRect(), pr = parent.getBoundingClientRect();
 			if (getComputedStyle(el).position === "absolute") continue;
 			if (r.right > pr.right + 1){
-				this.add("overflow", 3, "P0", el, `sticks out of its parent's right edge by ${Math.round(r.right - pr.right)}px`, Math.round(r.right - pr.right));
+				this.add("overflow", 4, "P0", el, `sticks out of its parent's right edge by ${Math.round(r.right - pr.right)}px`, Math.round(r.right - pr.right));
 			}
 		}
 	}
 
-	/* Law 3: a word too wide for its column, broken across two lines by overflow-wrap ("publis / h"). Nothing overflows, so
+	/* Law 4: a word too wide for its column, broken across two lines by overflow-wrap ("publis / h"). Nothing overflows, so
 	 * no other check sees it, yet it is the plainest "this layout is broken" there is (2026-12-01: an h1 in a 50/50 split at
 	 * 500 wide, and one in a half-width card at 1000, both P0 0 before this check). Natural words only: code, a url or a
 	 * token with digits or symbols may break anywhere, and a break at a hyphen or a soft hyphen is a real hyphenation. */
@@ -373,7 +373,7 @@ class LintChecks {
 					range.setEnd(node, m.index + m[0].length);
 					const rects = [...range.getClientRects()].filter(r => r.width > 0 && r.height > 0);
 					if (rects.length > 1 && rects.some(r => Math.abs(r.top - rects[0].top) > rects[0].height / 2)){
-						this.add("word-break", 3, "P0", el, `the word "${m[0]}" breaks across two lines: its column is narrower than the word`, m[0]);
+						this.add("word-break", 4, "P0", el, `the word "${m[0]}" breaks across two lines: its column is narrower than the word`, m[0]);
 						break;
 					}
 				}
@@ -407,7 +407,7 @@ class LintChecks {
 			const r = el.getBoundingClientRect();
 			// A board frame (.l42-board, .l42-board-body, .l42-board-frame) is a Figma-style comparison
 			// scaffold that renders a full component then deliberately zooms/clips it to a preview width
-			// (--l42-z) — a fixed frame by design, the same exemption law 4 already grants
+			// (--l42-z) — a fixed frame by design, the same exemption law 5 already grants
 			// l42-screen-frame. `.closest(".l42-board")` only matched the literal class "l42-board", never
 			// "l42-board-body"/"l42-board-frame" (a different class string) — the exemption never fired.
 			const clipperX = hidden_clipper(el, "x");
@@ -415,13 +415,13 @@ class LintChecks {
 			const clippedX = clipperX && !clipperX.closest(".l42-board, .l42-board-body, .l42-board-frame") && out_x(r, clipperX.getBoundingClientRect());
 			const clippedY = clipperY && !clipperY.closest(".l42-board, .l42-board-body, .l42-board-frame") && out_y(r, clipperY.getBoundingClientRect());
 			if (clippedX || clippedY){
-				this.add("clip", 3, "P0", el, "text or a control is cut off by an overflow:hidden ancestor", null);
+				this.add("clip", 4, "P0", el, "text or a control is cut off by an overflow:hidden ancestor", null);
 			}
 		}
 		for (const el of this.els){
 			const cs = getComputedStyle(el);
 			if (cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1 && !el.closest(LintChecks.FRAME)){
-				this.add("clip", 3, "P1", el, "text truncates with an ellipsis", null);
+				this.add("clip", 4, "P1", el, "text truncates with an ellipsis", null);
 			}
 		}
 	}
@@ -431,7 +431,7 @@ class LintChecks {
 			if (!this.direct_text_rects(el).length) continue;
 			const inlineW = el.style.width;
 			if (inlineW && inlineW.endsWith("px")){
-				this.add("fixed-width-text", 7, "P1", el, `text element has a fixed inline width (${inlineW})`, inlineW);
+				this.add("fixed-width-text", 8, "P1", el, `text element has a fixed inline width (${inlineW})`, inlineW);
 				continue;
 			}
 			const cs = getComputedStyle(el);
@@ -442,7 +442,7 @@ class LintChecks {
 			if (this.hugs_its_text(el, cs)) continue;
 			if (pw >= w * 2 && cs.display !== "inline" && cs.maxWidth === "none" && !cs.width.includes("%")){
 				// heuristic only: a text box far narrower than a much wider parent, with no max-width rule to explain it
-				if (w < 600 && pw > 900) this.add("fixed-width-text", 7, "P1", el, `text box (${Math.round(w)}px) is far narrower than its parent (${Math.round(pw)}px) with no max-width`, Math.round(w));
+				if (w < 600 && pw > 900) this.add("fixed-width-text", 8, "P1", el, `text box (${Math.round(w)}px) is far narrower than its parent (${Math.round(pw)}px) with no max-width`, Math.round(w));
 			}
 		}
 	}
@@ -480,7 +480,7 @@ class LintChecks {
 			const shown = clips ? el.getBoundingClientRect().width : Infinity;
 			for (const r of rects){
 				const chars = Math.min(r.width, shown) / charW;
-				if (chars > 66) this.add("line-length", 7, "P1", el, `a text line is about ${Math.round(chars)} characters wide (cap ~65)`, Math.round(chars));
+				if (chars > 66) this.add("line-length", 8, "P1", el, `a text line is about ${Math.round(chars)} characters wide (cap ~65)`, Math.round(chars));
 			}
 		}
 	}
@@ -503,7 +503,7 @@ class LintChecks {
 			const bold = parseInt(cs.fontWeight) >= 700;
 			const large = size >= 24 || (size >= 18.66 && bold);
 			const min = large ? 3 : 4.5;
-			if (ratio < min) this.add("contrast", 6, "P0", el, `text-to-background contrast is ${ratio.toFixed(2)}:1 (needs ${min}:1)`, Number(ratio.toFixed(2)));
+			if (ratio < min) this.add("contrast", 7, "P0", el, `text-to-background contrast is ${ratio.toFixed(2)}:1 (needs ${min}:1)`, Number(ratio.toFixed(2)));
 		}
 	}
 
@@ -523,7 +523,7 @@ class LintChecks {
 			if (parent.closest(LintChecks.FRAME)) continue;
 			const behind = this.effective_bg(parent);
 			if (Math.abs(own.r - behind.r) < 3 && Math.abs(own.g - behind.g) < 3 && Math.abs(own.b - behind.b) < 3){
-				this.add("same-on-same", 6, "P1", el, "painted, padded box's background matches the background behind it, with no border", null);
+				this.add("same-on-same", 7, "P1", el, "painted, padded box's background matches the background behind it, with no border", null);
 			}
 		}
 	}
@@ -565,7 +565,7 @@ class LintChecks {
 					const parsed = this.parse_color(v);
 					if (!parsed || parsed.a < 0.01) continue;
 					if (!known.has(v) && !this.color_close_to_known(parsed, known)){
-						this.add("raw-color", 5, "P1", el, `${prop} (${v}) matches no --l42- colour token in scope`, v);
+						this.add("raw-color", 6, "P1", el, `${prop} (${v}) matches no --l42- colour token in scope`, v);
 					}
 				}
 			}
@@ -606,7 +606,7 @@ class LintChecks {
 					if (!v) continue;
 					const steps = v / quarter;
 					if (Math.abs(steps - Math.round(steps)) > 0.5 / quarter){
-						this.add("raw-space", 5, "P1", el, `${prop} (${v}px) is not a multiple of the quarter scale step (${quarter.toFixed(1)}px)`, v);
+						this.add("raw-space", 6, "P1", el, `${prop} (${v}px) is not a multiple of the quarter scale step (${quarter.toFixed(1)}px)`, v);
 					}
 				}
 			}
@@ -650,7 +650,7 @@ class LintChecks {
 			// .l42-board-body[data-fixed] is the same board-scaffold fixed frame as l42-screen-frame:
 			// it holds a preview to a set height on purpose (L42Board.js), not a clipped-content bug.
 			if (/l42-screen|l42-board-frame|l42-board-body|l42-icon/.test(cls) || el.closest(LintChecks.FRAME) || this.is_control(el)) continue;
-			this.add("fixed-height", 4, "P1", el, `explicit fixed height (${h})`, h);
+			this.add("fixed-height", 5, "P1", el, `explicit fixed height (${h})`, h);
 		}
 	}
 }

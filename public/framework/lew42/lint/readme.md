@@ -30,7 +30,7 @@ Every landing that changes web files runs this checker on the pages it touched, 
 
 ## The checks
 
-Each finding's `law` is its number in the [layout law](../../../../../design/docs/ui-kit/LAYOUT-LAW.md); a report reads "Law 1: text 2px from the card's left edge". "Painted" = a non-transparent background colour/image or a visible border. A "text" element is one with a direct, non-whitespace text node, measured with a Range on the text itself, not the element's box.
+Each finding's `law` is its number in the [layout law](../../../../../design/docs/ui-kit/LAYOUT-LAW.md); a report reads "Law 2: text 2px from the card's left edge". "Painted" = a non-transparent background colour/image or a visible border. A "text" element is one with a direct, non-whitespace text node, measured with a Range on the text itself, not the element's box.
 
 | check | law | level | what it flags |
 |---|---|---|---|
