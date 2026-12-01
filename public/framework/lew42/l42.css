@@ -358,6 +358,7 @@
 	.l42 .l42-nav-bar {
 		display: flex; align-items: center; gap: var(--l42-gap); flex-wrap: wrap;
 		padding: var(--l42-size-1) var(--l42-size-1-5); background: var(--l42-card-fill); min-width: 0;
+		border-bottom: 1px solid var(--l42-panel-border);   /* a bar of card colour on a card-colour page still shows its edge */
 	}
 	.l42 .l42-navbar-brand { display: flex; align-items: center; gap: var(--l42-size-0-75); font-weight: 900; font-size: var(--l42-size-1-5); }
 	/* Basis 0, not auto: with auto the bar wraps (actions dropping to a second row at 500) before the links ever shrink and scroll. */
@@ -465,6 +466,8 @@
 	.l42 .l42-section[data-row] { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 	.l42 .l42-section[data-squeeze] { align-items: center; }
 	.l42 .l42-section[data-squeeze] > * { width: 100%; max-width: var(--l42-squeeze); }
+	/* Prose in a squeezed column keeps its 65ch cap (law 7) and starts at the column's left edge, as the headings above it do. */
+	.l42 .l42-section[data-squeeze] > .l42-t:is(.l42-body, .l42-small) { max-width: min(var(--l42-squeeze), 65ch); margin-inline: max(0px, calc((100% - var(--l42-squeeze)) / 2)) auto; }
 	.l42 .l42-section-head { display: flex; align-items: center; gap: var(--l42-gap); flex-wrap: wrap; min-width: 0; }
 	.l42 .l42-section-head > .l42-t { flex: 1 1 auto; min-width: 0; }
 	.l42 .l42-image[data-color] > img { filter: none; }

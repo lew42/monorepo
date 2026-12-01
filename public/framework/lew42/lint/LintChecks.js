@@ -466,6 +466,8 @@ class LintChecks {
 			const rects = this.direct_text_rects(el);
 			if (!rects.length) continue;
 			const cs = getComputedStyle(el);
+			// Code is copied, not read: the 65ch cap is for prose, and a wrapped JSON line is no easier to take in at 65 than at 160.
+			if (el.closest("pre, code") || /mono|courier/i.test(cs.fontFamily.split(",")[0])) continue;
 			ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
 			// The law's unit is `ch` (the width of "0"), the one `max-width: 65ch` is written in; "x" is about 15% narrower
 			// and read a column held to exactly 65ch as 77 characters.
@@ -514,6 +516,8 @@ class LintChecks {
 			if (!own || own.a < 0.01) continue;
 			const parent = el.parentElement;
 			if (!parent) continue;
+			// A screen frame stands in for a page and is painted section-fill, as in Figma; a band directly on it matches that fill only in the preview.
+			if (parent.classList.contains("l42-screen-frame")) continue;
 			const behind = this.effective_bg(parent);
 			if (Math.abs(own.r - behind.r) < 3 && Math.abs(own.g - behind.g) < 3 && Math.abs(own.b - behind.b) < 3){
 				this.add("same-on-same", 6, "P1", el, "painted, padded box's background matches the background behind it, with no border", null);
