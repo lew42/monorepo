@@ -2,3 +2,5 @@
 {"file":"session.jsonl"}
 {"inbox":{"id":"n-onmid18c","from":"servex-heartbeat","text":"mastermind-recipes-p1 it did not answer the status check; Servex revived it and asked where it is at.","at":"2026-12-01T06:38:24.949-06:00"}}
 {"inbox":{"id":"n-ov6exmkd","from":"servex-heartbeat","text":"mastermind-recipes-p1 it did not answer the status check, and was already revived 2 times this hour (2 today). Servex could not fix it; please look.","at":"2026-12-01T06:44:17.337-06:00"}}
+{"file":"layout-check/"}
+{"file":"inbox.jsonl"}

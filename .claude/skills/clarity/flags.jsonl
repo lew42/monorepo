@@ -2617,3 +2617,6 @@
 {"at":"2026-12-01T09:55:04.708Z","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-layout-recipes","verdict":"queued","kind":"landing"}
 {"at":"2026-12-01T09:55:05.615Z","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-layout-recipes","verdict":"spawned","to":"clarity-mastermind-layout-recipes"}
 {"at":"2026-12-01T03:56:00-06:00","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-layout-recipes","verdict":"rewrote","what":"outcome cut from a 73-word paragraph to a ticked list; recipes page reads clear at 1920","to":"session.jsonl"}
+{"at":"2026-12-01T12:54:36.608Z","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-recipes-p1","verdict":"queued","kind":"landing"}
+{"at":"2026-12-01T12:54:37.032Z","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-recipes-p1","verdict":"spawned","to":"clarity-mastermind-recipes-p1"}
+{"at":"2026-12-01T07:00:00-06:00","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-recipes-p1","verdict":"rewrote","what":"outcome jargon (P0/P1) and one paragraph became a ticked list with proof and links","to":"session.jsonl"}
