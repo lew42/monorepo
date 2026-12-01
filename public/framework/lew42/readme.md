@@ -60,6 +60,8 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
 
 ## More
 
+- [`lint/`](lint/readme.md) — `l42-lint`: a headless checker for the [layout law](../../../../design/docs/ui-kit/LAYOUT-LAW.md); `node public/framework/lew42/lint/lint.mjs <url>` lists every violation as JSON plus an outlined screenshot.
+
 - The Figma source and rules: design repo `docs/ui-kit/lew42-v3.md` and `docs/ui-kit/rules.md`.
 - Shots of every page at 500, 1000 and 1920, light and dark: design repo `tools/system-shots.mjs`.
 - Every component checked against its Figma master, state by state: [design.localhost/system/parity/](http://design.localhost/system/parity/) ([doc/figma-audit.md](doc/figma-audit.md) points here now).

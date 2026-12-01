@@ -1,0 +1,64 @@
+# lint — l42-lint: a headless checker for the layout law
+
+Loads a page headless, measures the real DOM, and lists every machine-checkable violation of the
+[layout law](../../../../../design/docs/ui-kit/LAYOUT-LAW.md) (design repo
+`docs/ui-kit/LAYOUT-LAW.md`), as JSON plus a full-page screenshot with each violation outlined in
+magenta and numbered. Any repo can run it against any URL.
+
+## Use
+
+```
+node public/framework/lew42/lint/lint.mjs <url> [--widths 500,1920] [--modes light] [--out dir] [--framework dir] [--json]
+```
+
+- Prints one line per width × mode (`1000 light  P0 3  P1 7  shot: …`), then the P0 findings.
+- Exit code 1 when any width/mode has a P0 finding; 0 when clean.
+- `--out dir` (default `public/framework/ai/local/lint-out/`): where the `.json` report and `.png` shot for each width × mode are written.
+- `--framework dir`: serve every `/framework/*` request from this directory instead of the live one — lint a worktree's component fix against a page before merging it (`design.localhost` serves the monorepo MAIN tree's framework through a junction).
+- `--json`: print the full result array instead of the one-line summaries.
+
+## Files
+
+- [`LintChecks.js`](LintChecks.js) — the browser-side checker, one class, no imports (it is injected into the page with `page.addScriptTag`, so it must stay plain browser JS). `new LintChecks(opts).run(root = document.body)` returns `[{check, law, level, selector, rect:{x,y,w,h}, msg, value}]`.
+- [`L42Lint.mjs`](L42Lint.mjs) — the node class. `await L42Lint.run(url, {widths, modes, out, framework})` loads the url at each width × mode (headless, `Server/Browser.mjs`), runs `LintChecks`, draws the magenta outlines, and writes `<out>/<slug>-<width>-<mode>.json` / `.png`.
+- [`lint.mjs`](lint.mjs) — the CLI described above.
+- [`fixture.html`](fixture.html) + [`L42Lint.test.mjs`](L42Lint.test.mjs) — the core test: one deliberate violation and one clean twin per check, loaded by `file://`; asserts each check fires on the bad element and stays silent on the good one. `node public/framework/lew42/lint/L42Lint.test.mjs`.
+
+## The checks
+
+Each finding's `law` is its number in the [layout law](../../../../../design/docs/ui-kit/LAYOUT-LAW.md); a report reads "Law 1: text 2px from the card's left edge". "Painted" = a non-transparent background colour/image or a visible border. A "text" element is one with a direct, non-whitespace text node, measured with a Range on the text itself, not the element's box.
+
+| check | law | level | what it flags |
+|---|---|---|---|
+| `text-edge` | 1 | P0 | text sits within 8px (half `--l42-s` where set) of a painted ancestor's edge, where that side is padded enough that it isn't `bg-no-pad` instead |
+| `bg-no-pad` | 1 | P0 | a painted box holding text has (near) zero padding on the side the text is close to — folds into `text-edge` where both would fire |
+| `pad-no-bg` | 2 | P1 | an unpainted box has its own padding inside a painted, padded parent (an invisible wrapper); native controls (`input`, `textarea`, `button`…) are exempt — their own padding is normal |
+| `double-pad` | 2 | P0 | a painted, padded box's only child (spanning its content width) is another painted, padded box with the same background — doubled padding |
+| `overflow` | 3 | P0 | the page scrolls sideways, an element's own content spills past its box, or it sticks out past its parent's right edge |
+| `clip` | 3 | P0/P1 | text or a control cut off by an `overflow:hidden` ancestor (P0), or an ellipsis actually truncating (P1) |
+| `fixed-width-text` | 7 | P1 | a text element with a fixed inline px width, or one much narrower than a much wider parent with nothing to explain it |
+| `line-length` | 7 | P1 | a text line wider than ~85 characters (canvas-measured), over the law's ~65ch cap |
+| `contrast` | 6 | P0 | text vs. its effective (alpha-composited) background below 4.5:1 (3:1 for ≥24px or ≥18.66px bold); skipped over an image |
+| `same-on-same` | 6 | P1 | a painted, padded, borderless box whose background matches the background behind it |
+| `raw-color` | 5 | P1 | inside a `.l42` scope: a background/text/border colour that matches no `--l42-*` colour token resolved in that scope |
+| `raw-space` | 5 | P1 | inside a `.l42` scope: a padding or gap that is not a multiple of a quarter of that element's OWN nearest `--l42-s` (nested cards can sit at a different scale) |
+| `fixed-height` | 4 | P1 | an explicit px height, except on an image/video/canvas/svg, a control, an `.l42-screen`, or a board frame |
+
+## Tuned on real pages (2026-11-30)
+
+Run on `http://design.localhost/system/components/` at 1000×light: 15 P0, 1 P1 (16 total). Hand-checked 3 at random:
+- an icon button's icon sitting 7px from its edge (padding under 4px) — real, matches the law's own exemption wording (a control is exempt only once its padding reaches 4px)
+- a primary button's white label on its orange fill at 2.59:1 — real, below the 4.5:1 floor
+- an `<input>`'s own padding flagged as an invisible wrapper — false positive, fixed by exempting native controls from `pad-no-bg`
+
+2 of 3 checked were real before the fix, 3 of 3 after. `raw-space` first ran at 525 false positives on this page because it read the WHOLE scope's `--l42-s` instead of each element's own nearest one (a card nested in a different scale reported its real token value as "not a multiple"); fixed by reading `--l42-s` per element.
+
+## Add a check
+
+Add a method to `LintChecks`, call it from `run()`, and push findings with `this.add(check, law, level, el, msg, value)`. Add its row to the table above and the law number to the readme's "Add a Do/Don't" note. Add one bad/good pair to `fixture.html` and a pair to `L42Lint.test.mjs`'s `pairs` array.
+
+## Watch out
+
+- This file is injected as a plain `<script>`, not a module: no `import`, no top-level `await`.
+- `--framework dir` only rewrites `/framework/*` requests; a page that imports from elsewhere in a worktree still hits the live site.
+- The checks are heuristics tuned on one page so far — expect more false positives on pages with unusual markup; tune thresholds in `LintChecks.js` rather than suppressing a whole check.
