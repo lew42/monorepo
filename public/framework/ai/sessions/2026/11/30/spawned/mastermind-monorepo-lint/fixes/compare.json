@@ -1,0 +1,175 @@
+{
+ "pages": 23,
+ "totals": {
+  "v2": 9496,
+  "checker": 4562,
+  "fixes": 4100
+ },
+ "by_check": {
+  "v2": {
+   "text-edge": 806,
+   "double-pad": 4,
+   "overflow": 968,
+   "contrast": 1054,
+   "bg-no-pad": 405,
+   "clip": 6259
+  },
+  "checker": {
+   "text-edge": 748,
+   "double-pad": 4,
+   "overflow": 960,
+   "contrast": 1006,
+   "bg-no-pad": 399,
+   "clip": 1445
+  },
+  "fixes": {
+   "text-edge": 752,
+   "double-pad": 4,
+   "overflow": 968,
+   "bg-no-pad": 266,
+   "contrast": 659,
+   "clip": 1451
+  }
+ },
+ "missing": [],
+ "rows": [
+  {
+   "url": "/",
+   "v2": 16,
+   "checker": 16,
+   "fixes": 14
+  },
+  {
+   "url": "/framework/audio/MicStream/",
+   "v2": 72,
+   "checker": 65,
+   "fixes": 21
+  },
+  {
+   "url": "/framework/",
+   "v2": 36,
+   "checker": 28,
+   "fixes": 11
+  },
+  {
+   "url": "/framework/ai/2026/11/30/index-3-honest-layout-sofia-textures/",
+   "v2": 625,
+   "checker": 155,
+   "fixes": 155
+  },
+  {
+   "url": "/framework/styles/layouts/",
+   "v2": 1771,
+   "checker": 1054,
+   "fixes": 1054
+  },
+  {
+   "url": "/framework/catalog/",
+   "v2": 1081,
+   "checker": 13,
+   "fixes": 13
+  },
+  {
+   "url": "/framework/servex/fs/",
+   "v2": 717,
+   "checker": 490,
+   "fixes": 490
+  },
+  {
+   "url": "/framework/ext/filesystem/",
+   "v2": 704,
+   "checker": 59,
+   "fixes": 27
+  },
+  {
+   "url": "/framework/core/Sidebar/",
+   "v2": 542,
+   "checker": 95,
+   "fixes": 38
+  },
+  {
+   "url": "/framework/ext/DataGrid/",
+   "v2": 476,
+   "checker": 468,
+   "fixes": 459
+  },
+  {
+   "url": "/live/audit/",
+   "v2": 471,
+   "checker": 47,
+   "fixes": 47
+  },
+  {
+   "url": "/framework/ui/background/",
+   "v2": 453,
+   "checker": 453,
+   "fixes": 443
+  },
+  {
+   "url": "/framework/ext/demo/",
+   "v2": 407,
+   "checker": 128,
+   "fixes": 74
+  },
+  {
+   "url": "/framework/ext/Panel/",
+   "v2": 343,
+   "checker": 70,
+   "fixes": 56
+  },
+  {
+   "url": "/framework/styles/stacks/",
+   "v2": 260,
+   "checker": 210,
+   "fixes": 181
+  },
+  {
+   "url": "/framework/ux/Tree/",
+   "v2": 229,
+   "checker": 178,
+   "fixes": 142
+  },
+  {
+   "url": "/framework/ux/Course/",
+   "v2": 215,
+   "checker": 215,
+   "fixes": 183
+  },
+  {
+   "url": "/framework/core/Shell/",
+   "v2": 209,
+   "checker": 184,
+   "fixes": 96
+  },
+  {
+   "url": "/framework/ext/editor/",
+   "v2": 201,
+   "checker": 128,
+   "fixes": 120
+  },
+  {
+   "url": "/framework/library/",
+   "v2": 182,
+   "checker": 182,
+   "fixes": 182
+  },
+  {
+   "url": "/live/plan/figma-components/",
+   "v2": 169,
+   "checker": 169,
+   "fixes": 169
+  },
+  {
+   "url": "/framework/styles/sections/",
+   "v2": 159,
+   "checker": 124,
+   "fixes": 110
+  },
+  {
+   "url": "/framework/ux/Dictate/surfaces/",
+   "v2": 158,
+   "checker": 31,
+   "fixes": 15
+  }
+ ]
+}

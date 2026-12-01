@@ -49,3 +49,21 @@ Budget reached before this one. First look suggests it's not a single component 
 ## Numbers that must agree
 
 Sum of per-page `p0_after` across `after-pages.json` = 4,100; total P0 across the after JSON files = 4,100. `result.json`'s `numbers_agree: true`.
+
+## Split of the drop, and the ruling on the review (mastermind, 2026-12-01)
+
+**Two causes, same 23 pages** (`compare.mjs` → `compare.json`; the checker-only run is `lint-out/monorepo-audit-checkeronly/`):
+
+| run | P0 |
+|---|---|
+| phase 1 (old checker, old CSS) | 9,496 |
+| the `clip()` checker fix alone (0ed4d82fd) | 4,562 |
+| checker fix + this branch's CSS | 4,100 |
+
+So the checker fix removed 4,934 false P0 and the CSS removed 462 real ones (contrast 1,006 → 659, bg-no-pad 399 → 266).
+
+**Review ([review.md](review.md)), ruled once:**
+1. *Drawer not fixed.* Measured on `/` at 1920 after the fix: the dictate widget is 289px in a 274px `.drawer-ai`, and `.chatbox-compose` is 14px past its parent. 289 − 274 ≈ 14.4px = `--drawer-pad` (0.9rem), so this is the footer's deliberate bleed to the drawer's own edge, not a defect. The checker should learn that a negative margin that only cancels an ancestor's padding is not an overflow; that is queued, not built here. `.drawer-ai-session` "0px left padding" is a row with only a bottom divider; flush text above a divider is the intended list look. Neither needs a CSS change.
+2. *Uncommitted files.* Committed with this note.
+3. *Global `code { color: var(--ink) }`.* Kept. `--ink` is `light-dark()`, so it flips in any dark-scheme scope; a chip inside a link now keeps the link colour (b5f79fba76). `/framework/styles/stacks/` went from 16 P0 at 2.11:1 to 4 at 1.69:1: net better, and those 4 sit on a dark demo section that never sets `color-scheme` (the same root as the material icons, cause 5). Queued with cause 5.
+4. *Cause 5 skipped.* The worker spent $7.15, past the brief's $7 gate for cause 5, so the skip followed the brief. Queued.

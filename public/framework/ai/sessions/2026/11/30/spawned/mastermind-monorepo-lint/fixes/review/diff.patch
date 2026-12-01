@@ -1,0 +1,90 @@
+diff --git a/public/framework/ext/demo/demo.css b/public/framework/ext/demo/demo.css
+index 550a0cc7cb..173ab3c036 100644
+--- a/public/framework/ext/demo/demo.css
++++ b/public/framework/ext/demo/demo.css
+@@ -37,7 +37,12 @@
+ 		display: flex; align-items: center;
+ 		padding: 0.2em 0.5em;
+ 		font-size: 0.9em; font-family: var(--mono);
+-		color: var(--subtle);
++		/* `--subtle` alone measured 4.26:1 on this button's own `--fill-a08` fill —
++		   just under the 4.5:1 floor (monorepo-lint, 2026-12-01). A few points
++		   stronger than the page's generic "subtle" reads the same quiet grey at a
++		   glance but clears the floor (5.1:1 measured) — scoped to this control, not
++		   a change to `--subtle` itself, which other, non-text uses still read at. */
++		color: color-mix(in srgb, var(--ink) 65%, transparent);
+ 		background: var(--fill-a08);
+ 		border: 1px solid transparent;
+ 		border-radius: var(--radius);
+diff --git a/public/framework/ext/drawer/drawer.css b/public/framework/ext/drawer/drawer.css
+index 6a585656fa..be34dcbc77 100644
+--- a/public/framework/ext/drawer/drawer.css
++++ b/public/framework/ext/drawer/drawer.css
+@@ -29,6 +29,17 @@
+ 		/* `--drawer-pad`, not a bare number: the AI tab's footer (below, "THE FOOTER, FLUSH
+ 		   TO THE DRAWER'S OWN EDGES") cancels the INLINE half of this with a negative
+ 		   margin, so the one number only ever lives here.
++		   ⚠ `rem`, not `em` (monorepo-lint, 2026-12-01 — same lesson as `--rail-push`
++		   above, missed here): the footer's cancelling margin lives inside
++		   `.drawer-ai-panel`, which sets `font-size: calc(1em / 0.85)` specifically to
++		   UNDO `.drawer`'s own 0.85em (so the AI chat text reads at the page's normal
++		   size) — so an `em` value here resolves to a bigger px number down there
++		   (16px root) than it does on `.drawer` itself (13.6px, 0.85 × 16px), and the
++		   footer bleeds further than this padding actually insets. Measured live at
++		   1920: the footer 307px against the drawer's own 304px, 3px past its true
++		   edge; with `rem` it is 303px, flush. (Its bleed past `.drawer-ai`, 279px,
++		   is on purpose, see the footer below.) `rem` is the same number everywhere
++		   regardless of which element reads it.
+ 		   ⚠ No `padding-block-end` (drawer-cleanup, 2026-10-03): a negative margin on the
+ 		   footer alone cannot reach the drawer's true BOTTOM edge without this — `.drawer-
+ 		   body` has `overflow: auto` (below), and ANY box that bleeds past its own parent's
+@@ -42,7 +53,7 @@
+ 		   bottom padding instead means `.drawer-body` already reaches `.drawer`'s true
+ 		   bottom edge on its own — the footer, last in its own flex chain, is flush there
+ 		   for free, with no margin trick needed in that direction at all. */
+-		--drawer-pad: 0.9em;
++		--drawer-pad: 0.9rem;
+ 		padding-block-start: var(--drawer-pad);
+ 		padding-inline: var(--drawer-pad);
+ 		font-size: 0.85em;
+diff --git a/public/framework/ext/markdown/md.css b/public/framework/ext/markdown/md.css
+index 0976b8b2be..3166d1222d 100644
+--- a/public/framework/ext/markdown/md.css
++++ b/public/framework/ext/markdown/md.css
+@@ -25,5 +25,11 @@
+         font-size: 0.9em;
+     }
+     .md-details > summary:hover { color: var(--prime); }
+-    .md-details-body { padding-bottom: 1em; font-size: 0.95em; }
++    /* ⚠ `padding-inline`, not just `-bottom` (monorepo-lint, 2026-12-01): `.md-details`
++       itself counts as a painted box (its own `border-top`), and this was the only
++       child spanning its full width with none of its own inline padding — the
++       markdown content's own paragraphs sat flush against `.md-details`'s left edge
++       and within a few px of its right one. The same `0.8em` `summary` already uses,
++       so the body reads inset by the same amount the toggle above it is. */
++    .md-details-body { padding-bottom: 1em; padding-inline: 0.8em; font-size: 0.95em; }
+ }
+diff --git a/public/framework/framework.css b/public/framework/framework.css
+index c1bdc94e83..c91c6162db 100644
+--- a/public/framework/framework.css
++++ b/public/framework/framework.css
+@@ -688,8 +688,18 @@
+        the hairline stayed to rescue it and is still here, because "can I see it" is
+        max(fill, border, ring). 2026-08-17 found the gap, 2026-08-30 fixed the cause. */
+     code { background: var(--fill-a08); box-shadow: inset 0 0 0 1px var(--line); }
++    /* ⚠ An explicit colour, not `inherit` (monorepo-lint, 2026-12-01): a chip inside
++       muted/subtle prose (`.muted`, a caption) used to inherit that dimmer
++       `currentColor` straight onto its own fill, measuring rgb(106,106,106) on
++       `--fill-a08` — 3.17:1, under the 4.5:1 floor. A code chip reads as its own
++       small surface, same as `pre`, so it gets `--ink` — never `--code-ink`, which
++       is `pre`'s own paired token and, on at least one theme (`lew42.css`), a flat
++       light grey meant to sit on a dark block background: read on a bare `code`
++       it measured 1.02:1 on `--fill-a08`, far worse than the bug it was fixing. */
++    code { color: var(--ink); }
++    a code { color: inherit; }   /* a chip inside a link keeps the link's colour, so it still reads as a link */
+     pre, code, kbd, samp, .code { font-family: var(--mono); }   /* kbd/samp are mono by meaning */
+-    pre > code { padding: 0; background: none; box-shadow: none; }   /* already in a padded box; the inline hairline must not ring the block — it read as a white rectangle on every dark `pre`, 2026-08-18 */
++    pre > code { padding: 0; background: none; box-shadow: none; color: inherit; }   /* already in a padded box; the inline hairline must not ring the block — it read as a white rectangle on every dark `pre`, 2026-08-18; colour is the PRE's own `--code-ink` pairing, not this rule's `--ink` */
+ 
+     /* ---- block elements the UA styles badly ----------------------------
+        Generic HTML, so they belong to whoever styles HTML — not to the
