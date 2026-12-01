@@ -4,3 +4,5 @@
 {"inbox":{"id":"n-64abelnf","from":"servex-task-loop","text":"minion-index-twins-check is started but silent: 3 status asks went unanswered. Close it, or keep chasing?","at":"2026-11-30T21:59:29.594-06:00"}}
 {"inbox":{"id":"n-6jo6nyol","from":"servex-heartbeat","text":"minion-index-twins-check its agent is not running: it was stopped on purpose by mastermind-index-twins at 2026-11-30T21:17:54-06:00; not revived.","at":"2026-11-30T22:11:27.407-06:00"}}
 {"inbox":{"id":"n-6qa7hu4n","from":"servex-heartbeat","text":"minion-index-twins-check its agent is not running: it was stopped on purpose by mastermind-index-twins at 2026-11-30T21:17:54-06:00; not revived.","at":"2026-11-30T22:16:35.885-06:00"}}
+{"inbox":{"id":"n-858q8oqx","from":"servex-heartbeat","text":"minion-index-twins-check its agent is not running: it was stopped on purpose by mastermind-index-twins at 2026-11-30T21:17:54-06:00; not revived.","at":"2026-11-30T22:56:13.424-06:00"}}
+{"inbox":{"id":"n-8b8ooryu","from":"servex-task-loop","text":"minion-index-twins-check is started but silent: still no new line on its log. Close it, or keep chasing?","at":"2026-11-30T23:00:53.304-06:00"}}
