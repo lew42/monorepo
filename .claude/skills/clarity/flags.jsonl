@@ -2620,3 +2620,6 @@
 {"at":"2026-12-01T12:54:36.608Z","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-recipes-p1","verdict":"queued","kind":"landing"}
 {"at":"2026-12-01T12:54:37.032Z","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-recipes-p1","verdict":"spawned","to":"clarity-mastermind-recipes-p1"}
 {"at":"2026-12-01T07:00:00-06:00","target":"public/framework/ai/sessions/2026/12/01/spawned/mastermind-recipes-p1","verdict":"rewrote","what":"outcome jargon (P0/P1) and one paragraph became a ticked list with proof and links","to":"session.jsonl"}
+{"at":"2026-12-01T21:12:13.751Z","target":"public/framework/ai/todo.md","verdict":"queued","kind":"proposal"}
+{"at":"2026-12-01T21:13:15.002Z","target":"public/framework/ai/todo.md","verdict":"spawned","to":"clarity-ai"}
+{"at":"2026-12-01T12:00:00.000Z","target":"public/framework/ai/todo.md","verdict":"clear","what":"Newest entry (rotate Git Credential Manager token) is titled, short, linked, text-check clean.","to":"none"}
