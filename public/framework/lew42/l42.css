@@ -52,6 +52,7 @@
 		--l42-section-fill: #f5f5f5; --l42-card-fill: #ffffff;
 		--l42-lighten: #ffffff; --l42-darken: #0000000d;
 		--l42-panel-border: #00000026; --l42-on-color: #ffffff;
+		--l42-placeholder: #e3e3e3;   /* no Figma variable yet (proposal): L42Image with no src, visible in both modes */
 		color: var(--l42-text);
 	}
 	.l42[data-mode="dark"], .l42 [data-mode="dark"] {
@@ -60,6 +61,7 @@
 		--l42-section-fill: var(--l42-dark); --l42-card-fill: #00000033;
 		--l42-lighten: #ffffff0d; --l42-darken: #00000033;
 		--l42-panel-border: #ffffff21; --l42-on-color: #ffffff;
+		--l42-placeholder: #ffffff1f;
 		color: var(--l42-text);
 	}
 
@@ -69,7 +71,7 @@
 	.l42 .l42-t.l42-h2 { font-size: var(--l42-h2); font-weight: 700; line-height: 1.5; letter-spacing: 0; }
 	.l42 .l42-t.l42-h3 { font-size: var(--l42-h3); font-weight: 600; line-height: 1.4; }
 	.l42 .l42-t.l42-h4 { font-size: var(--l42-h4); font-weight: 700; line-height: 1.4; letter-spacing: 0.07em; text-transform: uppercase; color: var(--l42-muted); }
-	.l42 .l42-t.l42-body { font-size: var(--l42-s); font-weight: 500; line-height: 1.8; }
+	.l42 .l42-t.l42-body { font-size: var(--l42-s); font-weight: 500; line-height: 1.8; max-width: 65ch; }
 	.l42 .l42-t.l42-label { font-size: var(--l42-s); font-weight: 700; line-height: 1.3; }
 	.l42 .l42-t.l42-small { font-size: var(--l42-small); font-weight: 600; line-height: 1.4; }
 	.l42 .l42-t.l42-muted { color: var(--l42-muted); }
@@ -112,7 +114,8 @@
 	.l42 .l42-panel > * + * { border-top: 1px solid var(--l42-panel-border); }
 	.l42 .l42-panel > .l42-panel-head + * { border-top: 0; }
 	.l42 .l42-panel-head { display: flex; align-items: center; gap: var(--l42-size-0-5); padding: var(--l42-size-0-75) var(--l42-size-1) var(--l42-size-0-75) var(--l42-size-1-5); min-height: var(--l42-size-4); }
-	.l42 .l42-panel-head > .l42-t { flex: 1 1 auto; }
+	/* Panel title is one clear step above a Section Header and a Field label (Figma Panel Header 141:315: Bold, caps, size/h4, full-opacity text — the section/field rows below it stay plain Bold "label"). */
+	.l42 .l42-panel-head > .l42-t { flex: 1 1 auto; font-size: var(--l42-h4); letter-spacing: 0.07em; text-transform: uppercase; }
 	.l42 .l42-panel-section > summary, .l42 .l42-panel-section > .l42-panel-section-head {
 		display: flex; align-items: center; gap: var(--l42-size-0-5); width: auto; max-width: none;
 		padding: var(--l42-size-1) var(--l42-size-1-5); min-height: 0; margin: 0;
@@ -151,11 +154,15 @@
 		font-weight: 700; text-align: center; white-space: normal; text-decoration: none; cursor: pointer;
 	}
 	.l42 .l42-button.l42-ctl:hover { filter: brightness(0.96); }
-	.l42 .l42-button.l42-ctl[data-role="primary"] { background: var(--l42-prime); color: var(--l42-on-color); }
+	/* Figma Button 2:130, Primary: effect style "Shadow/On prime" on the label (and its trail icon, drawn as text too). */
+	.l42 .l42-button.l42-ctl[data-role="primary"] { background: var(--l42-prime); color: var(--l42-on-color); text-shadow: 0 1px 1px #00000033, 0 0 5px #0000002e; }
 	.l42 .l42-button.l42-ctl[data-role="danger"]  { background: var(--l42-error); color: var(--l42-on-color); }
 	.l42 .l42-button.l42-ctl[data-role="ghost"]   { background: none; }
 	.l42 .l42-button.l42-ctl[data-icon-only] { padding: var(--l42-size-0-5); }
 	.l42 .l42-button.l42-ctl[data-full] { display: flex; width: 100%; }
+	/* A trail icon (e.g. "Open" + chevron_right) reads label-left / icon-right once the button is wider than its content: full width, or stretched in a buttons row. Icon-only and leading-icon buttons stay centred (no [data-trail]). */
+	.l42 .l42-button.l42-ctl[data-trail][data-full],
+	.l42 .l42-buttons > .l42-button.l42-ctl[data-trail] { justify-content: space-between; }
 	.l42 .l42-buttons { display: flex; flex-wrap: wrap; gap: var(--l42-size-0-75); min-width: 0; }
 	.l42 .l42-buttons > .l42-button { flex: 1 1 auto; }
 
@@ -218,7 +225,7 @@
 	}
 
 	/* ── Media ─────────────────────────────────────────────────────────────── */
-	.l42 .l42-image { background: var(--l42-darken); color: var(--l42-muted); display: grid; place-items: center; aspect-ratio: var(--l42-ratio, 16 / 10); overflow: hidden; width: 100%; min-width: 0; }
+	.l42 .l42-image { background: var(--l42-placeholder); color: var(--l42-muted); display: grid; place-items: center; aspect-ratio: var(--l42-ratio, 16 / 10); overflow: hidden; width: 100%; min-width: 0; }
 	.l42 .l42-image > img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); display: block; }
 	.l42 .l42-image > .l42-icon { font-size: var(--l42-size-3); opacity: 0.6; }
 	.l42 .l42-avatar { flex: none; width: var(--l42-av, var(--l42-size-2)); height: var(--l42-av, var(--l42-size-2)); border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--l42-darken); color: var(--l42-text); font-weight: 700; font-size: calc(var(--l42-av, var(--l42-size-2)) * 0.4); }
@@ -231,4 +238,51 @@
 	.l42 .l42-screen { display: flex; flex-direction: column; gap: var(--l42-size-0-5); min-width: 0; }
 	.l42 .l42-screen-frame { width: var(--l42-w); background: var(--l42-section-fill); color: var(--l42-text); box-shadow: 0 0 0 1px var(--l42-panel-border); overflow: hidden; }
 	.l42 .l42-screen-label { color: var(--l42-muted); font-size: 13px; font-weight: 600; }
+
+	/* ── Index 3 twin: board, cover card, stage, pill, code, list markers, tree (added for /system/, the Figma Index 3 twin) ── */
+	/* Board: frames at true design width, the whole board zoomed to the window (L42Board sets --l42-z and the zoom). */
+	.l42 .l42-board { min-width: 0; overflow: hidden; }
+	.l42 .l42-board-cols { column-gap: var(--l42-board-gap); }
+	.l42 .l42-board-frame { break-inside: avoid; display: flex; flex-direction: column; gap: calc(10px / var(--l42-z, 1)); padding-bottom: var(--l42-board-gap); width: var(--l42-frame-w); }
+	.l42 .l42-board-label { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; font-size: calc(14px / var(--l42-z, 1)); font-weight: 600; color: var(--l42-muted); }
+	.l42 .l42-board-label > a { color: var(--l42-prime); text-decoration: none; }
+	.l42 .l42-board-body { width: var(--l42-frame-w); overflow: hidden; color: var(--l42-text); }
+
+	/* Cover card: the image fills the card at its own ratio; a scrim keeps the words readable (the card is dark mode). */
+	.l42 .l42-card[data-cover] { position: relative; isolation: isolate; overflow: hidden; justify-content: flex-end; padding-top: var(--l42-pad); background: #000; aspect-ratio: var(--l42-ratio, 16 / 10); }
+	.l42 .l42-card[data-cover] > .l42-card-image { position: absolute; inset: 0; z-index: -2; margin: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+	.l42 .l42-card[data-cover]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #000000b3, #00000059 45%, #0000 75%); }
+	.l42 .l42-card[data-cover] > .l42-card-head { max-width: 40em; }
+
+	/* Side card: the image takes about 30% (as in Figma's horizontal Image Card), the words the rest; they stack when narrow. */
+	.l42 .l42-card[data-side] > .l42-card-image { flex: 0 1 30%; min-width: 7em; aspect-ratio: auto; min-height: 8em; }
+	.l42 .l42-card[data-side] > .l42-card-body { flex: 1 1 12em; }
+
+	/* Section as a stage: a photo or texture behind, children in a centred row, a shape from its ratio. */
+	.l42 .l42-section[data-image] { background-size: cover; background-position: center; }
+	.l42 .l42-section[data-card] { background: var(--l42-card-fill); }
+	.l42 .l42-section[data-row] { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+	.l42 .l42-section-head { display: flex; align-items: center; gap: var(--l42-gap); flex-wrap: wrap; min-width: 0; }
+	.l42 .l42-section-head > .l42-t { flex: 1 1 auto; min-width: 0; }
+	.l42 .l42-image[data-color] > img { filter: none; }
+	.l42 .l42-image[data-cutout] { background: none; aspect-ratio: auto; width: auto; flex: 0 1 auto; align-self: stretch; margin-block: calc(var(--l42-pad) * -1); }
+	.l42 .l42-image[data-cutout] > img { object-fit: contain; object-position: bottom; width: auto; height: 100%; }
+
+	/* Pill: a small rounded tag; prime for a count, outline for pending. */
+	.l42 .l42-pill { display: inline-flex; align-items: center; gap: var(--l42-size-0-5); padding: calc(var(--l42-size-0-5) * 0.5) var(--l42-size-0-75); border-radius: 999px; background: var(--l42-darken); color: var(--l42-text); font-size: var(--l42-small); font-weight: 700; line-height: 1.4; white-space: nowrap; }
+	.l42 .l42-pill[data-role="prime"] { background: var(--l42-prime); color: var(--l42-on-color, #fff); }
+	.l42 .l42-pill[data-role="outline"] { background: none; box-shadow: inset 0 0 0 1px var(--l42-panel-border); }
+	.l42 .l42-stack[data-gap="small"] { gap: var(--l42-size-0-5); }
+
+	/* Code: JetBrains Mono on darken, wrapping. { is: "text", as: "code", text } */
+	.l42 .l42-t.l42-code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: calc(var(--l42-s) * 0.875); line-height: 1.6; background: var(--l42-darken); padding: var(--l42-size-0-75) var(--l42-size-1); white-space: pre-wrap; }
+
+	/* List markers and tree rows. */
+	.l42 .l42-list[data-marker] { counter-reset: l42-n; }
+	.l42 .l42-list[data-marker] > .l42-item { counter-increment: l42-n; }
+	.l42 .l42-list[data-marker] > .l42-item::before { content: "•"; flex: none; min-width: 1.2em; color: var(--l42-muted); font-weight: 700; }
+	.l42 .l42-list[data-marker="number"] > .l42-item::before { content: counter(l42-n) "."; }
+	.l42 .l42-item[style*="--l42-depth"] { padding-inline-start: calc(var(--l42-size-1) + var(--l42-depth) * var(--l42-size-1-5)); }
+	.l42 .l42-item > .l42-caret { color: var(--l42-muted); }
+	.l42 .l42-item > .l42-caret[data-caret="none"] { visibility: hidden; }
 }

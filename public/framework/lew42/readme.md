@@ -45,6 +45,9 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
 
 ## Watch out
 
+- `--l42-placeholder` (light `#e3e3e3`, dark `#ffffff1f`) is what `L42Image` shows with no `src`. Figma has no matching variable yet — this is a proposed token, added on the web side so an empty image is visible in both modes instead of nearly vanishing.
+- No dead buttons: every action icon must do something. `+` only where it obviously adds a row; a generic overflow menu is `menu` (hamburger) — never `more_horiz` (⋯), which opens nothing in this build.
+- A `button` with `trail` reads label-left / icon-right (`justify-content: space-between`) once it is wider than its content: `full`, or inside a `buttons` row. Icon-only and leading-icon buttons stay centred.
 - Props live on `this.o`, never on the view: `View` already owns `text`, `href`, `toggle`, `show`. A prop named after a View method would silently replace it.
 - `L42View.classify()` adds only the component's own class (`l42-card`). View's default would also add `l42` from the base class name, which is the token root, and reset every nested scale and mode.
 - Derived tokens are declared beside `--l42-s` in each scale rule: a custom property resolves `var()` where it is declared.

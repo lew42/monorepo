@@ -14,7 +14,7 @@ export default class L42Button extends L42View {
 		if (!o.label) this.attr("data-icon-only", "").attr("aria-label", o.icon ?? "");
 		if (o.icon) L42View.icon(o.icon);
 		if (o.label) span(o.label);
-		if (o.trail) L42View.icon(o.trail);
+		if (o.trail){ this.attr("data-trail", ""); L42View.icon(o.trail); }
 	}
 }
 L42View.register("button", L42Button);
