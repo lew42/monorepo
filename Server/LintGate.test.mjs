@@ -3,7 +3,8 @@
  *   1. a change that ADDS a P0 (a painted card loses its padding) blocks,
  *   2. a P0 that was already there (legacy) does not block a change that leaves it alone,
  *   3. a change with no web file never runs the linter at all,
- *   4. task mode reads the task's own `commit` lines (files, base, head) and finds the same regression. */
+ *   4. task mode reads the task's own `commit` lines (files, base, head) and finds the same regression,
+ *   5. a repo whose commits are not logged (design, a starter) is checked by date: its commits since the task began. */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -14,9 +15,10 @@ import LintGate from "./LintGate.mjs";
 import Browser from "./Browser.mjs";
 
 const repo = fs.mkdtempSync(path.join(os.tmpdir(), "lintgate-"));
-const git = (...a) => { const r = spawnSync("git", a, { cwd: repo, encoding: "utf8", windowsHide: true }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
+let when = Date.parse("2026-01-01T00:00:00Z");   // each commit an hour after the last, so a --since date falls between two
+const git = (...a) => { const at = new Date(when).toISOString(), r = spawnSync("git", a, { cwd: repo, encoding: "utf8", windowsHide: true, env: { ...process.env, GIT_AUTHOR_DATE: at, GIT_COMMITTER_DATE: at } }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
 const write = (f, s) => { fs.mkdirSync(path.dirname(path.join(repo, f)), { recursive: true }); fs.writeFileSync(path.join(repo, f), s); };
-const commit = msg => { git("add", "-A"); git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", msg); return git("rev-parse", "HEAD"); };
+const commit = msg => { when += 3600000; git("add", "-A"); git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", msg); return git("rev-parse", "HEAD"); };
 
 git("init", "-q");
 // the page: one legacy P0 (.old: painted, no padding, text on its edge) and one good card
@@ -80,6 +82,15 @@ try {
 	assert.equal(tc[0].head, c2, "head = the task's last commit");
 	const tr = await LintGate.check_task(task, { origin });
 	assert.equal(tr.ok, false, "the task added the card's P0");
+
+	// 5. no commit lines at all, but the agent's repo and the task's start: the commits after c1 (c2, c3) are the task's
+	fs.writeFileSync(path.join(task, "session.jsonl"), JSON.stringify({ assign: { agent: "t" } }) + "\n");
+	assert.equal((await LintGate.check_task(task, { origin })).ran, false, "nothing logged and no repo given: nothing to check");
+	const since = new Date(Date.parse("2026-01-01T02:30:00Z")).toISOString();   // after c1 (02:00), before c2 (03:00)
+	const sc = LintGate.since_changes(repo, since);
+	assert.equal(sc.base, c1, "base = the last commit before the task began");
+	const byDate = await LintGate.check_task(task, { origin, repo, since });
+	assert.equal(byDate.ok, false, "the regression is found by date too: " + LintGate.sentence(byDate));
 } finally {
 	server.close();
 	await Browser.close();

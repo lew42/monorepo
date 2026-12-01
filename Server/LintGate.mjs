@@ -8,7 +8,8 @@
  * No checkout, no second server, and the diff seen is exactly this change's.
  *
  *   node Server/LintGate.mjs --repo <dir> --base <ref> [--head <ref>] [--origin <url>] [--files a,b] [--json]
- *   node Server/LintGate.mjs --task <task dir> [--json]     the task's own `commit` lines: what close_task runs
+ *   node Server/LintGate.mjs --task <task dir> [--repo <dir> --since <iso>] [--json]
+ *       the task's own `commit` lines: what close_task runs; --repo/--since adds that repo's commits since then when none is logged
  *
  * Exit: 0 pass or skipped (no web file changed, or nothing could be linted), 1 a new P0, 2 the gate itself failed.
  * Used by Server/merge.mjs (before a worktree lands) and Servex TaskLoop.close_task (a task landing with an outcome).
@@ -51,6 +52,7 @@ export default class LintGate {
 			if (/^public\/framework\/lew42\/(?!lint\/)[^/]+\.(js|css)$/.test(f) && !/design\.localhost/.test(origin)) out.add(this.SYSTEM_SHOWCASE);
 		}
 		const all = [...out], step = Math.ceil(all.length / this.MAX_PAGES) || 1;
+		this.pages_touched = all.length;   // read by check(): the sentence says "5 of 12" when the cap cut some
 		return all.filter((_, i) => i % step === 0);
 	}
 
@@ -88,7 +90,7 @@ export default class LintGate {
 		const changed = files ?? spawnSync("git", ["diff", "--name-only", "--no-renames", `${base}...${head}`], { cwd: repo, encoding: "utf8", windowsHide: true }).stdout.split(/\r?\n/).filter(Boolean);
 		const web = this.web_files(changed);
 		if (!web.length) return { ran: false, why: "no web files changed", ok: true, pages: [], P0: 0, P1: 0, new_p0: [] };
-		const pages = this.pages(web, repo, origin);
+		const pages = this.pages(web, repo, origin), touched = this.pages_touched;
 		if (!pages.length) return { ran: false, why: `${web.length} web file(s) changed, but none sits under a page`, ok: true, pages: [], P0: 0, P1: 0, new_p0: [] };
 		if (!lint){ const { default: L42Lint } = await import(pathToFileURL(path.join(HERE, "..", "public", "framework", "lew42", "lint", "L42Lint.mjs")).href); lint = (u, o) => L42Lint.run(u, o); }
 		const before = this.overrides(repo, base, web), after = this.overrides(repo, head, web);
@@ -103,14 +105,15 @@ export default class LintGate {
 			rows.push({ url, widths, base: base_ok ? { P0: sum(b, "P0"), P1: sum(b, "P1") } : null, P0: sum(h, "P0"), P1: sum(h, "P1"), new_p0: this.new_p0(base_ok ? b : [], h.filter(r => !r.error)), errors });
 		}
 		const new_p0 = rows.flatMap(r => r.new_p0);
-		return { ran: true, ok: !new_p0.length, pages: rows, P0: rows.reduce((n, r) => n + r.P0, 0), P1: rows.reduce((n, r) => n + r.P1, 0), new_p0, web: web.length, ms: Date.now() - t0 };
+		return { ran: true, ok: !new_p0.length, pages: rows, touched, P0: rows.reduce((n, r) => n + r.P0, 0), P1: rows.reduce((n, r) => n + r.P1, 0), new_p0, web: web.length, ms: Date.now() - t0 };
 	}
 
 	/* One line for a log or a close record. */
 	static sentence(r){
 		if (!r.ran) return `lint: skipped (${r.why})`;
 		const where = r.pages.map(p => `${new URL(p.url).pathname} P0 ${p.P0}${p.base ? ` (was ${p.base.P0})` : " (new)"} P1 ${p.P1}`).join("; ");
-		return `lint: ${r.ok ? "pass" : `${r.new_p0.length} NEW P0`} — ${r.pages.length} page(s): ${where}`;
+		const of = r.touched > r.pages.length ? ` of ${r.touched} touched (the rest unchecked)` : "";
+		return `lint: ${r.ok ? "pass" : `${r.new_p0.length} NEW P0`} — ${r.pages.length} page(s)${of}: ${where}`;
 	}
 
 	/* The refusal text, or null. */
@@ -133,7 +136,7 @@ export default class LintGate {
 	/* What a task changed, from its own `{"commit":{hash, files, worktree}}` lines, per repo: the files, and the
 	 * base (the parent of the task's first commit there) and head (its last commit there). close_task uses this, so other agents' commits in the
 	 * same window never count. */
-	static task_changes(task_dir){
+	static task_changes(task_dir, main = process.cwd()){
 		const file = ["session.jsonl", "task.jsonl"].map(n => path.join(task_dir, n)).find(f => fs.existsSync(f));
 		if (!file) return [];
 		const by = new Map();
@@ -141,7 +144,8 @@ export default class LintGate {
 			let c; try { c = JSON.parse(l)?.commit; } catch { continue; }
 			const hash = c?.hash ?? c?.sha;
 			if (!hash || !c.worktree) continue;
-			const repo = this.main_of(c.worktree);
+			// a removed worktree: its commits still sit in the main repo's object store (opts.main, default the repo this runs in)
+			const repo = fs.existsSync(c.worktree) ? this.main_of(c.worktree) : this.main_of(main);
 			if (!fs.existsSync(repo)) continue;
 			const e = by.get(repo) ?? { repo, first: hash, files: new Set() };
 			e.last = hash;
@@ -154,16 +158,31 @@ export default class LintGate {
 		}).filter(e => e.base);
 	}
 
-	/* The gate over a whole task: one check per repo it committed to, merged into one answer. */
+	/* A repo whose commits are not logged as `commit` lines (the design and starter repos have no CommitLog hook): its
+	 * commits since the task began. Coarser (another agent's commit in the same window counts too), so close_task uses
+	 * it only for the closing agent's own repo. */
+	static since_changes(repo, since){
+		const g = (...a) => spawnSync("git", a, { cwd: repo, encoding: "utf8", windowsHide: true }).stdout.trim();
+		const base = g("rev-list", "-1", `--before=${since}`, "HEAD"), head = g("rev-parse", "HEAD");
+		if (!base || base === head) return null;
+		return { repo: this.main_of(repo), base, head, files: [...new Set(g("diff", "--name-only", "--no-renames", base, head).split(/\r?\n/).filter(Boolean))] };
+	}
+
+	/* The gate over a whole task: one check per repo it committed to, merged into one answer. `opts.repo` + `opts.since`:
+	 * the agent's own repo, checked by date when the task log has no commit line from it. */
 	static async check_task(task_dir, opts = {}){
-		const parts = [];
-		for (const c of this.task_changes(task_dir)){
+		const parts = [], changes = this.task_changes(task_dir, opts.main);
+		if (opts.repo && opts.since && fs.existsSync(opts.repo) && !changes.some(c => path.resolve(c.repo) === path.resolve(this.main_of(opts.repo)))){
+			const c = this.since_changes(opts.repo, opts.since);
+			if (c) changes.push(c);
+		}
+		for (const c of changes){
 			if (!this.web_files(c.files).length) continue;
 			parts.push(await this.check({ repo: c.repo, base: c.base, head: c.head, origin: opts.origin ?? this.origin_of(c.repo), files: c.files, lint: opts.lint }));
 		}
 		if (!parts.some(p => p.ran)) return { ran: false, why: parts[0]?.why ?? "no web files in the task's commits", ok: true, pages: [], P0: 0, P1: 0, new_p0: [] };
 		const ran = parts.filter(p => p.ran);
-		return { ran: true, ok: ran.every(p => p.ok), pages: ran.flatMap(p => p.pages), P0: ran.reduce((n, p) => n + p.P0, 0), P1: ran.reduce((n, p) => n + p.P1, 0), new_p0: ran.flatMap(p => p.new_p0) };
+		return { ran: true, ok: ran.every(p => p.ok), pages: ran.flatMap(p => p.pages), touched: ran.reduce((n, p) => n + (p.touched ?? p.pages.length), 0), P0: ran.reduce((n, p) => n + p.P0, 0), P1: ran.reduce((n, p) => n + p.P1, 0), new_p0: ran.flatMap(p => p.new_p0) };
 	}
 }
 
@@ -172,10 +191,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 	const args = process.argv.slice(2), flag = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 	let code = 0;
 	try {
-		const r = flag("--task") ? await LintGate.check_task(path.resolve(flag("--task")), { origin: flag("--origin") })
+		const r = flag("--task") ? await LintGate.check_task(path.resolve(flag("--task")), { origin: flag("--origin"), repo: flag("--repo"), since: flag("--since") })
 			: await LintGate.check({ repo: path.resolve(flag("--repo") ?? "."), base: flag("--base") ?? "compliance/dev", head: flag("--head") ?? "HEAD",
 				origin: flag("--origin") ?? LintGate.origin_of(LintGate.main_of(flag("--repo") ?? ".")), files: flag("--files")?.split(",") });
-		if (args.includes("--json")) console.log(JSON.stringify(r));
+		if (args.includes("--json")) console.log(JSON.stringify({ ...r, sentence: LintGate.sentence(r), refusal: LintGate.refusal(r) }));
 		else { console.log(LintGate.sentence(r)); const why = LintGate.refusal(r); if (why) console.log(why); }
 		code = r.ok ? 0 : 1;
 	} catch (e){ console.error(`lint gate failed: ${e.message}`); code = 2; }

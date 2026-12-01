@@ -531,7 +531,7 @@ export default class TaskLoop {
             const has_complete = fs.readFileSync(file, "utf8").split("\n").some(l => { try { return JSON.parse(l)?.complete !== undefined; } catch { return false; } });
             if (!has_complete) {
                 // the lint gate (Server/LintGate.mjs): a landing that ADDED a layout-law P0 on a page it touched does not close
-                const lint = await this.lint_gate(cdir);
+                const lint = await this.lint_gate(cdir, by);
                 if (lint.refusal && !lint_override) return { ok: false, dir, why: `not closed: ${lint.refusal}\nFix the page(s), commit, and call close_task again; or pass lint_override: "why" to land anyway (logged).`, lint: lint.record };
                 await this.write_line(file, { complete: { outcome, evidence: [].concat(evidence ?? []), at, ...(lint.record ? { lint: lint_override && lint.refusal ? { ...lint.record, override: lint_override } : lint.record } : {}) } });
             }
@@ -547,14 +547,21 @@ export default class TaskLoop {
      * runs inside Servex. Answers {record, refusal}: record is what the complete line carries ({ok, P0, P1, new, pages}),
      * refusal the text when the task added a P0. Fails open: a gate that cannot run returns {record: {error}}.
      * SERVEX_LINT_GATE=0 turns it off (the record then says so). */
-    lint_gate(cdir){
+    lint_gate(cdir, by){
         if (process.env.SERVEX_LINT_GATE === "0") return Promise.resolve({ record: { skipped: "SERVEX_LINT_GATE=0" } });
+        // an agent working in another repo (design, a starter): its commits there are not logged, so pass the repo and the task's start
+        let extra = [];
+        try {
+            const repo = this.servex.agents?.get?.(by)?.repo, file = SessionRecord.log_file(cdir);
+            const since = file && fs.readFileSync(file, "utf8").split("\n").map(l => { try { return JSON.parse(l)?.assign?.requested_at; } catch { return null; } }).find(Boolean);
+            if (repo && since && path.resolve(repo) !== path.resolve(this.root)) extra = ["--repo", repo, "--since", since];
+        } catch {}
         return new Promise(resolve => {
-            execFile(process.execPath, [path.join(this.root, "Server", "LintGate.mjs"), "--task", cdir, "--json"], { cwd: this.root, timeout: 240000, windowsHide: true, maxBuffer: 16 << 20 }, (err, stdout) => {
+            execFile(process.execPath, [path.join(this.root, "Server", "LintGate.mjs"), "--task", cdir, ...extra, "--json"], { cwd: this.root, timeout: 240000, windowsHide: true, maxBuffer: 16 << 20 }, (err, stdout) => {
                 let r; try { r = JSON.parse(String(stdout).trim().split("\n").pop()); } catch { return resolve({ record: { error: String(err?.message || "no answer").split("\n")[0].slice(0, 200) } }); }
                 if (!r.ran) return resolve({ record: { skipped: r.why } });
-                const record = { ok: r.ok, P0: r.P0, P1: r.P1, new: r.new_p0.length, pages: r.pages.map(p => ({ url: p.url, P0: p.P0, P1: p.P1, was: p.base?.P0 ?? null })) };
-                const refusal = r.ok ? null : `${r.new_p0.length} new layout-law P0 finding(s):\n` + r.new_p0.slice(0, 12).map(f => `  ${f.url} @${f.width}  Law ${f.law} ${f.check}: ${f.msg} (${f.selector})`).join("\n");
+                const record = { ok: r.ok, P0: r.P0, P1: r.P1, new: r.new_p0.length, line: r.sentence, pages: r.pages.map(p => ({ url: p.url, P0: p.P0, P1: p.P1, was: p.base?.P0 ?? null })) };
+                const refusal = r.ok ? null : r.refusal;   // one text, built by LintGate.refusal()
                 resolve({ record, refusal });
             });
         });
