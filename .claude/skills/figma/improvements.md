@@ -1,3 +1,4 @@
 # figma skill: improvements
 
 - 2026-10-20 (mastermind-figma-sessions): the read-first doc's Resolution values were stale (pad-x 32, pad-y 36, section-pad-x 48; the file has 48, 48, 120), so a card's padding guess was off by half. Fixed in use-figma.md; the skill could say "read the values from the file, the doc may lag".
+- 2026-11-30 (mastermind-figma-kit-gaps): `node.screenshot()` on a node nested under a frame that sets Color Mode / Scale modes rendered fills and text as the paint's fallback colour (black, no card-fill), while `get_screenshot` on the same node was correct. Trust `get_screenshot` for a nested node's colours; use inline `node.screenshot()` only on the root that sets the modes. Also bit: `resize()` after `primaryAxisSizingMode='AUTO'` silently fixes the height (figma-use rule 12c) — every new master clipped at 10 px until one pass reset them.

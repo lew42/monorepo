@@ -76,5 +76,13 @@ assert.ok(exits(read(spawns)).some(l => l.pid_exit === 8), "end line in spawns")
 assert.equal(await SpawnLog.close_gone(tmp, "x", () => "not json"), 0, "bad output writes nothing, never throws");
 console.log("PASS  close_gone(): printed boot ends land in their logs");
 
+// 6. redact(): secret values blanked, everything else kept unchanged
+const gho = "gho_" + "x".repeat(36), bearer_line = `curl -H "Authorization: Bearer ${gho}" https://api.github.com`;
+assert.equal(SpawnLog.redact(bearer_line), 'curl -H "Authorization: Bearer ***" https://api.github.com', "Bearer token blanked, rest kept");
+const flag_line = `some-cli --token ${"y".repeat(24)} --verbose`;
+assert.equal(SpawnLog.redact(flag_line), "some-cli --token *** --verbose", "--token flag value blanked");
+assert.equal(SpawnLog.redact("git status --short"), "git status --short", "a plain command comes back unchanged");
+console.log("PASS  redact(): secrets blanked, plain commands unchanged");
+
 fs.rmSync(tmp, { recursive: true, force: true });
 process.exit(0);
