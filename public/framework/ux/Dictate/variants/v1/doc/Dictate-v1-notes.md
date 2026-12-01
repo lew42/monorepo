@@ -48,7 +48,7 @@ The remembered `{ id, label }`, or null. Tolerates the bare id string an earlier
 
 `fetch_timeout(url, opts, ms)` — `fetch`, but it gives up after `ms` instead of hanging silently forever — the exact failure mode that made the old dictation look "stuck".
 
-`post_prompt(entry, url)` — POST one entry to Servex's single-writer prompt log; `true` once it took, `false` on any failure — never throws, so a caller can fall back with no try/catch of its own. Shared by `Dictate`'s own `log_prompt()` (below) and `v/3/compose.js`'s typed `send()` — one shape for "did Servex take this prompt", not two.
+`post_prompt(entry, url)` — POST one entry to Servex's single-writer prompt log; `true` once it took, `false` on any failure — never throws, so a caller can fall back with no try/catch of its own. Shared by `Dictate`'s own `log_prompt()` (below) and `v/3/Composer.js`'s typed `send()` — one shape for "did Servex take this prompt", not two.
 
 ## Rendering and state
 
