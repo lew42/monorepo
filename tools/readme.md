@@ -17,7 +17,8 @@ node tools/move.mjs --undo Server/moves/2026-11-30-old-to-ui-new.json
 - In `files.jsonl` and `page.jsonl` every string VALUE that names the moved item is rewritten (`{"file":"nest/page.js"}`, a repo path, a site url), never a key. Dated session history is left alone.
 - It prints `imports before: N broken` and `imports after: M broken`, names anything newly broken, and exits 1 when the move leaves more broken imports than it found.
 - The manifest of every old to new path and every edit is `Server/moves/<date>-<slug>.json`; `--undo` replays it backwards.
-- Known limit: a `files.jsonl` entry that lives in a parent folder (`"nest/"`) gets a deeper relative path after a move; the dev server's file listing settles it later.
+- Known limit: a parent folder's `files.jsonl` lists only its direct children, so after moving `nest/` into `more/nest/` its old entry reads `"more/nest/"` instead of `"more/"`. Nothing breaks and nothing needs doing: the dev server's file census appends the right entry the next time it scans that folder.
+- "New broken" means a broken import whose file and resolved target were not broken before the move (moved files mapped to their new path), not a match on the import text.
 
 ## Find broken imports: `node tools/imports-check.mjs [root] [--site public] [--json] [--all]`
 
