@@ -123,6 +123,7 @@
 	}
 	.l42 .l42-panel-section > summary::-webkit-details-marker { display: none; }
 	.l42 .l42-panel-section > summary .l42-caret { transition: transform 0.15s; }
+	.l42 .l42-panel-section-check { flex: none; width: var(--l42-size-1-5); height: var(--l42-size-1-5); margin-block: 0; accent-color: var(--l42-prime); }
 	.l42 .l42-panel-section:not([open]) > summary .l42-caret { transform: rotate(-90deg); }
 	.l42 .l42-panel-section-body { display: flex; flex-direction: column; gap: var(--l42-size-0-75); padding: 0 var(--l42-size-1-5) var(--l42-size-1-5); }
 	.l42 .l42-panel > .l42-list, .l42 .l42-panel-section-body > .l42-list { margin-inline: 0; }
@@ -160,11 +161,12 @@
 	.l42 .l42-button.l42-ctl[data-role="ghost"]   { background: none; }
 	.l42 .l42-button.l42-ctl[data-icon-only] { padding: var(--l42-size-0-5); }
 	.l42 .l42-button.l42-ctl[data-full] { display: flex; width: 100%; }
-	/* A trail icon (e.g. "Open" + chevron_right) reads label-left / icon-right once the button is wider than its content: full width, or stretched in a buttons row. Icon-only and leading-icon buttons stay centred (no [data-trail]). */
+	/* A trail icon (e.g. "Open" + chevron_right) reads label-left / icon-right once the button is wider than its content — full width, or a context that stretches it. Buttons in a row hug their own words (below), so the row half of this rule is a no-op by design, not a bug. Icon-only and leading-icon buttons stay centred (no [data-trail]). */
 	.l42 .l42-button.l42-ctl[data-trail][data-full],
 	.l42 .l42-buttons > .l42-button.l42-ctl[data-trail] { justify-content: space-between; }
 	.l42 .l42-buttons { display: flex; flex-wrap: wrap; gap: var(--l42-size-0-75); min-width: 0; }
-	.l42 .l42-buttons > .l42-button { flex: 1 1 auto; }
+	/* Buttons hug their words, as in Figma (a stretched button put its chevron far from a centred label). */
+	.l42 .l42-buttons > .l42-button { flex: 0 1 auto; }
 
 	/* Field: label, then a darken box with optional leading and trailing icons. */
 	.l42 .l42-field { display: flex; flex-direction: column; gap: var(--l42-size-0-5); min-width: 0; }
@@ -265,7 +267,9 @@
 	.l42 .l42-section-head { display: flex; align-items: center; gap: var(--l42-gap); flex-wrap: wrap; min-width: 0; }
 	.l42 .l42-section-head > .l42-t { flex: 1 1 auto; min-width: 0; }
 	.l42 .l42-image[data-color] > img { filter: none; }
-	.l42 .l42-image[data-cutout] { background: none; aspect-ratio: auto; width: auto; flex: 0 1 auto; align-self: stretch; margin-block: calc(var(--l42-pad) * -1); }
+	/* A cutout stands on the bottom of its section, 85% of its height, at the right; it never sets the section height. */
+	.l42 .l42-section:has(> .l42-image[data-cutout]) { position: relative; isolation: isolate; }
+	.l42 .l42-image[data-cutout] { position: absolute; right: 8%; bottom: 0; height: 85%; width: auto; aspect-ratio: auto; background: none; overflow: visible; z-index: -1; }
 	.l42 .l42-image[data-cutout] > img { object-fit: contain; object-position: bottom; width: auto; height: 100%; }
 
 	/* Pill: a small rounded tag; prime for a count, outline for pending. */
