@@ -137,7 +137,8 @@
 	.l42 .l42-card[data-mode="dark"]:not([data-cover]) { background: var(--l42-dark); }
 	/* The image runs edge to edge: the card drops its top padding and the image bleeds sideways (a top margin loses to page flow rules). */
 	.l42 .l42-card:has(> .l42-card-image) { padding-top: 0; }
-	.l42 .l42-card > .l42-card-image { margin-inline: calc(var(--l42-pad) * -1); width: auto; }
+	/* Figma's Image Card: the photo, then a Body with the full pad all round, so the words start one pad below the photo (not one gap). */
+	.l42 .l42-card > .l42-card-image { margin-inline: calc(var(--l42-pad) * -1); margin-bottom: calc(var(--l42-pad) - var(--l42-gap)); width: auto; }
 	.l42 .l42-card[data-side] { flex-direction: row; flex-wrap: wrap; padding: 0; gap: 0; }
 	.l42 .l42-card[data-side] > .l42-card-image { margin: 0; flex: 1 1 16em; width: auto; }
 	.l42 .l42-card[data-side] > .l42-card-body { flex: 1 1 18em; padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; }
