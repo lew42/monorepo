@@ -20,6 +20,8 @@ const got = await page.evaluate(async () => {
 	const unknown = add({ is: "stack", children: [{ is: "nope" }] });
 	const section = add({ is: "section", center: true, tile: 512, image: "/x.jpg", row: true });
 	const squeeze = add({ is: "section", squeeze: true });
+	const squeezeTo = add({ is: "section", squeeze: "28em", children: [{ is: "card", title: "Sign in" }] });
+	const table = add({ is: "table", columns: ["Name", { label: "Amount", align: "end" }], rows: [["Ana", "$120"], ["Kenji", { is: "pill", label: "Paid" }]] });
 	const darkenSection = add({ is: "section", darken: true });
 	const sectionCard = add({ is: "card", section: true, title: "p" });
 	const stat = add({ is: "stat", value: "42", label: "Tasks" });
@@ -58,6 +60,13 @@ const got = await page.evaluate(async () => {
 	box.append(darkBox);
 	const darkPrime = L42.build({ is: "card", prime: true, kicker: "K", title: "p", buttons: ["Go"] }).el;
 	darkBox.append(darkPrime);
+	const fillAlone = add({ is: "image", src: "/x.jpg", fill: true, ratio: "2/1" });
+	fillAlone.style.width = "400px";
+	const foldNode ={ is: "section", row: true, ratio: "2/1", fold: true, children: [{ is: "card", title: "Meet Sofia" }, { is: "image", src: "/s.png", cutout: "head", crop: 2 }] };
+	const foldMobile = L42.build(foldNode).el, foldWide = L42.build(foldNode).el;
+	foldMobile.style.width = "400px";
+	foldWide.style.width = "1200px";
+	box.append(foldMobile, foldWide);
 	await new Promise(r => setTimeout(r, 200));   // the stylesheet <link> loads async; field_border reads a computed style, which needs it in
 	const img = q(image, ".l42-image"), tints = [...img.querySelectorAll(".l42-recolor")];
 	const frames = [...board.querySelectorAll(".l42-board-frame")], bodies = [...board.querySelectorAll(".l42-board-body")];
@@ -72,6 +81,11 @@ const got = await page.evaluate(async () => {
 		fixed: bodies[1].style.height, fixed_attr: bodies[1].hasAttribute("data-fixed"), scroll: bodies[1].hasAttribute("data-scroll"),
 		figma_links: board.querySelectorAll(".l42-board-label a").length,
 		squeeze: squeeze.hasAttribute("data-squeeze"),
+		fill_alone: Math.round(fillAlone.getBoundingClientRect().height),
+		fold: [foldWide.style.getPropertyValue("--l42-stage-ratio"), foldWide.hasAttribute("data-folded"), getComputedStyle(foldWide).flexDirection,
+			foldMobile.hasAttribute("data-folded"), getComputedStyle(foldMobile).flexDirection, getComputedStyle(foldMobile).aspectRatio],
+		squeeze_to: [squeezeTo.style.getPropertyValue("--l42-squeeze"), getComputedStyle(q(squeezeTo, ".l42-card")).maxWidth],
+		table: [table.tagName, table.querySelectorAll("th").length, table.querySelectorAll("tbody tr").length, q(table, "td[data-align=end]")?.textContent, q(table, "td .l42-pill")?.textContent],
 		darken: darkenSection.hasAttribute("data-darken"),
 		section_card: sectionCard.hasAttribute("data-section"),
 		stat_value: q(stat, ".l42-stat-value")?.textContent, stat_label: q(stat, "h4")?.textContent,
@@ -113,6 +127,10 @@ eq([got.frames, got.col_starts], [3, [true, false, true]], "board: a frame each,
 eq([got.fixed, got.fixed_attr, got.scroll], ["1080px", true, true], "board: a fixed-height, scrolling frame");
 eq(got.figma_links, 1, "board: Open in Figma only where the frame names a node");
 eq(got.squeeze, true, "section: squeeze sets data-squeeze");
+eq(got.squeeze_to, ["28em", "448px"], "section: squeeze \"28em\" stops its content at that width (28em × 16px at Default)");
+eq(got.fill_alone, 200, "image: fill with a ratio keeps that ratio as its height when nothing stretches it (400 wide, 2/1)");
+eq(got.fold,["2/1", false, "row", true, "column", "auto"], "section: fold keeps a wide cutout stage's ratio and row; under 760px of its own width it stacks with no ratio");
+eq(got.table,["TABLE", 2, 2, "$120", "Paid"], "table: a heading per column, a row per row, align end, a node in a cell");
 eq(got.darken, true, "section: darken sets data-darken");
 eq(got.section_card, true, "card: section sets data-section");
 eq([got.stat_value, got.stat_label, got.stat_value_first], ["42", "Tasks", false], "stat: the label above the value, by default");

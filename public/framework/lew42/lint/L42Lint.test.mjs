@@ -51,6 +51,11 @@ const pairs = [
 	{ check: "contrast", bad: "bad-contrast", good: "good-logo" },             // a logo mark has no contrast minimum
 	{ check: "raw-color", bad: "bad-raw-color", good: "good-mode-color" },     // tokens resolve at the nearest mode box
 	{ check: "raw-color", bad: "bad-raw-color", good: "good-blend" },          // a blend layer colours a photo, not the UI
+	// the recipes (2026-12-01): two broken layouts that passed with P0 0
+	{ check: "clip", bad: "bad-clip-top", good: "good-clip-top" },             // cut off at the top (overflow: clip), not only right/bottom
+	{ check: "word-break", bad: "bad-word-break", good: "good-word-break" },   // a word split across lines; short words wrapping is fine
+	{ check: "word-break", bad: "bad-word-break", good: "good-word-url" },     // a url may break anywhere
+	{ check: "word-break", bad: "bad-number-break", good: "good-word-break" }, // a number split across lines is as broken as a word
 ];
 
 for (const p of pairs){

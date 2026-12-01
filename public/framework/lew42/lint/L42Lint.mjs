@@ -41,6 +41,12 @@ export default class L42Lint {
 						return route.continue();
 					});
 				}
+				// The console is part of the page (2026-12-01): a part refused by its list ("settings" is a reserved name) drew
+				// nothing and only warned, so the page linted P0 0 with its whole content missing. An uncaught error is P0;
+				// a console error or warning is P1, listed so a run shows it.
+				const said = [];
+				page.on("pageerror", e => said.push({ level: "P0", msg: `uncaught error: ${e.message.split("\n")[0]}` }));
+				page.on("console", m => { if (m.type() === "error" || m.type() === "warning") said.push({ level: "P1", msg: `console ${m.type()}: ${m.text().split("\n")[0]}` }); });
 				let result;
 				try {
 					const full = mode === "dark" && !/[?&]mode=/.test(url) ? url + (url.includes("?") ? "&" : "?") + "mode=dark" : url;
@@ -51,6 +57,7 @@ export default class L42Lint {
 					await this.grow_to_content(page, width);
 					await page.addScriptTag({ content: CHECKS_SRC });
 					const findings = await page.evaluate(() => new LintChecks().run());
+					for (const s of said) findings.push({ check: "console", law: null, level: s.level, selector: "(console)", rect: { x: 0, y: 0, w: 0, h: 0 }, msg: s.msg, value: null });
 					const count = { P0: findings.filter(f => f.level === "P0").length, P1: findings.filter(f => f.level === "P1").length };
 					let shot = null;
 					if (out){
