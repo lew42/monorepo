@@ -34,7 +34,7 @@ Not registered yet: tunnels, whisper-server and the recite python process (the i
 
 **A failed process listing is not an empty one.** `processes_async` asks PowerShell for every process (30 s limit) and retries twice (after 1.5 s, then 3 s) on an empty answer; if the list is still empty, `closeout` returns `left: [{kind: "process-list", why: "... (<the PowerShell or netstat error>) ..."}]` and `ok: false` instead of claiming everything closed, and the sweep writes no `found gone` line (an unreadable list makes every process look dead). `closeout.test.mjs` check 12 covers both.
 
-**New work is gated on commit charge.** `Global.admit` refuses a spawn when the machine's commit charge is at `SERVEX_COMMIT_HIGH_PCT` (default 80: only masterminds and children of a live parent get in) or `SERVEX_COMMIT_FULL_PCT` (default 90: nothing new), on top of the working cap and `SERVEX_MIN_FREE_MB` (default 1024). See "The commit charge" below.
+**New work is gated on commit headroom** (the owner, 2026-11-30; it was 80% / 90% of commit before). `Global.admit` holds a new agent only while less than `SERVEX_MIN_HEADROOM_MB` (default 4096) of commit is left: the commit limit minus the commit charge. Wakes and the front desk never wait. On top of that come the working cap (`SERVEX_WORKING_CAP`, 40) and `SERVEX_MIN_FREE_MB` (1024 of free RAM). Anything held over a minute raises the alarm (below, "Alarms").
 
 **Machine-written files never block a return.** `Pool.generated()` treats a modified tracked `*.jsonl` and the named server logs as machine-written: `give_back` sets them aside as a patch in `.worktree-logs/` and restores them, so the slot is returned. A NEW `.jsonl` or any source file is real work and still blocks the return, by name.
 
@@ -126,31 +126,44 @@ and shows under `games_closed` here.
 `Win32_OperatingSystem`: total minus free virtual memory) — RAM plus whatever has spilled to the
 pagefile. Free RAM alone can look fine while the pagefile is almost full; commit charge is the
 number that actually explains thrashing. Read by the same PowerShell loop as everything else,
-once a tick.
+once a tick. Since 2026-11-30 each process also carries its own private commit (`PrivatePageCount`, listed
+when over 20 MB): working set hides a paged-out process, commit does not. The minute line logs
+`commit_mb`, `commit_limit_mb` and the five biggest holders (`commit_top`).
 
-## Early relief at 70%
+## The memory alarm and early relief (headroom, since 2026-11-30)
 
-[`Relief.js`](../Relief.js) acts before the machine runs out of memory: Global's spawn gate only slows new work at `SERVEX_COMMIT_HIGH_PCT` (80), and Windows starts failing allocations near 100. Once a minute it reads `commit_mb / commit_limit_mb` from the monitor. When that is at or above `SERVEX_RELIEF_PCT` (default 70), and the last run was 15 or more minutes ago, it runs, in this order (each step is a `relief-step` line on the `processes` log):
+**Headroom** is the commit limit minus the commit charge: how much more Windows will hand out before allocations fail. [`Relief.js`](../Relief.js) reads it from the monitor once a minute (`decide({headroom_mb})`, exported and pure).
 
-1. `Lifecycle.sweep()`: close what landed or dead tasks still own.
-2. Stop the dev servers of finished worktrees, through `Worktrees.stop_idle` (the same call the worktree tick makes; nothing copied).
-3. Put idle agents to sleep with their own `sleep` method (`SERVEX_RELIEF_IDLE_MIN`, default 10 minutes idle). Never the front desk, the voice seats (`session-fast`, `session-smart`), the standing fixer, an agent whose `dormant_after` is `"session"`, a parent with a child still working, or anything that is not `idle`. The owner's own tabs are not agents, so they are never in the list.
-4. Count what the monitor already reaped as orphans (`procmon.reaped`).
+**Under 10 GB** (`SERVEX_RELIEF_HEADROOM_MB`):
+- **The alarm fires at once** (Alarm.js, below). It says how much is left and how much is committed, the biggest commit holders (ours as groups, the owner's apps by exe name, from `commit_top`), and the spawn queue with each wait. It repeats every 10 minutes while it lasts. The episode ends, with one `relief-clear` line, once headroom is back over 11 GB.
+- **Relief runs**, at most once per 15 minutes. Each step is a `relief-step` line on the `processes` log:
+  1. `Lifecycle.sweep()`: close what landed or dead tasks still own.
+  2. Stop the dev servers of finished worktrees (`Worktrees.stop_idle`, the same call the worktree tick makes).
+  3. Put idle agents to sleep with their own `sleep` method (`SERVEX_RELIEF_IDLE_MIN`, 10 minutes idle). This skips the front desk, the voice seats, the standing fixer, any agent whose `dormant_after` is `"session"`, a parent with a child still working, and anything not `idle`.
+  4. Count what the monitor already reaped.
 
-It then writes one line, `{type: "relief", commit_pct, closed, dormant, reaped, freed_mb_estimate}`. If the commit is still at the line after the run, it posts ONE `owner_note` (kind `risk`) per episode: the five biggest apps that are **not ours** (the monitor's `other`, grouped by exe name), each with its MB, as a suggestion to close. It never ends any of them, and never ends anything itself: only the three owners above close things. The note is re-armed only when the commit falls below 65%. `SERVEX_NO_RELIEF=1` boots without it.
+  Then one `{type: "relief", commit_pct, headroom_mb, closed, dormant, reaped, freed_mb_estimate}` line.
 
-**The note waits until the owner is away** (2026-11-07). It is posted only when there has been no keyboard or mouse input for `SERVEX_RELIEF_NOTE_IDLE_MIN` minutes (default 10; the monitor's `idle_s`, read with GetLastInputInfo). While the owner is using the PC, or when there is no idle reading, the run writes one `relief-note-held` line (`idle_s`, `need_s`), and the note stays armed: every 1-minute tick asks again while the commit is still over the line, so it is posted within a minute of them going away. The owner's own apps (Chrome, VS Code, Figma and the rest) are only ever a suggestion in a note, never an action.
+It never ends a process itself, and never touches the owner's apps: it names them so the owner can close one. `SERVEX_NO_RELIEF=1` boots without it. Proof: `node Servex/Relief.test.mjs`.
 
-The rule is the exported pure `decide({commit_pct, last_run, armed})`. Proof: `node Servex/Relief.test.mjs`.
+## Alarms
 
-## The page file: insurance, not the fix
+[`Alarm.js`](../Alarm.js) is the one way Servex tells the owner something loudly. `servex.alarm.raise(key, {title, text})` does three things:
+- posts an `owner_note` (kind `risk`), which lands in the owner's Inbox;
+- delivers the same text to each registered id in `SERVEX_ALARM_TO` (default `voice-app`), so the voice app hears it in `updates`;
+- writes an `alarm` line to the `servex` log.
 
-**Option, not a decision:** a 48 GB page file, up from 26 GB. The owner (2026-11-07) agrees it's insurance at best and isn't changing it now; the fix he wants is leak accounting. That lifts the commit limit from about 57 GB to about 80 GB. Setting it is the owner's job: System Properties, Advanced, Performance, Virtual memory, then a restart.
+The same key posts again at most every `SERVEX_ALARM_EVERY_MIN` (10) minutes; `clear(key)` ends the episode.
 
-- **What it helps:** short peaks. A burst of spawns, or a big build, gets room instead of failed allocations near 100%.
-- **What it does not help:** leaks. A process that never ends keeps its memory, and a bigger page file only fills more slowly. Paged-out memory is also slow, so the PC drags before it fails.
-- **The real fix is leak accounting.** Every process an agent or Servex starts gets a start line and an exit line ([Who started this pid](#who-started-this-pid), below), and `node Servex/leaks.mjs` lists every start with no end. The relief run at 70% and the spawn gate at 80% act on top of that.
-- **Alternative:** keep 26 GB and lower the gate instead. That is safer for disk space, but it queues work sooner.
+There are two alarms today:
+- **`memory`**: Relief, under 10 GB of headroom (above).
+- **`gate`**: Heartbeat, for any spawn held at the gate for more than `SERVEX_GATE_ALERT_S` (60) seconds. It lists each held agent, who it is for, how long it has waited and the reason. A held spawn's parent is also told once, after the same minute (it used to be 5).
+
+The owner's words: "never let agents sit silently queued … Mike has lost hours thinking work was running when it was queued" (2026-11-30). Proof: `node Servex/Alarm.test.mjs`, `node Servex/Heartbeat-gate.test.mjs`.
+
+## The page file
+
+**Set (2026-11-30):** the owner made the page file custom, 32 GB minimum and 64 GB maximum, so the commit limit read about 63.7 GB after the reboot (about 57 GB before, with 26 GB). A bigger page file helps short peaks: a burst of spawns gets room instead of failed allocations. It does not help leaks: a process that never ends keeps its memory, and paged-out memory is slow, so the PC drags before it fails. The leak side is the accounting below ([Who started this pid](#who-started-this-pid), `node Servex/leaks.mjs`), the leftover reaper and the agent tree kill above. With a page file that grows, watch the headroom alarm, not a percent.
 
 ## A spinning idle agent
 
@@ -164,12 +177,26 @@ Servex starts every agent's claude.exe itself (`Agents.spawn_claude`, through th
 
 The monitor checks that PID every 10 seconds. An agent that says `working` or `idle` but has no live claude.exe is shown as **lost**. A dormant agent has no process on purpose ([dormant.md](./dormant.md)).
 
-## Orphans: flagged, and ours reaped
+## Orphans and leftovers: flagged, and ours reaped
 
-- **Flagged:** a process of our kinds whose parent is gone, and whose command line points into this repo, a worktree, Claude's own folders, or Git for Windows' own tools.
-- **Reaped idle** after 10 minutes with no CPU (`SERVEX_REAP_ORPHANS_MS`), and only if it is a waiter: bash, sh, tail, grep, egrep, fgrep, rg, du, xargs, ls, sleep, cat, head, sed, awk, timeout or find. A node process with no parent is never a waiter, so it is never reaped: it lands in "dev servers" (a real server) or "other of ours" (`classify_leftover`, `Processes.js`), either way shown, never killed. `SERVEX_REAP_ORPHANS=0` only flags.
+- **Flagged:** a process whose parent is gone and that is ours: Lineage logged it under one of our agents (whatever its command line says, so `python peek.py` counts), or it is one of our kinds (now including blender, ffmpeg, ffprobe, pythonw) and its command line points into this repo, a worktree, Claude's own folders, or Git for Windows' own tools.
+- **Every reap ends the whole tree** (`taskkill /T /F`, `Processes.end_tree`), since 2026-11-30. Before, a reaped bash went alone and the python or blender it ran lived on with no parent.
+- **Reaped idle** after 10 minutes with no CPU (`SERVEX_REAP_ORPHANS_MS`), if it is a waiter: bash, sh, tail, grep, egrep, fgrep, rg, du, xargs, ls, sleep, cat, head, sed, awk, timeout or find. `SERVEX_REAP_ORPHANS=0` only flags.
+- **Leftovers reaped** (2026-11-30, `Processes.reap_leftovers`): a parent-gone tree of ours that is not a waiter and not a server ("other of ours", "leftover shells", "browsers") is ended whole when every process in it has used no CPU for 30 minutes (`SERVEX_REAP_LEFTOVER_IDLE_MS`, why `idle-leftover`), or when the agent that started it has stopped and it has been parent-gone for 15 minutes (`SERVEX_REAP_OWNERLESS_MS`, why `owner-gone`, busy or not). A busy tree whose agent is alive, dormant or unknown is only shown. Never: dev servers, tunnel, whisper, Lifecycle's servers and watchers (`run.js`, `server.js`, health, browser-watchdog), a Claude session, a GUI Blender (no `-b`), a non-Playwright Chrome, or the owner's apps (`NEVER_REAP`). `SERVEX_REAP_LEFTOVERS=0` only logs one `leftover` line per process.
 - **Reaped burning** (2026-11-09, `runaway-search`): a search kind — grep, egrep, fgrep, find, rg, du, xargs, ls, or a `git grep` / `git log -S...` invocation — never node, never an app — whose parent is gone and that has averaged at least `SERVEX_BURN_CORE_PCT` (default 25) of ONE core over the last `SERVEX_BURN_WINDOW_MS` (default 2 minutes), from the per-pid 10-second CPU samples `take()` already keeps (`cpu_hist`). This is what catches a recursive search started by an agent whose shell is gone: it keeps walking the tree and spinning a fan long after nobody is waiting on it. The idle rule above is unchanged and runs independently.
-- **Every reap** writes one line to the `processes` log and shows under `reaped`, `{type: "reaped", why: "idle" | "burning", pid, name, mb, cmd, ok, idle_min | cpu_avg}`.
+- **Every reap** writes one line to the `processes` log and shows under `reaped`, `{type: "reaped", why: "idle" | "burning" | "idle-leftover" | "owner-gone", pid, name, mb, cmd, ok, …}`; a leftover line also carries `owner`, `owner_state`, `tree` (how many processes) and `commit`.
+- **An agent's tree ends with it** (2026-11-30). `Agent.stop()` and `sleep()` call `Processes.end_agent_tree(claude_pid)` just before the abort, which ends claude.exe alone. It lists what runs under claude.exe now; two samples later (20 s) it ends claude.exe if it survived and each listed process that still runs (same pid and birth time), with its tree. Same `NEVER_REAP` list. One `agent-tree` line when it ended anything.
+
+### Lesson: the 92–94% commit before the 2026-11-30 reboot was not zombies
+
+The owner rebooted at 17:52 thinking leftover processes held the memory. The record says otherwise. `leaks.mjs` had no "alive, owner done" rows. All 1,369 logged agent children since 11-20 ended within 15 s of their claude.exe. The orphan count was 0 for the last 90 minutes. Relief ran four times at 81–97% and found nothing to close. What filled the commit: the owner's apps (20–22 GB working set: Figma, Chrome, Notion, Memory Compression), 5–8 working agents at about 600 MB of commit each, and idle helpers that are almost all paged out (whisper-server holds 2.6 GB of commit in a 5 MB working set, the recite python 1.1 GB). The limit was about 57 GB then.
+
+Why it was hard to see, and is fixed now:
+1. **The monitor measured working set, not commit.** A paged-out process looked empty. Rows now carry private commit, groups and apps sum it, and `commit_top` (in `/api/processes` and the minute line) names the biggest holders.
+2. **The gate was a percent.** 90% meant 6 GB left on a 64 GB limit and 3.7 GB on a 37 GB one. It is now headroom in GB, with a loud alarm.
+3. **Real leak paths existed, just unused that day.** A reaped bash left its children; parent-gone node, python, blender and ffmpeg were never reaped, and blender and ffmpeg were not even counted as ours; a python run with a relative path was "other". All three are closed above.
+
+The earlier fixes (closeout 2026-11-04, start/end accounting and Relief 2026-11-06, the boot sweep 2026-11-08, burning searches 2026-11-09) still hold; none of them was broken. Check a future "it's zombies" claim with `node Servex/leaks.mjs` and `commit_top` before rebooting.
 
 ⚠ **Windows lies about Git Bash parents.** A Git Bash tool starts through `exec`, so Windows names a parent that already exited, even while the pipeline is alive and being read. A `tail -f | grep` under a live Claude session looks parentless. So the monitor also reads Git's own `ps -e`, which keeps the true tree, and trusts it over Windows. Without that, a live session's monitor would be killed. The proof plants both a dead and a live pipeline: [proof.txt](/framework/ai/sessions/2026/09/30/2976c23c-62af-4aa8-b898-5e56e1c025f8/process-monitor/proof.txt).
 
