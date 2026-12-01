@@ -86,7 +86,7 @@
 	/* Columns: n columns when they fit, stacking when they don't. The column floor is --l42-col-min, capped so n fit. */
 	.l42 .l42-cols {
 		display: grid; gap: var(--l42-gap); align-items: start;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--l42-floor, 16em), calc((100% - (var(--l42-n, 2) - 1) * var(--l42-gap)) / var(--l42-n, 2)))), 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--l42-floor, 16em), calc((100% - (var(--l42-n, 2) - 1) * var(--l42-gap)) / var(--l42-n, 2)))), 1fr));
 	}
 	.l42 .l42-cols[data-gap="0"] { gap: 0; }
 	.l42 .l42-cols[data-stretch] { align-items: stretch; }
@@ -101,8 +101,8 @@
 	.l42 .l42-card:has(> .l42-card-image) { padding-top: 0; }
 	.l42 .l42-card > .l42-card-image { margin-inline: calc(var(--l42-pad) * -1); width: auto; }
 	.l42 .l42-card[data-side] { flex-direction: row; flex-wrap: wrap; padding: 0; gap: 0; }
-	.l42 .l42-card[data-side] > .l42-card-image { margin: 0; flex: 1 1 12em; width: auto; }
-	.l42 .l42-card[data-side] > .l42-card-body { flex: 1 1 14em; padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; }
+	.l42 .l42-card[data-side] > .l42-card-image { margin: 0; flex: 1 1 16em; width: auto; }
+	.l42 .l42-card[data-side] > .l42-card-body { flex: 1 1 18em; padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; }
 	.l42 .l42-card-head { display: flex; flex-direction: column; gap: var(--l42-text-gap); }
 	/* A list in a card bleeds by its row padding, so its words line up with the card's. */
 	.l42 .l42-card > .l42-list, .l42 .l42-card-body > .l42-list { margin-inline: calc(var(--l42-size-1) * -1); }
@@ -187,7 +187,7 @@
 	/* ── Bars ──────────────────────────────────────────────────────────────── */
 	.l42 .l42-nav-bar {
 		display: flex; align-items: center; gap: var(--l42-gap); flex-wrap: wrap;
-		padding: var(--l42-size-1) var(--l42-pad); background: var(--l42-card-fill); min-width: 0;
+		padding: var(--l42-size-1) var(--l42-size-1-5); background: var(--l42-card-fill); min-width: 0;
 	}
 	.l42 .l42-navbar-brand { display: flex; align-items: center; gap: var(--l42-size-0-75); font-weight: 900; font-size: var(--l42-size-1-5); }
 	.l42 .l42-navbar-links { display: flex; gap: var(--l42-size-1-5); flex: 1 1 auto; overflow-x: auto; min-width: 0; scrollbar-width: none; }
@@ -222,7 +222,7 @@
 	.l42 .l42-image > img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); display: block; }
 	.l42 .l42-image > .l42-icon { font-size: var(--l42-size-3); opacity: 0.6; }
 	.l42 .l42-avatar { flex: none; width: var(--l42-av, var(--l42-size-2)); height: var(--l42-av, var(--l42-size-2)); border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--l42-darken); color: var(--l42-text); font-weight: 700; font-size: calc(var(--l42-av, var(--l42-size-2)) * 0.4); }
-	.l42 .l42-avatar > img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
+	.l42 .l42-avatar > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; filter: grayscale(1); }
 
 	.l42 .l42-stat { display: flex; flex-direction: column; gap: var(--l42-size-0-5); }
 	.l42 .l42-stat > .l42-stat-value { font-size: var(--l42-h2); font-weight: 900; line-height: 1.1; }
