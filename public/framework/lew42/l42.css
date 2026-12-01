@@ -186,8 +186,11 @@
 
 	/* Field: label, then a darken box with optional leading and trailing icons. */
 	.l42 .l42-field { display: flex; flex-direction: column; gap: var(--l42-size-0-5); min-width: 0; }
-	.l42 .l42-field-box { display: flex; align-items: center; gap: var(--l42-size-0-5); background: var(--l42-card-fill); padding: 0 var(--l42-size-1); min-width: 0; box-shadow: inset 0 0 0 1px var(--l42-panel-border); }
+	.l42 .l42-field-box { display: flex; align-items: center; gap: var(--l42-size-0-5); background: var(--l42-darken); padding: 0 var(--l42-size-1); min-width: 0; box-shadow: inset 0 0 0 1px transparent; }
 	.l42 .l42-field-box:focus-within, .l42 .l42-field-box[data-state="focus"] { box-shadow: inset 0 0 0 1px var(--l42-prime); }
+	/* outline: Index 1's own Field variant — white (card-fill) with a 1px border always, not just on focus. Index 3's Field (the default) stays darken, no border until focus. */
+	.l42 .l42-field-box[data-outline] { background: var(--l42-card-fill); box-shadow: inset 0 0 0 1px var(--l42-panel-border); }
+	.l42 .l42-field-box[data-outline]:focus-within, .l42 .l42-field-box[data-outline][data-state="focus"] { box-shadow: inset 0 0 0 1px var(--l42-prime); }
 	.l42 .l42-field-box[data-state="disabled"] { opacity: 0.45; }
 	.l42 .l42-field-box > .l42-icon { color: var(--l42-muted); }
 	.l42 .l42-field-box > .l42-ctl.l42-ctl { flex: 1 1 auto; min-width: 0; width: 100%; background: none; padding: var(--l42-size-0-75) 0; }

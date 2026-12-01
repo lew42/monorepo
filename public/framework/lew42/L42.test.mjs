@@ -23,11 +23,13 @@ const got = await page.evaluate(async () => {
 	const darkenSection = add({ is: "section", darken: true });
 	const sectionCard = add({ is: "card", section: true, title: "p" });
 	const stat = add({ is: "stat", value: "42", label: "Tasks" });
+	const statFlip = add({ is: "stat", flip: true, value: "42", label: "Tasks" });
 	const statIcon = add({ is: "stat", icon: "check_circle", label: "Fast", sub: "Small pages, few parts." });
 	const stack = add({ is: "stack", row: true, align: "start", children: ["# Title", "Body"] });
 	const splitStack = add({ is: "stack", row: true, split: true, children: ["a", "b"] });
 	const splitButtons = add({ is: "buttons", split: true, buttons: ["Cancel", "Save"] });
 	const field = add({ is: "field", label: "Email" });
+	const fieldOutline = add({ is: "field", outline: true, label: "Email" });
 	const image = add({ is: "section", children: [{ is: "image", src: "/s.png", cutout: "head", crop: 2, tint: { mask: "/m.png", color: "#B5532E", shade: 0.81 } }] });
 	const board = add({ is: "board", file: "F", frames: [
 		{ name: "A", col: 1, node: { is: "card", title: "a" } },
@@ -51,9 +53,11 @@ const got = await page.evaluate(async () => {
 		section_card: sectionCard.hasAttribute("data-section"),
 		stat_value: q(stat, ".l42-stat-value")?.textContent, stat_label: q(stat, "h4")?.textContent,
 		stat_value_first: stat.children[0].classList.contains("l42-stat-value"),
+		stat_flip_value_first: statFlip.children[0].classList.contains("l42-stat-value"),
 		stat_icon: q(statIcon, ".l42-stat-icon") != null, stat_icon_no_value: q(statIcon, ".l42-stat-value") == null, stat_icon_label: q(statIcon, ".l42-label")?.textContent,
 		split_stack: splitStack.hasAttribute("data-split"), split_buttons: splitButtons.hasAttribute("data-split"),
-		field_border: getComputedStyle(q(field, ".l42-field-box")).boxShadow !== "none",
+		field_border: getComputedStyle(q(field, ".l42-field-box")).boxShadow.includes("rgba(0, 0, 0, 0)"),
+		field_outline_border: getComputedStyle(q(fieldOutline, ".l42-field-box")).boxShadow.includes("rgba(0, 0, 0, 0)"),
 	};
 });
 await browser.close();
@@ -74,10 +78,12 @@ eq(got.figma_links, 1, "board: Open in Figma only where the frame names a node")
 eq(got.squeeze, true, "section: squeeze sets data-squeeze");
 eq(got.darken, true, "section: darken sets data-darken");
 eq(got.section_card, true, "card: section sets data-section");
-eq([got.stat_value, got.stat_label, got.stat_value_first], ["42", "Tasks", true], "stat: the value above the label");
+eq([got.stat_value, got.stat_label, got.stat_value_first], ["42", "Tasks", false], "stat: the label above the value, by default");
+eq(got.stat_flip_value_first, true, "stat: flip puts the value above the label");
 eq([got.stat_icon, got.stat_icon_no_value, got.stat_icon_label], [true, true, "Fast"], "stat: an icon instead of a value");
 eq([got.split_stack, got.split_buttons], [true, true], "stack and buttons: split sets data-split");
-eq(got.field_border, true, "field: a border always shows, not just on focus");
+eq(got.field_border, true, "field: no border by default, until focus");
+eq(got.field_outline_border, false, "field: outline always shows a border");
 eq(errors, [], "no page errors");
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
