@@ -39,6 +39,7 @@ const got = await page.evaluate(async () => {
 	const primeCard = add({ is: "card", prime: true, title: "p" });
 	const modeDarkCard = add({ is: "card", mode: "dark", title: "p" });
 	const coverCard = add({ is: "card", cover: true, image: "/x.jpg", title: "p" });
+	const capCard = add({ is: "card", cover: true, cap: true, image: "/x.jpg", title: "p" });
 	const fixedShell = add({ is: "shell", height: 1080, scroll: true, left: { is: "sidebar" }, children: ["body"] });
 	const wideShell = add({ is: "shell", left: { is: "sidebar" }, right: { is: "sidebar" }, children: ["body"] });
 	wideShell.style.width = "1920px";
@@ -102,6 +103,7 @@ const got = await page.evaluate(async () => {
 		swatch: q(swatchItem, ".l42-item-swatch")?.style.background,
 		darken_card: darkenCard.hasAttribute("data-darken"), prime_card: primeCard.hasAttribute("data-prime"),
 		mode_dark_bg: getComputedStyle(modeDarkCard).backgroundColor, cover_bg: getComputedStyle(coverCard).backgroundColor,
+		cover_cap: [getComputedStyle(coverCard).maxHeight, getComputedStyle(capCard).maxHeight !== "none"],
 		brand_logo: q(navbar, ".l42-navbar-brand > .l42-icon")?.hasAttribute("data-logo"),
 		sidebar_head_pad: getComputedStyle(q(sidebar, ".l42-list > h4")).paddingTop,
 		list_title_off: q(sidebar, ".l42-list-title")?.tagName, list_title_on: q(bigTitle, ".l42-list-title")?.tagName,
@@ -149,6 +151,7 @@ eq(got.swatch, "rgb(255, 121, 80)", "item: swatch paints a colour chip");
 eq([got.darken_card, got.prime_card], [true, true], "card: darken and prime set their data attrs");
 eq(got.mode_dark_bg, "rgb(67, 62, 55)", "card: a card forced dark (not nested in a dark parent) is solid dark, not a translucent grey");
 eq(got.cover_bg, "rgb(0, 0, 0)", "card: cover stays black under its photo, unaffected by the mode-dark fix");
+eq(got.cover_cap, ["none", true], "card: cap holds a cover card at the first screen; without it a cover keeps its ratio");
 eq([got.shell_height, got.shell_fixed, got.shell_scroll], ["1080px", true, true], "shell: height and scroll fix its own height, no board needed");
 eq([got.shell_side_off, got.shell_side_on], ["384px", "360px"], "shell: side is off by default (20% of 1920), on it fixes each sidebar column");
 eq(got.brand_logo, true, "navbar: the brand icon is marked data-logo (a logo mark, exempt from the contrast lint)");

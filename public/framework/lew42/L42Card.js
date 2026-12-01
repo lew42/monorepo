@@ -7,7 +7,8 @@ import { div } from "../core/View/View.js";
  * { is: "card", image: true | "url" | {src, ratio}, side: true, cover: true, kicker, title, size: "h1".."h4", text, buttons: [...], children,
  *   section: true (section-fill instead of card-fill — a preview panel nested straight on a board frame's own darken canvas, not a card on a section),
  *   darken: true (one step darker than its parent — a card nested inside a card, Figma's "nest by darkening" rule),
- *   prime: true (the prime accent fill, on-color text — a single branded CTA card) }
+ *   prime: true (the prime accent fill, on-color text — a single branded CTA card),
+ *   cap: true (a cover card no taller than the first screen less the page header, so its words and buttons are above the fold at any width) }
  * The image is full-bleed on top (or beside, with `side`); the buttons row sits last.
  * With `cover` the image fills the whole card (at the image's ratio) and the words sit on it, bottom left, in dark mode. */
 export default class L42Card extends L42View {
@@ -17,6 +18,7 @@ export default class L42Card extends L42View {
 		this.flag("section");
 		this.flag("darken");
 		this.flag("prime");
+		this.flag("cap");
 		if (o.cover){
 			this.flag("cover");
 			if (!o.mode) this.attr("data-mode", "dark");
