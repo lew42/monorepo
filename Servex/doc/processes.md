@@ -132,7 +132,7 @@ when over 20 MB): working set hides a paged-out process, commit does not. The mi
 
 ## The memory alarm and early relief (headroom, since 2026-11-30)
 
-**Headroom** is the commit limit minus the commit charge: how much more Windows will hand out before allocations fail. [`Relief.js`](../Relief.js) reads it from the monitor once a minute (`decide({headroom_mb})`, exported and pure).
+**Headroom** is the commit limit minus the commit charge: how much more Windows will hand out before allocations fail. On the 63.7 GB limit, 10 GB of headroom is about 84% commit, so relief now starts about 14 points later than the old 70% line; that is on purpose (the bigger page file made the old line fire all day). [`Relief.js`](../Relief.js) reads it from the monitor once a minute (`decide({headroom_mb})`, exported and pure).
 
 **Under 10 GB** (`SERVEX_RELIEF_HEADROOM_MB`):
 - **The alarm fires at once** (Alarm.js, below). It says how much is left and how much is committed, the biggest commit holders (ours as groups, the owner's apps by exe name, from `commit_top`), and the spawn queue with each wait. It repeats every 10 minutes while it lasts. The episode ends, with one `relief-clear` line, once headroom is back over 11 GB.

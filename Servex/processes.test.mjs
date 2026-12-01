@@ -87,6 +87,7 @@ try {
 	for (const q of p.procs.values()) q.idle_since = Date.now() - 120000;
 	p.reap();
 } finally { process.kill = real; }
+await new Promise(r => setImmediate(r));   // kill() logs and sets `ok` when end_tree answers
 ok(killed.sort().join() === "600,601", "reaps the idle orphaned waiters and nothing else");
 ok(p.reaped.length === 2 && p.reaped[0].ok, "each reap is recorded");
 

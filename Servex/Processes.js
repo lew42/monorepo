@@ -1,7 +1,7 @@
 import os from "os";
 import fs from "fs";
 import path from "path";
-import { spawn, execFileSync } from "child_process";
+import { spawn, execFile } from "child_process";
 import Events from "../Server/Events.js";
 import { stamp, place } from "./home.js";
 import SpawnLog from "./SpawnLog.js";
@@ -489,10 +489,10 @@ export default class Processes extends Events {
 		for (const p of this.procs.values()){ const q = this.up(p); if (q) (kids.get(q.pid) ?? kids.set(q.pid, []).get(q.pid)).push(p.pid); }
 		const under = tree(root, kids).filter(pid => pid !== root).map(pid => this.procs.get(pid))
 			.filter(p => p && !NEVER_REAP(p) && !/^conhost\.exe$/i.test(p.name ?? "")).map(p => ({ pid: p.pid, born: p.born, name: p.name }));
-		const t = setTimeout(() => {
+		const t = setTimeout(async () => {
 			const ended = [], same = q => { const now = this.procs.get(q.pid); return now && now.born === q.born; };
-			if (same(r) && this.end_tree(root)) ended.push({ pid: root, name: r.name });
-			for (const q of under) if (same(q) && this.end_tree(q.pid)) ended.push(q);
+			if (same(r) && await this.end_tree(root)) ended.push({ pid: root, name: r.name });
+			for (const q of under) if (same(q) && await this.end_tree(q.pid)) ended.push(q);
 			if (ended.length) this.log({ type: "agent-tree", at: stamp(), agent, why, root, ended: ended.map(e => `${e.name} ${e.pid}`) });
 		}, wait_ms);
 		t.unref?.();
@@ -500,11 +500,14 @@ export default class Processes extends Events {
 	}
 
 	/* End a process AND everything under it (taskkill /T): a reaped bash used to take only itself, and a python or blender it
-	 * ran lived on with no parent (memory-zombies, 2026-11-30). True when it is gone. */
+	 * ran lived on with no parent (memory-zombies, 2026-11-30). Resolves true when it is gone. Async, so a slow or hung
+	 * taskkill never stalls Servex's event loop (the heartbeat, dispatch). */
 	end_tree(pid){
-		if (process.platform !== "win32"){ try { process.kill(pid); return true; } catch (e) { return e.code === "ESRCH"; } }
-		try { execFileSync("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true, stdio: "ignore", timeout: 10000 }); return true; }
-		catch { try { process.kill(pid, 0); return false; } catch { return true; } }   // taskkill fails on a pid already gone: that is success
+		if (process.platform !== "win32"){ try { process.kill(pid); return Promise.resolve(true); } catch (e) { return Promise.resolve(e.code === "ESRCH"); } }
+		return new Promise(done => execFile("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true, timeout: 10000 }, err => {
+			if (!err) return done(true);
+			try { process.kill(pid, 0); done(false); } catch { done(true); }   // taskkill fails on a pid already gone: that is success
+		}));
 	}
 
 	/* The average % of ONE core over the last `burn_samples` ticks (`burn_window_ms`), or
@@ -516,13 +519,13 @@ export default class Processes extends Events {
 		return round(hist.reduce((a, b) => a + b, 0) / hist.length * this.cores, 1);
 	}
 
+	/* The entry is recorded at once; `ok` and the log line follow when taskkill answers. */
 	kill(p, why, extra = {}){
-		const ok = this.end_tree(p.pid);
-		const entry = { type: "reaped", at: stamp(), why, pid: p.pid, name: p.name, mb: p.mb, ...extra, cmd: String(p.cmd).slice(0, 200), ok };
+		const entry = { type: "reaped", at: stamp(), why, pid: p.pid, name: p.name, mb: p.mb, ...extra, cmd: String(p.cmd).slice(0, 200), ok: null };
 		this.reaped.push(entry);
 		if (this.reaped.length > 50) this.reaped.shift();
 		this.procs.delete(p.pid);
-		this.log(entry);
+		Promise.resolve(this.end_tree(p.pid)).then(ok => { entry.ok = ok; this.log(entry); });
 	}
 
 	/* ── what is kept ─────────────────────────────────────────────────── */
