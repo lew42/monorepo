@@ -1462,3 +1462,4 @@
 {"pid_exit":21388,"ended":"2026-12-01T03:59:00-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":35092,"ended":"2026-12-01T03:59:06-06:00","code":0,"signal":null,"by":"servex"}
 {"log":{"at":"2026-12-01T06:15:16-06:00","heartbeat":"refused","msg":"status check not sent to mastermind-layout-recipes: its log says complete; only the merge is open"}}
+{"log":{"at":"2026-12-01T08:31:16-06:00","heartbeat":"refused","msg":"status check not sent to mastermind-layout-recipes: its log says complete; only the merge is open"}}
