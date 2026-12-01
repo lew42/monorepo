@@ -27,6 +27,7 @@
 - [doc](./doc/decisions.md) — framework-wide decisions and doc-system notes; [doc/rules.md](./doc/rules.md) is the long form of the rules below; [doc/git.md](./doc/git.md) is how code gets from a worktree to the live site (proposal); [doc/distribution.md](./doc/distribution.md) is how other projects use the framework: live, pinned, CDN, npm (decision doc)
 
 ## The systems (one line each; each links its own readme)
+- [tools/](../../tools/readme.md) — `node tools/move.mjs <from> <to>` moves or renames files and relinks every import, link and `files.jsonl` entry; `node tools/imports-check.mjs` lists imports that point at nothing
 - [core/Task](./core/Task/) — `class Task extends Item`: one task's state machine, plus the task pages
 - [core/Plugin](./core/Plugin/) — `Host.use(A, B)`: one plugin system for every pluggable class, with a live on/off and config list, per-instance overrides (`inst.overrides`, `Host.make_default(inst)`); `Server/Events.js` is a subclass of it
 - [core/Settings](./core/Settings/) — a plain settings store between data and UI: level defaults, one instance's own overrides (`s.get`/`s.set`/`s.own`), a `change` event, a save policy, groups, and a row-per-field `render()`
