@@ -21,6 +21,8 @@ anything. Built in `Servex/agents/readme-chain.js`; wired in by
   `## <label>` section. A caller like `task-placement`'s "Recent sessions"
   block never has to touch the chain's own formatting or its cap.
 
+All three (`readme_chain`, `first_prompt`, `capped_chain`) take a last `{repo}` option: the root the chain walks down from, Servex's own repo by default. An agent spawned with `repo` set to another repo (`spawn_agent`'s `repo`, [spawn-agent.md](spawn-agent.md#where-an-agent-works-repo-and-path)) gets that repo's readmes only; with no `path`, `directory_of()` gives it that repo's root readme.
+
 Both are plain functions, never throw: an unreadable readme is just skipped.
 
 ## Where it's wired in

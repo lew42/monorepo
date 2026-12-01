@@ -161,7 +161,7 @@ export class Agents {
 		const asked = spec.repo ?? spec.cwd;   // what the caller gave, before the default fills it in (the pool gate reads it)
 		let loc;
 		try { loc = AgentLocation.of(spec, { home: process.cwd() }); }   // home: where Servex runs, the old default cwd
-		catch (e) { if (!again) throw e; loc = AgentLocation.of({ repo: spec.repo ?? spec.cwd }, { home: process.cwd() }); }
+		catch (e) { if (!again) throw e; /* a resume whose path folder moved keeps its repo and old path; a repo that is gone still throws (revivable() refuses cwd-gone first) */ loc = AgentLocation.of({ repo: spec.repo ?? spec.cwd }, { home: process.cwd() }); }
 		spec = strip({ ...spec, repo: loc.repo, cwd: loc.repo, path: again && spec.path && loc.path == null ? spec.path : loc.path ?? undefined });
 		if (!again && loc.path != null && !spec.name && !spec.id) spec = { ...spec, name: path.posix.basename(loc.path) || path.basename(loc.repo) };
 		const taken = spec.id && this.live.has(spec.id) && this.live.get(spec.id).state !== "stopped";
