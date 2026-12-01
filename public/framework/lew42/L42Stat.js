@@ -10,8 +10,8 @@ export default class L42Stat extends L42View {
 			L42View.icon(o.icon).ac("l42-stat-icon");
 			L42View.text(o.label ?? "", "label");
 		} else {
-			L42View.text(o.label ?? "", "h4");
 			div.c("l42-stat-value", String(o.value ?? ""));
+			L42View.text(o.label ?? "", "h4");
 		}
 		if (o.sub) L42View.text(o.sub, "small").ac("l42-muted");
 		this.kids();

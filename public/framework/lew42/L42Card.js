@@ -4,13 +4,15 @@ import L42Buttons from "./L42Buttons.js";
 import { div } from "../core/View/View.js";
 
 /* Card: card-fill with its own pad and gap, and it takes ANY children (the slot Lew42 lacked in Figma).
- * { is: "card", image: true | "url" | {src, ratio}, side: true, cover: true, kicker, title, size: "h1".."h4", text, buttons: [...], children }
+ * { is: "card", image: true | "url" | {src, ratio}, side: true, cover: true, kicker, title, size: "h1".."h4", text, buttons: [...], children,
+ *   section: true (section-fill instead of card-fill — a preview panel nested straight on a board frame's own darken canvas, not a card on a section) }
  * The image is full-bleed on top (or beside, with `side`); the buttons row sits last.
  * With `cover` the image fills the whole card (at the image's ratio) and the words sit on it, bottom left, in dark mode. */
 export default class L42Card extends L42View {
 	render(){
 		const o = this.o;
 		this.flag("side");
+		this.flag("section");
 		if (o.cover){
 			this.flag("cover");
 			if (!o.mode) this.attr("data-mode", "dark");

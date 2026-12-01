@@ -83,6 +83,7 @@
 	.l42 .l42-stack[data-gap="text"] { gap: var(--l42-text-gap); }
 	.l42 .l42-stack[data-gap="0"] { gap: 0; }
 	.l42 .l42-stack[data-dir="row"] { flex-direction: row; flex-wrap: wrap; align-items: center; }
+	.l42 .l42-stack[data-dir="row"][data-split] > * { flex: 1 1 0; }
 	.l42 .l42-stack > * { min-width: 0; }
 
 	/* Columns: n columns when they fit, stacking when they don't. The column floor is --l42-col-min, capped so n fit. */
@@ -96,9 +97,11 @@
 	/* ── Section: the base behind cards ────────────────────────────────────── */
 	.l42 .l42-section { background: var(--l42-section-fill); padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; }
 	.l42 .l42-section[data-flush] { padding: 0; }
+	.l42 .l42-section[data-darken] { background: var(--l42-darken); }
 
 	/* ── Card: pad + gap, takes any children (the slot) ────────────────────── */
 	.l42 .l42-card { background: var(--l42-card-fill); padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; color: var(--l42-text); }
+	.l42 .l42-card[data-section] { background: var(--l42-section-fill); }
 	/* The image runs edge to edge: the card drops its top padding and the image bleeds sideways (a top margin loses to page flow rules). */
 	.l42 .l42-card:has(> .l42-card-image) { padding-top: 0; }
 	.l42 .l42-card > .l42-card-image { margin-inline: calc(var(--l42-pad) * -1); width: auto; }
@@ -177,12 +180,13 @@
 	.l42 .l42-button.l42-ctl[data-trail][data-full],
 	.l42 .l42-buttons > .l42-button.l42-ctl[data-trail] { justify-content: space-between; }
 	.l42 .l42-buttons { display: flex; flex-wrap: wrap; gap: var(--l42-size-0-75); min-width: 0; }
+	.l42 .l42-buttons[data-split] > .l42-button { flex: 1 1 0; }
 	/* Buttons hug their words, as in Figma (a stretched button put its chevron far from a centred label). */
 	.l42 .l42-buttons > .l42-button { flex: 0 1 auto; }
 
 	/* Field: label, then a darken box with optional leading and trailing icons. */
 	.l42 .l42-field { display: flex; flex-direction: column; gap: var(--l42-size-0-5); min-width: 0; }
-	.l42 .l42-field-box { display: flex; align-items: center; gap: var(--l42-size-0-5); background: var(--l42-darken); padding: 0 var(--l42-size-1); min-width: 0; box-shadow: inset 0 0 0 1px transparent; }
+	.l42 .l42-field-box { display: flex; align-items: center; gap: var(--l42-size-0-5); background: var(--l42-card-fill); padding: 0 var(--l42-size-1); min-width: 0; box-shadow: inset 0 0 0 1px var(--l42-panel-border); }
 	.l42 .l42-field-box:focus-within, .l42 .l42-field-box[data-state="focus"] { box-shadow: inset 0 0 0 1px var(--l42-prime); }
 	.l42 .l42-field-box[data-state="disabled"] { opacity: 0.45; }
 	.l42 .l42-field-box > .l42-icon { color: var(--l42-muted); }
