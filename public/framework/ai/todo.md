@@ -3,6 +3,8 @@
 Work that is waiting, in priority order. Agents put anything **you did not specifically ask for**
 here instead of starting it. You pick what runs next. Each line links to its brief.
 
+- **Rotate the GitHub (Git Credential Manager) token** (2026-12-01, [task](sessions/2026/12/01/spawned/mastermind-scrub-token/)): it was written to local logs on Nov 30 (never pushed; scrubbed from history before the push). Revoke at github.com → Settings → Applications → Git Credential Manager, then sign in again on the next push.
+
 - **Session rename: propose, then accept or reject** (2026-10-25, [task](sessions/2026/10/25/session-5644835c/mastermind-session-names/)):
   - **Problem:** a long voice session drifts from its title.
   - **Idea:** the assistant proposes a new name on a card; you accept or reject it.
