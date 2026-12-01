@@ -106,7 +106,9 @@ export default class NewRepo {
 		edit("package.json", [`"name": "${t}"`, `"name": "${name}"`], host);
 		edit("public/index.html", [`<title>${t}</title>`, `<title>${name}</title>`]);
 		edit("public/page.jsonl", [`"title":"${t}"`, `"title":"${name}"`], host);
-		edit("README.md", [`# ${t}\n`, `# ${name}\n`], [`{name: "${t}"}`, `{name: "${name}"}`], [`lew42\\${t}\``, `lew42\\${name}\``], [`add_repo lew42/${t}`, `add_repo lew42/${name}`], host);
+		// The readme: every "starter" becomes the name, then the one line saying where it came from is put back.
+		const from = `\`${this.org}/${t}\` template`;
+		edit("README.md", [t, name], [from.split(t).join(name), from]);
 	}
 
 	// Servex learns the project (port, <name>.localhost, the item tool's site root), starts it, and waits for its page.
