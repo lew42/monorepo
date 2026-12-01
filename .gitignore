@@ -280,3 +280,7 @@ public/youtube/michaellewis_813/video-cache/
 public/youtube/michaellewis_813/frames/
 # Whole YouTube folder (the owner via voice-app, 2026-11-14): nothing under public/youtube/ may be committed or deployed until the sensitive review is done. Already-tracked files.jsonl indexes stay tracked; the owner can delete this line to publish.
 public/youtube/
+
+# l42-lint's default output (public/framework/lew42/lint/readme.md): one JSON report + one
+# screenshot per run, scratch, never a record.
+public/framework/ai/local/lint-out/

@@ -46,12 +46,10 @@ Each finding's `law` is its number in the [layout law](../../../../../design/doc
 
 ## Tuned on real pages (2026-11-30)
 
-Run on `http://design.localhost/system/components/` at 1000×light: 15 P0, 1 P1 (16 total: 2 `text-edge`, 4 `bg-no-pad`, 1 `pad-no-bg`, 9 `contrast`). Hand-checked 3 at random:
+Run on `http://design.localhost/system/components/` at 1000×light: 15 P0, 1 P1 (16 total: 2 `text-edge`, 4 `bg-no-pad`, 1 `pad-no-bg`, 9 `contrast`; `raw-color` and `raw-space` both find 0, which is the expected answer on a page where every colour and space already is a token). Hand-checked 3 at random:
 - an icon button's icon sitting 7px from its edge (padding under 4px) — real, matches the law's own exemption wording (a control is exempt only once its padding reaches 4px)
 - a primary button's white label on its orange fill at 2.59:1 — real, below the 4.5:1 floor
 - an `<input>`'s own padding flagged as an invisible wrapper — false positive, fixed by exempting native controls from `pad-no-bg`
-
-2 of 3 checked were real before that fix, 3 of 3 after. A fresh-eyes review then found three more bugs this same page had hidden: `raw-color` never ran at all (`l42.css`'s tokens sit inside an `@layer`, and the CSS walker only read top-level rules, so it silently found zero tokens every time — fixed with a recursive walker, `all_style_rules()`, that also covers `@media`/`@supports`/CSS Nesting); the colour parser only understood `rgb()`, so even once tokens were found, a hex token value like `--l42-placeholder: #e3e3e3` never matched anything — fixed by adding hex to `parse_color`; and `raw-space` first ran at 525 false positives on this page because it read the WHOLE scope's `--l42-s` instead of each element's own nearest one (a card nested in a different scale reported its real, valid token value as "not a multiple") — fixed by reading `--l42-s` per element. With all three fixed, the same page's `raw-color` found 0 off-token colours (every colour on it IS a token) and `raw-space` found 0 off-scale spacing, so the total held at 16 (15 P0, 1 P1).
 
 ## Add a check
 
@@ -59,6 +57,6 @@ Add a method to `LintChecks`, call it from `run()`, and push findings with `this
 
 ## Watch out
 
-- This file is injected as a plain `<script>`, not a module: no `import`, no top-level `await`.
+- `LintChecks.js` is injected as a plain `<script>`, not a module: no `import`, no top-level `await`.
 - `--framework dir` only rewrites `/framework/*` requests; a page that imports from elsewhere in a worktree still hits the live site.
 - The checks are heuristics tuned on one page so far — expect more false positives on pages with unusual markup; tune thresholds in `LintChecks.js` rather than suppressing a whole check.
