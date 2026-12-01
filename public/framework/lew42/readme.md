@@ -42,6 +42,20 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
 
 Web-only tokens (`--l42-on-prime`, `--l42-placeholder`, `--l42-h4`) are hand-written below the block. The class: design repo `public/system/tokens/TokenSync.js`.
 
+## Class ladder
+
+Before you write a CSS rule, climb this ladder. Stop at the first step that works.
+
+1. **Use an approved layout or recipe as it is.** The `/system/` recipes and the kit components (`L42Section`, `L42Cols`, `L42Card`, `L42Stack`...) already handle padding, gaps, widths and modes.
+2. **Otherwise, compose.** Put generic layout pieces together and set their switches. A switch is an attribute with on/off or a few values, written on the component: `data-gap="0|pad"`, `data-n="2|3|4"` (columns), `data-wrap`, `data-stretch`, `data-mode="dark"`. A switch is never one class per CSS property (no `.mt-4`, no `.flex-wrap`): if a switch you need is missing, add it to the component, for every use.
+3. **Only then, a new class.**
+   - **Two or more places use it:** shared CSS, in the kit (or the module that owns it), named with that module's prefix, reading tokens only.
+   - **One place:** a tiny rule in that page's own CSS file, behind the page's own class (`.page-models .x`).
+
+**Where page- or section-specific CSS is fine:** in the page's own folder, scoped under the page's class, for things only that page has (a 3D viewer's canvas, a one-off diagram). Never in `styles.css` or a root rule. Never a raw colour or size: tokens only, so a mode or theme change still reaches it. A one-off section style is fine as a page-scoped rule too (selector starts with the page's own class, reads only framework/kit tokens, no raw colours or px spacing). An inline style is only for a value computed from data (a measured width, a colour from a record); it becomes a shared class the moment a second page or section needs it — the duplicate lint catches the copy.
+
+**No new token, colour, surface class or `data-scale` outside the kit.**
+
 ## Components (one class per file; the comment at the top of each file lists its props)
 
 | Group | `is` | Class |
