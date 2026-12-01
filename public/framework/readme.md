@@ -10,6 +10,7 @@
 - [library](./library/) — every ui and Figma item in three columns: siblings, the chosen one at full size, its variants
 - [catalog](./catalog/) — every page with a demo as a live preview card, plus the class cards
 - [ux](./ux/) — the behavior tier: classes you can extend; [every voice and chat surface](./ux/Dictate/surfaces/)
+- [lew42](./lew42/) — the Lew42 v3 design system as Views: tokens with Figma's Scale and Color modes, 23 components, JSON a page.jsonl can hold; live at [design.localhost/system/](http://design.localhost/system/)
 - [styles](./styles/) — the CSS strategy: four layers, one vocabulary
 - [web](/web/) — the guide tier, live (it lives at `public/web/`, not in this folder; no readme here)
 - [start](./start/) — three files, no build step, a working site (no readme yet)

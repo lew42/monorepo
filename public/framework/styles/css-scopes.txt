@@ -273,3 +273,4 @@ sw-
 soutline-
 stl-
 stg-
+l42-        lew42 (the Lew42 v3 design system)

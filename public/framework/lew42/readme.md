@@ -1,0 +1,57 @@
+# lew42 — the Lew42 v3 design system as framework Views: tokens, 23 components, and JSON a page.jsonl can hold
+
+The Figma kit (file Lew42 v3, `JYGQX0WaBO4HcGMZTkL2rx`) rebuilt on the web. Live pages, with every component shown: [design.localhost/system/](http://design.localhost/system/) (the design repo, `public/system/`). Nothing else in the framework imports this folder yet.
+
+## Use
+
+From code:
+```js
+import L42 from "/framework/lew42/L42.js";
+
+L42.scope({ scale: "auto" }, () => {                 // the token root; paints nothing
+	L42.card({ title: "Sign up", buttons: ["Cancel", { label: "Join", role: "primary" }] }, () => {
+		L42.field({ label: "Email", placeholder: "you@site.com", icon: "mail" });
+	});
+});
+```
+
+From a `page.jsonl` line, with no code (agents add these live; the tab shows them without a reload):
+```json
+{"content":{"add":{"id":"signup","type":"part-view","class":"/framework/lew42/L42Part.js","data":{"node":
+  {"is":"card","title":"Sign up","buttons":["Cancel",{"label":"Join","role":"primary"}],
+   "children":[{"is":"field","label":"Email","placeholder":"you@site.com","icon":"mail"}]}}}}}
+```
+A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child is text: `"# "` h1, `"## "` h2, `"### "` h3, `"#### "` h4 (the kicker), anything else body.
+
+## Modes (as in Figma)
+
+- **Scale**: `scale: "mobile" | "default" | "desktop" | "auto" | "fit"` on any node. One base size, `--l42-s`: 14px Mobile, 16px Default, 20px Desktop; every pad, gap, size and type size is a multiple of it. `auto` follows the window (under 760 Mobile, from 1500 Desktop); `fit` follows the box's own width (under 700 Mobile, under 1500 Default), the Figma kit's own rule: the mode goes on the column. Columns (`cols`) fit each child automatically.
+- **Color Mode**: `mode: "light" | "dark"` on any node flips everything inside. Components never set it themselves.
+- **Tokens** are CSS custom properties named as in Figma with an `--l42-` prefix (`--l42-pad`, `--l42-card-fill`, `--l42-size-1-5`). The prefix is needed: the framework already declares `--pad`, `--gap`, `--text` on its own elements. Values and the Figma dump: [l42.css](l42.css), top.
+
+## Components (one class per file; the comment at the top of each file lists its props)
+
+| Group | `is` | Class |
+|---|---|---|
+| Roots and wrappers | `scope`, `stack` (gap only), `cols` (n columns that stack), `section` (section-fill, pad, gap, `cols`) | `L42Scope`, `L42Stack`, `L42Cols`, `L42Section` |
+| Containers | `card` (pad + gap, any children, `image`, `side`, `buttons`), `panel` (0 pad, 0 gap, divided rows), `panel-section` (opens and closes), `sidebar`, `shell` (top, left, right, bottom, main) | `L42Card`, `L42Panel`, `L42PanelSection`, `L42Sidebar`, `L42Shell` |
+| Rows | `list` (items, no gap), `item` (icon or avatar, label, sub, value, toggle, check, chevron) | `L42List`, `L42Item` |
+| Controls | `button` (primary, secondary, ghost, danger; icon only = icon button), `buttons` (a wrapping row), `field` (input or textarea with icons), `toggle`, `check` (checkbox or radio) | `L42Button`, `L42Buttons`, `L42Field`, `L42Toggle`, `L42Check` |
+| Bars | `navbar`, `tabbar` (top, or `bottom` for phones) | `L42NavBar`, `L42TabBar` |
+| Media and text | `image` (placeholder or grayscale photo, by ratio), `avatar`, `stat`, `text` | `L42Image`, `L42Avatar`, `L42Stat`, `L42Text` |
+| Demo | `screen` (a frame at 500, 1000 or 1920 that zooms down to fit) | `L42Screen` |
+
+`L42View` is the base (props on `this.o`, `build()` for JSON, `fit()`); `L42.js` imports them all; `L42Part.js` is the `part-view` entry for `page.jsonl`.
+
+## Watch out
+
+- Props live on `this.o`, never on the view: `View` already owns `text`, `href`, `toggle`, `show`. A prop named after a View method would silently replace it.
+- `L42View.classify()` adds only the component's own class (`l42-card`). View's default would also add `l42` from the base class name, which is the token root, and reset every nested scale and mode.
+- Derived tokens are declared beside `--l42-s` in each scale rule: a custom property resolves `var()` where it is declared.
+- Never a fixed height: images take a `ratio`, text fills its column, button rows wrap.
+- Controls carry `l42-ctl`, whose doubled class beats the framework's control grammar (`framework.css`, `@layer theme`).
+
+## More
+
+- The Figma source and rules: design repo `docs/ui-kit/lew42-v3.md` and `docs/ui-kit/rules.md`.
+- Shots of every page at 500, 1000 and 1920, light and dark: design repo `tools/system-shots.mjs`.

@@ -1,0 +1,28 @@
+import L42View from "./L42View.js";
+import L42Avatar from "./L42Avatar.js";
+import { el, div, span } from "../core/View/View.js";
+
+/* Item: one row. { is: "item", icon | avatar: true | {name, src}, label, sub, value, toggle: true|false, check, chevron, trail, selected, link }.
+ * The leading part, the words (they fill the row), then the trailing part. */
+export default class L42Item extends L42View {
+	static tag_for(o){ return o.link ? "a" : "div"; }
+	render(){
+		const o = this.o;
+		if (o.link) this.attr("href", o.link);
+		this.flag("selected");
+		if (o.avatar) new L42Avatar(typeof o.avatar === "object" ? o.avatar : { name: o.label });
+		else if (o.icon) L42View.icon(o.icon);
+		div.c("l42-item-text", () => {
+			const label = span.c("l42-t l42-body", o.label ?? "");
+			if (o.sub) label.style("font-weight", "700");
+			if (o.sub) span.c("l42-t l42-small l42-muted", o.sub);
+		});
+		if (o.value != null) span.c("l42-item-value l42-t l42-body", String(o.value));
+		if (o.toggle != null){ const t = el("input").attr("type", "checkbox").attr("role", "switch").ac("l42-switch"); t.el.checked = !!o.toggle; }
+		if (o.check != null){ const c = el("input").attr("type", "checkbox").style("accent-color", "var(--l42-prime)"); c.el.checked = !!o.check; }
+		if (o.chevron) L42View.icon("chevron_right").style("color", "var(--l42-muted)");
+		if (o.trail) L42View.icon(o.trail).style("color", "var(--l42-muted)");
+		this.kids();
+	}
+}
+L42View.register("item", L42Item);
