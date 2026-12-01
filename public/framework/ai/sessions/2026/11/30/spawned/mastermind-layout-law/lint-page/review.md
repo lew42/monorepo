@@ -1,0 +1,5 @@
+verdict: fix
+
+1. [fix] The "Index 2, 1000 light" shot section shows a 404 "Page Load Error" screenshot as the "Before" pane, with no caption — shots/lint-1000.png bottom section; full image public/system/lint/thumbs/before-design-localhost-system-index-2-1000-light-top.png reads "404 — nothing matches '/system/index-2/'". The page-table row above it correctly flags index-2 as "(after only — rebuilt between runs)", but that caveat isn't carried into the shot section, so a newcomer scrolling past sees what looks like a broken screenshot rather than an explained absence of before-data.
+
+2. [note] Everything else checks out. Totals (1022→146 P0, 4324→1492 P1), every by-check row, and every per-page P0/P1 in the page-table match `before/after summary.json` exactly when index-2 is excluded (verified by recomputation). The totals card sits first and gives the one-sentence takeaway at a glance. At 500 the title, totals list, by-check list and page-table remain single-column and legible; before/after thumbnails stack to full width with no visible overlap or cramping.
