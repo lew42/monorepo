@@ -10,3 +10,5 @@
 {"file":"failures.jsonl","gone":true}
 {"file":"failures.jsonl"}
 {"file":"lint-out/"}
+{"file":"moved-aside/"}
+{"file":"moved-aside/","gone":true}
