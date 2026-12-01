@@ -1,7 +1,7 @@
 import os from "os";
 import fs from "fs";
 import path from "path";
-import { spawn } from "child_process";
+import { spawn, execFileSync } from "child_process";
 import Events from "../Server/Events.js";
 import { stamp, place } from "./home.js";
 import SpawnLog from "./SpawnLog.js";
@@ -64,7 +64,7 @@ import Lineage from "./Lineage.js";
  * game only when idle AND RAM is tight; see its own file for the rule. */
 
 // Names that are ours when their parent chain leads to us.
-const OUR_KINDS = /^(claude|node|bash|sh|tail|grep|egrep|fgrep|rg|du|xargs|ls|sleep|git|cmd|conhost|powershell|cat|head|sed|awk|timeout|find|python|whisper-server|npm|npx|cloudflared|chrome|chromium)\.exe$/i;
+const OUR_KINDS = /^(claude|node|bash|sh|tail|grep|egrep|fgrep|rg|du|xargs|ls|sleep|git|cmd|conhost|powershell|cat|head|sed|awk|timeout|find|python|whisper-server|npm|npx|cloudflared|chrome|chromium|pythonw|blender|ffmpeg|ffprobe)\.exe$/i;
 // Leftovers that do nothing on their own: safe to end once their parent is gone.
 const WAITERS = /^(bash|sh|tail|grep|egrep|fgrep|rg|du|xargs|ls|sleep|cat|head|sed|awk|timeout|find)\.exe$/i;
 // A command line that points into this system: the repo, a worktree, Claude's temp dirs, shell snapshots, and Playwright's own cache.
@@ -87,6 +87,12 @@ const TUNNEL_CMD = /Tunnel\.mjs|cloudflared/i;
 const WHISPER_CMD = /whisper-server/i;
 const PLAYWRIGHT_CMD = /ms-playwright|--user-data-dir[= ].*playwright/i;
 const SHELL_NAME = /^(cmd|bash|powershell|conhost)\.exe$/i;
+// Never ended by the leftover reaper, whoever started them: the owner's own apps, a Claude session, a GUI Blender, a non-Playwright
+// Chrome, and the servers and watchers Lifecycle owns (it ends those itself when their task closes).
+const NEVER_REAP = p => /^(claude|code|figma|notion|explorer|msedge|firefox|slack|discord|whisper-server)\.exe$/i.test(p.name ?? "")
+	|| (/^(chrome|chromium)\.exe$/i.test(p.name ?? "") && !PLAYWRIGHT_CMD.test(p.cmd ?? ""))
+	|| (/^blender\.exe$/i.test(p.name ?? "") && !/\s(-b|--background)\b/.test(p.cmd ?? ""))
+	|| /Servex[\\/]+(index|sustain)|[\\/]Server[\\/]run\.js\b|\bserver\.js\b|gate\.mjs|Tunnel\.mjs|health(-supervisor)?\.mjs|browser-watchdog/i.test(p.cmd ?? "");
 
 /* A parent-gone process that is not a waiter: what kind it really is, by looking at
  * its whole subtree (members), not just its own name — a shell that only wraps a
@@ -130,6 +136,15 @@ export default class Processes extends Events {
 		this.spin = new Map();         // agent id -> { pid, since }: idle and over spin_core_pct of a core, since then
 		this.lineage = new Lineage();  // Lineage.js: start and end lines for processes SpawnLog cannot see (SERVEX_LINEAGE=0 turns it off)
 		this.lineage_on ??= process.env.SERVEX_LINEAGE !== "0";
+		/* THE LEFTOVER REAPER (memory-zombies, 2026-11-30): a parent-gone tree of ours that is not a server (node, python, blender -b,
+		 * ffmpeg …) is ended with its whole tree once it has used no CPU for leftover_idle_ms, or once the agent that started it has
+		 * stopped and it has been parent-gone for ownerless_ms. SERVEX_REAP_LEFTOVERS=0 only logs. Doc: doc/processes.md, "Leftovers". */
+		this.leftover_idle_ms ??= Number(process.env.SERVEX_REAP_LEFTOVER_IDLE_MS) || 30 * 60000;
+		this.ownerless_ms ??= Number(process.env.SERVEX_REAP_OWNERLESS_MS) || 15 * 60000;
+		this.reaping_leftovers ??= process.env.SERVEX_REAP_LEFTOVERS !== "0";
+		this.leftovers = [];           // this tick's parent-gone trees of ours that are not servers: { pid, key, members }
+		this.parentless = new Map();   // pid -> { born, since }: when each leftover root was first seen without a parent
+		this.flagged = new Set();      // "pid@born" already logged as "would reap" (SERVEX_REAP_LEFTOVERS=0)
 	}
 
 	start(){
@@ -169,7 +184,7 @@ export default class Processes extends Events {
 	 * `idle_s` (GetLastInputInfo) feeds Games.js's idle rule and holds Relief.js's owner note; `commit_mb` /
 	 * `commit_limit_mb` (Win32_OperatingSystem's virtual memory) are the
 	 * pagefile-backed charge, which shows pressure free RAM alone hides. */
-	take({ rows = [], self, msys, idle_s, commit_mb, commit_limit_mb }){
+	take({ rows = [], self, msys, idle_s, commit_mb, commit_limit_mb, pc = [] }){
 		this.msys(msys);
 		if (typeof idle_s === "number") this.idle_s = idle_s;
 		if (typeof commit_mb === "number") this.commit_mb = commit_mb;
@@ -188,6 +203,7 @@ export default class Processes extends Events {
 				idle_since: busy ? at : prev.idle_since,
 				cpu_hist });
 		}
+		for (const [pid, c] of pc ?? []){ const p = next.get(pid); if (p) p.commit = c; }   // private commit (PrivatePageCount), only listed over 20 MB
 		this.procs = next;
 		this.cost = typeof self === "number" ? self : null;
 		this.now = this.sort(at);
@@ -231,7 +247,7 @@ export default class Processes extends Events {
 	/* ── sorting every process into a group ───────────────────────────── */
 
 	sort(at){
-		const procs = this.procs, kids = new Map(), group = new Map(), groups = new Map();
+		const procs = this.procs, kids = new Map(), group = new Map(), groups = new Map(), leftovers = [];
 		// a parent pid only counts if that process was born before the child (Windows reuses pids)
 		const parent = p => this.up(p);
 		for (const p of procs.values()){ const q = parent(p); if (q) (kids.get(q.pid) ?? kids.set(q.pid, []).get(q.pid)).push(p.pid); }
@@ -274,7 +290,8 @@ export default class Processes extends Events {
 		// parent-gone cloudflared, chromium, whisper-server or bare shell is never counted
 		// as a dev server just because its command line points at this repo.
 		for (const p of procs.values()){
-			if (group.has(p.pid) || parent(p) || !OUR_KINDS.test(p.name ?? "") || !ours_cmd(p)) continue;
+			// ours: Lineage logged it under one of our agents (whatever its command line says: `python peek.py` names no path), or its kind and path say so
+			if (group.has(p.pid) || parent(p) || !(this.owner_of(p) || (OUR_KINDS.test(p.name ?? "") && ours_cmd(p)))) continue;
 			const members = tree(p.pid, kids).map(x => procs.get(x)).filter(Boolean);
 			const leaf = m => /^conhost.exe$/i.test(m.name ?? "") || WAITERS.test(m.name ?? "") || is_search(m);   // a console host ends with its process;
 			const waiter = (WAITERS.test(p.name) || is_search(p)) && members.every(leaf);
@@ -282,15 +299,19 @@ export default class Processes extends Events {
 			if (info.key === "dev servers") { serve(p.pid); continue; }
 			meet(info.key, { kind: info.kind, label: info.label });
 			claim(p.pid, info.key);
+			if (!["orphans", "tunnel", "whisper"].includes(info.key)) leftovers.push({ pid: p.pid, key: info.key, members });
 		}
+		this.leftovers = leftovers;
+		for (const [pid, r] of this.parentless) if (procs.get(pid)?.born !== r.born) this.parentless.delete(pid);
+		for (const l of leftovers) if (!this.parentless.has(l.pid)) this.parentless.set(l.pid, { born: procs.get(l.pid).born, since: at });
 
 		const ours = { n: 0, mb: 0, cpu: 0 }, other = { n: 0, mb: 0, cpu: 0 }, names = new Map();
 		for (const p of procs.values()){
 			const key = group.get(p.pid);
 			const g = key ? groups.get(key) ?? meet(key, { kind: "other", label: key }) : null;
-			for (const t of g ? [g, ours] : [other]){ t.n++; t.mb += p.mb; t.cpu += p.cpu; }
+			for (const t of g ? [g, ours] : [other]){ t.n++; t.mb += p.mb; t.cpu += p.cpu; t.commit = (t.commit ?? 0) + (p.commit ?? 0); }
 			if (g) g.pids.push(p.pid);
-			else if (p.pid){ const n = names.get(p.name) ?? names.set(p.name, { name: p.name, n: 0, mb: 0, cpu: 0 }).get(p.name); n.n++; n.mb += p.mb; n.cpu += p.cpu; }
+			else if (p.pid){ const n = names.get(p.name) ?? names.set(p.name, { name: p.name, n: 0, mb: 0, cpu: 0 }).get(p.name); n.n++; n.mb += p.mb; n.cpu += p.cpu; n.commit = (n.commit ?? 0) + (p.commit ?? 0); }
 		}
 		/* Ask 3: a VS Code session is STALE once nothing in it — its claude.exe or
 		 * any child shell — has used CPU for `stale_h` hours. `idle_since` per
@@ -310,7 +331,7 @@ export default class Processes extends Events {
 		}
 		sessions.stale_mb = Math.round(sessions.stale_mb);
 
-		const tidy = t => ({ ...t, mb: Math.round(t.mb), cpu: round(t.cpu, 1) });
+		const tidy = t => ({ ...t, mb: Math.round(t.mb), cpu: round(t.cpu, 1), commit: Math.round(t.commit ?? 0) });
 		const list = [...groups.values()].filter(g => g.n).map(tidy).sort((a, b) => b.mb - a.mb);
 		const orphans = (groups.get("orphans")?.pids ?? []).map(pid => this.row(procs.get(pid), at));
 		const free_mb = Math.round(os.freemem() / 1024 ** 2), total_mb = Math.round(os.totalmem() / 1024 ** 2);
@@ -320,6 +341,10 @@ export default class Processes extends Events {
 			ours: tidy(ours), other: tidy(other),
 			groups: list,
 			other_top: [...names.values()].map(tidy).sort((a, b) => b.mb - a.mb).slice(0, 8),
+			/* WHO HOLDS THE COMMIT (memory-zombies, 2026-11-30): working set hides a paged-out process (whisper-server held 2.6 GB of commit
+			 * with a 5 MB working set), and commit is what runs out. Our groups and everyone else's apps by exe name, biggest first. */
+			commit_top: [...list.map(g => ({ name: g.label ?? g.key, commit: g.commit, ours: true })),
+				...[...names.values()].map(tidy).map(n => ({ name: n.name, n: n.n, commit: n.commit, ours: false }))].sort((a, b) => b.commit - a.commit).slice(0, 8),
 			orphans, reaped: this.reaped.slice(-10),
 			sessions,
 			idle_s: this.idle_s, commit_mb: this.commit_mb, commit_limit_mb: this.commit_limit_mb,
@@ -417,6 +442,47 @@ export default class Processes extends Events {
 			const cpu_avg = this.burn_avg(p);
 			if (cpu_avg !== null && cpu_avg >= this.burn_core_pct) this.kill(p, "burning", { cpu_avg });
 		}
+		this.reap_leftovers(at);
+	}
+
+	/* The agent (Lineage's record) that started this process, or null: { agent, session, dir }; agent is null for Servex itself. */
+	owner_of(p){
+		const k = this.lineage?.known?.get(p.pid);
+		return k && k.born === p.born ? k.ctx : null;
+	}
+
+	/* A leftover tree (this.leftovers, from sort) is ended whole when it has used no CPU for leftover_idle_ms, or when its agent
+	 * has stopped and it has been parent-gone for ownerless_ms. A busy tree whose owner is unknown or still alive is only shown. */
+	reap_leftovers(at = Date.now()){
+		for (const l of this.leftovers ?? []){
+			const p = this.procs.get(l.pid);
+			if (!p || l.members.some(NEVER_REAP)) continue;
+			const ctx = this.owner_of(p) ?? l.members.map(m => this.owner_of(m)).find(Boolean) ?? null;
+			const a = ctx?.agent ? this.servex?.agents?.live?.get(ctx.agent) : null;
+			const owner_gone = !!ctx?.agent && (!a || a.state === "stopped");
+			const idle_ms = Math.min(...l.members.map(m => m.idle_since ? at - m.idle_since : 0));
+			const alone_ms = at - (this.parentless.get(l.pid)?.since ?? at);
+			const why = idle_ms >= this.leftover_idle_ms ? "idle-leftover" : owner_gone && alone_ms >= this.ownerless_ms ? "owner-gone" : null;
+			if (!why) continue;
+			const extra = { group: l.key, owner: ctx?.agent ?? null, owner_state: a?.state ?? (ctx?.agent ? "gone" : null),
+				idle_min: Math.round(idle_ms / 60000), alone_min: Math.round(alone_ms / 60000), tree: l.members.length,
+				commit: Math.round(l.members.reduce((n, m) => n + (m.commit ?? 0), 0)) };
+			if (!this.reaping_leftovers){
+				const key = p.pid + "@" + p.born;
+				if (!this.flagged.has(key)){ this.flagged.add(key); this.log({ type: "leftover", at: stamp(), why, pid: p.pid, name: p.name, ...extra, cmd: String(p.cmd).slice(0, 200), action: "logged" }); }
+				continue;
+			}
+			this.kill(p, why, extra);
+			for (const m of l.members) this.procs.delete(m.pid);
+		}
+	}
+
+	/* End a process AND everything under it (taskkill /T): a reaped bash used to take only itself, and a python or blender it
+	 * ran lived on with no parent (memory-zombies, 2026-11-30). True when it is gone. */
+	end_tree(pid){
+		if (process.platform !== "win32"){ try { process.kill(pid); return true; } catch (e) { return e.code === "ESRCH"; } }
+		try { execFileSync("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true, stdio: "ignore", timeout: 10000 }); return true; }
+		catch { try { process.kill(pid, 0); return false; } catch { return true; } }   // taskkill fails on a pid already gone: that is success
 	}
 
 	/* The average % of ONE core over the last `burn_samples` ticks (`burn_window_ms`), or
@@ -429,7 +495,7 @@ export default class Processes extends Events {
 	}
 
 	kill(p, why, extra = {}){
-		let ok = true; try { process.kill(p.pid); } catch (e) { ok = e.code === "ESRCH"; }
+		const ok = this.end_tree(p.pid);
 		const entry = { type: "reaped", at: stamp(), why, pid: p.pid, name: p.name, mb: p.mb, ...extra, cmd: String(p.cmd).slice(0, 200), ok };
 		this.reaped.push(entry);
 		if (this.reaped.length > 50) this.reaped.shift();
@@ -450,7 +516,8 @@ export default class Processes extends Events {
 		if (!s) return;
 		this.log({ type: "minute", free_mb: s.free_mb, used_mb: s.used_mb, ours: s.ours, other: s.other,
 			groups: s.groups.map(({ key, n, mb, cpu }) => ({ key, n, mb, cpu })),
-			orphans: s.orphans.length, other_top: s.other_top.slice(0, 5) });
+			orphans: s.orphans.length, other_top: s.other_top.slice(0, 5),
+			commit_mb: s.commit_mb, commit_limit_mb: s.commit_limit_mb, commit_top: (s.commit_top ?? []).slice(0, 5) });
 	}
 
 	/* What `/api/processes` and `system_health` hand out. */
@@ -530,12 +597,14 @@ while ($true) {
   if (-not (Get-Process -Id $parent -ErrorAction SilentlyContinue)) { exit }
   $now = @{}
   $rows = New-Object System.Collections.Generic.List[object]
-  foreach ($p in Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,Name,WorkingSetSize,CreationDate,KernelModeTime,UserModeTime,CommandLine) {
+  $pc = New-Object System.Collections.Generic.List[object]
+  foreach ($p in Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,Name,WorkingSetSize,PrivatePageCount,CreationDate,KernelModeTime,UserModeTime,CommandLine) {
     $born = $null; if ($p.CreationDate) { $born = [DateTimeOffset]::new($p.CreationDate).ToUnixTimeMilliseconds() }
     $key = "$($p.ProcessId)|$born"; $now[$key] = 1
     $r = @($p.ProcessId, $p.ParentProcessId, $p.Name, [math]::Round($p.WorkingSetSize / 1MB, 1), [math]::Round(($p.KernelModeTime + $p.UserModeTime) / 1e7, 2), $born)
     if (-not $seen.ContainsKey($key)) { $r += ,[string]$p.CommandLine }
     $rows.Add($r)
+    if ($p.PrivatePageCount -gt 20MB) { $pc.Add(@($p.ProcessId, [math]::Round($p.PrivatePageCount / 1MB))) }
   }
   $seen = $now
   $msys = New-Object System.Collections.Generic.List[object]
@@ -545,7 +614,7 @@ while ($true) {
   $idle = [math]::Round([Lew42.Idle]::IdleSeconds(), 1)
   $commit_mb = [math]::Round(($os.TotalVirtualMemorySize - $os.FreeVirtualMemory) / 1024, 1)
   $commit_limit_mb = [math]::Round($os.TotalVirtualMemorySize / 1024, 1)
-  [Console]::Out.WriteLine((@{ rows = $rows; msys = $msys; self = [math]::Round($me.CPU, 2); idle_s = $idle; commit_mb = $commit_mb; commit_limit_mb = $commit_limit_mb } | ConvertTo-Json -Compress -Depth 3))
+  [Console]::Out.WriteLine((@{ rows = $rows; msys = $msys; self = [math]::Round($me.CPU, 2); idle_s = $idle; commit_mb = $commit_mb; commit_limit_mb = $commit_limit_mb; pc = $pc } | ConvertTo-Json -Compress -Depth 3))
   [Console]::Out.Flush()
   Start-Sleep -Seconds $every
 }
