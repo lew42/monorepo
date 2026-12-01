@@ -43,6 +43,9 @@ const pairs = [
 	{ check: "line-length", bad: "bad-line-length", good: "good-line-code" },        // code is copied, not read: a long monospace line is exempt
 	{ check: "same-on-same", bad: "bad-same", good: "good-same-frame" },            // a band directly on a screen frame (the page stand-in) paints the frame's own colour
 	{ check: "line-length", bad: "bad-line-length", good: "good-line-ellipsis" },   // a clipped line is as long as the box shows
+	{ check: "clip", bad: "bad-ellipsis", good: "good-ellipsis-frame" },          // a Figma-twin frame keeps the design's own truncation
+	{ check: "fixed-height", bad: "bad-fixed-height", good: "good-fixed-frame" },  // ...and its own fixed height
+	{ check: "same-on-same", bad: "bad-same", good: "good-same-board" },           // ...and its own fill
 	{ check: "text-edge", bad: "bad-edge-tight", good: "good-edge-zoomed" },       // zoom < 1 allows one screen pixel of slack; zoom 1 allows none
 	// the measured-gap rules (2026-12-01): each good twin is a real /system/ case the checker used to flag
 	{ check: "text-edge", bad: "bad-ctl-gap", good: "good-ctl-gap" },          // a control: 4px of measured clear space, not its padding

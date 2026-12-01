@@ -58,6 +58,10 @@
 	.good-line-code { font-family: monospace; white-space: pre-wrap; width: 900px; }
 	.good-line-ellipsis { display: block; width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+	/* a Figma-twin frame shows a specimen at the design's own size, truncation and fill: the P1 shape checks skip what is inside it */
+	.bad-ellipsis, .good-ellipsis-frame { display: block; width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.good-fixed-frame { height: 50px; }
+
 	.bad-contrast { background: #fff; color: #eee; padding: 16px; }
 	.good-contrast { background: #fff; color: #111; padding: 16px; }
 
@@ -131,6 +135,10 @@
 		<div class="l42-screen-frame" style="background:#fff;"><div class="good-same-frame" style="background:#fff; padding:16px;">a band on a screen frame</div></div>
 		<div style="background:#fff; padding:16px;"><div class="good-same">darkened, stands out</div></div>
 
+		<div class="bad-ellipsis">A sentence that does not fit its one line box and is cut short with an ellipsis</div>
+		<div class="l42-board-frame"><span class="good-ellipsis-frame">A specimen sentence that does not fit its one line box, as in the design file</span></div>
+		<div class="l42-board-body"><div class="good-fixed-frame">a specimen held to the design's own height</div></div>
+		<div class="l42-board-frame" style="background:#fff;"><div style="background:#fff; padding:16px;"><div class="good-same-board" style="background:#fff; padding:16px;">a band inside a board frame</div></div></div>
 		<div class="bad-fixed-height">fixed height box (CSS rule, not inline)</div>
 		<div class="good-fixed-height">hugs its content</div>
 
