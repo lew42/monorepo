@@ -516,8 +516,8 @@ class LintChecks {
 			if (!own || own.a < 0.01) continue;
 			const parent = el.parentElement;
 			if (!parent) continue;
-			// A screen frame stands in for a page and is painted section-fill, as in Figma; a band directly on it matches that fill only in the preview.
-			if (parent.classList.contains("l42-screen-frame")) continue;
+			// A screen frame stands in for a page and is painted section-fill, as in Figma; a band inside it matches that fill only in the preview.
+			if (parent.closest(".l42-screen-frame")) continue;
 			const behind = this.effective_bg(parent);
 			if (Math.abs(own.r - behind.r) < 3 && Math.abs(own.g - behind.g) < 3 && Math.abs(own.b - behind.b) < 3){
 				this.add("same-on-same", 6, "P1", el, "painted, padded box's background matches the background behind it, with no border", null);

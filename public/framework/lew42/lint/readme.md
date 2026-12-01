@@ -72,7 +72,7 @@ Then on all nine `/system/` pages × 500/1000/1920/3440 × light/dark (2026-11-3
 - **A box that hugs its text** (`fixed-width-text`). A box whose width is its single line of text plus its own padding and border (a shrink-to-fit span in a flex row, a link, an icon's ligature glyph, a board preview that zooms them) has no width of its own to be fixed; a wrapped paragraph never hugs. (2026-12-01: 460 P1 on the nine /system/ pages, every sampled one a hugging box.)
 - **A clipped line** (`line-length`). A truncated span's text is as wide as its full string, but only the box's width is ever shown. The real finding is the ellipsis itself, which `clip` reports (P1).
 - **Code** (`line-length`). Text in a monospace font or inside `pre`/`code` is copied, not read, so the 65ch cap is for prose only (2026-12-01: 426 of the cookbook index's 546 `line-length` P1 were the one-line code of each recipe).
-- **A page stand-in** (`same-on-same`). A direct child of `.l42-screen-frame` is the page a preview shows, painted on the frame's fill by design, so it is not compared with it (2026-12-01: 52 P1 on the cookbook index).
+- **A page stand-in** (`same-on-same`). Anything inside a `.l42-screen-frame` is the page a preview shows, painted on the frame's fill by design, so it is not compared with it (2026-12-01: 52 P1 on the cookbook index).
 
 ## Add a check
 
