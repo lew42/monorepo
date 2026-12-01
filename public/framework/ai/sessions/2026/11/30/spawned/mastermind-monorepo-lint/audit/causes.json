@@ -1,0 +1,12 @@
+[
+  {"id": "material-icons", "title": "Material icons", "match": "material-icons", "file": "the icon's component (white 55% colour in light mode; being traced in fixes/)", "verdict": "contrast is real; clip is a checker false positive (checker/)", "fix": "fixes/ #5"},
+  {"id": "code-chips", "title": "Inline code chips", "match": "^code$", "file": "the inline `code` rule (rgb(106,106,106) on an 8% black wash)", "verdict": "contrast is real; clip inside scrolling `pre` is a checker false positive", "fix": "fixes/ #2"},
+  {"id": "ai-drawer", "title": "AI drawer and chat composer (on every page)", "match": "drawer-|chatbox|ux-dictate-widget|widget-composer", "file": "public/framework/ext/drawer/drawer.css, public/framework/ext/Chat/Chat.css", "verdict": "real: 293px of content in a 279px drawer, the composer sticks out 14px, the session box has no left padding", "fix": "fixes/ #1"},
+  {"id": "hljs", "title": "Syntax colours inside code blocks", "match": "hljs", "file": "public/framework/lew42/lint/LintChecks.js (the clip check)", "verdict": "checker false positive: text scrolled inside an overflow:auto `pre` is not clipped", "fix": "checker/"},
+  {"id": "md-details", "title": "Markdown details and summary", "match": "md-details|^summary$", "file": "the .md-details styling", "verdict": "real: a painted box with 0 padding, summary text under 4.5:1", "fix": "fixes/ #3"},
+  {"id": "table-cells", "title": "Table cells", "match": "^t[dh]$", "file": "markdown/table cell padding", "verdict": "unsure: the cells have padding, so the check may measure the wrong box", "fix": "queued"},
+  {"id": "catalog", "title": "Catalog cards (one page)", "match": "cat-", "file": "public/framework/catalog/", "verdict": "page-specific; mostly clip inside the catalog's scroll wrapper", "fix": "queued"},
+  {"id": "demo-btn", "title": "Demo buttons", "match": "demo-btn", "file": "public/framework/ext/demo/demo.css:36", "verdict": "real: 4.26:1, needs 4.5:1", "fix": "fixes/ #4"},
+  {"id": "tabs", "title": "Tabs and tab panels", "match": "tab-panel|^a\\.tab$", "file": "the tab component's CSS", "verdict": "mixed: a tab row that scrolls sideways reads as clipped", "fix": "queued"},
+  {"id": "sidebar", "title": "Site sidebar", "match": "^div\\.sidebar$", "file": "the site sidebar (263px of content in 255px)", "verdict": "real, 8px", "fix": "queued"}
+]
