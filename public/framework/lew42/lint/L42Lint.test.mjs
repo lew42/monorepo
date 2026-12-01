@@ -32,6 +32,9 @@ const pairs = [
 	{ check: "contrast", bad: "bad-contrast", good: "good-contrast" },
 	{ check: "same-on-same", bad: "bad-same", good: "good-same" },
 	{ check: "fixed-height", bad: "bad-fixed-height", good: "good-fixed-height" },
+	{ check: "raw-color", bad: "bad-raw-color", good: "good-raw-color" },
+	{ check: "raw-space", bad: "bad-raw-space", good: "good-raw-space" },
+	{ check: "line-length", bad: "bad-line-length", good: "good-line-length" },
 ];
 
 for (const p of pairs){

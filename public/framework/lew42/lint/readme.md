@@ -37,7 +37,7 @@ Each finding's `law` is its number in the [layout law](../../../../../design/doc
 | `overflow` | 3 | P0 | the page scrolls sideways, an element's own content spills past its box, or it sticks out past its parent's right edge |
 | `clip` | 3 | P0/P1 | text or a control cut off by an `overflow:hidden` ancestor (P0), or an ellipsis actually truncating (P1) |
 | `fixed-width-text` | 7 | P1 | a text element with a fixed inline px width, or one much narrower than a much wider parent with nothing to explain it |
-| `line-length` | 7 | P1 | a text line wider than ~85 characters (canvas-measured), over the law's ~65ch cap |
+| `line-length` | 7 | P1 | a text line wider than ~75 characters (canvas-measured), over the law's ~65ch cap |
 | `contrast` | 6 | P0 | text vs. its effective (alpha-composited) background below 4.5:1 (3:1 for ≥24px or ≥18.66px bold); skipped over an image |
 | `same-on-same` | 6 | P1 | a painted, padded, borderless box whose background matches the background behind it |
 | `raw-color` | 5 | P1 | inside a `.l42` scope: a background/text/border colour that matches no `--l42-*` colour token resolved in that scope |
@@ -46,16 +46,16 @@ Each finding's `law` is its number in the [layout law](../../../../../design/doc
 
 ## Tuned on real pages (2026-11-30)
 
-Run on `http://design.localhost/system/components/` at 1000×light: 15 P0, 1 P1 (16 total). Hand-checked 3 at random:
+Run on `http://design.localhost/system/components/` at 1000×light: 15 P0, 1 P1 (16 total: 2 `text-edge`, 4 `bg-no-pad`, 1 `pad-no-bg`, 9 `contrast`). Hand-checked 3 at random:
 - an icon button's icon sitting 7px from its edge (padding under 4px) — real, matches the law's own exemption wording (a control is exempt only once its padding reaches 4px)
 - a primary button's white label on its orange fill at 2.59:1 — real, below the 4.5:1 floor
 - an `<input>`'s own padding flagged as an invisible wrapper — false positive, fixed by exempting native controls from `pad-no-bg`
 
-2 of 3 checked were real before the fix, 3 of 3 after. `raw-space` first ran at 525 false positives on this page because it read the WHOLE scope's `--l42-s` instead of each element's own nearest one (a card nested in a different scale reported its real token value as "not a multiple"); fixed by reading `--l42-s` per element.
+2 of 3 checked were real before that fix, 3 of 3 after. A fresh-eyes review then found three more bugs this same page had hidden: `raw-color` never ran at all (`l42.css`'s tokens sit inside an `@layer`, and the CSS walker only read top-level rules, so it silently found zero tokens every time — fixed with a recursive walker, `all_style_rules()`, that also covers `@media`/`@supports`/CSS Nesting); the colour parser only understood `rgb()`, so even once tokens were found, a hex token value like `--l42-placeholder: #e3e3e3` never matched anything — fixed by adding hex to `parse_color`; and `raw-space` first ran at 525 false positives on this page because it read the WHOLE scope's `--l42-s` instead of each element's own nearest one (a card nested in a different scale reported its real, valid token value as "not a multiple") — fixed by reading `--l42-s` per element. With all three fixed, the same page's `raw-color` found 0 off-token colours (every colour on it IS a token) and `raw-space` found 0 off-scale spacing, so the total held at 16 (15 P0, 1 P1).
 
 ## Add a check
 
-Add a method to `LintChecks`, call it from `run()`, and push findings with `this.add(check, law, level, el, msg, value)`. Add its row to the table above and the law number to the readme's "Add a Do/Don't" note. Add one bad/good pair to `fixture.html` and a pair to `L42Lint.test.mjs`'s `pairs` array.
+Add a method to `LintChecks`, call it from `run()`, and push findings with `this.add(check, law, level, el, msg, value)`. Add its row to the table above; when the fix repeats, add a Do/Don't row for it to the layout law's own table ([LAYOUT-LAW.md](../../../../../design/docs/ui-kit/LAYOUT-LAW.md), "Fix the component, not the page"). Add one bad/good pair to `fixture.html` and a pair to `L42Lint.test.mjs`'s `pairs` array — a check with no fixture pair is a check nobody is proving still works.
 
 ## Watch out
 

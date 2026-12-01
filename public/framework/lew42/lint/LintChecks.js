@@ -30,7 +30,20 @@ class LintChecks {
 		this.raw_color();
 		this.raw_space();
 		this.fixed_height();
-		return this.out;
+		return this.dedupe();
+	}
+
+	/* The same box can earn the same message twice (an overflowing parent sitting inside another
+	 * overflowing parent); keep one line per check+selector+message. */
+	dedupe(){
+		const seen = new Set(), out = [];
+		for (const f of this.out){
+			const key = `${f.check}|${f.selector}|${f.msg}|${f.rect.x},${f.rect.y},${f.rect.w},${f.rect.h}`;
+			if (seen.has(key)) continue;
+			seen.add(key);
+			out.push(f);
+		}
+		return out;
 	}
 
 	/* ---- shared helpers ---- */
@@ -55,10 +68,38 @@ class LintChecks {
 
 	parse_color(str){
 		if (!str) return null;
-		const m = str.match(/rgba?\(([^)]+)\)/);
-		if (!m) return null;
-		const parts = m[1].split(",").map(s => parseFloat(s));
-		return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+		str = str.trim();
+		const rgb = str.match(/rgba?\(([^)]+)\)/);
+		if (rgb){
+			const parts = rgb[1].split(/[,\s/]+/).filter(Boolean).map(s => parseFloat(s));
+			return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+		}
+		const hex = str.match(/^#([0-9a-f]{3,8})$/i);
+		if (hex){
+			let h = hex[1];
+			if (h.length === 3 || h.length === 4) h = [...h].map(c => c + c).join("");
+			const n = parseInt(h.slice(0, 6), 16);
+			const a = h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1;
+			return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255, a };
+		}
+		return null;
+	}
+
+	/* Every CSSStyleRule in the document, recursing into @media/@layer/@supports grouping rules
+	 * (a plain top-level walk misses anything inside a CSS @layer, which l42.css uses throughout). */
+	all_style_rules(){
+		if (this._rules) return this._rules;
+		const out = [];
+		const walk = rules => {
+			for (const rule of rules ?? []){
+				if (rule.style) out.push(rule);               // a style rule can ALSO nest rules (CSS Nesting), so this is not exclusive with the next line
+				if (rule.cssRules && rule.cssRules.length) walk(rule.cssRules);
+			}
+		};
+		for (const sheet of document.styleSheets){
+			try { walk(sheet.cssRules); } catch {}
+		}
+		return this._rules = out;
 	}
 
 	is_painted(el){
@@ -290,7 +331,7 @@ class LintChecks {
 			const charW = ctx.measureText("x").width || 8;
 			for (const r of rects){
 				const chars = r.width / charW;
-				if (chars > 85) this.add("line-length", 7, "P1", el, `a text line is about ${Math.round(chars)} characters wide (cap ~65)`, Math.round(chars));
+				if (chars > 75) this.add("line-length", 7, "P1", el, `a text line is about ${Math.round(chars)} characters wide (cap ~65)`, Math.round(chars));
 			}
 		}
 	}
@@ -341,17 +382,12 @@ class LintChecks {
 		for (const scopeEl of scopes){
 			const tokenValues = new Map();
 			const cs = getComputedStyle(scopeEl);
-			for (const sheet of document.styleSheets){
-				let rules; try { rules = sheet.cssRules; } catch { continue; }
-				for (const rule of rules ?? []){
-					if (!rule.style) continue;
-					for (let i = 0; i < rule.style.length; i++){
-						const name = rule.style[i];
-						if (name.startsWith("--l42-") && (name.includes("color") || /fill|text|border|prime|ink|ground|on-color|darken/.test(name))){
-							const v = cs.getPropertyValue(name).trim();
-							if (v) tokenValues.set(v, name);
-						}
-					}
+			for (const rule of this.all_style_rules()){
+				for (let i = 0; i < rule.style.length; i++){
+					const name = rule.style[i];
+					if (!name.startsWith("--l42-")) continue;
+					const v = cs.getPropertyValue(name).trim();
+					if (v && this.parse_color(v)) tokenValues.set(v, name);   // every --l42- custom property whose resolved value IS a colour, not a name guess
 				}
 			}
 			if (!tokenValues.size) continue;
@@ -359,7 +395,10 @@ class LintChecks {
 			for (const el of scopeEl.querySelectorAll("*")){
 				if (!this.visible(el)) continue;
 				const ecs = getComputedStyle(el);
-				for (const prop of ["backgroundColor", "color", "borderTopColor"]){
+				const checks = ["backgroundColor"];
+				if (parseFloat(ecs.borderTopWidth) > 0) checks.push("borderTopColor");
+				if (this.has_own_rule(el, "color")) checks.push("color");
+				for (const prop of checks){
 					const v = ecs[prop];
 					const parsed = this.parse_color(v);
 					if (!parsed || parsed.a < 0.01) continue;
@@ -400,16 +439,39 @@ class LintChecks {
 		}
 	}
 
+	/* Whether `el` itself (inline style or a matched CSS rule) sets `prop`, as opposed to just
+	 * inheriting the browser default (black text, no border) — avoids flagging every untouched
+	 * element's default `color` as an off-token colour. */
+	has_own_rule(el, prop){
+		if (el.style.getPropertyValue(prop)) return true;
+		for (const rule of this.all_style_rules()){
+			if (!rule.style.getPropertyValue(prop)) continue;
+			try { if (el.matches(rule.selectorText)) return true; } catch {}
+		}
+		return false;
+	}
+
+	/* A matched CSS rule's own `height` (not min/max-height), excluding a custom property or a
+	 * value that is itself `auto`/a percentage-of-content keyword. */
+	css_fixed_height(el){
+		for (const rule of this.all_style_rules()){
+			const h = rule.style.getPropertyValue("height");
+			if (!h || h === "auto" || !/px$/.test(h.trim())) continue;
+			try { if (el.matches(rule.selectorText)) return h; } catch {}
+		}
+		return null;
+	}
+
 	fixed_height(){
 		for (const el of this.els){
 			const inlineH = el.style.height;
-			const cs = getComputedStyle(el);
-			const hasFixed = (inlineH && inlineH.endsWith("px")) || (cs.height.endsWith("px") && el.style.height);
-			if (!hasFixed) continue;
-			if (["IMG", "VIDEO", "CANVAS", "SVG"].includes(el.tagName)) continue;
+			const inlineFixed = inlineH && inlineH.endsWith("px") ? inlineH : null;
+			const h = inlineFixed || this.css_fixed_height(el);
+			if (!h) continue;
+			if (["IMG", "VIDEO", "CANVAS", "SVG", "IMAGE"].includes(el.tagName.toUpperCase())) continue;
 			const cls = (el.className || "").toString();
 			if (/l42-screen|l42-board-frame|l42-icon/.test(cls) || this.is_control(el)) continue;
-			this.add("fixed-height", 4, "P1", el, `explicit fixed height (${inlineH || cs.height})`, inlineH || cs.height);
+			this.add("fixed-height", 4, "P1", el, `explicit fixed height (${h})`, h);
 		}
 	}
 }

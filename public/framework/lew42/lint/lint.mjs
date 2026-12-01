@@ -16,7 +16,7 @@ if (!url){ console.error("usage: node lint.mjs <url> [--widths 500,1920] [--mode
 const flag = name => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : null; };
 const widths = flag("widths")?.split(",").map(Number);
 const modes = flag("modes")?.split(",");
-const out = flag("out") ?? path.join(HERE, "..", "..", "..", "..", "framework", "ai", "local", "lint-out");
+const out = flag("out") ?? path.join(HERE, "..", "..", "ai", "local", "lint-out");
 const framework = flag("framework");
 const asJson = args.includes("--json");
 

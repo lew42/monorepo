@@ -3,7 +3,13 @@
 	body { margin: 0; font: 16px/1.4 sans-serif; }
 	.row { display: flex; }
 	--l42-s-holder { }
-	.scope { --l42-s: 16px; }
+	.scope { --l42-s: 16px; --l42-card-fill: #ffffff; }
+	.good-raw-color { background: var(--l42-card-fill); padding: 16px; }
+	.bad-raw-color { background: #ff00ff; padding: 16px; }
+	.bad-raw-space { padding: 13px; }
+	.good-raw-space { padding: 16px; }
+	.bad-line-length { width: 900px; white-space: nowrap; }
+	.good-line-length { width: 300px; }
 
 	.bad-bg-no-pad { background: #222; color: #fff; padding: 0; width: 200px; }
 	.bad-text-edge { background: #222; color: #fff; padding: 2px; width: 200px; }
@@ -73,5 +79,14 @@
 
 		<div class="bad-fixed-height" style="height:50px;">fixed height box</div>
 		<div class="good-fixed-height">hugs its content</div>
+
+		<div class="bad-raw-color">off-token magenta fill</div>
+		<div class="good-raw-color">on-token white fill</div>
+
+		<div class="bad-raw-space">off-scale padding</div>
+		<div class="good-raw-space">on-scale padding</div>
+
+		<p class="bad-line-length">This one single unbroken line of text is written long enough on purpose that it has to run far past the sixty five character column cap the law sets, well past even seventy five, so the line length check must fire on it every single time.</p>
+		<p class="good-line-length">A short line that fits.</p>
 	</div>
 </body></html>
