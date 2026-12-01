@@ -241,3 +241,5 @@
 {"pid_exit":7156,"ended":"2026-11-30T18:26:12-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":3068,"ended":"2026-11-30T18:26:12-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"log":{"at":"2026-11-30T18:26:19-06:00","heartbeat":"skipped","msg":"heartbeat: skipped, landed"}}
+{"log":{"at":"2026-11-30T18:27:00-06:00","msg":"session ended (other) without landing"},"by":"ledger","ts":"2026-12-01T00:27:00.933Z"}
+{"pid_exit":11964,"ended":"2026-11-30T18:27:01-06:00","code":0,"signal":null,"by":"servex"}
