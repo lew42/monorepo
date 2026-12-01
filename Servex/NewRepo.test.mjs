@@ -12,7 +12,7 @@ const template = {
 	"package.json": `{\n  "name": "starter",\n  "description": "starter.localhost: this repo"\n}\n`,
 	"public/index.html": "<title>starter</title>",
 	"public/page.jsonl": `{"title":"starter"}\n{"content":{"add":{"text":"item({path: \\"starter.localhost/\\"})"}}}\n`,
-	"README.md": "# starter\n\nRuns at http://starter.localhost/, made from lew42/starter. Start: start_server({name: \"starter\"})\n"
+	"README.md": "# starter\n\nRuns at http://starter.localhost/, made from lew42/starter. Start: start_server({name: \"starter\"}). Cloud: add_repo lew42/starter\n"
 };
 const fetch = async (url, o = {}) => {
 	calls.push(`${o.method ?? "GET"} ${url.replace(NewRepo.API, "")}`);
@@ -59,7 +59,7 @@ assert.match(read("package.json"), /"name": "garden"/);
 assert.match(read("package.json"), /garden\.localhost/);
 assert.equal(read("public/index.html"), "<title>garden</title>");
 assert.match(read("public/page.jsonl"), /"title":"garden".*\n.*garden\.localhost/);
-assert.match(read("README.md"), /^# garden\n[\s\S]*garden\.localhost[\s\S]*made from lew42\/starter[\s\S]*\{name: "garden"\}/, "names itself, keeps where it came from");
+assert.match(read("README.md"), /^# garden\n[\s\S]*garden\.localhost[\s\S]*made from lew42\/starter[\s\S]*\{name: "garden"\}[\s\S]*add_repo lew42\/garden/, "names itself, keeps where it came from");
 assert.equal(calls.filter(c => c === "git clone").length, 2, "an empty clone is tried again");
 assert.deepEqual(calls.filter(c => /^git (add|commit|push)$/.test(c)), ["git add", "git commit", "git push"]);
 assert.deepEqual(added, [path.resolve(root, "garden")]);

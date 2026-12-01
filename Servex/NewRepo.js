@@ -106,7 +106,7 @@ export default class NewRepo {
 		edit("package.json", [`"name": "${t}"`, `"name": "${name}"`], host);
 		edit("public/index.html", [`<title>${t}</title>`, `<title>${name}</title>`]);
 		edit("public/page.jsonl", [`"title":"${t}"`, `"title":"${name}"`], host);
-		edit("README.md", [`# ${t}\n`, `# ${name}\n`], [`{name: "${t}"}`, `{name: "${name}"}`], [`lew42\\${t}\``, `lew42\\${name}\``], host);
+		edit("README.md", [`# ${t}\n`, `# ${name}\n`], [`{name: "${t}"}`, `{name: "${name}"}`], [`lew42\\${t}\``, `lew42\\${name}\``], [`add_repo lew42/${t}`, `add_repo lew42/${name}`], host);
 	}
 
 	// Servex learns the project (port, <name>.localhost, the item tool's site root), starts it, and waits for its page.
