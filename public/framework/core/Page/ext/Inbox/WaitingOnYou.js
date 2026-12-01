@@ -6,8 +6,8 @@ import DashRow from "../../../../ai/rail/DashRow.js";
 /** WaitingOnYou — every open owner decision, one line each, its card linked; ticked → gone (the card archived, never deleted).
  *  Pinned at the top of the Inbox (AIRail). Reads ai/cards.jsonl and ai/asks.jsonl, both streamed. Doc: doc/next.md. */
 export default class WaitingOnYou extends Browse.Pinned {
-	static CARDS = "/framework/ai/cards.jsonl";
-	static ASKS = "/framework/ai/asks.jsonl";
+	static CARDS = new URL("../../../../ai/cards.jsonl", import.meta.url).pathname;
+	static ASKS = new URL("../../../../ai/asks.jsonl", import.meta.url).pathname;
 	static AI = "/framework/ai/";
 	static CLOSED = new Set(["done", "archived"]);
 	static ASK_WAITING = DashRow.ASK_WAITING;   // one rule with the dashboard chip "Needs you" (DashRow)

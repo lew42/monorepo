@@ -22,7 +22,7 @@ export const inbox_order = (a, b) => (Inbox.rank(b) - Inbox.rank(a)) || (Date.pa
 
 export const BOARD_URL = new URL("../board.jsonl", import.meta.url).pathname;
 export const VERDICTS_URL = new URL("../verdicts.jsonl", import.meta.url).pathname;
-export const PROMPTS_FALLBACK = "/framework/ai/prompts.jsonl";
+export const PROMPTS_FALLBACK = new URL("../prompts.jsonl", import.meta.url).pathname;
 
 /** `board.jsonl`: cards merged by id, newest fields winning. A titleless `say` is the composer's echo, not a card. */
 export class Board extends JSONL {

@@ -3,8 +3,8 @@
    computed. A prototype for doc/views-plan.md. */
 export default class SessionTree {
 
-	static INDEX = "/framework/ai/index.json";
-	static day_file = day => `/framework/ai/sessions/${day}/index.json`;
+	static INDEX = new URL("../../../index.json", import.meta.url).pathname;
+	static day_file = day => `${new URL("../../../sessions/", import.meta.url).pathname}${day}/index.json`;
 
 	constructor(o){ Object.assign(this, o); }
 

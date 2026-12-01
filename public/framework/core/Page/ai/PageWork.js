@@ -5,8 +5,8 @@ import { div, a, span, details, summary } from "../../View/View.js";
 // render, so a task that landed or woke up never shows as stalled. (ai/doc/page-work-line.md, 2026-10-12 sessions-detail)
 export default class PageWork {
 
-	static INDEX = "/framework/ai/page-work.json";
-	static TASKS = "/framework/ai/tasks.json";
+	static INDEX = new URL("../../../ai/page-work.json", import.meta.url).pathname;
+	static TASKS = new URL("../../../ai/tasks.json", import.meta.url).pathname;
 	static #index;
 
 	static #json(url){
