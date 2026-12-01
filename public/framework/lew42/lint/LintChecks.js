@@ -17,7 +17,10 @@ class LintChecks {
 	run(root = document.body){
 		this.out = [];
 		this.root = root;
-		this.els = [...root.querySelectorAll("*")].filter(el => this.visible(el));
+		// The dev bar (`.dev-bar`) is tooling bolted onto every page in local dev, deliberately
+		// outside `.l42`/the site's own theme (see framework/dev/DevBar/DevBar.js) — never a
+		// design-system component, so it never belongs in a layout-law report.
+		this.els = [...root.querySelectorAll("*")].filter(el => this.visible(el) && !el.closest(".dev-bar"));
 		this.text_edge_and_bg_no_pad();
 		this.pad_no_bg();
 		this.double_pad();
@@ -199,6 +202,20 @@ class LintChecks {
 		return null;
 	}
 
+	/* The product of every ancestor's own CSS `zoom` (a board preview, L42Board.js, shows a
+	 * component shrunk this way) — 1 where nothing in the chain sets it. `getComputedStyle` only
+	 * ever reports a node's OWN declared zoom, never an inherited one, so every ancestor must be
+	 * walked and multiplied by hand to get the cumulative on-screen scale. */
+	effective_zoom(el){
+		let node = el, z = 1;
+		while (node){
+			const v = parseFloat(getComputedStyle(node).zoom);
+			if (v && !Number.isNaN(v)) z *= v;
+			node = node.parentElement;
+		}
+		return z || 1;
+	}
+
 	/* ---- checks ---- */
 
 	text_edge_and_bg_no_pad(){
@@ -215,13 +232,19 @@ class LintChecks {
 			const pr = ancestor.getBoundingClientRect();
 			const cs = getComputedStyle(ancestor);
 			const pad = { top: parseFloat(cs.paddingTop), right: parseFloat(cs.paddingRight), bottom: parseFloat(cs.paddingBottom), left: parseFloat(cs.paddingLeft) };
+			// A board preview (.l42-board-cols) shows a component shrunk with CSS `zoom` (L42Board.js,
+			// --l42-z): getComputedStyle still reports the UNZOOMED padding (e.g. 20px), but
+			// getBoundingClientRect reports the rendered, zoomed pixels a real 20px pad renders as only
+			// ~5px on screen. Divide the on-screen gap back up by the zoom factor so it reads as what it
+			// actually is at full size, instead of a false edge violation on every zoomed-out preview.
+			const zoom = this.effective_zoom(ancestor);
 			for (const r of rects){
 				if (this.is_centered(r, pr)) continue;   // initials in an avatar, a number in a badge: deliberate, not an edge violation
 				const near = {
-					left: r.left - pr.left,
-					right: pr.right - r.right,
-					top: r.top - pr.top,
-					bottom: pr.bottom - r.bottom,
+					left: (r.left - pr.left) / zoom,
+					right: (pr.right - r.right) / zoom,
+					top: (r.top - pr.top) / zoom,
+					bottom: (pr.bottom - r.bottom) / zoom,
 				};
 				for (const side of ["left", "right", "top", "bottom"]){
 					if (near[side] >= 0 && near[side] < threshold){
@@ -304,6 +327,12 @@ class LintChecks {
 				ancestor = ancestor.parentElement;
 			}
 			if (!clipper) continue;
+			// A board frame (.l42-board, .l42-board-body, .l42-board-frame) is a Figma-style comparison
+			// scaffold that renders a full component then deliberately zooms/clips it to a preview width
+			// (--l42-z) — a fixed frame by design, the same exemption law 4 already grants
+			// l42-screen-frame. `.closest(".l42-board")` only matched the literal class "l42-board", never
+			// "l42-board-body"/"l42-board-frame" (a different class string) — the exemption never fired.
+			if (clipper.closest(".l42-board, .l42-board-body, .l42-board-frame")) continue;
 			const r = el.getBoundingClientRect(), cr = clipper.getBoundingClientRect();
 			const hasText = this.direct_text_rects(el).length > 0;
 			if (!hasText && !this.is_control(el)) continue;
@@ -442,6 +471,18 @@ class LintChecks {
 		for (const scopeEl of scopes){
 			for (const el of scopeEl.querySelectorAll("*")){
 				if (!this.visible(el)) continue;
+				// A board scaffold (the Figma-board comparison grid) sets its own raw, zoom-compensated
+				// gap (`calc(10px / var(--l42-z, 1))`) on purpose — it is dev scaffolding, not a styled
+				// component, so it never resolves to a clean multiple of the scale. A native table cell
+				// or `<code>` carries the browser's own UA padding, never an L42 spacing token.
+				if (/l42-board-frame|l42-board-label/.test(el.className || "")) continue;
+				// th/td/code are styled by the FRAMEWORK's own base content layer, not L42: framework.css
+				// sets `th, td { padding: var(--pad-cell, 0.25em 0.75em) }`, a fixed, never-overridden em
+				// value on an entirely different, pre-existing token system — markdown-rendered table and
+				// code content was never meant to sit on the L42 quarter-scale grid. (Checked narrower first
+				// — only the browser's own <=2px UA default — but these measured 5.6/12px, a real styled
+				// value, just not an L42 one: the scope is wrong, not the value.)
+				if (["TD", "TH", "CODE"].includes(el.tagName)) continue;
 				const s = this.l42_scale_px(el);   // nearest scale to THIS element: nested cards can be a different scale
 				if (!s) continue;
 				const quarter = s / 4;
@@ -492,7 +533,9 @@ class LintChecks {
 			if (!h) continue;
 			if (["IMG", "VIDEO", "CANVAS", "SVG", "IMAGE"].includes(el.tagName.toUpperCase())) continue;
 			const cls = (el.className || "").toString();
-			if (/l42-screen|l42-board-frame|l42-icon/.test(cls) || this.is_control(el)) continue;
+			// .l42-board-body[data-fixed] is the same board-scaffold fixed frame as l42-screen-frame:
+			// it holds a preview to a set height on purpose (L42Board.js), not a clipped-content bug.
+			if (/l42-screen|l42-board-frame|l42-board-body|l42-icon/.test(cls) || this.is_control(el)) continue;
 			this.add("fixed-height", 4, "P1", el, `explicit fixed height (${h})`, h);
 		}
 	}
