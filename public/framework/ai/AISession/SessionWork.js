@@ -58,7 +58,7 @@ export default class SessionWork extends View {
 		const base = new Date(day.replaceAll("/", "-") + "T12:00:00"), today = Day.of(), by_id = new Map();
 		for (let i = 0; i <= 31; i++){
 			const d = Day.of(new Date(base.getTime() + i * 864e5)); if (d > today) break;
-			const res = await fetch(`/framework/ai/sessions/${Day.path(d)}/index.json`).catch(() => null);
+			const res = await fetch(new URL(`../sessions/${Day.path(d)}/index.json`, import.meta.url)).catch(() => null);
 			const json = res?.ok && !(res.headers.get("content-type") ?? "").includes("html") ? await res.json().catch(() => null) : null;
 			json?.snapshots?.forEach(s => by_id.set(s.id, s));
 		}

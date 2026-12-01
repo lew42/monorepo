@@ -30,7 +30,7 @@ export class FigmaComparePage extends Page {
 
 		div.c("figma-overlay flow", $v => {
 			this.$overlay = $v;
-			this.overlayLog = new ShotsJSONL({ url: "/framework/ext/Shots/runs.jsonl" });
+			this.overlayLog = new ShotsJSONL({ url: new URL("../Shots/runs.jsonl", import.meta.url).pathname });
 			this.overlayLog.live(() => this.draw_overlay(url));
 			this.draw_overlay(url);
 		});

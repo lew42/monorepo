@@ -55,7 +55,7 @@ function on_directory(page, $v, reread){
 export function warm(date){
 	if (!day_cache.has(date)){
 		const entry = { value: undefined };
-		json("/framework/directory.json").then(dir => {
+		json(new URL("../../directory.json", import.meta.url).pathname).then(dir => {
 			const day = ai_dir(dir).find(d => d.name === date);
 			entry.value = Object.fromEntries(kids_of(day ?? { children: [] })
 				.map(kid => [kid.name, kid.children?.map(k => k.name) ?? []]));
@@ -80,7 +80,7 @@ function fetch_sync(url){
 export function has_page_js(date, name){
 	const entry = warm(date);
 	if (entry.value === undefined){
-		const dir = fetch_sync("/framework/directory.json");
+		const dir = fetch_sync(new URL("../../directory.json", import.meta.url).pathname);
 		const day = dir && ai_dir(dir).find(d => d.name === date);
 		entry.value = Object.fromEntries(kids_of(day ?? { children: [] })
 			.map(kid => [kid.name, kid.children?.map(k => k.name) ?? []]));
@@ -91,7 +91,7 @@ export function has_page_js(date, name){
 /* day.jsonl is plain JSONL, not a directory manifest — its own small reader,
    same SPA-fallback guard as json() above. */
 async function day_log(date){
-	const res = await fetch(`/framework/ai/sessions/${date.replaceAll("-", "/")}/day.jsonl`).catch(() => null);   // the day log lives in the sessions store (ai/doc/task-folders.md)
+	const res = await fetch(new URL(`../sessions/${date.replaceAll("-", "/")}/day.jsonl`, import.meta.url)).catch(() => null);   // the day log lives in the sessions store (ai/doc/task-folders.md)
 	if (!res?.ok || (res.headers.get("content-type") ?? "").includes("html")) return [];
 	const text = await res.text();
 	return text.split("\n").filter(Boolean).flatMap(line => {
@@ -122,7 +122,7 @@ async function load(base, name, files, child, nav, live){
 
 async function tasks(page, live){
 	const date = page.url.split("/").filter(Boolean).at(-1);
-	const day = ai_dir(await json("/framework/directory.json")).find(d => d.name === date);
+	const day = ai_dir(await json(new URL("../../directory.json", import.meta.url).pathname)).find(d => d.name === date);
 	const dirs = day && kids_of(day);
 	const names = dirs?.map(kid => kid.name) ?? [...page.children.keys()];
 
@@ -133,7 +133,7 @@ async function tasks(page, live){
 
 /** Every task of every day — the ai index's rail reaches across dates. */
 async function all_tasks(){
-	const days = ai_dir(await json("/framework/directory.json"))
+	const days = ai_dir(await json(new URL("../../directory.json", import.meta.url).pathname))
 		.filter(d => d.type === "dir" && /^\d{4}-\d{2}-\d{2}$/.test(d.name));
 
 	return Promise.all(days.flatMap(day => kids_of(day).map(kid =>
@@ -226,7 +226,7 @@ function merge_usage(claude, openrouter){
 export function rail(page){
 	return div.c("ai-index-rail flow", async $r => {
 		let [usage, or_usage, list] = await Promise.all(
-			[json("/framework/ai/usage.json"), json("/framework/ai/openrouter-usage.json"), all_tasks()]);
+			[json(new URL("../usage.json", import.meta.url).pathname), json(new URL("../openrouter-usage.json", import.meta.url).pathname), all_tasks()]);
 
 		const draw = () => $r.empty(() => {
 			// ⚠ Blocker items first: they stop whole threads until the owner acts

@@ -6,7 +6,7 @@
  * A name with none of these (a proof agent that never opened a folder) has no page: `of()` and `find()` answer null.
  */
 export default class AgentUrl {
-	static URL = "/framework/ai/index.json";
+	static URL = new URL("../index.json", import.meta.url).pathname;
 	static urls = null;     // Map name -> url, once loaded
 	static pending = null;
 

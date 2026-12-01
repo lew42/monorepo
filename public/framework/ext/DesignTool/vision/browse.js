@@ -19,7 +19,7 @@ const FIXTURE = "/framework/ai/sessions/2026/08/17/vision-browse-page/fixture.js
 /** Every `ai/*\/*\/vision.jsonl` the directory manifest knows about — same source
  * `ai/AITask/dashboard.js` reads, one level of walking. */
 async function known_runs(){
-	const dir = await fetch("/framework/directory.json").then(r => r.json()).catch(() => null);
+	const dir = await fetch(new URL("../../../directory.json", import.meta.url)).then(r => r.json()).catch(() => null);
 	const ai = dir?.files?.find(f => f.name === "ai");
 	const found = [];
 

@@ -81,7 +81,7 @@ export default class AIDay extends View {
 	 *  session's LAST active day, so this reads every day index from the folder's day to today (at most 31), as SessionWork.find_snaps does. */
 	async find_snaps(){
 		const roots = this.tree().filter(s => s.kids.length), days = new Map();
-		const index = d => days.get(d) ?? days.set(d, fetch(`/framework/ai/sessions/${d}/index.json`).then(r => r.ok && !(r.headers.get("content-type") ?? "").includes("html") ? r.json() : null).catch(() => null)).get(d);
+		const index = d => days.get(d) ?? days.set(d, fetch(new URL(`../sessions/${d}/index.json`, import.meta.url)).then(r => r.ok && !(r.headers.get("content-type") ?? "").includes("html") ? r.json() : null).catch(() => null)).get(d);
 		await Promise.all(roots.map(async s => {
 			const day = (s.r?.day ?? s.day ?? this.day).replaceAll("-", "/"), key = day + "/" + s.rel;
 			if (this.snaps.has(key)) return;
@@ -188,7 +188,7 @@ export default class AIDay extends View {
 	// ── the folds below the list ─────────────────────────────────────────
 	log_lines(){
 		return div.c("aid-lines", async $l => {
-			const res = await fetch(`/framework/ai/sessions/${this.day.replaceAll("-", "/")}/day.jsonl`).catch(() => null);
+			const res = await fetch(new URL(`../sessions/${this.day.replaceAll("-", "/")}/day.jsonl`, import.meta.url)).catch(() => null);
 			const ok = res?.ok && !(res.headers.get("content-type") ?? "").includes("html");
 			const lines = ok ? (await res.text()).split("\n").flatMap(l => { try { const o = JSON.parse(l).log; return o ? [o] : []; } catch { return []; } }) : [];
 			$l.append(() => lines.length

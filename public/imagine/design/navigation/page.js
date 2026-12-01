@@ -1,7 +1,4 @@
-import { Page, View, md, p, img } from "/app.js";
-import { DnStudy } from "./lab.js";
-
-View.stylesheet(import.meta, "navigation.css");
+import { Page, md, p, img } from "/app.js";
 
 const here = new URL(".", import.meta.url).pathname;
 
@@ -37,7 +34,7 @@ export default new Page({
 		//   reader what they were about to see (2026-09-17).
 		p("Open a column, and the columns that were already open should not move. On this site they do.");
 
-		new DnStudy();
+		p("The side-by-side demo that belonged here (lab.js, the DnStudy class, and its navigation.css) was never committed, so the page shows the rule and the measurements without it.");
 
 		md("**The rule, in one sentence.** A column that is already open never changes width when a column opens to its right; the new column takes what is left over, and when there is no leftover the row scrolls sideways — the Finder way — instead of squeezing what is open. The exact CSS, and what it would replace in `core/Page/Page.css`, is in [the proposal](/framework/ai/sessions/2026/09/17/nav-stability/).");
 

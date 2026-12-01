@@ -23,7 +23,7 @@ export default class Spend extends ContentModule {
 	async load(){
 		const list = this.tasks || [this.task];
 		const all = await Promise.all(list.map(t =>
-			fetch(`/framework/ai/${t}/spend.json`).then(r => r.ok ? r.json() : { points: [] }).catch(() => ({ points: [] }))));
+			fetch(new URL(`../../../ai/${t}/spend.json`, import.meta.url)).then(r => r.ok ? r.json() : { points: [] }).catch(() => ({ points: [] }))));
 		this.points = all.flatMap(x => x.points);
 	}
 

@@ -35,7 +35,7 @@ export default class SessionOutlineView extends View {
 	/** Every session's index snapshot (name, parent, state, model, cost) from the session's folder day to today: the day files the tree is built from. */
 	async read_snaps(tree){
 		const days = Day.range(tree?.day);
-		const files = await Promise.all(days.map(day => fetch(`/framework/ai/sessions/${day}/index.json`).then(res => res.ok && !(res.headers.get("content-type") ?? "").includes("html") ? res.json() : null).catch(() => null)));
+		const files = await Promise.all(days.map(day => fetch(new URL(`../sessions/${day}/index.json`, import.meta.url)).then(res => res.ok && !(res.headers.get("content-type") ?? "").includes("html") ? res.json() : null).catch(() => null)));
 		return files.flatMap(json => json?.snapshots ?? []);
 	}
 

@@ -24,7 +24,7 @@ import { AskFold } from "../asks/AskFold.js";
  * (asks-ledger/view, deliverable 2) so `need_row()` and `importance()` treat one exactly like
  * the other — one row renderer, one ranking rule, for both sources. */
 
-const ASKS_URL = "/framework/ai/asks.jsonl";
+const ASKS_URL = new URL("../asks.jsonl", import.meta.url).pathname;
 
 const KIND_LABEL = { blocker: "Blocker", decision: "Decision", question: "Question", fyi: "Asked you", stalled: "Stalled" };
 const KIND_ICON = { blocker: "block", decision: "fork_right", question: "help", fyi: "chat_bubble", stalled: "hourglass_disabled" };

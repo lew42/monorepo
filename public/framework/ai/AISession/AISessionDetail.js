@@ -520,7 +520,7 @@ export default class AISessionDetail extends Page {
 
 	/** Every `ai/<Y>/<M>/<D>/<slug>-<id8>/` folder, keyed by its id8: one walk of /framework/directory.json, shared by the grid and the detail page. */
 	static async dir_index(){
-		const dir = await AISessionRows.get_json("/framework/directory.json");
+		const dir = await AISessionRows.get_json(new URL("../../directory.json", import.meta.url).pathname);
 		const ai = dir?.files?.find(f => f.name === "ai")?.children ?? [];
 		const index = new Map();
 		for (const y of ai){

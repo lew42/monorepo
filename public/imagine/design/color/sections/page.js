@@ -1,10 +1,7 @@
-import { Page, View, h2, md } from "/app.js";
-import { SectionsStudy } from "./sections.js";
+import { Page, View, p } from "/app.js";
 
-// Two sheets on purpose. The sliders, the slider row and the takeaway box are the
-// sibling study's, worn as they are; only the walls are this page's own.
+// The sibling study's sheet (sliders, slider row, takeaway box); the walls' own sheet, sections.css, was never committed.
 View.stylesheet(import.meta, "../color-study.css");
-View.stylesheet(import.meta, "sections.css");
 
 /**
  * Where two grounds meet (2026-09-17). The owner's ask: "how white interacts with light
@@ -20,8 +17,7 @@ View.stylesheet(import.meta, "sections.css");
  * the stacked wall, the nested wall. Preview: core's default card; the parent links it
  * in a sentence of its own.
  *
- * Every number on this page is read off the rendered pixels by `sections.js`, which is
- * the lighten/darken study's own class with three methods added — not a copy of it.
+ * ⚠ The study itself (`sections.js`) is missing from the repo; see the note in content().
  */
 export default new Page({
 	meta: import.meta,
@@ -31,27 +27,6 @@ export default new Page({
 	width: "full",
 
 	content(){
-		// A fresh study per render: every cell holds a live View, so reusing one across
-		// renders would measure boxes that are no longer on the page.
-		const study = new SectionsStudy();
-
-		// The sliders first, and the sentence they rewrite directly under them.
-		study.lab();
-
-		h2("Stacked");
-		md("Two sections, one above the other, the seam running the full width of the cell. **The only thing that changes from one cell to the next is the ground under the text.** Each half names its ground, the colour the browser composited, and what the body ink measures on it.");
-
-		const $seams = study.seams();
-
-		h2("Nested");
-		md("The same thirty, one inside the other; the card is padded because it has a ground of its own. **The first cell is not one of the thirty** — it is this theme's own card on this theme's own page floor.");
-
-		study.nests();
-
-		md.details(import.meta, "decisions.md", "The record — what was measured, what was judged, and the alternative")
-			.ac("color-record");
-
-		// Nothing can be read until the browser has laid a wall out.
-		study.watch($seams);
+		p("The live study for this page (sections.js, the SectionsStudy class, with its stylesheet and its decisions.md) was never committed, so only the question is left here.");
 	},
 });
