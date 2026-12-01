@@ -405,7 +405,8 @@
 
 	/* List markers and tree rows. */
 	.l42 .l42-list[data-marker] { counter-reset: l42-n; }
-	.l42 .l42-list[data-marker] > .l42-item { counter-increment: l42-n; }
+	/* A bullet or numbered list is plain text lines in Figma (Index 3 Lists: 28 a line at Default), not padded rows. */
+	.l42 .l42-list[data-marker] > .l42-item { counter-increment: l42-n; padding-block: 0; }
 	.l42 .l42-list[data-marker] > .l42-item::before { content: "•"; flex: none; min-width: 1.2em; color: var(--l42-muted); font-weight: 700; }
 	.l42 .l42-list[data-marker="number"] > .l42-item::before { content: counter(l42-n) "."; }
 	.l42 .l42-item[style*="--l42-depth"] { padding-inline-start: calc(var(--l42-size-1) + var(--l42-depth) * var(--l42-size-1)); } /* Figma: 14 more a level at Mobile */
