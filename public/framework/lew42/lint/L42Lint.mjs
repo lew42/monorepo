@@ -35,7 +35,11 @@ export default class L42Lint {
 				if (opts.framework){
 					await page.route("**/framework/**", async route => {
 						const u = new URL(route.request().url());
-						const rel = u.pathname.replace(/^.*\/framework\//, "framework/");
+						// opts.framework IS the framework folder itself (readme.md: "serve every /framework/*
+						// request from this directory"); joining it to a path that re-adds "framework/" doubled
+						// the segment, so every lookup 404'd and silently fell through to the live network
+						// (2026-12-01: every --framework run this session was actually testing stale CSS).
+						const rel = u.pathname.replace(/^.*\/framework\//, "");
 						const file = path.join(opts.framework, rel);
 						if (fs.existsSync(file) && fs.statSync(file).isFile()) return route.fulfill({ path: file });
 						return route.continue();

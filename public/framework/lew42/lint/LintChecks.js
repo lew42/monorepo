@@ -74,9 +74,14 @@ class LintChecks {
 		return cls ? `${el.tagName.toLowerCase()}.${cls}` : el.tagName.toLowerCase();
 	}
 
-	parse_color(str){
+	// scheme: "light" | "dark" — which light-dark() branch to read. An unregistered custom property never
+	// resolves light-dark() itself (var() substitutes, the function doesn't), so a raw getComputedStyle read
+	// of a kit colour token is still literally "light-dark(a, b)" text; this picks the branch by hand.
+	parse_color(str, scheme = "light"){
 		if (!str) return null;
 		str = str.trim();
+		const light_dark = str.match(/^light-dark\(\s*([^,]+?)\s*,\s*([\s\S]+?)\s*\)$/);
+		if (light_dark) return this.parse_color(scheme === "dark" ? light_dark[2] : light_dark[1], scheme);
 		const rgb = str.match(/rgba?\(([^)]+)\)/);
 		if (rgb){
 			const parts = rgb[1].split(/[,\s/]+/).filter(Boolean).map(s => parseFloat(s));
@@ -537,13 +542,18 @@ class LintChecks {
 		}
 		// The colour tokens resolve where they are SET: a light section inside a dark scope reads light tokens, and a
 		// prime card pins its own (l42.css), so resolve them at the nearest [data-mode] or [data-prime] box (or the scope).
+		// Every token is light-dark(light, dark) (phase 1): an unregistered custom property never evaluates that
+		// function itself (getComputedStyle still returns the literal text, var()s substituted), so the branch is
+		// picked here, by the root's own computed color-scheme, and stored as a plain "r,g,b" key — a raw string
+		// compare against the element's real (already-resolved) rendered colour would never match the light-dark text.
 		const cache = new Map();
 		const known_at = (root) => {
 			if (cache.has(root)) return cache.get(root);
-			const cs = getComputedStyle(root), known = new Set();
+			const cs = getComputedStyle(root), scheme = cs.colorScheme === "dark" ? "dark" : "light", known = new Set();
 			for (const name of names){
 				const v = cs.getPropertyValue(name).trim();
-				if (v && this.parse_color(v)) known.add(v);   // every --l42- custom property whose resolved value IS a colour, not a name guess
+				const parsed = v && this.parse_color(v, scheme);   // every --l42- custom property whose resolved value IS a colour, not a name guess
+				if (parsed) known.add(`${parsed.r},${parsed.g},${parsed.b}`);
 			}
 			cache.set(root, known);
 			return known;
@@ -562,9 +572,9 @@ class LintChecks {
 				if (this.has_own_rule(el, "color")) checks.push("color");
 				for (const prop of checks){
 					const v = ecs[prop];
-					const parsed = this.parse_color(v);
+					const parsed = this.parse_color(v);   // a real rendered colour, already resolved — never light-dark() text
 					if (!parsed || parsed.a < 0.01) continue;
-					if (!known.has(v) && !this.color_close_to_known(parsed, known)){
+					if (!known.has(`${parsed.r},${parsed.g},${parsed.b}`) && !this.color_close_to_known(parsed, known)){
 						this.add("raw-color", 6, "P1", el, `${prop} (${v}) matches no --l42- colour token in scope`, v);
 					}
 				}
@@ -572,9 +582,10 @@ class LintChecks {
 		}
 	}
 
+	// knownSet: "r,g,b" keys (see raw_color's known_at) — already-resolved colours, never light-dark() text.
 	color_close_to_known(parsed, knownSet){
 		for (const k of knownSet){
-			const kc = this.parse_color(k);
+			const [r, g, b] = k.split(",").map(Number), kc = { r, g, b };
 			if (kc && Math.abs(kc.r - parsed.r) < 2 && Math.abs(kc.g - parsed.g) < 2 && Math.abs(kc.b - parsed.b) < 2) return true;
 		}
 		return false;
