@@ -108,10 +108,12 @@
 	.l42 .l42-card { background: var(--l42-card-fill); padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; color: var(--l42-text); }
 	.l42 .l42-card[data-section] { background: var(--l42-section-fill); }
 	.l42 .l42-card[data-darken] { background: var(--l42-darken); }
-	.l42 .l42-card[data-prime] { background: var(--l42-prime); color: var(--l42-on-color); }
-	/* A secondary/ghost button on a prime card inherits on-color (white) text, which under the darken overlay secondary
-	 * buttons use is still white-on-white-ish in Dark mode (the darken token is stronger there) — fixed text, not inherited. */
-	.l42 .l42-card[data-prime] .l42-button:not([data-role="primary"]) { color: #000000cc; }
+	/* One rule for text on prime: --l42-on-prime (law 6, 6.55:1 on the unchanged --l42-prime), not
+	 * --l42-on-color (white, 2.59:1) — the card's own text and a nested secondary/ghost button (which
+	 * would otherwise inherit on-color white, still barely readable under the darken overlay those
+	 * buttons use in Dark mode) both read it, so a card-on-prime never needs a second fix. */
+	.l42 .l42-card[data-prime] { background: var(--l42-prime); color: var(--l42-on-prime); }
+	.l42 .l42-card[data-prime] .l42-button:not([data-role="primary"]) { color: var(--l42-on-prime); }
 	/* A card that sets its OWN dark mode (not one merely nested in an already-dark ancestor) is a card sitting straight on a
 	 * light page forced to Dark for a demo (a "Dark scheme" swatch): card-fill's alpha token needs a dark backdrop to read as
 	 * dark, which this card doesn't have, so it uses the solid dark token instead. A nested dark card (no data-mode of its
