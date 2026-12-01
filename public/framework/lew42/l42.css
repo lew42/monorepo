@@ -203,10 +203,11 @@
 	}
 	.l42 .l42-cols[data-gap="0"] { gap: 0; }
 	.l42 .l42-cols[data-stretch] { align-items: stretch; }
-	/* masonry: CSS columns, so a shorter card in the row leaves no void below it. `columns` takes width-or-count,
-	   using whichever yields fewer columns, so it still stacks to one column under `--l42-floor`. */
-	.l42 .l42-cols[data-masonry] { display: block; columns: var(--l42-floor, 16em) var(--l42-n, 2); column-gap: var(--l42-gap); }
-	.l42 .l42-cols[data-masonry] > * { break-inside: avoid; margin-block-end: var(--l42-gap); width: 100%; }
+	/* masonry: L42Cols.pack() measures real card heights and places each one in the shortest column so far (JS,
+	   not CSS columns — columns' own balancing is an estimate and can leave one column short), then moves the
+	   cards into these column wrappers; each wrapper is itself a plain top-to-bottom stack. */
+	.l42 .l42-cols[data-masonry] { display: flex; align-items: flex-start; gap: var(--l42-gap); }
+	.l42 .l42-cols[data-masonry] > .l42-masonry-col { display: flex; flex-direction: column; gap: var(--l42-gap); flex: 1 1 0; min-width: 0; }
 
 	/* ── Section: the base behind cards ────────────────────────────────────── */
 	.l42 .l42-section { background: var(--l42-section-fill); padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; }
@@ -432,10 +433,10 @@
 	.l42 .l42-board-label > a { color: var(--l42-text); text-decoration: underline; text-decoration-color: var(--l42-link); text-underline-offset: 0.2em; }
 	/* section-fill under every frame, as Figma's page: a darken frame is one step under section-fill (#e9e9e9), not 5% over white. */
 	.l42 .l42-board-body { width: var(--l42-frame-w); overflow: hidden; color: var(--l42-text); background: var(--l42-section-fill); }
-	/* A fixed-height frame (a Screen, a Left/Right): its one child fills the height; with scroll it clips and scrolls at the fold. */
 	/* A frame's edge stays visible on any floor: section-fill (#f5f5f5) on the page's grey floor, or a white sidebar at the
 	   frame's edge, otherwise vanished into it (Isle of Skye, 2026-12-01). One hairline, kept one screen px under the zoom. */
 	.l42 .l42-board-body { box-shadow: 0 0 0 calc(1px / var(--l42-z, 1)) var(--l42-panel-border); }
+	/* A fixed-height frame (a Screen, a Left/Right): its one child fills the height; with scroll it clips and scrolls at the fold. */
 	.l42 .l42-board-body[data-fixed] { display: flex; flex-direction: column; }
 	.l42 .l42-board-body[data-fixed] > * { flex: 1 0 auto; }
 	/* A Screen that scrolls: the frame clips; an app shell keeps its sidebars full height and only its main column scrolls. */
