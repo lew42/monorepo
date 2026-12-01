@@ -167,6 +167,7 @@
 		display: flex; align-items: center; gap: var(--l42-size-0-75); min-width: 0;
 		padding: var(--l42-size-0-75) var(--l42-size-1); color: inherit; text-decoration: none;
 	}
+	.l42 .l42-item[data-flush] { padding: 0; }
 	.l42 a.l42-item:hover, .l42 .l42-item[data-selected], .l42 a.l42-item[data-state="hover"] { background: var(--l42-darken); }
 	.l42 a.l42-item:active, .l42 a.l42-item[data-state="pressed"] { filter: brightness(0.95); }
 	.l42 a.l42-item:focus-visible, .l42 a.l42-item[data-state="focus"] { outline: 2px solid var(--l42-prime); outline-offset: -2px; }

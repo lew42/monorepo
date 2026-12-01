@@ -7,7 +7,8 @@ View.stylesheet(import.meta, "l42.css");
  *   L42View.build({ is: "card", title: "Hi", children: ["Some text.", { is: "button", label: "Go" }] })   // from JSON (page.jsonl)
  * Props live on `this.o`, never on the view itself: View already owns `text`, `href`, `toggle`, `show`… (core/View/View.js).
  * Every component takes `scale` (mobile | default | desktop | auto) and `mode` (light | dark), as Figma's modes do,
- * plus `class` and `basis` (its share of a row: `basis: 1200` or `"36em"`). */
+ * plus `class`, `basis` (its share of a row: `basis: 1200` or `"36em"`), and `padPx`/`gapPx` (a one-off --l42-pad/
+ * --l42-gap override, px or any length, for a spec that doesn't land on a Scale step). */
 export default class L42View extends View {
 
 	assign(o = {}, fill){
@@ -33,6 +34,11 @@ export default class L42View extends View {
 		if (this.o.class) this.ac(this.o.class);
 		// basis: a fixed share of a row (px or any length), shrinking when the row is narrower. Never a fixed height.
 		if (this.o.basis != null) this.style("flex", `0 1 ${typeof this.o.basis === "number" ? this.o.basis + "px" : this.o.basis}`).style("max-width", "100%");
+		// padPx/gapPx: a one-off override of a box's own --l42-pad/--l42-gap (px or any length), for a nested demo
+		// whose own spec doesn't land on a Scale step (Figma's "nest by darkening" cards halve their pad each
+		// level in). Leaves `scale` and the plain `gap: "text" | "0"` flag alone — this is for the rest.
+		if (this.o.padPx != null) this.style("--l42-pad", typeof this.o.padPx === "number" ? this.o.padPx + "px" : this.o.padPx);
+		if (this.o.gapPx != null) this.style("--l42-gap", typeof this.o.gapPx === "number" ? this.o.gapPx + "px" : this.o.gapPx);
 	}
 
 	render(){ this.kids(); }

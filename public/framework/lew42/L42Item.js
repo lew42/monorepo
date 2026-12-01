@@ -3,8 +3,10 @@ import L42Avatar from "./L42Avatar.js";
 import { el, div, span } from "../core/View/View.js";
 
 /* Item: one row. { is: "item", icon | avatar: true | {name, src} | swatch: "<css colour/var>", label, sub, value, toggle: true|false, check, chevron, trail, selected, link,
- *   depth: 2, caret: "open" | "closed" | "none" (a tree row), state: "hover" | "pressed" | "focus" (a link row only, for a demo specimen) }.
- * The leading part, the words (they fill the row), then the trailing part. `swatch` is a small solid-colour square — a token specimen row (the Color page). */
+ *   depth: 2, caret: "open" | "closed" | "none" (a tree row), state: "hover" | "pressed" | "focus" (a link row only, for a demo specimen), flush: true }.
+ * The leading part, the words (they fill the row), then the trailing part. `swatch` is a small solid-colour square — a token specimen row (the Color page).
+ * `flush` drops the row's own padding: a specimen row (a swatch list) sits flush in its own card already, unlike a clickable
+ * tree/nav/menu row, which keeps its padding as a hover/tap target. */
 export default class L42Item extends L42View {
 	static tag_for(o){ return o.link ? "a" : "div"; }
 	render(){
@@ -12,6 +14,7 @@ export default class L42Item extends L42View {
 		if (o.link) this.attr("href", o.link);
 		if (o.state) this.attr("data-state", o.state);
 		this.flag("selected");
+		this.flag("flush");
 		if (o.depth) this.style("--l42-depth", String(o.depth));
 		if (o.caret) L42View.icon(o.caret === "open" ? "expand_more" : "chevron_right").ac("l42-caret").attr("data-caret", o.caret);
 		if (o.swatch) div.c("l42-item-swatch").style("background", o.swatch);
