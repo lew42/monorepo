@@ -1,6 +1,6 @@
-import { div, details, summary } from "/app.js";
-import { source } from "/framework/util/source/source.js";
-import { code } from "/framework/ext/highlight/highlight.js";
+import { div, details, summary } from "../../../../App/App.js";
+import { source } from "../../../../../util/source/source.js";
+import { code } from "../../../../../ext/highlight/highlight.js";
 
 /* Showing the code that produced the page — three helpers, one box.
  *

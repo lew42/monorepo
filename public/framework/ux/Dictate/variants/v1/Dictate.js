@@ -15,9 +15,9 @@
  * how a real dictation behaves. Never edit this file to fix or improve
  * anything in the LIVE `Dictate` — that work happens in
  * `ux/Dictate/Dictate.js`, and never reaches this snapshot. */
-import { View, div, span, button, label, input } from "/framework/core/View/View.js";
-import Capture from "/framework/ux/Dictate/capture.js";
-import FsFile from "/framework/ext/filesystem/FsFile.js";
+import { View, div, span, button, label, input } from "../../../../core/View/View.js";
+import Capture from "../../capture.js";
+import FsFile from "../../../../ext/filesystem/FsFile.js";
 
 View.stylesheet(import.meta, "Dictate.css");
 

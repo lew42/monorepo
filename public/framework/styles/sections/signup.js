@@ -1,4 +1,4 @@
-import { div, p, form, input, button } from "/app.js";
+import { div, p, form, input, button } from "../../core/App/App.js";
 import { band } from "./tone.js";
 
 /* One input and one button. framework.css already gives the input its border and

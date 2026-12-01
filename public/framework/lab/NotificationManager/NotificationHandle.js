@@ -1,5 +1,5 @@
 import LiveView, { Lab, row } from "../LiveView/LiveView.js";
-import { div, span, button } from "/framework/core/View/View.js";
+import { div, span, button } from "../../core/View/View.js";
 
 // One notification slot, keyed by tag. A native notification can't be edited, so set()
 // shows a new one under the same tag, which replaces the old one: it behaves like an update.

@@ -1,5 +1,5 @@
-import { Page } from "/app.js";
-import { div, span, a, small, strong, h2, h3, p, ul, li, select, option, button, icon } from "/framework/core/View/View.js";
+import { Page } from "../../../../core/App/App.js";
+import { div, span, a, small, strong, h2, h3, p, ul, li, select, option, button, icon } from "../../../../core/View/View.js";
 import SessionTree from "./SessionTree.js";
 import SegBar from "./SegBar.js";
 

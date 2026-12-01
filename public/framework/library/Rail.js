@@ -1,5 +1,5 @@
-import { div, a, h4, span, icon } from "/framework/core/View/View.js";
-import { watch } from "/framework/ext/demo/stage.js";
+import { div, a, h4, span, icon } from "../core/View/View.js";
+import { watch } from "../ext/demo/stage.js";
 
 // A column of Item previews. Each card lays the item out at its optimalWidth and scales it with CSS `zoom`
 // (card width ÷ optimalWidth, never above 1). Docs: doc/decisions.md §5–6.

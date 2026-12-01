@@ -1,4 +1,4 @@
-import { small } from "/framework/core/View/View.js";
+import { small } from "../../core/View/View.js";
 import MobileTaskRow from "../sessions/v/mobile/MobileTaskRow.js";
 import MobileData from "../sessions/v/mobile/MobileData.js";
 

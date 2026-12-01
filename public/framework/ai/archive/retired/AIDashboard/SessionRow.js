@@ -1,6 +1,6 @@
-import { View, div, span, a, button } from "/app.js";
-import { age } from "/framework/core/Page/ext/Inbox/Inbox.js";
-import { dur } from "/framework/ai/AITask/stats.js";
+import { View, div, span, a, button } from "../../../../core/App/App.js";
+import { age } from "../../../../core/Page/ext/Inbox/Inbox.js";
+import { dur } from "../../../AITask/stats.js";
 import SessionTree from "./SessionTree.js";
 
 /** SessionRow — one session in the dashboard: a node of the SessionTree, with its children nested under it when open.

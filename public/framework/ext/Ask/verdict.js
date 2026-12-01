@@ -1,4 +1,4 @@
-import { div, span, button, input, icon } from "/framework/core/View/View.js";
+import { div, span, button, input, icon } from "../../core/View/View.js";
 import { available } from "./Ask.js";
 import { reply } from "./reply.js";
 import { verdicts } from "/layouts/browse/verdicts.js";

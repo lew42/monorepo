@@ -1,4 +1,4 @@
-import { View } from "/app.js";
+import { View } from "../../core/App/App.js";
 import { md_into } from "./md.js";
 import { place_card } from "./Chat.js";
 

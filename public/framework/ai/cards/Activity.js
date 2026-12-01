@@ -1,4 +1,4 @@
-import { div, span, small } from "/app.js";
+import { div, span, small } from "../../core/App/App.js";
 import { Faces } from "./Faces.js";
 import { plain, headline } from "../rail/inbox.js";
 import { Fold } from "./Fold.js";

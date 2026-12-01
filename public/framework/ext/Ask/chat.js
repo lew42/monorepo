@@ -1,4 +1,4 @@
-import { div, p, span, form, textarea, button } from "/framework/core/View/View.js";
+import { div, p, span, form, textarea, button } from "../../core/View/View.js";
 import md from "../markdown/md.js";
 import { ask, available } from "./Ask.js";
 import { pick } from "./pick.js";

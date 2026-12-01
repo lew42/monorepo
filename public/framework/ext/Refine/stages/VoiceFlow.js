@@ -1,7 +1,7 @@
 import { View, div } from "../../../core/View/View.js";
 import VoicePrompt from "./VoicePrompt.js";
-import Socket from "/framework/dev/Socket/Socket.js";
-import { servex_url } from "/framework/dev/servex_url.js";
+import Socket from "../../../dev/Socket/Socket.js";
+import { servex_url } from "../../../dev/servex_url.js";
 
 /**
  * class VoiceFlow — every spoken prompt on one session page, drawn live, newest first.

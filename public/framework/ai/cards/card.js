@@ -1,28 +1,28 @@
-import { Page, View, div, p, span, small, a, button, input, select, option, details, summary } from "/app.js";
-import { servex_url } from "/framework/dev/servex_url.js";
-import { icon, table, thead, tbody, tr, th, td } from "/framework/core/View/View.js";
-import List from "/framework/core/List/List.js";
+import { Page, View, div, p, span, small, a, button, input, select, option, details, summary } from "../../core/App/App.js";
+import { servex_url } from "../../dev/servex_url.js";
+import { icon, table, thead, tbody, tr, th, td } from "../../core/View/View.js";
+import List from "../../core/List/List.js";
 import { Faces } from "./Faces.js";
-import { money, cost_of, summary_line as cost_line } from "/framework/ai/AITask/cost.js";
+import { money, cost_of, summary_line as cost_line } from "../AITask/cost.js";
 import { Tasks } from "./Tasks.js";
 import CardDir from "./CardDir.js";
 
-import grip from "/framework/ext/grip/grip.js";
-import Menu from "/framework/ux/Menu/Menu.js";
+import grip from "../../ext/grip/grip.js";
+import Menu from "../../ux/Menu/Menu.js";
 import { CardChat, md_into } from "./CardChat.js";
 import { Compose } from "./Compose.js";
 import { Agents } from "./Agents.js";
 import { Outline } from "./Outline.js";
 import { author_word, role_word, type_icon, create_card, append_card, cards_ready } from "../rail/inbox.js";
 import { Needs } from "../rail/Needs.js";
-import "/framework/ui/row/row.js";   // .ui-row: the sub-card list rows
-import "/framework/ext/tabs/tabs.js";   // for its stylesheet: a card's tab strip wears .tabs / .tab-bar / .tab
+import "../../ui/row/row.js";   // .ui-row: the sub-card list rows
+import "../../ext/tabs/tabs.js";   // for its stylesheet: a card's tab strip wears .tabs / .tab-bar / .tab
 import { Activity } from "./Activity.js";
 import { Rules } from "./Rules.js";
 import floating from "./floating.js";
 import workspace from "./workspace.js";
 
-View.stylesheet("/framework/ux/Card/Card.css");
+View.stylesheet(import.meta, "../../ux/Card/Card.css");
 
 
 const TABS = { overview: "Overview", tasks: "Tasks", activity: "Activity" };
@@ -271,7 +271,7 @@ export default class Card extends Page {
 			if (fresh){
 				shell.opening = null;
 				if (shell.auto_transcribe?.() && matchMedia?.("(max-width: 52em)")?.matches)
-					import("/framework/ext/drawer/rail.js").then(m => m.default(this.app)?.open_sheet());
+					import("../../ext/drawer/rail.js").then(m => m.default(this.app)?.open_sheet());
 			}
 		}
 
@@ -370,12 +370,12 @@ export default class Card extends Page {
 
 
 	sync_global_ai(){
-		import("/framework/ext/drawer/rail.js").then(m => {
+		import("../../ext/drawer/rail.js").then(m => {
 			const sheet = m.default(this.app)?.$sheet;
 			if (sheet?.card_id === this.id) sheet.talk?.sync();
 		});
 
-		import("/framework/ext/drawer/tabs/ai.js").then(m => m.sync_card_thread?.(this.id));
+		import("../../ext/drawer/tabs/ai.js").then(m => m.sync_card_thread?.(this.id));
 	}
 
 	/** This card's groups.json row, else null. ⚠ Not group(): a {"group": …} data line would overwrite that method. */
@@ -677,7 +677,7 @@ export default class Card extends Page {
 			div.c("ai2-objects-head muted").text("Objects");
 			const objPath = String(this._objects);
 			if (objPath === "/Servex/" || objPath === "/Servex"){
-				import("/framework/ux/Objects/Objects.js").then(({ default: Objects }) => {
+				import("../../ux/Objects/Objects.js").then(({ default: Objects }) => {
 					fetch(servex_url("/api/objects")).then(r => r.ok ? r.json() : null).then(data => {
 						if (data) $box.append(() => Objects.of(data));
 						else $box.append(() => a.c("ai2-objects-link page-link").href(servex_url("/api/objects")).text("Servex (offline)"));
@@ -688,7 +688,7 @@ export default class Card extends Page {
 					$box.append(() => a.c("ai2-objects-link page-link").href(objPath).text(objPath));
 				});
 			} else if (!objPath.startsWith("/")){
-				import("/framework/ux/Objects/Objects.js").then(({ default: Objects }) => {
+				import("../../ux/Objects/Objects.js").then(({ default: Objects }) => {
 					import(objPath).then(mod => {
 						$box.append(() => Objects.of(mod.default ?? mod));
 					}).catch(() => {

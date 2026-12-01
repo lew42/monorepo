@@ -1,14 +1,14 @@
-import { div, span, label, input } from "/framework/core/View/View.js";
-import { edit, set_edit } from "/framework/ext/Ask/edit.js";
-import { section, check } from "/framework/dev/DevBar/parts.js";
-import width from "/framework/dev/DevBar/width.js";
-import blocked from "/framework/dev/DevBar/blocked.js";
-import { page_settings } from "/framework/core/Page/settings/settings.js";
+import { div, span, label, input } from "../../../core/View/View.js";
+import { edit, set_edit } from "../../Ask/edit.js";
+import { section, check } from "../../../dev/DevBar/parts.js";
+import width from "../../../dev/DevBar/width.js";
+import blocked from "../../../dev/DevBar/blocked.js";
+import { page_settings } from "../../../core/Page/settings/settings.js";
 import select from "../select.js";
-import FsFile from "/framework/ext/filesystem/FsFile.js";
+import FsFile from "../../filesystem/FsFile.js";
 import admin from "./admin.js";
-import { hotkeys_section } from "/framework/ux/Hotkeys/row.js";
-import push_to_talk from "/framework/ux/Dictate/push-to-talk.js";
+import { hotkeys_section } from "../../../ux/Hotkeys/row.js";
+import push_to_talk from "../../../ux/Dictate/push-to-talk.js";
 
 /* THE SETTINGS TAB — the dev bar's own settings, reused, nothing new: the edit switch
    (ext/Ask/edit.js, the one every editor control reads), the reader's reload block,

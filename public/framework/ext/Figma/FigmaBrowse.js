@@ -1,4 +1,5 @@
-import { Page, View, div, a, p, md } from "/app.js";
+import { Page, View, div, a, p } from "../../core/App/App.js";
+import md from "../markdown/md.js";
 import { Figma } from "./Figma.js";
 import { grid } from "./grid.js";
 import { FigmaFilePage } from "./FigmaFilePage.js";

@@ -1,7 +1,7 @@
-import { div, span, button, icon } from "/app.js";
-import { gen } from "/framework/styles/layouts/space/gen.js";
-import { render, parse } from "/framework/styles/layouts/space/spec.js";
-import PRESETS from "/framework/styles/layouts/space/presets.js";
+import { div, span, button, icon } from "../../core/App/App.js";
+import { gen } from "../../styles/layouts/space/gen.js";
+import { render, parse } from "../../styles/layouts/space/spec.js";
+import PRESETS from "../../styles/layouts/space/presets.js";
 import Panel from "./Panel.js";
 
 /* The one seam between the layout space (`styles/layouts/space/`) and ext/Panel, in two

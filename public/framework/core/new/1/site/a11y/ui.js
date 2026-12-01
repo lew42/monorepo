@@ -1,5 +1,5 @@
 import app, { div, p, span, button, View } from "/app.js";
-import { source } from "/framework/util/source/source.js";
+import { source } from "../../../../../util/source/source.js";
 import { code } from "../ui.js";
 
 /* Every page in this section shows the code that produced it, and the whole

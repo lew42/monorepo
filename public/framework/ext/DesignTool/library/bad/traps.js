@@ -6,7 +6,8 @@
  * the library entry that replaces it. A don't with no alternative is a
  * complaint, not doctrine. */
 
-import { div, p, h2, h3, h4, span, a, ui } from "/app.js";
+import { div, p, h2, h3, h4, span, a } from "../../../../core/App/App.js";
+import { ui } from "../../../../ui/ui.js";
 
 const LIB = "/framework/ext/DesignTool/library/";
 

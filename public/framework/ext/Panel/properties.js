@@ -1,6 +1,6 @@
-import { div, span, button, input } from "/app.js";
-import dropdown from "/framework/ext/Dropdown/dropdown.js";
-import PRESETS from "/framework/styles/layouts/space/presets.js";
+import { div, span, button, input } from "../../core/App/App.js";
+import dropdown from "../Dropdown/dropdown.js";
+import PRESETS from "../../styles/layouts/space/presets.js";
 import { ALIGN, DIR, SEATS, SIZES, LENGTHS, MODE, extent, glyph, live_words, live_item_words } from "./glyphs.js";
 import { self_axes, grouped } from "./size.js";
 import { standard } from "./vocab.js";

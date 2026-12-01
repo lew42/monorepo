@@ -1,4 +1,4 @@
-import { div } from "/app.js";
+import { div } from "./core/App/App.js";
 
 /* The framework's own numbers, in ONE place — the landing and Versus both render
    this row. Recount with the pipeline printed on /framework/versus/, and recount

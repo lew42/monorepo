@@ -1,5 +1,5 @@
-import View, { div, span, h3, button, input, select, option, pre } from "/framework/core/View/View.js";
-import { servex_url } from "/framework/dev/servex_url.js";
+import View, { div, span, h3, button, input, select, option, pre } from "../../core/View/View.js";
+import { servex_url } from "../../dev/servex_url.js";
 import { fixture_names } from "./fixtures.js";
 
 View.stylesheet(import.meta, "Rename.css");

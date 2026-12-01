@@ -1,4 +1,5 @@
-import { div, p, a, ul, li, img, span, code, select, option, form, textarea, button, details, summary, md } from "/app.js";
+import { div, p, a, ul, li, img, span, code, select, option, form, textarea, button, details, summary } from "../../../core/App/App.js";
+import md from "../../markdown/md.js";
 import { ask, available } from "../../Ask/Ask.js";
 import twin from "../audit/twin.js";
 

@@ -1,7 +1,7 @@
-import { View, div, textarea, button, small } from "/app.js";
-import { stream } from "/framework/ext/Ask/stream.js";
-import { edit } from "/framework/ext/Ask/edit.js";
-import Dictate, { post_prompt } from "/framework/ux/Dictate/Dictate.js";
+import { View, div, textarea, button, small } from "../../../core/App/App.js";
+import { stream } from "../../../ext/Ask/stream.js";
+import { edit } from "../../../ext/Ask/edit.js";
+import Dictate, { post_prompt } from "../../../ux/Dictate/Dictate.js";
 
 View.stylesheet(import.meta, "compose.css");
 

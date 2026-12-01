@@ -1,4 +1,4 @@
-import { Page, div, p, h2, ul, li, table, thead, tbody, tr, th, td, small } from "/app.js";
+import { Page, div, p, h2, ul, li, table, thead, tbody, tr, th, td, small } from "../../../core/App/App.js";
 
 /* KeysTest — ONE of the owner's own past prompts, scored for Phase 17 ("keys to success").
  *

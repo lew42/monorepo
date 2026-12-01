@@ -1,4 +1,4 @@
-import { Page, div } from "/app.js";
+import { Page, div } from "../App/App.js";
 import Task from "./Task.js";
 import "./TaskView.js";   // sets Task.View
 import { is_record_folder, names } from "../Router/listing.js";

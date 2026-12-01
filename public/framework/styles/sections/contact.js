@@ -1,4 +1,4 @@
-import { div, p, form, label, input, textarea, button, icon } from "/app.js";
+import { div, p, form, label, input, textarea, button, icon } from "../../core/App/App.js";
 import { band } from "./tone.js";
 
 /* Split, filled: the channels on one side, a real form on the other, and

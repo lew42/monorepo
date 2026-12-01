@@ -1,4 +1,4 @@
-import { Page, View, div } from "/app.js";
+import { Page, View, div } from "../core/App/App.js";
 
 View.stylesheet(import.meta, "CatalogPage.css");
 

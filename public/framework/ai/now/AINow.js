@@ -1,6 +1,6 @@
-import { View, div, span, a, p } from "/app.js";
-import QueryClient from "/framework/ext/Query/QueryClient.js";
-import { age } from "/framework/core/Page/ext/Inbox/Inbox.js";
+import { View, div, span, a, p } from "../../core/App/App.js";
+import QueryClient from "../../ext/Query/QueryClient.js";
+import { age } from "../../core/Page/ext/Inbox/Inbox.js";
 
 View.stylesheet(import.meta, "AINow.css");
 

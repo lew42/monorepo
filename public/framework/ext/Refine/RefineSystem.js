@@ -30,7 +30,7 @@ export default class RefineSystem {
 	static async post_live({ prompt, text, final = false, session, source = "dictated" } = {}){
 		if (!prompt || (!text && !final)) return null;
 		try {
-			const { servex_url } = await import("/framework/dev/servex_url.js");
+			const { servex_url } = await import("../../dev/servex_url.js");
 			const res = await fetch(servex_url("/api/refine/live"), {
 				method: "POST", headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ prompt, session, text, final, source }),
@@ -99,7 +99,7 @@ export default class RefineSystem {
 		this._timer = setTimeout(async () => {
 			this._timer = null;
 			try {
-				const { servex_url } = await import("/framework/dev/servex_url.js");
+				const { servex_url } = await import("../../dev/servex_url.js");
 				const res = await fetch(servex_url("/api/voice"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: this.session_id, prompt: this.prompt_id, text: this._text, source: this.source ?? "dictated" }) });
 				const out = await res.json();
 				if (!out.ok) throw new Error(out.why ?? "voice route answered " + res.status);
@@ -184,7 +184,7 @@ export default class RefineSystem {
 		this.compose();
 		try {
 			if (!url){
-				const { servex_url } = await import("/framework/dev/servex_url.js");
+				const { servex_url } = await import("../../dev/servex_url.js");
 				url = servex_url("/api/refine");
 			}
 			const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, model: this.model || undefined, session: this.session_id, prompt: chunk.prompt_id, source: this.source ?? "typed" }) });

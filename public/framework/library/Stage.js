@@ -1,5 +1,5 @@
-import { div, h2, p, a, button } from "/framework/core/View/View.js";
-import { watch } from "/framework/ext/demo/stage.js";
+import { div, h2, p, a, button } from "../core/View/View.js";
+import { watch } from "../ext/demo/stage.js";
 import PaddingContract from "./PaddingContract.js";
 
 // The centre: the active Item at 100% in a box as wide as the chosen chip; wider than the column, CSS `zoom` fits it.

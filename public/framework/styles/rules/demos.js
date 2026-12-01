@@ -2,8 +2,8 @@
  * ext/DesignTool at render time, not asserted in prose — so a rule that stops
  * being true stops claiming to be true. */
 
-import { View, div, p, h3, h4, span, code, table, thead, tbody, tr, th, td } from "/app.js";
-import { analyze } from "/framework/ext/DesignTool/DesignTool.js";
+import { View, div, p, h3, h4, span, code, table, thead, tbody, tr, th, td } from "../../core/App/App.js";
+import { analyze } from "../../ext/DesignTool/DesignTool.js";
 
 View.stylesheet(import.meta, "rules.css");
 

@@ -1,4 +1,4 @@
-import { Page } from "/app.js";
+import { Page } from "../../../core/App/App.js";
 import specs from "../../../styles/layouts/400/specs.js";
 
 const TIER = "/framework/styles/layouts/400/";

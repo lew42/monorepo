@@ -1,4 +1,4 @@
-import { div, span, h1, h2, p, button, icon } from "/app.js";
+import { div, span, h1, h2, p, button, icon } from "../../core/App/App.js";
 
 /**
  * web(config) — one fictional site's content, as parts. Every layout in this

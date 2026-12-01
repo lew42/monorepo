@@ -1,5 +1,5 @@
-import { div, pre } from "/app.js";
-import { source } from "/framework/util/source/source.js";
+import { div, pre } from "../../../../App/App.js";
+import { source } from "../../../../../util/source/source.js";
 
 /* recipe(nav) — show the navigation that produced this page, by printing the
  * SAME object that built it.

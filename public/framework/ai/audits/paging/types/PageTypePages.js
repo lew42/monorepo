@@ -1,6 +1,6 @@
 // One factory for every page-type page: a TYPE is a Page, each VARIANT is a child Page
 // built from a node in ../types.json, so a variant costs one JSON node, not a file.
-import { Page, p, b, div, a, span, iframe } from "/app.js";
+import { Page, p, b, div, a, span, iframe } from "../../../../core/App/App.js";
 import { PageTypes } from "../PageTypes.js";
 
 export class PageTypePages {

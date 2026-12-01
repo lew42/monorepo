@@ -1,4 +1,4 @@
-import { div, span, small, p, a } from "/app.js";
+import { div, span, small, p, a } from "../../core/App/App.js";
 
 // The "what was it doing" half of a session's detail page, drawn from trace.json (written by hand:
 // `node public/framework/ai/AISession/AISessionAudit.mjs --trace-file <id> <out>`; see doc/decisions.md): a cost-over-time chart,

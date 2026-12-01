@@ -1,4 +1,4 @@
-import View, { div, span, button } from "/framework/core/View/View.js";
+import View, { div, span, button } from "../../core/View/View.js";
 
 /* One popup, positioned off an ANCHOR element, that never fights a z-index. The
    `popover` attribute promotes it to the browser's TOP LAYER — painted above every

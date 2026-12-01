@@ -1,4 +1,4 @@
-import View, { div, span, button, icon } from "/framework/core/View/View.js";
+import View, { div, span, button, icon } from "../../core/View/View.js";
 
 /* One choice out of a list, as a trigger that SHOWS the choice — its picture and its name —
    and a list that opens in the TOP LAYER, so nothing it is drawn inside can clip it.

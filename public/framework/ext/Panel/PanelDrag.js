@@ -1,6 +1,6 @@
-import { span, icon } from "/framework/core/View/View.js";
-import Draggable from "/framework/ext/Draggable/Draggable.js";
-import Sortable from "/framework/ext/Draggable/Sortable.js";
+import { span, icon } from "../../core/View/View.js";
+import Draggable from "../Draggable/Draggable.js";
+import Sortable from "../Draggable/Sortable.js";
 import Panel from "./Panel.js";
 import { views_of } from "./paint.js";
 

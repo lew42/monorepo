@@ -1,4 +1,7 @@
-import { Page, View, Sidebar, md, h2, div, span, a, toc } from "/app.js";
+import { Page, View, h2, div, span, a } from "../../../App/App.js";
+import { Sidebar } from "../../../Sidebar/Sidebar.js";
+import md from "../../../../ext/markdown/md.js";
+import toc from "../../../../ext/toc/toc.js";
 import NavModel from "./NavModel.js";
 
 View.stylesheet(import.meta, "model.css");

@@ -45,7 +45,7 @@
  * FAILS SOFT like the rest of this folder (`live.js`): Servex unreachable
  * prints one plain sentence, never a console error.
  */
-import { div, small, span, a, details, summary, icon } from "/app.js";
+import { div, small, span, a, details, summary, icon } from "../../App/App.js";
 import { agents, cards } from "./live.js";
 
 const ACTIVE = new Set(["working", "idle"]);

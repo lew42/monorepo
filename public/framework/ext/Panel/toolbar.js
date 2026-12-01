@@ -1,4 +1,4 @@
-import View, { div, span, button, icon } from "/framework/core/View/View.js";
+import View, { div, span, button, icon } from "../../core/View/View.js";
 import { PLACE } from "./glyphs.js";
 
 /* The bar that floats over a panel — and since 2026-08-19, ONLY what a hand does: split it,

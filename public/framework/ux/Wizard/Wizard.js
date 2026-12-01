@@ -1,4 +1,4 @@
-import { View, div, span, h3, h4, p, button, progress } from "/app.js";
+import { View, div, span, h3, h4, p, button, progress } from "../../core/App/App.js";
 import { css } from "../../ui/parts.js";
 
 /* Toggling display on .ux-wizard-steps / .ux-wizard-crumbs has to live entirely

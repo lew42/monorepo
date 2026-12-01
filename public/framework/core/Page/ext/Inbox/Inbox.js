@@ -1,4 +1,4 @@
-import { div, span, button, input, small } from "/framework/core/View/View.js";
+import { div, span, button, input, small } from "../../../View/View.js";
 import { servex_base, servex_fetch } from "./servex.js";
 import Rail from "./Rail.js";
 import { PageLog } from "../../Log.js";

@@ -1,6 +1,6 @@
-import { div, p } from "/app.js";
+import { div, p } from "../../core/App/App.js";
 import { band } from "./tone.js";
-import { timeline } from "/framework/ui/timeline/timeline.js";
+import { timeline } from "../../ui/timeline/timeline.js";
 
 /* The Timeline component with real releases in it — one function, two call
  * sites, nothing to drift. Every colour in it derives from the band's own ink,

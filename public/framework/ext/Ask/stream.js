@@ -1,4 +1,4 @@
-import Socket from "/framework/dev/Socket/Socket.js";
+import Socket from "../../dev/Socket/Socket.js";
 import { edit } from "./edit.js";
 
 const listeners = new Map();

@@ -1,5 +1,5 @@
 import { View, div, h4, span, textarea, select, option, button } from "../../core/View/View.js";
-import { servex_url } from "/framework/dev/servex_url.js";
+import { servex_url } from "../../dev/servex_url.js";
 
 View.stylesheet(import.meta, "Revise.css");
 

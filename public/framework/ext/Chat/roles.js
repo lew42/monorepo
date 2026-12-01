@@ -1,4 +1,4 @@
-import { span } from "/app.js";
+import { span } from "../../core/App/App.js";
 
 /* WHO SAID IT (the owner, 2026-09-30: "have inline messages just with a little
    icon"). Every bubble starts with a small round AVATAR, and the words begin on

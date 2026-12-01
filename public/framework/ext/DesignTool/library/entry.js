@@ -9,7 +9,9 @@
  * pattern built inside one measures zero nodes, and the stage simulates a width
  * with `zoom`, which is the one thing a responsive measurement cannot survive. */
 
-import { div, p, code, md, ui } from "/app.js";
+import { div, p, code } from "../../../core/App/App.js";
+import md from "../../markdown/md.js";
+import { ui } from "../../../ui/ui.js";
 import { frame } from "../DesignTool.js";
 import { census } from "../score.js";
 import live from "../live.js";

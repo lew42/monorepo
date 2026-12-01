@@ -1,5 +1,5 @@
-import { composer as base } from "/framework/ext/Chat/Composer.js";
-import { post_prompt } from "/framework/ux/Dictate/Dictate.js";
+import { composer as base } from "../../ext/Chat/Composer.js";
+import { post_prompt } from "../../ux/Dictate/Dictate.js";
 import { servex_base, is_folder_id, card_prompt, cards_ready } from "../rail/inbox.js";
 
 /**

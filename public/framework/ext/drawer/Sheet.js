@@ -1,19 +1,19 @@
 // Sheet: the phone's bottom strip (Home, ✦ AI, ☰ Menu) and the voice sheet it raises; was rail.js / DrawerRail (renamed 2026-10-16). Notes: doc/rail-notes.md
-import { View, div, span, button, a, img } from "/framework/core/View/View.js";
-import grip from "/framework/ext/grip/grip.js";
-import MicIndicator from "/framework/ux/Dictate/MicIndicator.js";
-import chat, { session_switcher as chat_session_switcher, JOIN_IDLE_MS } from "/framework/ux/Dictate/chat.js";
+import { View, div, span, button, a, img } from "../../core/View/View.js";
+import grip from "../grip/grip.js";
+import MicIndicator from "../../ux/Dictate/MicIndicator.js";
+import chat, { session_switcher as chat_session_switcher, JOIN_IDLE_MS } from "../../ux/Dictate/chat.js";
 import Inbox from "./inbox.js";
 import tabs from "./tabs.js";
 import drawer from "./drawer.js";
 import AIPage from "./AIPage.js";
 import AIFeed from "./AIFeed.js";
-import DictationBar from "/framework/ux/Dictate/DictationBar.js";
-import Socket from "/framework/dev/Socket/Socket.js";
+import DictationBar from "../../ux/Dictate/DictationBar.js";
+import Socket from "../../dev/Socket/Socket.js";
 import ChatView from "./ChatView.js";
-import Recite from "/framework/audio/Recite/Recite.js";
-import * as Wire from "/framework/ext/Session/Session.js";
-import * as report from "/framework/ext/Chat/v2/report.js";
+import Recite from "../../audio/Recite/Recite.js";
+import * as Wire from "../Session/Session.js";
+import * as report from "../Chat/v2/report.js";
 
 View.stylesheet(import.meta, "rail.css");
 

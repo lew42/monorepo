@@ -1,13 +1,13 @@
-import { Page, View, div, h3, small, strong, button } from "/app.js";
-import "/framework/ux/Content/ContentModule.js";   // the Content card styles (inspect() itself is the default view now, ux/Content/Object/DefaultView.js)
-import { inspect } from "/framework/ux/Content/Object/Inspect.js";
+import { Page, View, div, h3, small, strong, button } from "../../../core/App/App.js";
+import "../../../ux/Content/ContentModule.js";   // the Content card styles (inspect() itself is the default view now, ux/Content/Object/DefaultView.js)
+import { inspect } from "../../../ux/Content/Object/Inspect.js";
 import Session from "../../AISession/AISession.js";
 import SessionView from "../../AISession/AISessionView.js";
 import SessionLive from "../../AISession/AISessionLive.js";
 import SessionRows from "../../AISession/AISessionRows.js";
 import { SystemClasses } from "../../SystemClasses.js";
 
-View.stylesheet("/framework/ai/sessions/sessions.css");
+View.stylesheet(import.meta, "../../sessions/sessions.css");
 Session.View = SessionView;
 
 // THE SESSION CLASS CARD with a live debug view. Left: one real Session drawn by its own View (session.render()).

@@ -1,4 +1,4 @@
-import { View, div, p, span, code } from "/app.js";
+import { View, div, p, span, code } from "../../core/App/App.js";
 import { analyze } from "./DesignTool.js";
 import { point } from "./highlight.js";
 import { census, severity } from "./score.js";

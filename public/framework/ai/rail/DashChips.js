@@ -1,4 +1,4 @@
-import { div, span, button } from "/framework/core/View/View.js";
+import { div, span, button } from "../../core/View/View.js";
 
 /** DashChips — the Inbox's filter chips over the one row (DashRow). Every state is a url: `?live&new&recent=today&kind=task,card`.
  *  Chips of the When group (live, new, recent, older) add up; across groups (When, Needs you, Kind, Home) every one must hold.

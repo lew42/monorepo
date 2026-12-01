@@ -1,5 +1,5 @@
-import { Page, div, p, span, small, a, button } from "/app.js";
-import Browse from "/framework/ux/Browse/Browse.js";
+import { Page, div, p, span, small, a, button } from "../../../core/App/App.js";
+import Browse from "../../../ux/Browse/Browse.js";
 import ProposalTriage from "../ProposalTriage.js";
 
 // The asks still undone, by module. The numbers come from Server/UndoneAsks.mjs (undone.json); this page only reads them. Doc: ../readme.md

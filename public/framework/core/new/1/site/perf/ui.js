@@ -1,5 +1,5 @@
-import { View, div, pre, table, thead, tbody, tr, th, td, button } from "/app.js";
-import { source } from "/framework/util/source/source.js";
+import { View, div, pre, table, thead, tbody, tr, th, td, button } from "../../../../App/App.js";
+import { source } from "../../../../../util/source/source.js";
 
 // The module that EMITS these classes is the module that loads their styles, so
 // any page importing this UI is styled — /budget/ uses it too. Module bodies run

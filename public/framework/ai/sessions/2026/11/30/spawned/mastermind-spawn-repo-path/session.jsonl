@@ -268,3 +268,5 @@
 {"log":{"at":"2026-11-30T21:07:58-06:00","heartbeat":"skipped","msg":"heartbeat: skipped, landed"}}
 {"pid_exit":28852,"ended":"2026-11-30T21:08:00-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":16096,"ended":"2026-11-30T21:08:00-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"commit":{"hash":"5c41d6b0da3f34f0729bea690d053c80ab795d54","what":"spawn-repo-path: log after the Servex crash","files":["public/framework/ai/sessions/2026/11/30/spawned/mastermind-spawn-repo-path/session.jsonl"],"branch":"compliance/dev","worktree":"C:/Code/lew42/monorepo"},"by":"git-hook","ts":"2026-12-01T03:08:14.260Z"}
+{"log":{"at":"2026-11-30T21:16:23-06:00","msg":"session ended (other) without landing"},"by":"ledger","ts":"2026-12-01T03:16:23.913Z"}

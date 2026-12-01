@@ -1,8 +1,8 @@
-import { div, p, span, blockquote } from "/app.js";
+import { div, p, span, blockquote } from "../../core/App/App.js";
 import { band } from "./tone.js";
 
 /* css: .ui-avatar — the circle ships from ui/, and this import is the loading edge. */
-import "/framework/ui/avatar/avatar.js";
+import "../../ui/avatar/avatar.js";
 
 /* Cards again, with a component inside: the quote is a real `blockquote` (the
  * base theme already rules its left edge) and the attribution wears `.ui-avatar`,

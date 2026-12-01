@@ -1,6 +1,6 @@
-import { div, button, span, a } from "/framework/core/View/View.js";
+import { div, button, span, a } from "../../core/View/View.js";
 import drawer from "./drawer.js";
-import { http_ask_ready, ask_probe } from "/framework/ext/Ask/Ask.js";
+import { http_ask_ready, ask_probe } from "../Ask/Ask.js";
 
 /* Is this the dev server? Settings and Admin drive it (edit mode, reload holds, the socket),
    so on a static host they are not shown, and the AI tab does not call Servex.

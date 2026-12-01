@@ -1,5 +1,5 @@
-import { View, div, span, a, h2 } from "/app.js";
-import { servex_url } from "/framework/dev/servex_url.js";
+import { View, div, span, a, h2 } from "../../core/App/App.js";
+import { servex_url } from "../../dev/servex_url.js";
 import CardDir from "../cards/CardDir.js";
 
 /** DashNeeds — what waits on the owner: the decisions and questions agents asked (Servex `GET /waiting`, the same rule as the Inbox's "Needs you") and the branches ready to merge (Servex `GET /api/ready-to-merge`).

@@ -1,4 +1,4 @@
-import { Page } from "/app.js";
+import { Page } from "../../core/App/App.js";
 import { SystemClasses } from "../SystemClasses.js";
 
 // The class cards: one page per class (a child), each showing the class beside a live debug view of an instance.

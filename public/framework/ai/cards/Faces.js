@@ -1,11 +1,12 @@
-import { div, p, span, small, a, details, summary, button, input, md } from "/app.js";
-import { icon } from "/framework/core/View/View.js";
-import { mentions } from "/framework/ext/Mention/Mention.js";
+import { div, p, span, small, a, details, summary, button, input } from "../../core/App/App.js";
+import md from "../../ext/markdown/md.js";
+import { icon } from "../../core/View/View.js";
+import { mentions } from "../../ext/Mention/Mention.js";
 import { author_word, plain } from "../rail/inbox.js";
 import { md_into } from "./CardChat.js";
-import "/framework/ui/row/row.js";   // .ui-row: the sub-card list rows
+import "../../ui/row/row.js";   // .ui-row: the sub-card list rows
 import { Meter } from "./Meter.js";
-import { prompt_modes } from "/framework/ext/Refine/prompt-card.js";
+import { prompt_modes } from "../../ext/Refine/prompt-card.js";
 
 /**
  * THE TWO FACES OF A CARD — the preview in the rail, and the whole thing on the

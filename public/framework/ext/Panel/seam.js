@@ -1,4 +1,4 @@
-import { div, span, button } from "/framework/core/View/View.js";
+import { div, span, button } from "../../core/View/View.js";
 import { MODE, glyph } from "./glyphs.js";
 
 /* What a seam offers when a click on it never became a drag: hug or fill, one row per

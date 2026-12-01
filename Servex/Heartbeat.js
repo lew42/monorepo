@@ -137,11 +137,13 @@ export default class Heartbeat {
                 }
                 if (now - last < this.silent_ms * 2 ** Math.min(w.answered ?? 0, 4)) continue;
                 if (this.children(t.owner).length) continue;   // waiting on its own children; their results wake it
-                if (!alive){ await this.triage(file, t, w, live?.last_error ? `its session failed: ${live.last_error}` : "its agent is not running"); continue; }
-                /* The log SAYS complete but the branch is not on compliance/dev (Landed.of_file counts that as not landed): the agent has
-                 * nothing in flight and Agent.landing_check already nags the merge, so a status check is a paid turn that cannot help
-                 * (mastermind-build-integration, 2026-10-28: pinged every ~1 h while its branch waited for review). */
+                /* The log SAYS complete or closed but Landed.of_file counts it as not landed (the branch is not on compliance/dev, or a pool
+                 * slot it used went to another agent whose commits make the recorded branch look unmerged): the agent has nothing in flight
+                 * and Agent.landing_check already nags the merge, so neither a status check NOR a revive can help; each is a paid turn that
+                 * only answers "done" (mastermind-build-integration 2026-10-28; mastermind-ods-pages and -design-site 2026-11-30). This sits
+                 * BEFORE the not-running triage, which used to queue a revive for exactly these tasks. */
                 if (t.logged){ if (w.told !== "logged"){ w.told = "logged"; await this.log(file, "refused", `status check not sent to ${t.owner}: its log says complete; only the merge is open`); } continue; }
+                if (!alive){ await this.triage(file, t, w, live?.last_error ? `its session failed: ${live.last_error}` : "its agent is not running"); continue; }
                 if (s?.tool_at){   // never interrupt a tool: note it, and escalate only a tool stuck 3x the silence
                     const min = Math.round((now - s.tool_at) / 60000);
                     if (now - s.tool_at >= 3 * this.silent_ms) await this.escalate(file, t, `${t.owner} has been inside one tool call for ${min} min`);
@@ -154,6 +156,7 @@ export default class Heartbeat {
                 catch (e){ await this.triage(file, t, w, `the status check could not be sent: ${e.message || e}`); }
             }
             await this.gate_sweep(now);
+            this.prune_queue();
             await this.drain(now);
             if (!process.env.SERVEX_NO_BUDGET) await this.budgets().sweep().catch(e => this.servex.say?.(`budget: ${e.message || e}`));
         } finally { this.busy = false; }
@@ -235,6 +238,7 @@ export default class Heartbeat {
 
     async triage(file, t, w, why){
         w.check_at = null;
+        if (t.logged || t.done) return;   // finished: there is nothing to revive it for
         const held = (this.servex.queue ?? []).find(e => e.spec.id === t.owner);
         const once = async (kind, msg) => { if (w.told === kind) return; w.told = kind; await this.log(file, kind, msg); await this.post(t.card, msg, false, path.dirname(file)); };
         if (held) return once("queued", `${t.owner} ${why}: it is queued at the spawn gate (${held.reason}).`);
@@ -256,6 +260,13 @@ export default class Heartbeat {
     enqueue(job){ const jobs = this.jobs(); if (!jobs.some(j => j.file === job.file)) this.save([...jobs, { ...job, at: stamp() }]); }
     queued_revive(file){ return this.jobs().some(j => j.file === file); }
 
+    /* A revive queued before its task closed is dropped as soon as the next tick sees the close, not at its turn in the queue. */
+    prune_queue(){
+        const jobs = this.jobs(), keep = jobs.filter(j => { const t = this.read(j.file); return t && !t.done && !t.logged; });
+        if (keep.length !== jobs.length) this.save(keep);
+        return jobs.length - keep.length;
+    }
+
     async drain(now){
         const jobs = this.jobs();
         if (!jobs.length || now - this.last_revive < this.revive_gap_ms) return;
@@ -264,7 +275,7 @@ export default class Heartbeat {
         this.save(jobs);
         this.last_revive = now;
         const t = this.read(job.file), w = this.watch.get(job.file);
-        if (!t || t.done || !w) return;
+        if (!t || t.done || t.logged || !w) return;   // finished since it was queued (a close line, merged or not): the revive is dropped, never sent
         const dir = path.dirname(job.file), unread = this.inbox(dir);
         const text = `Servex heartbeat: your task ${t.slug} is still open and ${job.why}. ${CHECK}`
             + (unread ? `\n\nWhile you were away, your children reported (from ${path.join(dir, "inbox.jsonl")}):\n${unread}` : "");

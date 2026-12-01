@@ -1,6 +1,6 @@
 import Dictate from "../../Dictate.js";
-import MicStream from "/framework/audio/MicStream/MicStream.js";
-import Transcriber from "/framework/audio/Transcriber/index.js";
+import MicStream from "../../../../audio/MicStream/MicStream.js";
+import Transcriber from "../../../../audio/Transcriber/index.js";
 
 /**
  * **The audio/ parts, wired into Dictate** (2026-09-29) — the whisper half of

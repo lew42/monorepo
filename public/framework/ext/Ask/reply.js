@@ -2,7 +2,7 @@ import { div, span, p, button, textarea } from "../../core/View/View.js";
 import md from "../markdown/md.js";
 import { ask, available } from "./Ask.js";
 import Dictate from "../../ux/Dictate/Dictate.js";
-import FsFile from "/framework/ext/filesystem/FsFile.js";
+import FsFile from "../filesystem/FsFile.js";
 
 // History and design: doc/notes.md
 export function reply(opts){ return new Reply(opts).view(); }

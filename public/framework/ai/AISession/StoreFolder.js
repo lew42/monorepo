@@ -1,7 +1,7 @@
-import { Page, div, a, p, small } from "/app.js";
-import { AITask } from "/framework/ai/AITask/AITask.js";
-import CardDir from "/framework/ai/cards/CardDir.js";
-import { names } from "/framework/core/Router/listing.js";
+import { Page, div, a, p, small } from "../../core/App/App.js";
+import { AITask } from "../AITask/AITask.js";
+import CardDir from "../cards/CardDir.js";
+import { names } from "../../core/Router/listing.js";
 import AISessionDetail from "./AISessionDetail.js";
 import AISession from "./AISession.js";
 
@@ -70,7 +70,7 @@ export default class StoreFolder extends Page {
 		return new Page({ title: slug, icon: "move_up", url, content(){
 			const tail = location.pathname.startsWith(url) ? location.pathname.slice(url.length) : "";
 			const box = p("Finding " + slug + " in the sessions store…");   // captured now; filled after the query (no DOM after an await)
-			import("/framework/ext/Query/QueryClient.js")
+			import("../../ext/Query/QueryClient.js")
 				.then(({ default: QueryClient }) => new QueryClient("tasks").ask({ where: [{ field: "day", op: "eq", value: day }, { field: "slug", op: "eq", value: slug }], limit: 5 }, { timeout: 3000 }))
 				.catch(() => null)
 				.then(res => {

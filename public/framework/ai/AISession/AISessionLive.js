@@ -1,4 +1,4 @@
-import Socket from "/framework/dev/Socket/Socket.js";
+import Socket from "../../dev/Socket/Socket.js";
 import AISession from "./AISession.js";
 import Day from "../../core/Session/Day.js";
 import AISessionRows from "./AISessionRows.js";

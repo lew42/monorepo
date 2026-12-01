@@ -1,12 +1,12 @@
-import { JSONL } from "/framework/ext/JSONL/JSONL.js";
-import Socket from "/framework/dev/Socket/Socket.js";
-import { fold } from "/framework/ai/log/fold.js";
+import { JSONL } from "../../ext/JSONL/JSONL.js";
+import Socket from "../../dev/Socket/Socket.js";
+import { fold } from "../log/fold.js";
 import { Fold } from "../cards/Fold.js";
 import CardDir from "../cards/CardDir.js";
 import { AskFold } from "../asks/AskFold.js";
 import { NeedsRule } from "./NeedsRule.js";
-import Inbox from "/framework/core/Page/ext/Inbox/Inbox.js";
-import FsFile from "/framework/ext/filesystem/FsFile.js";
+import Inbox from "../../core/Page/ext/Inbox/Inbox.js";
+import FsFile from "../../ext/filesystem/FsFile.js";
 
 export { fold };
 
@@ -61,8 +61,8 @@ export async function say(id, word, { note, quote } = {}){
 
 
 // Prompt log: backlog fetch then EventSource, static fallback if Servex is down: doc/notes.md#the-live-prompt-log
-export { servex_base, servex_up, servex_fetch } from "/framework/core/Page/ext/Inbox/servex.js";
-import { servex_base, servex_up, servex_fetch } from "/framework/core/Page/ext/Inbox/servex.js";
+export { servex_base, servex_up, servex_fetch } from "../../core/Page/ext/Inbox/servex.js";
+import { servex_base, servex_up, servex_fetch } from "../../core/Page/ext/Inbox/servex.js";
 
 // One shared EventSource per base, demuxed by log name: doc/notes.md#one-eventsource-per-base
 const streams = new Map();

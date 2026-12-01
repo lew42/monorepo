@@ -1,4 +1,4 @@
-import { div, a, span, button } from "/app.js";
+import { div, a, span, button } from "../../core/App/App.js";
 import { band } from "./tone.js";
 
 export default (tone = "surface") =>

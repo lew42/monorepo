@@ -1,7 +1,7 @@
-import { div, small } from "/framework/core/View/View.js";
-import { section } from "/framework/dev/DevBar/parts.js";
-import { tabs as devbar_tabs } from "/framework/dev/DevBar/tools.js";
-import hold from "/framework/dev/DevBar/hold.js";
+import { div, small } from "../../../core/View/View.js";
+import { section } from "../../../dev/DevBar/parts.js";
+import { tabs as devbar_tabs } from "../../../dev/DevBar/tools.js";
+import hold from "../../../dev/DevBar/hold.js";
 
 /* THE ADMIN TAB — only what already exists, nothing new: the writers' reload hold
    (read-only, as in the dev bar's head — a hold is taken from a terminal, never

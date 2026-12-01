@@ -1,9 +1,9 @@
-import { div, p, pre, button, details, summary, section, span, small, a } from "/framework/core/View/View.js";
-import { icon } from "/framework/core/View/View.js";
+import { div, p, pre, button, details, summary, section, span, small, a } from "../../core/View/View.js";
+import { icon } from "../../core/View/View.js";
 import { Faces } from "./Faces.js";
 import { plain, headline } from "../rail/inbox.js";
-import { money, cost_of } from "/framework/ai/AITask/cost.js";
-import { PageLog } from "/framework/core/Page/Log.js";
+import { money, cost_of } from "../AITask/cost.js";
+import { PageLog } from "../../core/Page/Log.js";
 
 /**
  * A CARD'S DETAIL IS THE REAL TASK PAGE (the owner, 2026-09-24: "When I click a
@@ -33,7 +33,7 @@ export class Tasks {
 	/* ⚠ Imported LAZILY: AITask is another tree's module with a dozen imports of
 	   its own, and one of them failing must cost this section, not AI 2. */
 	static loading = null;
-	static aitask = () => (Tasks.loading ??= import("/framework/ai/AITask/AITask.js").then(m => m.AITask));
+	static aitask = () => (Tasks.loading ??= import("../AITask/AITask.js").then(m => m.AITask));
 
 	/** One task's page as a section: a head that names it, then the task page itself. */
 	static task_section(m, { head = true } = {}){

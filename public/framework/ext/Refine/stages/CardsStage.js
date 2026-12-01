@@ -15,7 +15,7 @@ export default class CardsStage extends VoiceStage {
 		const session = this.prompt.flow?.session;   // read at click time: the flow learns its session after the first lines arrive
 		if (!session) return { error: "this page does not know its session" };
 		try {
-			const { servex_url } = await import("/framework/dev/servex_url.js");
+			const { servex_url } = await import("../../../dev/servex_url.js");
 			const res = await (await fetch(servex_url("/api/voice/card"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session, prompt: this.prompt.id.replace(/^voice-/, ""), index, title: card.title, items: card.items ?? [], cites: card.cites ?? [] }) })).json();
 			return res.ok ? { url: res.card_url } : { error: res.why ?? "Servex said no" };
 		} catch (e){ return { error: "Servex is not reachable" }; }

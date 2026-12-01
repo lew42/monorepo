@@ -1,5 +1,5 @@
-import View, { div, span, small, a, p, button, details, summary, label, input, icon } from "/framework/core/View/View.js";
-import JSONL from "/framework/ext/JSONL/JSONL.js";
+import View, { div, span, small, a, p, button, details, summary, label, input, icon } from "../../core/View/View.js";
+import JSONL from "../../ext/JSONL/JSONL.js";
 import AICost from "../AITask/AICost.js";
 import SessionOutlineView from "./SessionOutlineView.js";
 import SessionPopover from "./SessionPopover.js";

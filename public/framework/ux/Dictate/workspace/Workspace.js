@@ -1,6 +1,6 @@
-import { View, div, span, button, textarea, p, h3 } from "/framework/core/View/View.js";
+import { View, div, span, button, textarea, p, h3 } from "../../../core/View/View.js";
 import Dictate from "../Dictate.js";
-import Draggable from "/framework/ext/Draggable/Draggable.js";
+import Draggable from "../../../ext/Draggable/Draggable.js";
 
 View.stylesheet(import.meta, "Workspace.css");
 

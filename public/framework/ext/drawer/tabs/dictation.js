@@ -1,4 +1,4 @@
-import { div, small, a } from "/framework/core/View/View.js";
+import { div, small, a } from "../../../core/View/View.js";
 
 /* THE DICTATION TAB — the dictation playground (ux/Dictate/playground/), embedded.
    Its module keeps ONE shared instance (`pg`), so words said here are the same words

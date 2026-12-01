@@ -1,5 +1,5 @@
-import { div, small, a } from "/app.js";
-import JSONL from "/framework/ext/JSONL/JSONL.js";
+import { div, small, a } from "../../../../App/App.js";
+import JSONL from "../../../../../ext/JSONL/JSONL.js";
 
 /** TimelineTalk — a card's own chat beside a timeline row: its `prompt` and `message` lines, streamed from the card's
  *  page.jsonl, drawn by the same CardChat log and Compose box the card page uses (ai/cards/card.js, chat v1).
@@ -41,7 +41,7 @@ export default class TimelineTalk {
 				a.c("timeline-talk-open", "open the card").href(url);
 			});
 		});
-		Promise.all([import("/framework/ai/cards/CardChat.js"), import("/framework/ai/cards/Compose.js")]).then(([{ CardChat }, { Compose }]) => {
+		Promise.all([import("../../../../../ai/cards/CardChat.js"), import("../../../../../ai/cards/Compose.js")]).then(([{ CardChat }, { Compose }]) => {
 			$box.append(() => {
 				this.talk = CardChat.chat({ source: () => this.entries(), re: () => card });
 				Compose.composer({

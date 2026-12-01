@@ -11,9 +11,9 @@
  *   `ResizeObserver` on the root, which fires on first layout and on every resize.
  */
 
-import { div, figure, figcaption, h3, h4, p, ul, li, span } from "/app.js";
+import { div, figure, figcaption, h3, h4, p, ul, li, span } from "../../../../../core/App/App.js";
 import { ColorStudy, GROUNDS } from "../study.js";
-import { parse, ratio, lightness } from "/framework/styles/stacks/stacks.js";
+import { parse, ratio, lightness } from "../../../../stacks/stacks.js";
 
 /** The six grounds. The five greys are the parent study's own list, so the two pages
  *  can never disagree about what "mid gray" is; the accent is the sixth, painted with

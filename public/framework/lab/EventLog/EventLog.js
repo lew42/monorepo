@@ -1,5 +1,5 @@
 import LiveView, { Lab } from "../LiveView/LiveView.js";
-import { div, span, button } from "/framework/core/View/View.js";
+import { div, span, button } from "../../core/View/View.js";
 
 // The shared event log. Every lab object writes here; the demo shows it live.
 export default class EventLog extends Lab {

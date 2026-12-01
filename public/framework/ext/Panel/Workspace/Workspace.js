@@ -1,5 +1,5 @@
-import View, { div, span, button, icon } from "/framework/core/View/View.js";
-import Item from "/framework/core/Item/Item.js";
+import View, { div, span, button, icon } from "../../../core/View/View.js";
+import Item from "../../../core/Item/Item.js";
 import Panel from "../Panel.js";
 import { mount as mount_root, focused } from "../workspace.js";
 import { vocab } from "../vocab.js";

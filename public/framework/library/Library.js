@@ -1,4 +1,4 @@
-import { Page, View, div, a, p, img, button } from "/app.js";
+import { Page, View, div, a, p, img, button } from "../core/App/App.js";
 import Collection from "./Collection.js";
 import Entry from "./Entry.js";
 import Item from "./Item.js";
@@ -32,7 +32,7 @@ export default class Library extends Page {
 				name: "ui", optimalWidth: 400, needs_parent_padding: true,
 				base: key => `/framework/ui/${key}/`,
 				load: async () => {
-					const { default: ui, BANDS } = await import("/framework/ui/page.js");
+					const { default: ui, BANDS } = await import("../ui/page.js");
 					collection.bands = BANDS;
 					const keys = [...ui.children.keys()].filter(key => !ui.constructor.SECTIONS?.includes(key));
 					return Promise.all(keys.map(async key => [key, await ui.child(key)]));
@@ -46,7 +46,7 @@ export default class Library extends Page {
 				name: "ux", optimalWidth: 1000,
 				base: key => `/framework/ux/${key}/`,
 				load: async () => {
-					const { default: ux } = await import("/framework/ux/page.js");
+					const { default: ux } = await import("../ux/page.js");
 					return Promise.all([...ux.children.keys()].map(async key => [key, await ux.child(key)]));
 				},
 			});
@@ -59,7 +59,7 @@ export default class Library extends Page {
 				specimen: item => item.page.section && (() => item.page.section(item.page.tone)),
 				no_parent_padding: true,
 				load: async () => {
-					const { default: sections } = await import("/framework/styles/sections/page.js");
+					const { default: sections } = await import("../styles/sections/page.js");
 					const pages = await Promise.all([...sections.children.keys()].map(async key => [key, await sections.child(key)]));
 					return pages.filter(([, page]) => page?.section);   // the page's own first card has no band
 				},
@@ -71,7 +71,7 @@ export default class Library extends Page {
 				name: "layouts", optimalWidth: 1920,
 				base: key => `/framework/styles/layouts/catalog/#${key}`,
 				load: async () => {
-					const { default: LayoutCatalog } = await import("/framework/styles/layouts/catalog/LayoutCatalog.js");
+					const { default: LayoutCatalog } = await import("../styles/layouts/catalog/LayoutCatalog.js");
 					const shots = new URL("/framework/styles/layouts/catalog/shots/", location.href);
 					return LayoutCatalog.entries.map(entry => [entry.name, new Entry({
 						title: entry.title, icon: "view_quilt", description: entry.why, optimalWidth: 1920,
@@ -101,7 +101,7 @@ export default class Library extends Page {
 				name: "figma", optimalWidth: 1920, draws_content: true,
 				base: key => `/framework/ext/Figma/${key}/`,
 				load: async () => Promise.all(Library.FIGMA.map(async key =>
-					[key, (await import(`/framework/ext/Figma/${key}/page.js`)).default])),
+					[key, (await import(`../ext/Figma/${key}/page.js`)).default])),
 			});
 		},
 	};

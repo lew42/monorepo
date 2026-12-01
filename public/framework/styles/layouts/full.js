@@ -1,4 +1,4 @@
-import { View, div, a, icon } from "/app.js";
+import { View, div, a, icon } from "../../core/App/App.js";
 
 /* css: .layout-full, .layout-close */
 View.stylesheet(import.meta, "layouts.css");

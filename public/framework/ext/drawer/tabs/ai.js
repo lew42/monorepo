@@ -1,18 +1,18 @@
-import { div, span, label, select, option, small, button, a } from "/framework/core/View/View.js";
+import { div, span, label, select, option, small, button, a } from "../../../core/View/View.js";
 import AIFeed from "../AIFeed.js";
-import md from "/framework/ext/markdown/md.js";
-import Widget, { model, MODELS } from "/framework/ux/Dictate/Widget.js";
-import chat from "/framework/ux/Dictate/chat.js";
-import { composer } from "/framework/ext/Chat/Composer.js";
-import { post_prompt } from "/framework/ux/Dictate/Dictate.js";
-import { servex_base, is_folder_id, card_prompt, cards_ready } from "/framework/ai/rail/inbox.js";
-import { ask, available } from "/framework/ext/Ask/Ask.js";
-import { servex_url } from "/framework/dev/servex_url.js";
+import md from "../../markdown/md.js";
+import Widget, { model, MODELS } from "../../../ux/Dictate/Widget.js";
+import chat from "../../../ux/Dictate/chat.js";
+import { composer } from "../../Chat/Composer.js";
+import { post_prompt } from "../../../ux/Dictate/Dictate.js";
+import { servex_base, is_folder_id, card_prompt, cards_ready } from "../../../ai/rail/inbox.js";
+import { ask, available } from "../../Ask/Ask.js";
+import { servex_url } from "../../../dev/servex_url.js";
 import drawer from "../drawer.js";
 import { DEV } from "../tabs.js";
 import Inbox from "../inbox.js";   // the page's inbox, at the top of this tab (doc/inbox.md)
-import * as Session from "/framework/ext/Session/Session.js";
-import floor from "/framework/ux/Dictate/floor.js";
+import * as Session from "../../Session/Session.js";
+import floor from "../../../ux/Dictate/floor.js";
 import ChatView from "../ChatView.js";   // the v2 chip, shared with the phone sheet
 
 const SESSION_KEY = "lew42-voice-session";
@@ -457,7 +457,7 @@ export function aiV1({ page, card, tabs }){
 
 		if (card){
 			const $thread = div.c("drawer-ai-list flex v");
-			import("/framework/ai/cards/CardChat.js").then(m => {
+			import("../../../ai/cards/CardChat.js").then(m => {
 				$thread.empty(() => { talk = m.CardChat.chat({ source: () => card.chat_entries(), re: () => card.id }); });
 				talk.sync();
 			});

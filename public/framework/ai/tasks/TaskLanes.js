@@ -1,4 +1,4 @@
-import { View, div, a, span, small, h1, h2 } from "/framework/core/View/View.js";
+import { View, div, a, span, small, h1, h2 } from "../../core/View/View.js";
 import DashState from "../rail/DashState.js";
 import DashChips from "../rail/DashChips.js";
 

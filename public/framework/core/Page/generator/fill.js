@@ -1,4 +1,4 @@
-import { div, span, icon } from "/app.js";
+import { div, span, icon } from "../../App/App.js";
 import { rng } from "./gen.js";
 
 /**

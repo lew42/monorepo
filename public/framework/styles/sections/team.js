@@ -1,8 +1,8 @@
-import { div, p, span } from "/app.js";
+import { div, p, span } from "../../core/App/App.js";
 import { band } from "./tone.js";
 
 /* css: .ui-avatar — the circle ships from ui/, and this import is the loading edge. */
-import "/framework/ui/avatar/avatar.js";
+import "../../ui/avatar/avatar.js";
 
 /* A team wall is a card wall with a circle at the top of each card, and
  * `grid gap auto` re-counts the row at every width. */

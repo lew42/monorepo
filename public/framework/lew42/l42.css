@@ -107,6 +107,16 @@
 	/* ── Card: pad + gap, takes any children (the slot) ────────────────────── */
 	.l42 .l42-card { background: var(--l42-card-fill); padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; color: var(--l42-text); }
 	.l42 .l42-card[data-section] { background: var(--l42-section-fill); }
+	.l42 .l42-card[data-darken] { background: var(--l42-darken); }
+	.l42 .l42-card[data-prime] { background: var(--l42-prime); color: var(--l42-on-color); }
+	/* A secondary/ghost button on a prime card inherits on-color (white) text, which under the darken overlay secondary
+	 * buttons use is still white-on-white-ish in Dark mode (the darken token is stronger there) — fixed text, not inherited. */
+	.l42 .l42-card[data-prime] .l42-button:not([data-role="primary"]) { color: #000000cc; }
+	/* A card that sets its OWN dark mode (not one merely nested in an already-dark ancestor) is a card sitting straight on a
+	 * light page forced to Dark for a demo (a "Dark scheme" swatch): card-fill's alpha token needs a dark backdrop to read as
+	 * dark, which this card doesn't have, so it uses the solid dark token instead. A nested dark card (no data-mode of its
+	 * own) keeps the alpha token, which is right there (one step darker than its already-dark parent). */
+	.l42 .l42-card[data-mode="dark"]:not([data-cover]) { background: var(--l42-dark); }
 	/* The image runs edge to edge: the card drops its top padding and the image bleeds sideways (a top margin loses to page flow rules). */
 	.l42 .l42-card:has(> .l42-card-image) { padding-top: 0; }
 	.l42 .l42-card > .l42-card-image { margin-inline: calc(var(--l42-pad) * -1); width: auto; }
@@ -150,8 +160,10 @@
 	.l42 a.l42-item:active, .l42 a.l42-item[data-state="pressed"] { filter: brightness(0.95); }
 	.l42 a.l42-item:focus-visible, .l42 a.l42-item[data-state="focus"] { outline: 2px solid var(--l42-prime); outline-offset: -2px; }
 	.l42 .l42-item-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+	.l42 .l42-item-text > .l42-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.l42 .l42-item-value { flex: none; color: var(--l42-muted); }
 	.l42 .l42-item > .l42-icon { color: var(--l42-muted); }
+	.l42 .l42-item-swatch { flex: none; width: var(--l42-size-1-5); height: var(--l42-size-1-5); border-radius: var(--l42-size-0-5); box-shadow: inset 0 0 0 1px var(--l42-panel-border); }
 
 	/* ── Controls: one reset beats the framework's control grammar ─────────── */
 	.l42 .l42-ctl.l42-ctl {
@@ -191,11 +203,14 @@
 
 	/* Field: label, then a darken box with optional leading and trailing icons. */
 	.l42 .l42-field { display: flex; flex-direction: column; gap: var(--l42-size-0-5); min-width: 0; }
-	.l42 .l42-field-box { display: flex; align-items: center; gap: var(--l42-size-0-5); background: var(--l42-card-fill); padding: 0 var(--l42-size-1); min-width: 0; box-shadow: inset 0 0 0 1px var(--l42-panel-border); }
+	.l42 .l42-field-box { display: flex; align-items: center; gap: var(--l42-size-0-5); background: var(--l42-darken); padding: var(--l42-size-0-75) var(--l42-size-1); min-width: 0; box-shadow: inset 0 0 0 1px transparent; }
 	.l42 .l42-field-box:focus-within, .l42 .l42-field-box[data-state="focus"] { box-shadow: inset 0 0 0 1px var(--l42-prime); }
+	/* outline: Index 1's own Field variant — white (card-fill) with a 1px border always, not just on focus. Index 3's Field (the default) stays darken, no border until focus. */
+	.l42 .l42-field-box[data-outline] { background: var(--l42-card-fill); box-shadow: inset 0 0 0 1px var(--l42-panel-border); }
+	.l42 .l42-field-box[data-outline]:focus-within, .l42 .l42-field-box[data-outline][data-state="focus"] { box-shadow: inset 0 0 0 1px var(--l42-prime); }
 	.l42 .l42-field-box[data-state="disabled"] { opacity: 0.45; }
 	.l42 .l42-field-box > .l42-icon { color: var(--l42-muted); }
-	.l42 .l42-field-box > .l42-ctl.l42-ctl { flex: 1 1 auto; min-width: 0; width: 100%; background: none; padding: var(--l42-size-0-75) 0; }
+	.l42 .l42-field-box > .l42-ctl.l42-ctl { flex: 1 1 auto; min-width: 0; width: 100%; background: none; padding: 0; }
 	.l42 .l42-field-box > .l42-ctl.l42-ctl:focus-visible { outline: none; }
 	.l42 .l42-field-box > textarea.l42-ctl { resize: vertical; line-height: 1.6; }
 	.l42 .l42-field-box > .l42-ctl::placeholder { color: var(--l42-muted); }
@@ -252,6 +267,9 @@
 
 	/* App shell: bars on top and bottom, sidebars beside main; below 900px of its own width the sidebars stack. */
 	.l42 .l42-shell { container-type: inline-size; background: var(--l42-section-fill); color: var(--l42-text); min-width: 0; }
+	.l42 .l42-shell[data-fixed] { display: flex; flex-direction: column; overflow: hidden; }
+	.l42 .l42-shell[data-fixed] > .l42-shell-body { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+	.l42 .l42-shell[data-scroll] .l42-shell-main { min-height: 0; overflow-y: auto; }
 	.l42 .l42-shell-body { display: grid; grid-template-columns: minmax(0, 1fr); }
 	.l42 .l42-shell-main { min-width: 0; padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); }
 	.l42 .l42-shell-main[data-flush] { padding: 0; gap: 0; }

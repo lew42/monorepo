@@ -1,8 +1,8 @@
-import { View, Page, div, span, a, button, code } from "/app.js";
-import demo from "/framework/ext/demo/demo.js";
+import { View, Page, div, span, a, button, code } from "../../../../App/App.js";
+import demo from "../../../../../ext/demo/demo.js";
 
 // history and reasons: doc/chrome-notes.md
-import "/framework/ext/highlight/highlight.js";
+import "../../../../../ext/highlight/highlight.js";
 
 View.stylesheet(import.meta, "chrome.css");
 

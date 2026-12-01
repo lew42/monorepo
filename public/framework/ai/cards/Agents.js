@@ -1,4 +1,4 @@
-import { div, span, small, button } from "/app.js";
+import { div, span, small, button } from "../../core/App/App.js";
 import { servex_base, servex_fetch } from "../rail/inbox.js";
 
 /**

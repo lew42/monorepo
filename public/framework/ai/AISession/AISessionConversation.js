@@ -1,5 +1,5 @@
-import { chat } from "/framework/ext/Chat/Chat.js";
-import { servex_url } from "/framework/dev/servex_url.js";
+import { chat } from "../../ext/Chat/Chat.js";
+import { servex_url } from "../../dev/servex_url.js";
 
 // The conversation on a session's page: the owner's prompts and the AI's text replies, drawn by `ext/Chat`
 // (the one chat renderer: bubbles, smart scroll, one draw per line). This class only turns raw transcript lines into chat entries.

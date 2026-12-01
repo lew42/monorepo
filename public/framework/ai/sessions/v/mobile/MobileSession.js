@@ -1,5 +1,5 @@
-import { Page } from "/app.js";
-import { div, span, a, small, strong, p, h1, icon } from "/framework/core/View/View.js";
+import { Page } from "../../../../core/App/App.js";
+import { div, span, a, small, strong, p, h1, icon } from "../../../../core/View/View.js";
 import AISessionDetail from "../../../AISession/AISessionDetail.js";
 import AISessionConversation from "../../../AISession/AISessionConversation.js";
 import AISessionFollow from "../../../AISession/AISessionFollow.js";

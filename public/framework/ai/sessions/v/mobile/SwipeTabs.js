@@ -1,4 +1,4 @@
-import View, { div, button } from "/framework/core/View/View.js";
+import View, { div, button } from "../../../../core/View/View.js";
 
 View.stylesheet(import.meta, "mobile.css");
 

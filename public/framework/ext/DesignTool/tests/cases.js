@@ -12,7 +12,7 @@
  * 32px right of the page title and misaligned the two. The page already has a
  * gutter. If a declaration here is not the thing being shown, delete it. */
 
-import { div, p, h2, h3, a, button, span, table, thead, tbody, tr, th, td } from "/app.js";
+import { div, p, h2, h3, a, button, span, table, thead, tbody, tr, th, td } from "../../../core/App/App.js";
 
 const PROSE = "The framework has no build step, so everything under public/ is served exactly "
 	+ "as written and runs in the browser as native ES modules. That constraint is the whole "

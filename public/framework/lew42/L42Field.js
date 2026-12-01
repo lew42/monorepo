@@ -2,7 +2,8 @@ import L42View from "./L42View.js";
 import { el, div } from "../core/View/View.js";
 
 /* Field: label, then the box. { is: "field", label, placeholder, value, type, rows (a textarea), icon, trail, hint,
- *   disabled, state: "hover" | "pressed" | "focus" | "disabled" (forces the box's own state for a demo specimen) }.
+ *   disabled, state: "hover" | "pressed" | "focus" | "disabled" (forces the box's own state for a demo specimen),
+ *   outline: true (Index 1's own Field variant — white fill, a 1px border always, not just on focus) }.
  * Covers input, search, select-look, password and date, as Figma's Field does. */
 export default class L42Field extends L42View {
 	static tag_for(){ return "label"; }
@@ -20,6 +21,7 @@ export default class L42Field extends L42View {
 			if (o.state) input.attr("data-state", o.state);
 		});
 		if (o.state) box.attr("data-state", o.state);
+		if (o.outline) box.attr("data-outline", "");
 		if (o.hint) L42View.text(o.hint, "small").ac("l42-muted");
 	}
 }

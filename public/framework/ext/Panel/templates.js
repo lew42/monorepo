@@ -12,7 +12,7 @@
         .panel-t-scene, .panel-t-dial and .panel-t-seed - the last two of which
         generate.js emits into this sheet - and
         .panel-props* , which properties.js emits into it. */
-import { View, div, span, icon } from "/app.js";
+import { View, div, span, icon } from "../../core/App/App.js";
 
 View.stylesheet(import.meta, "templates.css");
 
@@ -45,7 +45,7 @@ const section = name => ({
 	tone: true,
 	draw($body, panel){
 		const tone = tone_of(panel);
-		$body.append(import("/framework/styles/sections/" + name + ".js").then(m => () => m.default(tone)));
+		$body.append(import("../../styles/sections/" + name + ".js").then(m => () => m.default(tone)));
 	},
 });
 

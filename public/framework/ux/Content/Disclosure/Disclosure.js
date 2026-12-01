@@ -1,5 +1,5 @@
 import { div, details, summary, span, icon } from "../../../core/View/View.js";
-import { md } from "/app.js";
+import md from "../../../ext/markdown/md.js";
 import ContentModule from "../ContentModule.js";
 
 /**

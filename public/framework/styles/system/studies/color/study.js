@@ -9,8 +9,8 @@
  *   Every fill below is idempotent, so firing twice costs nothing.
  */
 
-import { div, span, label, input, figure, figcaption } from "/app.js";
-import { parse, over, ratio, hex } from "/framework/styles/stacks/stacks.js";
+import { div, span, label, input, figure, figcaption } from "../../../../core/App/App.js";
+import { parse, over, ratio, hex } from "../../../stacks/stacks.js";
 
 const live = (el, fn) => new ResizeObserver(fn).observe(el);
 

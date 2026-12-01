@@ -11,8 +11,8 @@
  * for: a module that introduces its own ground sets the two variables once, in one
  * place, and `.bg-lighten`/`.bg-darken` everywhere inside it just work.
  */
-import { div, span, figure, figcaption } from "/app.js";
-import { parse, over, ratio, hex } from "/framework/styles/stacks/stacks.js";
+import { div, span, figure, figcaption } from "../../../../core/App/App.js";
+import { parse, over, ratio, hex } from "../../../stacks/stacks.js";
 
 const live = (el, fn) => new ResizeObserver(fn).observe(el);
 const verdict = r => r >= 4.5 ? "text ok" : r >= 3 ? "UI only" : "no";
