@@ -104,6 +104,9 @@
 	.l42 .l42-card[data-section] { background: var(--l42-section-fill); }
 	.l42 .l42-card[data-darken] { background: var(--l42-darken); }
 	.l42 .l42-card[data-prime] { background: var(--l42-prime); color: var(--l42-on-color); }
+	/* A secondary/ghost button on a prime card inherits on-color (white) text, which under the darken overlay secondary
+	 * buttons use is still white-on-white-ish in Dark mode (the darken token is stronger there) — fixed text, not inherited. */
+	.l42 .l42-card[data-prime] .l42-button:not([data-role="primary"]) { color: #000000cc; }
 	/* A card that sets its OWN dark mode (not one merely nested in an already-dark ancestor) is a card sitting straight on a
 	 * light page forced to Dark for a demo (a "Dark scheme" swatch): card-fill's alpha token needs a dark backdrop to read as
 	 * dark, which this card doesn't have, so it uses the solid dark token instead. A nested dark card (no data-mode of its
@@ -195,14 +198,14 @@
 
 	/* Field: label, then a darken box with optional leading and trailing icons. */
 	.l42 .l42-field { display: flex; flex-direction: column; gap: var(--l42-size-0-5); min-width: 0; }
-	.l42 .l42-field-box { display: flex; align-items: center; gap: var(--l42-size-0-5); background: var(--l42-darken); padding: 0 var(--l42-size-1); min-width: 0; box-shadow: inset 0 0 0 1px transparent; }
+	.l42 .l42-field-box { display: flex; align-items: center; gap: var(--l42-size-0-5); background: var(--l42-darken); padding: var(--l42-size-0-75) var(--l42-size-1); min-width: 0; box-shadow: inset 0 0 0 1px transparent; }
 	.l42 .l42-field-box:focus-within, .l42 .l42-field-box[data-state="focus"] { box-shadow: inset 0 0 0 1px var(--l42-prime); }
 	/* outline: Index 1's own Field variant — white (card-fill) with a 1px border always, not just on focus. Index 3's Field (the default) stays darken, no border until focus. */
 	.l42 .l42-field-box[data-outline] { background: var(--l42-card-fill); box-shadow: inset 0 0 0 1px var(--l42-panel-border); }
 	.l42 .l42-field-box[data-outline]:focus-within, .l42 .l42-field-box[data-outline][data-state="focus"] { box-shadow: inset 0 0 0 1px var(--l42-prime); }
 	.l42 .l42-field-box[data-state="disabled"] { opacity: 0.45; }
 	.l42 .l42-field-box > .l42-icon { color: var(--l42-muted); }
-	.l42 .l42-field-box > .l42-ctl.l42-ctl { flex: 1 1 auto; min-width: 0; width: 100%; background: none; padding: var(--l42-size-0-75) 0; }
+	.l42 .l42-field-box > .l42-ctl.l42-ctl { flex: 1 1 auto; min-width: 0; width: 100%; background: none; padding: 0; }
 	.l42 .l42-field-box > .l42-ctl.l42-ctl:focus-visible { outline: none; }
 	.l42 .l42-field-box > textarea.l42-ctl { resize: vertical; line-height: 1.6; }
 	.l42 .l42-field-box > .l42-ctl::placeholder { color: var(--l42-muted); }
