@@ -81,5 +81,17 @@ assert.ok(pool.held(dslot("d2"), [dorm("d2", tdir2)], []), "dormant 1 h, task no
 assert.equal(Pool.server_log("public/framework/ai/board.jsonl"), true, "board.jsonl is clean noise");
 assert.equal(Pool.server_log("public/framework/ai/other/board.jsonl"), false, "only the one board");
 
+// pool-refusal (2026-11-30): take_sync with no ready slot kicks off top_up() itself, instead of leaning on
+// luck (an unrelated take_sync's own top_up, or the next 10-minute sweep) to ever start preparing a 4th slot.
+let topped_up = false; pool.top_up = () => { topped_up = true; };
+for (const s of pool.slots) s.state = "taken";
+assert.equal(pool.take_sync("someone"), null, "nothing ready: refused");
+assert.equal(topped_up, true, "take_sync calls top_up() on its way out, same as the refusal branch of the async take()");
+
+// describe(): the readable slot-status line a refusal message can quote instead of saying just "none free"
+assert.equal(pool.describe(), pool.slots.map(s => `${s.id}:taken (${s.taken_by})`).join(", "));
+pool.slots.push({ id: "qf-9", state: "preparing" });
+assert.match(pool.describe(), /qf-9:preparing$/);
+
 console.log("Pool.test: all checks passed");
 fs.rmSync(root, { recursive: true, force: true });

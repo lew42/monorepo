@@ -85,6 +85,15 @@ export default class Pool extends Events {
         this.servex?.say(msg, { event: "pool", ...extra });
     }
 
+    /* A one-line "qf-1:taken (mastermind-x), qf-3:preparing" summary, for a caller that refuses a spawn with no ready slot
+     * and wants to say WHY instead of just "none free" (pool-refusal, 2026-11-30: a minion's own refusal message named no
+     * slots at all, so "no worktree ready" read as a bug when every slot was simply busy). take_sync's own null return
+     * carries no detail — a synchronous call can't await anything — so a caller builds the message from this instead. */
+    describe(){
+        if (!this.slots.length) return "no worktree slots exist yet";
+        return this.slots.map(s => `${s.id}:${s.state}${s.state === "taken" ? ` (${s.taken_by ?? "?"})` : ""}`).join(", ");
+    }
+
     /* ── the two tools ────────────────────────────────────────────────── */
 
     tools(){
@@ -156,7 +165,12 @@ export default class Pool extends Events {
     take_sync(caller){
         if (this.adopting) return null;   // adopt() is still checking inherited slots; taking one now raced its remove() (qf-1 15:43, qf-2 20:17, 2026-11-06). Doc: doc/pool.md
         const slot = this.slots.find(s => s.state === "ready");
-        if (!slot) return null;
+        /* POOL-REFUSAL (2026-11-30): with none ready, take() (async) checks for a preparing slot or starts one; this synchronous
+         * twin used to just return null, so nothing began preparing a new slot until the next successful take_sync's own top_up()
+         * or the 10-minute sweep. Three minions queued at 17:51 (all 3 slots already taken) sat stuck until an UNRELATED minion's
+         * take_sync happened to succeed at 17:57 and called top_up() on its way out — the only reason a 4th slot (qf-5) started
+         * preparing at all. Calling top_up() here too means a refusal always kicks off the next slot at once, never relying on luck. */
+        if (!slot){ this.top_up(); return null; }
         Object.assign(slot, { state: "taken", taken_by: caller || "unknown", taken_at: stamp(), idle_since: null });
         this.save();
         const ff = this.freshen_sync(slot);
