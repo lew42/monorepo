@@ -1075,3 +1075,4 @@
 {"pid_exit":24704,"ended":"2026-11-30T21:41:40-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid":34260,"cmd":"node C:\\Code\\lew42\\worktrees\\qf-1/.claude/hooks/ledger.mjs session-end","why":"child of claude.exe","agent":"minion-import-tools","session":"eed78cea-66fd-48d3-ad41-9f74ffac09e9","started":"2026-11-30T21:41:30-06:00","ppid":35904,"seen":"sample","by":"servex"}
 {"pid_exit":34260,"ended":"2026-11-30T21:41:45-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":35476,"ended":"2026-12-01T03:38:53.999Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
