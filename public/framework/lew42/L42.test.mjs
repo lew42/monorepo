@@ -19,6 +19,9 @@ const got = await page.evaluate(async () => {
 	const card = add({ is: "card", title: "Hi", buttons: ["Cancel", { label: "Save", role: "primary" }] });
 	const unknown = add({ is: "stack", children: [{ is: "nope" }] });
 	const section = add({ is: "section", center: true, tile: 512, image: "/x.jpg", row: true });
+	const squeeze = add({ is: "section", squeeze: true });
+	const stat = add({ is: "stat", value: "42", label: "Tasks" });
+	const statIcon = add({ is: "stat", icon: "check_circle", label: "Fast", sub: "Small pages, few parts." });
 	const stack = add({ is: "stack", row: true, align: "start", children: ["# Title", "Body"] });
 	const image = add({ is: "section", children: [{ is: "image", src: "/s.png", cutout: "head", crop: 2, tint: { mask: "/m.png", color: "#B5532E", shade: 0.81 } }] });
 	const board = add({ is: "board", file: "F", frames: [
@@ -37,6 +40,9 @@ const got = await page.evaluate(async () => {
 		frames: frames.length, col_starts: frames.map(f => f.hasAttribute("data-col-start")),
 		fixed: bodies[1].style.height, fixed_attr: bodies[1].hasAttribute("data-fixed"), scroll: bodies[1].hasAttribute("data-scroll"),
 		figma_links: board.querySelectorAll(".l42-board-label a").length,
+		squeeze: squeeze.hasAttribute("data-squeeze"),
+		stat_value: q(stat, ".l42-stat-value")?.textContent, stat_label: q(stat, "h4")?.textContent,
+		stat_icon: q(statIcon, ".l42-stat-icon") != null, stat_icon_no_value: q(statIcon, ".l42-stat-value") == null, stat_icon_label: q(statIcon, ".l42-label")?.textContent,
 	};
 });
 await browser.close();
@@ -54,6 +60,9 @@ eq([got.tints, got.shade_first, got.tint_colour], [2, true, "rgb(181, 83, 46)"],
 eq([got.frames, got.col_starts], [3, [true, false, true]], "board: a frame each, a column start where col changes");
 eq([got.fixed, got.fixed_attr, got.scroll], ["1080px", true, true], "board: a fixed-height, scrolling frame");
 eq(got.figma_links, 1, "board: Open in Figma only where the frame names a node");
+eq(got.squeeze, true, "section: squeeze sets data-squeeze");
+eq([got.stat_value, got.stat_label], ["42", "Tasks"], "stat: value and label");
+eq([got.stat_icon, got.stat_icon_no_value, got.stat_icon_label], [true, true, "Fast"], "stat: an icon instead of a value");
 eq(errors, [], "no page errors");
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
