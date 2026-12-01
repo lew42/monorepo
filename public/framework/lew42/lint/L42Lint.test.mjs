@@ -28,6 +28,7 @@ const pairs = [
 	{ check: "double-pad", bad: "bad-double-inner", good: "good-double-inner" },
 	{ check: "overflow", bad: "bad-overflow", good: "good-overflow" },
 	{ check: "clip", bad: "bad-clip-inner", good: "good-clip-outer" },
+	{ check: "clip", bad: "bad-clip-no-scroll", good: "good-clip-scroll" },         // a nearer auto/scroll ancestor owns the overflow; a farther hidden one is not a real clip
 	{ check: "fixed-width-text", bad: "bad-fixed-text", good: "good-fixed-text" },
 	{ check: "contrast", bad: "bad-contrast", good: "good-contrast" },
 	{ check: "same-on-same", bad: "bad-same", good: "good-same" },

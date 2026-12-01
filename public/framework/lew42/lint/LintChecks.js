@@ -347,23 +347,35 @@ class LintChecks {
 	}
 
 	clip(){
-		for (const el of this.els){
-			let ancestor = el.parentElement, clipper = null;
-			while (ancestor){
-				if (getComputedStyle(ancestor).overflow === "hidden" || getComputedStyle(ancestor).overflowX === "hidden" || getComputedStyle(ancestor).overflowY === "hidden"){ clipper = ancestor; break; }
-				ancestor = ancestor.parentElement;
+		// Per axis, the ancestor that actually governs a cut-off is the NEAREST one whose overflow
+		// on that axis isn't "visible" — not the nearest one that happens to be "hidden". A `pre`
+		// that scrolls its own overflow (overflowX: auto) sits between the text and a farther
+		// `overflow:hidden` card; the `pre` already explains the overflow (scroll to see it), so a
+		// hidden ancestor beyond it is irrelevant. Stop at the first non-visible ancestor per axis:
+		// "hidden" there is a real clip, "auto"/"scroll" there is a deliberate scroll box.
+		const hidden_clipper = (el, axis) => {
+			const prop = axis === "x" ? "overflowX" : "overflowY";
+			for (let a = el.parentElement; a; a = a.parentElement){
+				const v = getComputedStyle(a)[prop];
+				if (v === "visible") continue;
+				return v === "hidden" ? a : null;
 			}
-			if (!clipper) continue;
+			return null;
+		};
+		for (const el of this.els){
+			const hasText = this.direct_text_rects(el).length > 0;
+			if (!hasText && !this.is_control(el)) continue;
+			const r = el.getBoundingClientRect();
 			// A board frame (.l42-board, .l42-board-body, .l42-board-frame) is a Figma-style comparison
 			// scaffold that renders a full component then deliberately zooms/clips it to a preview width
 			// (--l42-z) — a fixed frame by design, the same exemption law 4 already grants
 			// l42-screen-frame. `.closest(".l42-board")` only matched the literal class "l42-board", never
 			// "l42-board-body"/"l42-board-frame" (a different class string) — the exemption never fired.
-			if (clipper.closest(".l42-board, .l42-board-body, .l42-board-frame")) continue;
-			const r = el.getBoundingClientRect(), cr = clipper.getBoundingClientRect();
-			const hasText = this.direct_text_rects(el).length > 0;
-			if (!hasText && !this.is_control(el)) continue;
-			if (r.right > cr.right + 1 || r.bottom > cr.bottom + 1){
+			const clipperX = hidden_clipper(el, "x");
+			const clipperY = hidden_clipper(el, "y");
+			const clippedX = clipperX && !clipperX.closest(".l42-board, .l42-board-body, .l42-board-frame") && r.right > clipperX.getBoundingClientRect().right + 1;
+			const clippedY = clipperY && !clipperY.closest(".l42-board, .l42-board-body, .l42-board-frame") && r.bottom > clipperY.getBoundingClientRect().bottom + 1;
+			if (clippedX || clippedY){
 				this.add("clip", 3, "P0", el, "text or a control is cut off by an overflow:hidden ancestor", null);
 			}
 		}

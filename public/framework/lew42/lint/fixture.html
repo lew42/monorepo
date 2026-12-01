@@ -32,6 +32,14 @@
 	.bad-clip-inner { position: absolute; left: 0; top: 0; width: 300px; }
 	.good-clip-outer { width: 300px; height: 30px; overflow: hidden; }
 
+	/* A farther ancestor can have overflow:hidden while a nearer one scrolls the overflow on
+	 * purpose (a `pre` inside a card, a scrollable list inside a fixed-height panel): the nearer
+	 * auto/scroll ancestor owns the overflow, so a farther hidden one is not a real clip. */
+	.clip-far-hidden { width: 300px; height: 40px; overflow: hidden; }
+	.clip-scroll-box { width: 300px; overflow: auto; white-space: nowrap; }
+	.good-clip-scroll { display: inline-block; width: 600px; white-space: nowrap; }
+	.bad-clip-no-scroll { display: inline-block; width: 600px; white-space: nowrap; }
+
 	.bad-fixed-text { width: 100px; }
 	.good-fixed-text { }
 
@@ -79,6 +87,9 @@
 
 		<div class="bad-clip-outer"><div class="bad-clip-inner">this is a long line that gets cut off by its ancestor</div></div>
 		<div class="good-clip-outer">short line fits</div>
+
+		<div class="clip-far-hidden"><div class="clip-scroll-box"><div class="good-clip-scroll">long content wider than the scroll box, but the scroll box is overflow:auto so this is a deliberate scroller, not a clip</div></div></div>
+		<div class="clip-far-hidden"><div class="bad-clip-no-scroll">long content wider than the hidden ancestor, with nothing scrollable in between, so this really is cut off</div></div>
 
 		<p class="bad-fixed-text">A paragraph pinned to a fixed pixel width even though its container is wide.</p>
 		<p class="good-fixed-text">A paragraph that is free to use its column's width.</p>
