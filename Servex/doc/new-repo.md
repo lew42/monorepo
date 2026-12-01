@@ -1,0 +1,33 @@
+# New repo: when the owner says "create a new repo"
+
+One Servex tool makes a new Lew42 repo with a working site:
+
+```js
+call({ tool: "new_repo", args: { name: "garden" } })
+// → { url: "http://garden.localhost/", dir: "C:/Code/lew42/garden", repo: "https://github.com/lew42/garden", private: true }
+```
+
+## What the agent does
+
+1. **Pick the name** from the owner's words: lowercase letters, digits and dashes, starting with a letter (it becomes `lew42/<name>` and `<name>.localhost`). If the owner gave none, choose a short one and say which.
+2. **Call `new_repo({name})`.** Private by default; pass `private: false` only when the owner says public. A name already in use (a folder in `C:/Code/lew42/`, a Servex project, or a GitHub repo) is refused with one sentence and nothing is made: pick another name.
+3. **Show the owner the url** it returns, with the repo link.
+4. **Work in it** with an agent rooted there: `spawn_agent({ repo: "C:/Code/lew42/garden", ... })` ([spawn-agent.md](spawn-agent.md), "Where an agent works"). That agent reads the new repo's `README.md` first.
+5. **Results are pages:** add cards to its home page with the item tool, `item({ path: "garden.localhost/", call: "content.add", args: { type: "part-text", text: "…" } })`.
+
+## What the tool does
+
+`NewRepo.create()` in [../NewRepo.js](../NewRepo.js), the `new_repo` tool in `Servex.js` `tools()`:
+
+1. GitHub makes `lew42/<name>` from the template repo **`lew42/starter`** (GitHub's "Use this template", through the REST API).
+2. It is cloned to `C:/Code/lew42/<name>`, beside the monorepo (its `server.js` serves `/framework/*` from `../monorepo`).
+3. The template's word `starter` becomes the name in `package.json`, the page title, `page.jsonl` and `README.md`; that is committed and pushed.
+4. `servex.add(dir)` gives it a port, `<name>.localhost` and an item-tool site root; it is started and the tool waits for its home page.
+
+**GitHub access** is the token Git Credential Manager already keeps for github.com (scopes `repo`, `gist`, `workflow`), because `gh` is not installed. That token cannot delete a repo (no `delete_repo` scope): deleting one is the owner's, on GitHub (the repo's Settings → Delete).
+
+## The template
+
+`lew42/starter` (local clone `C:/Code/lew42/starter`, so it also runs at `starter.localhost`): `index.html`, `app.js`, `page.js` (`Page.Jsonl`) + `page.jsonl`, `server.js`, `package.json`, `.gitignore`, and one short `README.md` that links the framework, the Lew42 v3 design system, Figma, Fal and Servex docs rather than copying them. It is modeled on `C:/Code/lew42/design`, stripped down. Change the template there, push, and every later `new_repo` gets it; repos made before keep what they had.
+
+Test: `node Servex/NewRepo.test.mjs` (fake GitHub and git).
