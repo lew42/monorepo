@@ -23,6 +23,7 @@ export function read_inbox(file){
 }
 export const CHECK = "Status check: where are you at? No change of plan needed; just a line on what you're doing.";
 const FROM = "servex-heartbeat";
+const OUTPUT = new Set(["tool", "transcript", "delta", "result"]);   // events an agent makes itself (a sign it is working)
 
 export default class Heartbeat {
 
@@ -94,6 +95,7 @@ export default class Heartbeat {
     saw(event, agent){
         const s = this.seen.get(agent.id) ?? {}, now = Date.now();
         s.at = now;
+        if (OUTPUT.has(event.type)) s.out_at = now;   // the agent's OWN output; `at` also moves on a message sent to it (agent_msg)
         if (event.type === "tool" && !event.nested) s.tool_at = now;
         else if (!event.nested && event.type !== "delta") s.tool_at = null;
         this.seen.set(agent.id, s);
@@ -132,6 +134,14 @@ export default class Heartbeat {
                 const live = this.agents.live.get(t.owner), alive = live && live.state !== "stopped";
                 const s = this.seen.get(t.owner), last = s?.at ?? (alive ? this.booted : t.mtime);
                 if (w.check_at){
+                    /* WORKING IS AN ANSWER (2026-12-01): only a turn's end ("result") counted as answering the check, so an agent mid-way
+                     * through a long turn (tools running, log lines written) was triaged and "revived" with more messages, then escalated
+                     * (minion-polish-web 11-30 23:55, mastermind-recipes-p1 12-01 06:32: 4 revives, 2 escalations, both still working). */
+                    if (alive && (s?.out_at ?? 0) > w.check_at){
+                        w.check_at = null;
+                        if (w.told !== "busy"){ w.told = "busy"; await this.log(file, "busy", `${t.owner} kept working after the status check; no revive`); }
+                        continue;
+                    }
                     if (now - w.check_at >= this.silent_ms) await this.triage(file, t, w, "it did not answer the status check");
                     continue;
                 }
