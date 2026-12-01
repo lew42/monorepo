@@ -142,3 +142,5 @@
 {"pid_exit":20284,"ended":"2026-11-30T18:29:31-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"log":{"at":"2026-11-30T18:33:01-06:00","msg":"session ended (other) without landing"},"by":"ledger","ts":"2026-12-01T00:33:01.802Z"}
 {"pid_exit":26524,"ended":"2026-11-30T18:33:02-06:00","code":null,"signal":"SIGKILL","by":"servex"}
+{"stop":{"at":"2026-11-30T19:35:26-06:00","why":"dropped: owner mastermind-finish-cutouts-scale is dormant and the task is untouched"}}
+{"at":"2026-12-01T01:35:27.023Z","tasks":{"add":{"type":"Task","id":"open-items","title":"Review what stayed open: Restarting two Lew42 v3 Figma pages that stopped part-way (cloud agents were killed when Mike switched to voice). File `","requested_at":"2026-12-01T01:35:27.023Z"}},"open-items":{"wait":{"on":"owner","what":"closed at 67% with 1 open: Your brief: public/framework/ai/sessions/2026/11/30/spawned/mastermind-finish-cutouts-scal (minion-minion-scale-finish, running)","at":"2026-12-01T01:35:27.023Z"}}}
