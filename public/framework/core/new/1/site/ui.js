@@ -1,4 +1,4 @@
-import { div, pre, h2 } from "/app.js";
+import { div, pre, h2 } from "../../../App/App.js";
 
 // a labelled code block — the label sits on the box, so code and caption
 // can never drift apart

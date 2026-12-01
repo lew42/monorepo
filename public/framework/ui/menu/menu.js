@@ -1,7 +1,7 @@
 import { css } from "../parts.js";
 
 /* The one ui import of a ux: the menu panel IS a popover box, so it loads the popover stylesheet. */
-import "/framework/ux/Popover/Popover.js";
+import "../../ux/Popover/Popover.js";
 
 /* Tooltip's line again: the panel is positioned against its summary (a
  * relationship) and appears on open (a state). Only the panel needs the CSS —

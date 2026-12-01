@@ -1,7 +1,7 @@
-import { Page, View, div, span, small, a, p, h3, button } from "/app.js";
-import { md } from "/framework/ext/markdown/md.js";
-import DataGrid from "/framework/ext/DataGrid/DataGrid.js";
-import { TaskJSONL } from "/framework/ext/JSONL/JSONL.js";
+import { Page, View, div, span, small, a, p, h3, button } from "../../../../App/App.js";
+import { md } from "../../../../../ext/markdown/md.js";
+import DataGrid from "../../../../../ext/DataGrid/DataGrid.js";
+import { TaskJSONL } from "../../../../../ext/JSONL/JSONL.js";
 import Timeline from "../Timeline.js";
 import { age } from "../Inbox.js";
 import TimelineTalk from "./TimelineTalk.js";

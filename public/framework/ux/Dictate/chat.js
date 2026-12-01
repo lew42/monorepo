@@ -2,22 +2,22 @@ import { View, button, div } from "../../core/View/View.js";
 import { menu as popover_menu } from "../Popover/Popover.js";
 import Widget from "./Widget.js";
 import floor from "./floor.js";
-import * as Session from "/framework/ext/Session/Session.js";
-import ChatV2Model from "/framework/ext/Chat/v2/old/ChatV2Model.js";   // V1 still folds tasks with the old model; ChatV2 itself moved on (ChatV2.js, step 2 of views-on-messages.md)
+import * as Session from "../../ext/Session/Session.js";
+import ChatV2Model from "../../ext/Chat/v2/old/ChatV2Model.js";   // V1 still folds tasks with the old model; ChatV2 itself moved on (ChatV2.js, step 2 of views-on-messages.md)
 import DictateHealth from "./DictateHealth.js";
-import Link from "/framework/dev/Socket/Link.js";
-import Socket from "/framework/dev/Socket/Socket.js";
-import Recite from "/framework/audio/Recite/Recite.js";
-import BargeIn from "/framework/audio/Recite/BargeIn.js";
-import WhisperLog from "/framework/audio/Whisper/WhisperLog.js";
+import Link from "../../dev/Socket/Link.js";
+import Socket from "../../dev/Socket/Socket.js";
+import Recite from "../../audio/Recite/Recite.js";
+import BargeIn from "../../audio/Recite/BargeIn.js";
+import WhisperLog from "../../audio/Whisper/WhisperLog.js";
 import { should_drop_phantom, whisper_info } from "./phantom-gate.js";
-import * as report from "/framework/ext/Chat/v2/report.js";
+import * as report from "../../ext/Chat/v2/report.js";
 import { VoiceChat } from "./VoiceChat/VoiceChat.js";
 import { Interrupt, ReadAloud } from "./VoiceChat/plugins/index.js";
 import ChatSettings from "./ChatSettings.js";
 import ChatStatus from "./ChatStatus.js";
 import ChatDefaults from "./ChatDefaults.js";
-import { servex_url } from "/framework/dev/servex_url.js";
+import { servex_url } from "../../dev/servex_url.js";
 
 // One chat box, every surface: doc/chat-notes.md
 const SESSION_KEY = "lew42-voice-session";

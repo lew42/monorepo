@@ -1,4 +1,4 @@
-import { div, button, pre } from "/app.js";
+import { div, button, pre } from "../../../core/App/App.js";
 
 /**
  * THE AGENTS STRIP (board-from-events, 2026-09-22, phase-2 item 5) — every live

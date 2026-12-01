@@ -1,4 +1,4 @@
-import { span, icon } from "/framework/core/View/View.js";
+import { span, icon } from "../../core/View/View.js";
 
 export default class PanelGlyphs {
 	// history and reasons: doc/glyphs-notes.md

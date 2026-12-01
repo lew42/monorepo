@@ -1,4 +1,4 @@
-import { Page, a, h2 } from "/app.js";
+import { Page, a, h2 } from "../../core/App/App.js";
 import { grid } from "./grid.js";
 import { FigmaPagePage } from "./FigmaPagePage.js";
 

@@ -1,6 +1,6 @@
-import { View, div, span, a, p, h2 } from "/app.js";
-import QueryClient from "/framework/ext/Query/QueryClient.js";
-import TaskQueue from "/framework/core/Task/TaskQueue.js";
+import { View, div, span, a, p, h2 } from "../../core/App/App.js";
+import QueryClient from "../../ext/Query/QueryClient.js";
+import TaskQueue from "../../core/Task/TaskQueue.js";
 
 View.stylesheet(import.meta, "TaskQueueView.css");
 

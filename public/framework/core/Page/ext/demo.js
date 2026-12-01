@@ -1,4 +1,4 @@
-import { div, h4, span, small, p } from "/app.js";
+import { div, h4, span, small, p } from "../../App/App.js";
 import { age } from "./Inbox/Inbox.js";
 
 /* Placed by this folder's own page.jsonl (its last line, {"place": "demo.js"}) — proof

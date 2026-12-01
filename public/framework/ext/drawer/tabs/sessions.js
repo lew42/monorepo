@@ -1,9 +1,9 @@
-import { div, span, button, small, a, h4 } from "/framework/core/View/View.js";
-import { TaskJSONL } from "/framework/ext/JSONL/JSONL.js";
-import { thread, available } from "/framework/ext/Ask/Ask.js";
-import { PageLog } from "/framework/core/Page/Log.js";
-import chat, { ago } from "/framework/ux/Dictate/chat.js";
-import * as Session from "/framework/ext/Session/Session.js";
+import { div, span, button, small, a, h4 } from "../../../core/View/View.js";
+import { TaskJSONL } from "../../JSONL/JSONL.js";
+import { thread, available } from "../../Ask/Ask.js";
+import { PageLog } from "../../../core/Page/Log.js";
+import chat, { ago } from "../../../ux/Dictate/chat.js";
+import * as Session from "../../Session/Session.js";
 
 /* THE SESSIONS TAB — three lists, most important first (one-dictation, 2026-09-30):
    1. the live voice session, if this browser tab has one — `chat.js`'s own global

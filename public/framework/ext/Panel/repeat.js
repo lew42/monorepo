@@ -1,4 +1,4 @@
-import View from "/framework/core/View/View.js";
+import View from "../../core/View/View.js";
 import { scope, REPEAT_KEY } from "./persist.js";
 
 /* A "+" appended to a REPEATING run inside a leaf's body — a card grid, a nav rail, a

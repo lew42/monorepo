@@ -1,4 +1,4 @@
-import { div, a, span, small, button } from "/app.js";
+import { div, a, span, small, button } from "../../core/App/App.js";
 import { Faces } from "../cards/Faces.js";
 import { task_words } from "./groups.js";
 

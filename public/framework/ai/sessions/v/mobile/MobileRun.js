@@ -1,7 +1,7 @@
-import View, { span, button, icon } from "/framework/core/View/View.js";
-import TaskPage from "/framework/core/Task/TaskPage.js";
-import { Task } from "/framework/core/Task/Task.js";
-import TaskView from "/framework/core/Task/TaskView.js";
+import View, { span, button, icon } from "../../../../core/View/View.js";
+import TaskPage from "../../../../core/Task/TaskPage.js";
+import { Task } from "../../../../core/Task/Task.js";
+import TaskView from "../../../../core/Task/TaskView.js";
 
 View.stylesheet(import.meta, "mobile.css");
 

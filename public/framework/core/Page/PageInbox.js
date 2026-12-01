@@ -1,6 +1,6 @@
 import { JSONL } from "../../ext/JSONL/JSONL.js";
 import { View, div, span, small, button, a, p } from "../View/View.js";
-import AISession from "/framework/ai/AISession/AISession.js";
+import AISession from "../../ai/AISession/AISession.js";
 
 View.stylesheet(import.meta, "PageInbox.css");
 

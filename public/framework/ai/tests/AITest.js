@@ -1,4 +1,4 @@
-import { Page, div, p, h2, ul, li, small, table, thead, tbody, tr, th, td, a } from "/app.js";
+import { Page, div, p, h2, ul, li, small, table, thead, tbody, tr, th, td, a } from "../../core/App/App.js";
 
 /* AITest — ONE test of the openrouter test library, as a real page.
  *

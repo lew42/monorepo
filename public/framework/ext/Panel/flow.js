@@ -1,5 +1,5 @@
-import Item from "/framework/core/Item/Item.js";
-import View, { div, span, button, icon } from "/framework/core/View/View.js";
+import Item from "../../core/Item/Item.js";
+import View, { div, span, button, icon } from "../../core/View/View.js";
 
 /* A flow is a recorded progression of panel steps. Start, split, split, resize, sow —
    each gesture is one step, and a step is the whole tree, so you can replay what you

@@ -1,5 +1,5 @@
 import { View, div, span, button } from "../../core/View/View.js";
-import { servex_url } from "/framework/dev/servex_url.js";
+import { servex_url } from "../../dev/servex_url.js";
 import LevelMeter from "../../audio/v1/LevelMeter/LevelMeter.js";
 
 View.stylesheet(import.meta, "Connection.css");

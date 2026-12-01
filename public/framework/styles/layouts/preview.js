@@ -1,4 +1,4 @@
-import { View, div } from "/app.js";
+import { View, div } from "../../core/App/App.js";
 
 /* css: .preview */
 View.stylesheet(import.meta, "layouts.css");

@@ -1,10 +1,10 @@
-import { div, span, button, p, small, ol, li, input } from "/app.js";
-import { servex_url } from "/framework/dev/servex_url.js";
-import { icon } from "/framework/core/View/View.js";
-import { fold } from "/framework/ai/log/fold.js";
+import { div, span, button, p, small, ol, li, input } from "../../../core/App/App.js";
+import { servex_url } from "../../../dev/servex_url.js";
+import { icon } from "../../../core/View/View.js";
+import { fold } from "../../log/fold.js";
 import { clock } from "./timeline.js";
 import { Composer } from "./Composer.js";
-import { prompt_modes } from "/framework/ext/Refine/prompt-card.js";
+import { prompt_modes } from "../../../ext/Refine/prompt-card.js";
 
 /**
  * THE PROMPTS VIEW — what you said, and what was made of it, side by side.

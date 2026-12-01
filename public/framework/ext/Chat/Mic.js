@@ -1,11 +1,11 @@
-import Socket from "/framework/dev/Socket/Socket.js";
-import Dictate from "/framework/ux/Dictate/Dictate.js";
-import Capture from "/framework/ux/Dictate/capture.js";
-import FsFile from "/framework/ext/filesystem/FsFile.js";
-import RefineSystem from "/framework/ext/Refine/RefineSystem.js";
-import { clock } from "/framework/ext/Session/Session.js";
-import DictateHealth from "/framework/ux/Dictate/DictateHealth.js";
-import { collapse_tail } from "/framework/ux/Dictate/repeat.js";
+import Socket from "../../dev/Socket/Socket.js";
+import Dictate from "../../ux/Dictate/Dictate.js";
+import Capture from "../../ux/Dictate/capture.js";
+import FsFile from "../filesystem/FsFile.js";
+import RefineSystem from "../Refine/RefineSystem.js";
+import { clock } from "../Session/Session.js";
+import DictateHealth from "../../ux/Dictate/DictateHealth.js";
+import { collapse_tail } from "../../ux/Dictate/repeat.js";
 import { strip_words, strip_sent } from "./strip.js";
 
 /** The microphone of a composer: `ux/Dictate` with a few methods redirected; speech goes into the composer's box and goes out as one message. see doc/mic-notes.md#overrides */
@@ -400,7 +400,7 @@ export class ComposerMic extends Dictate {
 			const session = this.wake_session?.();
 			if (!session){ live.textContent = "No session yet: your pick is sent when you start talking."; return; }
 			try {
-				const { servex_url } = await import("/framework/dev/servex_url.js");
+				const { servex_url } = await import("../../dev/servex_url.js");
 				const res = await fetch(servex_url("/api/session/" + encodeURIComponent(session)), { signal: AbortSignal.timeout(10000) });
 				const out = await res.json();
 				if (!out.ok) throw new Error(out.error ?? res.status);
@@ -447,7 +447,7 @@ export class ComposerMic extends Dictate {
 	async push_wake(force, assistant_only){
 		const session = this.wake_session?.();
 		if (!session || !force && SETTINGS.wake_gap_s == null && SETTINGS.wake_every == null && SETTINGS.assistant === undefined) return;
-		const { servex_url } = await import("/framework/dev/servex_url.js");
+		const { servex_url } = await import("../../dev/servex_url.js");
 		const res = await fetch(servex_url("/api/session/settings"), { method: "POST", signal: AbortSignal.timeout(10000), headers: { "content-type": "application/json" },
 			body: JSON.stringify({ session, ...(assistant_only ? {} : { gap_ms: SETTINGS.wake_gap_s == null ? null : SETTINGS.wake_gap_s * 1000, every: SETTINGS.wake_every }), ...(SETTINGS.assistant === undefined ? {} : { assistant: SETTINGS.assistant }) }) });
 		const out = await res.json().catch(() => ({ ok: false, error: "HTTP " + res.status }));

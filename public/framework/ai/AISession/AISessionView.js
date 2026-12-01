@@ -1,11 +1,11 @@
-import { View, div, span, small, p, a } from "/app.js";
-import { age } from "/framework/core/Page/ext/Inbox/Inbox.js";
-import { dur, elapsed, span_active } from "/framework/ai/AITask/stats.js";
+import { View, div, span, small, p, a } from "../../core/App/App.js";
+import { age } from "../../core/Page/ext/Inbox/Inbox.js";
+import { dur, elapsed, span_active } from "../AITask/stats.js";
 import AISessionRows from "./AISessionRows.js";
 import AISession from "./AISession.js";
 import AISessionFlags from "./AISessionFlags.js";
 import AISessionResume from "./AISessionResume.js";
-import AICost from "/framework/ai/AITask/AICost.js";
+import AICost from "../AITask/AICost.js";
 
 // One session, drawn. `new AISessionView({ row, url, ... })` is one grid row (an <a> of cells, in the order of
 // AISessionRows.COLUMNS: the grid tracks are positional). The statics draw the pieces the Session class computed

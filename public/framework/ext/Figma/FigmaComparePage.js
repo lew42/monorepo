@@ -1,4 +1,4 @@
-import { Page, a, h2, h3, p, div, img } from "/app.js";
+import { Page, a, h2, h3, p, div, img } from "../../core/App/App.js";
 import { ShotsJSONL } from "../Shots/ShotsView.js";
 
 /* Figma original beside the page built from it, at the same width —

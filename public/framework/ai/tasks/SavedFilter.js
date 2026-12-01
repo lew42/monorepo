@@ -1,5 +1,5 @@
-import { Page, p, a } from "/app.js";
-import DashChips from "/framework/ai/rail/DashChips.js";
+import { Page, p, a } from "../../core/App/App.js";
+import DashChips from "../rail/DashChips.js";
 
 /** An old dashboard url kept alive as a saved filter of the Inbox: it forwards to `/framework/ai/` with the chips named by `preset`
  *  (a key of DashChips.SAVED), the rest of its url (hash, extra query) kept. Doc: ai/doc/one-dashboard.md */

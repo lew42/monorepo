@@ -1,17 +1,18 @@
-import { details, summary } from "/framework/core/View/View.js";
+import { details, summary } from "../core/View/View.js";
 import { SystemClasses } from "./SystemClasses.js";
 import AISystem from "./AISystem.js";
-import { Page, md, div, a, span, small, strong, icon, h2, h3 } from "/app.js";
-import { code } from "/framework/ext/highlight/highlight.js";
-import { file_link } from "/framework/ext/filesystem/file_link.js";
+import { Page, div, a, span, small, strong, icon, h2, h3 } from "../core/App/App.js";
+import md from "../ext/markdown/md.js";
+import { code } from "../ext/highlight/highlight.js";
+import { file_link } from "../ext/filesystem/file_link.js";
 import { CONCEPTS, GROUPS, FLOW } from "./concepts.js";
 import { Skill, Ask } from "./objects.js";
 import Task from "../core/Task/Task.js";
 import TaskView from "../core/Task/TaskView.js";
-import { cards, card, flow } from "/framework/ux/Content/structure/Structure.js";
-import { table } from "/framework/ui/table/table.js";
-import { page_settings } from "/framework/core/Page/settings/settings.js";
-import DataGrid from "/framework/ext/DataGrid/DataGrid.js";
+import { cards, card, flow } from "../ux/Content/structure/Structure.js";
+import { table } from "../ui/table/table.js";
+import { page_settings } from "../core/Page/settings/settings.js";
+import DataGrid from "../ext/DataGrid/DataGrid.js";
 
 /* THE TOP TABS of /framework/ai/: Inbox (the default), Log and System (the owner, 2026-09-30:
    "log is everything. And inbox is only… priority… and above"). Inbox and Log are the SAME

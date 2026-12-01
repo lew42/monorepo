@@ -12,7 +12,7 @@
         .panel-t-scene, .panel-t-dial and .panel-t-seed - the last two of which
         generate.js emits into this sheet - and
         .panel-props* , which properties.js emits into it. */
-import { View, div, span, icon } from "/app.js";
+import { View, div, span, icon } from "../../core/App/App.js";
 
 View.stylesheet(import.meta, "templates.css");
 

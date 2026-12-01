@@ -1,5 +1,5 @@
-import View, { div, span, small, strong, a, p, details, summary } from "/framework/core/View/View.js";
-import TaskView from "/framework/core/Task/TaskView.js";
+import View, { div, span, small, strong, a, p, details, summary } from "../../core/View/View.js";
+import TaskView from "../../core/Task/TaskView.js";
 import MobileData from "../sessions/v/mobile/MobileData.js";
 import SessionTaskRow from "./SessionTaskRow.js";
 import AISession from "./AISession.js";

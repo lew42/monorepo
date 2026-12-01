@@ -1,4 +1,4 @@
-import Socket from "/framework/dev/Socket/Socket.js";
+import Socket from "../../dev/Socket/Socket.js";
 
 /* The browser half of ext/Query: asks the dev server (QueryServer.mjs) one query over the socket and hands back the page of rows.
  *   const q = new QueryClient("sessions", { row: item => …, stale: () => … });

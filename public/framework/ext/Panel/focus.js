@@ -1,4 +1,4 @@
-import View from "/framework/core/View/View.js";
+import View from "../../core/View/View.js";
 import { vocab } from "./vocab.js";
 import { grouped } from "./size.js";
 

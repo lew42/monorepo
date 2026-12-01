@@ -1,4 +1,4 @@
-import { div, a, p, span } from "/app.js";
+import { div, a, p, span } from "../../core/App/App.js";
 import { band } from "./tone.js";
 
 /* Holy grail's bottom band, on its own: `flex wrap split` puts the mark at one

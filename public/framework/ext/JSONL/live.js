@@ -1,4 +1,4 @@
-import Socket from "/framework/dev/Socket/Socket.js";
+import Socket from "../../dev/Socket/Socket.js";
 
 /* The browser half of the .jsonl wire protocol — dev/Socket/doc/wire.md. A path
    can have several readers (a board card and a task page show the same log), so

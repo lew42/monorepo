@@ -1,4 +1,4 @@
-import { div, button, small, strong, details, summary, icon } from "/framework/core/View/View.js";
+import { div, button, small, strong, details, summary, icon } from "../../../../core/View/View.js";
 import MobileHome from "./MobileHome.js";
 import MobileData from "./MobileData.js";
 import MobileRow from "./MobileRow.js";

@@ -1,5 +1,5 @@
-import { View, div, span, a, h2 } from "/app.js";
-import QueryClient from "/framework/ext/Query/QueryClient.js";
+import { View, div, span, a, h2 } from "../../core/App/App.js";
+import QueryClient from "../../ext/Query/QueryClient.js";
 
 /** DashQueue — the task queue in three lines: how many tasks are queued and the top few by score (the dev server's "taskqueue" source, the same rows as /framework/ai/queue/).
  *  It asks ONCE and never listens: a QueryClient takes over the page's single `QueryClient.current`, so this one hands the slot straight back and the live "what is running" list keeps the pushes. */

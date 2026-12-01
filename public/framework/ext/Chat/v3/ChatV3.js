@@ -2,20 +2,20 @@
 // per Prompt, in the list's order, with the Replies that answer it (found by `re.to`, a sentence id of that Prompt) drawn inside it.
 // Tasks and Questions still sit beside their Prompt, found through the Prompt message's `prompt` link to its Prompt TASK (session.tasks).
 // It never writes and never reshapes a message. This is the one chat view; step 2 (views-on-messages.md) makes ChatV2 its subclass.
-import View, { div, span, a, button, h3, h4, small, blockquote, icon } from "/framework/core/View/View.js";
-import JSONL from "/framework/ext/JSONL/JSONL.js";
-import Session from "/framework/core/Session/Session.js";
-import Message from "/framework/core/Session/Chat/Message.js";
-import Prompt from "/framework/core/Session/Chat/Prompt.js";
-import Reply from "/framework/core/Session/Chat/Reply.js";
-import Sentence from "/framework/core/Session/Chat/Sentence.js";
-import List from "/framework/core/List/List.js";
-import Question from "/framework/core/Task/Question.js";
-import TaskView from "/framework/core/Task/TaskView.js";
-import LineKey from "/framework/core/Item/LineKey.js";
+import View, { div, span, a, button, h3, h4, small, blockquote, icon } from "../../../core/View/View.js";
+import JSONL from "../../JSONL/JSONL.js";
+import Session from "../../../core/Session/Session.js";
+import Message from "../../../core/Session/Chat/Message.js";
+import Prompt from "../../../core/Session/Chat/Prompt.js";
+import Reply from "../../../core/Session/Chat/Reply.js";
+import Sentence from "../../../core/Session/Chat/Sentence.js";
+import List from "../../../core/List/List.js";
+import Question from "../../../core/Task/Question.js";
+import TaskView from "../../../core/Task/TaskView.js";
+import LineKey from "../../../core/Item/LineKey.js";
 import { md_into } from "../md.js";
-import ReciteBubble from "/framework/audio/Recite/ReciteBubble.js";
-import * as Wire from "/framework/ext/Session/Session.js";
+import ReciteBubble from "../../../audio/Recite/ReciteBubble.js";
+import * as Wire from "../../Session/Session.js";
 import { owning_prompt, paragraphs, paragraph_groups, note_view, far_off_questions, find_answered_ids } from "./placement.js";
 View.stylesheet(import.meta, "ChatV3.css");
 View.stylesheet(import.meta, "../bubbles.css");

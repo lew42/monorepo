@@ -1,4 +1,4 @@
-import { Page, div, h3, p, a } from "/app.js";
+import { Page, div, h3, p, a } from "../../../App/App.js";
 
 /* MiniPages — the owner's decision, 2026-09-29 about 8:40 PM: "a card is
  * kind of a tiny page and doesn't need a directory of its own" — its data is

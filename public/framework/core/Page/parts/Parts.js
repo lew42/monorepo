@@ -1,4 +1,4 @@
-import { Page } from "/app.js";
+import { Page } from "../../App/App.js";
 import "./kinds.js";   // the one list of part types
 
 /* Shim: PartsPage is retired (2026-10-12). Page.render_content_list() now draws each

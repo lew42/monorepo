@@ -1,4 +1,4 @@
-import { span } from "/app.js";
+import { span } from "../../core/App/App.js";
 
 // The two moving cursor marks, shared by V1 (Chat.js) and v2 (ChatV2.js) so there is ONE maker and ONE
 // CSS class set (law 6, review finding 4, 2026-10-25) instead of a copy in each. A caller keeps the

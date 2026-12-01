@@ -1,6 +1,6 @@
-import Socket from "/framework/dev/Socket/Socket.js";
-import FsFile from "/framework/ext/filesystem/FsFile.js";
-import { edit } from "/framework/ext/Ask/edit.js";
+import Socket from "../../dev/Socket/Socket.js";
+import FsFile from "../../ext/filesystem/FsFile.js";
+import { edit } from "../../ext/Ask/edit.js";
 
 /* Scaffolds the NEXT version dir under `ai/v/` — dev server only. `edit()` is the
    ONE switch every editor control on the site reads (`ext/Ask/edit.js`): it is
@@ -65,7 +65,7 @@ export class NewVersion {
 		window.$BLOCKRELOAD = true;
 		setTimeout(() => { window.$BLOCKRELOAD = false; }, 5000);
 
-		const vpage = (await import("/framework/ai/v/page.js")).default;
+		const vpage = (await import("./page.js")).default;
 		await vpage.load_all_children(1).loading;
 
 		const nums = [...vpage.children.keys()].map(Number).filter(Number.isFinite);

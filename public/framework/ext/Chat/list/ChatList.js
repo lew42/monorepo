@@ -3,15 +3,15 @@
 // step 3, can resolve its target), never V1's {chat} lines, and redraws from the Session's own "delta" event, so a message
 // added or grown in the file shows here without a reload (ext/JSONL live()).
 // Chat V3 (../v3/) is the designed view; this one is the proof that the list alone is enough to draw the chat.
-import View, { div } from "/framework/core/View/View.js";
-import JSONL from "/framework/ext/JSONL/JSONL.js";
-import Session from "/framework/core/Session/Session.js";
-import Message from "/framework/core/Session/Chat/Message.js";
-import Prompt from "/framework/core/Session/Chat/Prompt.js";
-import Reply from "/framework/core/Session/Chat/Reply.js";
-import Ref from "/framework/core/Item/Ref.js";
-import List from "/framework/core/List/List.js";
-import { DefaultView } from "/framework/ux/Content/Object/DefaultView.js";
+import View, { div } from "../../../core/View/View.js";
+import JSONL from "../../JSONL/JSONL.js";
+import Session from "../../../core/Session/Session.js";
+import Message from "../../../core/Session/Chat/Message.js";
+import Prompt from "../../../core/Session/Chat/Prompt.js";
+import Reply from "../../../core/Session/Chat/Reply.js";
+import Ref from "../../../core/Item/Ref.js";
+import List from "../../../core/List/List.js";
+import { DefaultView } from "../../../ux/Content/Object/DefaultView.js";
 import { note_view } from "../v3/placement.js";
 import { md_into } from "../md.js";
 View.stylesheet(import.meta, "ChatList.css");

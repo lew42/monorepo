@@ -1,4 +1,4 @@
-import { JSONL } from "/framework/ext/JSONL/JSONL.js";
+import { JSONL } from "../../ext/JSONL/JSONL.js";
 
 /* The one reader for Server/health.mjs's log, shared by page.js (the full
    page) and devbar.js (the one-line readout) — two small files, one shape.

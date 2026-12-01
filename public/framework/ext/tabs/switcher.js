@@ -1,4 +1,4 @@
-import { Page, View, div, details, summary, icon } from "/app.js";
+import { Page, View, div, details, summary, icon } from "../../core/App/App.js";
 import "./tabs.js";
 
 // css: .switcher, .switcher-drop, .switcher-toggle, .switcher-skin-* — all in
@@ -6,7 +6,7 @@ import "./tabs.js";
 // lives (core/Page/layout/switcher/); only this method moved here, so it is loaded
 // by its own root-absolute path rather than `import.meta` (code skill: a module
 // reused across trees names its cross-tree dependency by root-absolute path).
-View.stylesheet("/framework/core/Page/layout/switcher/switcher.css");
+View.stylesheet(import.meta, "../../core/Page/layout/switcher/switcher.css");
 
 /**
  * switcher() — a routed list that switches the content beside it. Vertical tabs, a

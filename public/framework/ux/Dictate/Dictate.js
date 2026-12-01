@@ -1,12 +1,12 @@
 import { View, div, span, button, label, input } from "../../core/View/View.js";
 import Capture from "./capture.js";
 import Revise from "../Revise/Revise.js";
-import { servex_url } from "/framework/dev/servex_url.js";
+import { servex_url } from "../../dev/servex_url.js";
 import floor from "./floor.js";
 import MicIndicator from "./MicIndicator.js";
-import FsFile from "/framework/ext/filesystem/FsFile.js";
-import Socket from "/framework/dev/Socket/Socket.js";
-import WhisperLog from "/framework/audio/Whisper/WhisperLog.js";
+import FsFile from "../../ext/filesystem/FsFile.js";
+import Socket from "../../dev/Socket/Socket.js";
+import WhisperLog from "../../audio/Whisper/WhisperLog.js";
 import DictateHealth from "./DictateHealth.js";
 
 View.stylesheet(import.meta, "Dictate.css");

@@ -1,4 +1,4 @@
-import { div, span, select, option, button } from "/app.js";
+import { div, span, select, option, button } from "../../App/App.js";
 import { BLOCKS, WIDTHS } from "./gen.js";
 import { parse } from "./spec.js";
 

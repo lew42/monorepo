@@ -21,7 +21,7 @@
  * network request. `fetch_json` never throws; every caller gets `null` and
  * decides what "nothing yet" looks like.
  */
-import { servex_url } from "/framework/dev/servex_url.js";
+import { servex_url } from "../../../dev/servex_url.js";
 const BASE = () => new URLSearchParams(location.search).get("servex") || servex_url();
 
 async function fetch_json(path){

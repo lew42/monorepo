@@ -1,5 +1,5 @@
-import View, { div, span, small, a, button, label, input } from "/framework/core/View/View.js";
-import DataGrid from "/framework/ext/DataGrid/DataGrid.js";
+import View, { div, span, small, a, button, label, input } from "../../core/View/View.js";
+import DataGrid from "../../ext/DataGrid/DataGrid.js";
 import SessionOutlineView from "./SessionOutlineView.js";
 import SessionPopover from "./SessionPopover.js";
 import AICost from "../AITask/AICost.js";

@@ -1,5 +1,5 @@
-import Item from "/framework/core/Item/Item.js";
-import List from "/framework/core/List/List.js";
+import Item from "../../core/Item/Item.js";
+import List from "../../core/List/List.js";
 
 /* The palette. A block is an `Item` that knows what it looks like: `words` is the
    class string it wears — on this site a design IS a class string — and a leaf also

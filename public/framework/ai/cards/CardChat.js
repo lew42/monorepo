@@ -1,4 +1,4 @@
-import { chat as base } from "/framework/ext/Chat/Chat.js";
+import { chat as base } from "../../ext/Chat/Chat.js";
 import { Compose } from "./Compose.js";
 
 /**
@@ -6,7 +6,7 @@ import { Compose } from "./Compose.js";
  * answers a question's button: the choice is sent as your own message into the card
  * `re()` names, the same way the composer's Send does. Everything else re-exports.
  */
-export { md_into, who_label, role_key, speak, refine, MERGE_GAP_MS } from "/framework/ext/Chat/Chat.js";
+export { md_into, who_label, role_key, speak, refine, MERGE_GAP_MS } from "../../ext/Chat/Chat.js";
 
 export class CardChat {
 

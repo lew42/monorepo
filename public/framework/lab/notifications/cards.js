@@ -1,4 +1,4 @@
-import { div, button } from "/app.js";
+import { div, button } from "../../core/App/App.js";
 
 // Small SVG pictures as data: URLs, so the demo needs no image files.
 const svg = (body, w = 192, h = 192) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`);

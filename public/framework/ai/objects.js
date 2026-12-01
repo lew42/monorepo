@@ -1,4 +1,4 @@
-import { div, a, span, small, strong, icon } from "/app.js";
+import { div, a, span, small, strong, icon } from "../core/App/App.js";
 
 /* EVERY OBJECT IN THE AI SYSTEM HAS THREE VIEWS (the owner, 2026-09-30: "creating UI
    for each of the object-oriented things that exist within the AI system").

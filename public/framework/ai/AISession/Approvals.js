@@ -1,6 +1,6 @@
-import JSONL from "/framework/ext/JSONL/JSONL.js";
-import FsFile from "/framework/ext/filesystem/FsFile.js";
-import Day from "/framework/core/Session/Day.js";
+import JSONL from "../../ext/JSONL/JSONL.js";
+import FsFile from "../../ext/filesystem/FsFile.js";
+import Day from "../../core/Session/Day.js";
 
 /** Approvals — which of one day's sessions the owner approved. Approving writes two lines through FsFile.append (the one file API):
  *  `{"approve":{"at","by":"owner"}}` in the session's own record (`<day>/<folder>/session.jsonl`, the fact), and one pointer line in

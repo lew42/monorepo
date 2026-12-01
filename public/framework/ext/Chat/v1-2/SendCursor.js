@@ -1,7 +1,7 @@
 // SendCursor.js — Chat V1.2's one ✓: it sits after the last sentence of the newest Prompt the assistant has (`sent.fast.at >=
 // sentence.at`), sentences after it are dimmed (.chat-unsent), and the ✓ is dimmed while any wait, lit green once caught up.
 // A switchable part: start() begins marking, stop() removes its DOM and leaves the bubble plain V1.2. Doc: ./readme.md.
-import Prompt from "/framework/core/Session/Chat/Prompt.js";
+import Prompt from "../../../core/Session/Chat/Prompt.js";
 import { cursor_el } from "../cursors.js";
 
 export default class SendCursor {

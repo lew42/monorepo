@@ -1,4 +1,4 @@
-import { demo } from "/app.js";
+import demo from "../../../ext/demo/demo.js";
 import full from "../full.js";
 
 /* One spec → one twin-card layout page, wired for a bare `/full/` url so

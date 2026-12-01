@@ -1,4 +1,4 @@
-import { div, p, button } from "/app.js";
+import { div, p, button } from "../../core/App/App.js";
 import { band } from "./tone.js";
 
 /* Masthead, filled. A band that bleeds, a measure inside it, and the utilities that

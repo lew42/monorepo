@@ -1,5 +1,5 @@
-import Draggable from "/framework/ext/Draggable/Draggable.js";
-import View, { div, span } from "/framework/core/View/View.js";
+import Draggable from "../Draggable/Draggable.js";
+import View, { div, span } from "../../core/View/View.js";
 import { menu } from "./seam.js";
 
 /* The divider between two panels — zero-width in flow, so the panels touch. What you grab

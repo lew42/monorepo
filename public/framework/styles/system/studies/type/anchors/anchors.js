@@ -15,8 +15,8 @@
  *   wall, which fires on first layout and again on every resize.
  */
 
-import { div, figure, figcaption, h1, h2, p, span } from "/app.js";
-import { parse, ratio, floorOf, hex } from "/framework/styles/stacks/stacks.js";
+import { div, figure, figcaption, h1, h2, p, span } from "../../../../../core/App/App.js";
+import { parse, ratio, floorOf, hex } from "../../../../stacks/stacks.js";
 
 const live = (el, fn) => new ResizeObserver(fn).observe(el);
 

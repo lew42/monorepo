@@ -1,8 +1,8 @@
-import { button } from "/framework/core/View/View.js";
+import { button } from "../../core/View/View.js";
 import tabs from "./tabs.js";
 import select from "./select.js";
 import Sheet from "./Sheet.js";
-import MicIndicator from "/framework/ux/Dictate/MicIndicator.js";
+import MicIndicator from "../../ux/Dictate/MicIndicator.js";
 
 /* THE ✦ (was ☰ until 2026-10-16) — a button in the top right of every page (the owner, 2026-09-28: "each
    page could have like a little menu button in the top right… that kind of makes it

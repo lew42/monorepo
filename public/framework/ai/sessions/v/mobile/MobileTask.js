@@ -1,7 +1,8 @@
-import { Page, md } from "/app.js";
-import { div, span, a, small, strong, p, h1, button, icon } from "/framework/core/View/View.js";
-import TaskView from "/framework/core/Task/TaskView.js";
-import TaskPage from "/framework/core/Task/TaskPage.js";
+import { Page } from "../../../../core/App/App.js";
+import md from "../../../../ext/markdown/md.js";
+import { div, span, a, small, strong, p, h1, button, icon } from "../../../../core/View/View.js";
+import TaskView from "../../../../core/Task/TaskView.js";
+import TaskPage from "../../../../core/Task/TaskPage.js";
 import AISessionDetail from "../../../AISession/AISessionDetail.js";
 import MobileData from "./MobileData.js";
 import MobileRun from "./MobileRun.js";

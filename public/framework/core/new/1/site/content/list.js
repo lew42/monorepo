@@ -1,4 +1,4 @@
-import { div, a, time } from "/app.js";
+import { div, a, time } from "../../../../App/App.js";
 import { tags, neighbors } from "./posts.js";
 
 /* The three views every content index needs, written once.

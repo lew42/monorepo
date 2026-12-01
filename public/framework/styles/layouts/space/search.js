@@ -1,7 +1,7 @@
 // ⚠ Named. `/app.js`'s DEFAULT export is the App instance, not the View class — and
 //   `import View from "/app.js"` binds the app, which has no `set_captor`.
-import { View } from "/app.js";
-import { rate } from "/framework/ext/DesignTool/taste/taste.js";
+import { View } from "../../../core/App/App.js";
+import { rate } from "../../../ext/DesignTool/taste/taste.js";
 import { render } from "./spec.js";
 import { roll } from "./gen.js";
 

@@ -1,4 +1,4 @@
-import { div, p, details, summary } from "/app.js";
+import { div, p, details, summary } from "../../core/App/App.js";
 import { band } from "./tone.js";
 
 const QA = [

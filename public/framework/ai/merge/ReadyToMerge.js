@@ -1,5 +1,5 @@
-import { View, div, span, a, p, button } from "/app.js";
-import { servex_url } from "/framework/dev/servex_url.js";
+import { View, div, span, a, p, button } from "../../core/App/App.js";
+import { servex_url } from "../../dev/servex_url.js";
 
 View.stylesheet(import.meta, "ReadyToMerge.css");
 

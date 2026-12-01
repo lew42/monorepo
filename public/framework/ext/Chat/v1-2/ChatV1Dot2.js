@@ -5,11 +5,11 @@
 // The cursor: after the last sentence of the newest Prompt the assistant has (`sent.fast.at >= sentence.at`). Sentences after it have
 // ended but are not received yet: they are dimmed (.chat-unsent), and the ✓ is dimmed while any wait, lit green once caught up.
 // Owner doc: ./readme.md.
-import View from "/framework/core/View/View.js";
-import JSONL from "/framework/ext/JSONL/JSONL.js";
-import Session from "/framework/core/Session/Session.js";
-import V1Bubbles from "/framework/core/Session/Chat/V1Bubbles.js";
-import LineKey from "/framework/core/Item/LineKey.js";
+import View from "../../../core/View/View.js";
+import JSONL from "../../JSONL/JSONL.js";
+import Session from "../../../core/Session/Session.js";
+import V1Bubbles from "../../../core/Session/Chat/V1Bubbles.js";
+import LineKey from "../../../core/Item/LineKey.js";
 import { chat } from "../Chat.js";
 import SendCursor from "./SendCursor.js";
 View.stylesheet(import.meta, "ChatV1Dot2.css");

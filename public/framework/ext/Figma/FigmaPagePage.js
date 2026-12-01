@@ -1,4 +1,4 @@
-import { Page, a, h2, img } from "/app.js";
+import { Page, a, h2, img } from "../../core/App/App.js";
 import { grid } from "./grid.js";
 import { FigmaComparePage } from "./FigmaComparePage.js";
 

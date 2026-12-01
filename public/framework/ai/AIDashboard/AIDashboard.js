@@ -1,11 +1,11 @@
-import { View, div, h2 } from "/app.js";
-import chat from "/framework/ux/Dictate/chat.js";
+import { View, div, h2 } from "../../core/App/App.js";
+import chat from "../../ux/Dictate/chat.js";
 import AINow from "../now/AINow.js";
 import DashNeeds from "./DashNeeds.js";
 import DashBig from "./DashBig.js";
 import DashQueue from "./DashQueue.js";
-import InFlightView from "/framework/core/Session/InFlightView.js";
-import QueryClient from "/framework/ext/Query/QueryClient.js";
+import InFlightView from "../../core/Session/InFlightView.js";
+import QueryClient from "../../ext/Query/QueryClient.js";
 import UsageLine from "./UsageLine.js";
 import PageNav from "./PageNav.js";
 

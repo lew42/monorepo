@@ -22,7 +22,7 @@ export default function says() {
 
 		// ⚠ Lazy-load composer to prevent SITE-wide outage on V3 error: doc/says-notes.md
 		const $compose_host = div.c("dev-says-compose-host");
-		import("/framework/ai/v/3/compose.js")
+		import("../../ai/v/3/compose.js")
 			.then(m => $compose_host.append(() => m.default()))
 			.catch(e => console.warn("says(): the composer failed to load —", e));
 

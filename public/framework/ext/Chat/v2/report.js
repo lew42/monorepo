@@ -6,7 +6,7 @@
 // would hit the site's own origin and never arrive, so this goes through the shared `servex_url()` helper every
 // other caller already uses. Never touches ux/Dictate (another agent's fence); whoever wires a live voice session
 // into a page calls `init(session)` once that session id is known.
-import { servex_url } from "/framework/dev/servex_url.js";
+import { servex_url } from "../../../dev/servex_url.js";
 
 function post(session, kind, text){
 	if (!session) return;

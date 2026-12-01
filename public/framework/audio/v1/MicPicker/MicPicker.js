@@ -2,7 +2,7 @@ import { View, select, option } from "../../../core/View/View.js";
 import track from "../../../core/track/track.js";
 import Part from "../../Part.js";
 import MicStream from "../../MicStream/MicStream.js";
-import { remembered_device } from "/framework/ux/Dictate/Dictate.js";
+import { remembered_device } from "../../../ux/Dictate/Dictate.js";
 
 /**
  * class MicPicker extends Part — DEPRECATED, absorbed into `MicStream`

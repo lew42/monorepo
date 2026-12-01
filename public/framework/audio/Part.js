@@ -1,6 +1,6 @@
 import { View, div, span } from "../core/View/View.js";
 import { item } from "../ui/item/item.js";
-import DefaultView, { view } from "/framework/ux/Content/Object/DefaultView.js";
+import DefaultView, { view } from "../ux/Content/Object/DefaultView.js";
 
 View.stylesheet(import.meta, "Part.css");
 

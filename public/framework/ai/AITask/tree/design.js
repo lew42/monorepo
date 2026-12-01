@@ -1,4 +1,5 @@
-import { Page, div, p, a, span, md } from "/app.js";
+import { Page, div, p, a, span } from "../../../core/App/App.js";
+import md from "../../../ext/markdown/md.js";
 import { designs, counts } from "../nested.js";
 import plan from "../plan.js";
 

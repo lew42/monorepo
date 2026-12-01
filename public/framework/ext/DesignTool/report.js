@@ -1,4 +1,4 @@
-import { View, div, p, h3, h4, span, code, ul, li, button } from "/app.js";
+import { View, div, p, h3, h4, span, code, ul, li, button } from "../../core/App/App.js";
 import mirror from "./mirror.js";
 import { point } from "./highlight.js";
 import { defer, deferrable } from "./defer.js";

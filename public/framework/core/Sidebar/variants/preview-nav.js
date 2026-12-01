@@ -1,4 +1,4 @@
-import { div, span } from "/app.js";
+import { div, span } from "../../App/App.js";
 
 /* A handful of the real nav rows a variant's Sidebar would show, for the
  * index's own preview cards — so a card looks like a cropped screenshot of

@@ -1,4 +1,4 @@
-import View, { div, span, button } from "/framework/core/View/View.js";
+import View, { div, span, button } from "../../core/View/View.js";
 import { glyph } from "./glyphs.js";
 import { level_of, FIELDS, tracked, record, box, fresh, text_observe } from "./persist.js";
 

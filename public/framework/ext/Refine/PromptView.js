@@ -1,5 +1,5 @@
 import PromptRun from "./PromptRun.js";
-import AISession from "/framework/ai/AISession/AISession.js";
+import AISession from "../../ai/AISession/AISession.js";
 import { View, div, span, p, h4, button, a } from "../../core/View/View.js";
 
 View.stylesheet(import.meta, "Prompt.css");

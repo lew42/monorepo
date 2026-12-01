@@ -1,4 +1,4 @@
-import { div, pre, p } from "/app.js";
+import { div, pre, p } from "../../../../App/App.js";
 
 /* What every recipe page needs, and nothing else.
  *

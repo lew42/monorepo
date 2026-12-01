@@ -1,7 +1,7 @@
-import { TaskJSONL } from "/framework/ext/JSONL/JSONL.js";
+import { TaskJSONL } from "../../ext/JSONL/JSONL.js";
 import { resolve_card, plain, headline, first_sentence } from "./inbox.js";
-import { total } from "/framework/ai/AITask/cost.js";
-import { PageLog } from "/framework/core/Page/Log.js";
+import { total } from "../AITask/cost.js";
+import { PageLog } from "../../core/Page/Log.js";
 import { NeedsRule } from "./NeedsRule.js";
 
 // history and reasons: doc/groups-notes.md

@@ -1,4 +1,4 @@
-import View from "/framework/core/View/View.js";
+import View from "../../core/View/View.js";
 import { item_vars } from "./glyphs.js";
 
 /* `panel.data.text`, the overlay a text edit is written to so it survives the `paint()`

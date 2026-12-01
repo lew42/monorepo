@@ -1,11 +1,11 @@
-import { View, div, span, small, strong, a, button, details, summary } from "/app.js";
-import Task from "/framework/core/Task/Task.js";
+import { View, div, span, small, strong, a, button, details, summary } from "../../core/App/App.js";
+import Task from "../../core/Task/Task.js";
 import SessionTree from "../sessions/doc/variants/SessionTree.js";
-import TimeFilter from "/framework/ux/Filter/TimeFilter.js";
+import TimeFilter from "../../ux/Filter/TimeFilter.js";
 import Approvals from "./Approvals.js";
 import Review from "./Review.js";
-import Day from "/framework/core/Session/Day.js";
-import { names } from "/framework/core/Router/listing.js";
+import Day from "../../core/Session/Day.js";
+import { names } from "../../core/Router/listing.js";
 
 View.stylesheet(import.meta, "SessionWork.css");
 

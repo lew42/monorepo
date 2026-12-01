@@ -1,5 +1,5 @@
-import { View, a, span } from "/app.js";
-import { servex_url } from "/framework/dev/servex_url.js";
+import { View, a, span } from "../../core/App/App.js";
+import { servex_url } from "../../dev/servex_url.js";
 
 View.stylesheet(import.meta, "PageNav.css");
 

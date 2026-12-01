@@ -1,5 +1,5 @@
-import Item from "/framework/core/Item/Item.js";
-import View, { div, h4, span, a, details, summary } from "/framework/core/View/View.js";
+import Item from "../../core/Item/Item.js";
+import View, { div, h4, span, a, details, summary } from "../../core/View/View.js";
 
 View.stylesheet(import.meta, "Inspect.css");
 

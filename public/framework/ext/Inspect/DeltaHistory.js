@@ -1,6 +1,6 @@
-import Item from "/framework/core/Item/Item.js";
-import Page from "/framework/core/Page/Page.class.js";
-import View, { div, h4, span, input } from "/framework/core/View/View.js";
+import Item from "../../core/Item/Item.js";
+import Page from "../../core/Page/Page.class.js";
+import View, { div, h4, span, input } from "../../core/View/View.js";
 import { item_list } from "./ItemInspector.js";
 
 View.stylesheet(import.meta, "Inspect.css");

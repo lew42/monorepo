@@ -1,4 +1,4 @@
-import { View, div, a, el, input, label } from "/app.js";
+import { View, div, a, el, input, label } from "../../../../App/App.js";
 
 View.stylesheet(import.meta, "kit.css");
 

@@ -1,5 +1,5 @@
-import { div, span, a, small } from "/app.js";
-import AISession from "/framework/ai/AISession/AISession.js";
+import { div, span, a, small } from "../App/App.js";
+import AISession from "../../ai/AISession/AISession.js";
 
 /* Draws one Role: its properties, and the agents now in it. Used by the roles page and by a session's page. */
 export default class RoleView {

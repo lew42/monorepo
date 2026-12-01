@@ -1,5 +1,5 @@
 import { View, span, button } from "../../core/View/View.js";
-import Recite from "/framework/audio/Recite/Recite.js";
+import Recite from "../../audio/Recite/Recite.js";
 
 View.stylesheet(import.meta, "DictationBar.css");
 

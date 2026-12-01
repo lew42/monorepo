@@ -2,8 +2,8 @@
 // streamed with live(), never a timed refresh)
 // as rows in the chat's own bubble column, so the chat and the page's events are one stream, newest at the bottom.
 // Used by the phone's Sheet.Panel and the desktop AI tab. doc/sheet.md
-import { View, div, span, a } from "/framework/core/View/View.js";
-import { JSONL } from "/framework/ext/JSONL/JSONL.js";
+import { View, div, span, a } from "../../core/View/View.js";
+import { JSONL } from "../JSONL/JSONL.js";
 
 View.stylesheet(import.meta, "AIFeed.css");
 

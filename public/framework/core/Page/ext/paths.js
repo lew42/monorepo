@@ -1,4 +1,4 @@
-import { div, h4, a, span, small } from "/app.js";
+import { div, h4, a, span, small } from "../../App/App.js";
 
 /* Placed by this folder's own page.jsonl ({"place": "paths.js"}), right after the
  * Inbox demo above — proof that THIS page (the extension system's own demo) is

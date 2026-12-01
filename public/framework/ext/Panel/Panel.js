@@ -1,5 +1,5 @@
-import Item from "/framework/core/Item/Item.js";
-import List from "/framework/core/List/List.js";
+import Item from "../../core/Item/Item.js";
+import List from "../../core/List/List.js";
 
 /* One class. A panel holding items is a split (`dir`); a panel holding none is a leaf
    that renders `template`. Structure changes only through these verbs.

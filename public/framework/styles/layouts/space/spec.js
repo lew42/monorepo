@@ -1,4 +1,4 @@
-import { div, span } from "/app.js";
+import { div, span } from "../../../core/App/App.js";
 import { site } from "../web.js";
 
 /**

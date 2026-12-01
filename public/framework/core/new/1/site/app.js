@@ -1,9 +1,9 @@
-import { App } from "/framework/core/new/1/App.js";
-import { View, div, a } from "/framework/core/View/View.js";
-import Socket from "/framework/dev/Socket/Socket.js";
+import { App } from "../App.js";
+import { View, div, a } from "../../../View/View.js";
+import Socket from "../../../../dev/Socket/Socket.js";
 
-export * from "/framework/core/View/View.js";
-export { Page } from "/framework/core/new/1/Page.class.js";
+export * from "../../../View/View.js";
+export { Page } from "../Page.class.js";
 
 // The site's chrome, built ONCE outside $pages so navigation can never touch it.
 // This is where ColumnPager's sidebar went: it was never layout.

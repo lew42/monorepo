@@ -1,4 +1,4 @@
-import { div, h3, p } from "/app.js";
+import { div, h3, p } from "../../../core/App/App.js";
 
 /* Live examples a card on the V3 board can show. A card names one:
      {"card": {"id": "…", "title": "…", "demo": "two_columns", "wide": true}}

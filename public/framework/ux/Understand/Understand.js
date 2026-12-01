@@ -1,6 +1,6 @@
-import View, { div, span, textarea, button, pre } from "/framework/core/View/View.js";
-import Decision from "/framework/ux/Content/Decision/Decision.js";
-import { servex_url } from "/framework/dev/servex_url.js";
+import View, { div, span, textarea, button, pre } from "../../core/View/View.js";
+import Decision from "../Content/Decision/Decision.js";
+import { servex_url } from "../../dev/servex_url.js";
 import { fixture_marks } from "./fixtures.js";
 
 View.stylesheet(import.meta, "Understand.css");
