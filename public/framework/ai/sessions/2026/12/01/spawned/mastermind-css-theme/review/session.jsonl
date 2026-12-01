@@ -29,3 +29,4 @@
 {"log":{"at":"2026-12-01T16:42:25-06:00","msg":"session ended (other) without landing"},"by":"ledger","ts":"2026-12-01T22:42:25.978Z"}
 {"pid_exit":42976,"ended":"2026-12-01T16:42:26-06:00","code":0,"signal":null,"by":"servex"}
 {"pid_exit":30872,"ended":"2026-12-01T16:42:34-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"stop":{"at":"2026-12-01T17:45:14-06:00","why":"dropped: owner reviewer-css-proposal-review is stopped"}}
