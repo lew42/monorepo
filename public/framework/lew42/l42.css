@@ -201,7 +201,9 @@
 		display: grid; gap: var(--l42-gap); align-items: start;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--l42-floor, 16em), calc((100% - (var(--l42-n, 2) - 1) * var(--l42-gap)) / var(--l42-n, 2)))), 1fr));
 	}
-	.l42 .l42-cols[data-gap="0"] { gap: 0; }
+	/* gap 0: the track width must not subtract the gaps that are not there, or a 570 px row of n: 6 fits 7 tracks and the 6 children
+	   leave the seventh empty (home's image strips, 2026-12-01). */
+	.l42 .l42-cols[data-gap="0"] { gap: 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--l42-floor, 16em), calc(100% / var(--l42-n, 2)))), 1fr)); }
 	.l42 .l42-cols[data-stretch] { align-items: stretch; }
 	/* masonry: L42Cols.pack() measures real card heights and places each one in the shortest column so far (JS,
 	   not CSS columns — columns' own balancing is an estimate and can leave one column short), then moves the
