@@ -41,6 +41,13 @@ const got = await page.evaluate(async () => {
 		{ name: "A", col: 1, node: { is: "card", title: "a" } },
 		{ name: "B", col: 1, height: 1080, scroll: true, node: { is: "card", title: "b" } },
 		{ name: "C", col: 2, figma: "1:2", node: { is: "card", title: "c" } } ] });
+	const navbar = add({ is: "navbar", brand: { title: "Lew42", icon: "hexagon" } });
+	const sidebar = add({ is: "sidebar", children: [{ is: "list", title: "Studio", items: ["Home"] }] });
+	const darkBox = document.createElement("div");
+	darkBox.dataset.mode = "dark";
+	box.append(darkBox);
+	const darkPrime = L42.build({ is: "card", prime: true, kicker: "K", title: "p", buttons: ["Go"] }).el;
+	darkBox.append(darkPrime);
 	await new Promise(r => setTimeout(r, 200));   // the stylesheet <link> loads async; field_border reads a computed style, which needs it in
 	const img = q(image, ".l42-image"), tints = [...img.querySelectorAll(".l42-recolor")];
 	const frames = [...board.querySelectorAll(".l42-board-frame")], bodies = [...board.querySelectorAll(".l42-board-body")];
@@ -67,6 +74,9 @@ const got = await page.evaluate(async () => {
 		swatch: q(swatchItem, ".l42-item-swatch")?.style.background,
 		darken_card: darkenCard.hasAttribute("data-darken"), prime_card: primeCard.hasAttribute("data-prime"),
 		mode_dark_bg: getComputedStyle(modeDarkCard).backgroundColor, cover_bg: getComputedStyle(coverCard).backgroundColor,
+		brand_logo: q(navbar, ".l42-navbar-brand > .l42-icon")?.hasAttribute("data-logo"),
+		sidebar_head_pad: getComputedStyle(q(sidebar, ".l42-list > h4")).paddingTop,
+		dark_prime_kicker: getComputedStyle(q(darkPrime, "h4")).color, dark_prime_button: getComputedStyle(q(darkPrime, ".l42-button")).backgroundColor,
 		shell_height: fixedShell.style.height, shell_fixed: fixedShell.hasAttribute("data-fixed"), shell_scroll: fixedShell.hasAttribute("data-scroll"),
 	};
 });
@@ -99,6 +109,9 @@ eq([got.darken_card, got.prime_card], [true, true], "card: darken and prime set 
 eq(got.mode_dark_bg, "rgb(67, 62, 55)", "card: a card forced dark (not nested in a dark parent) is solid dark, not a translucent grey");
 eq(got.cover_bg, "rgb(0, 0, 0)", "card: cover stays black under its photo, unaffected by the mode-dark fix");
 eq([got.shell_height, got.shell_fixed, got.shell_scroll], ["1080px", true, true], "shell: height and scroll fix its own height, no board needed");
+eq(got.brand_logo, true, "navbar: the brand icon is marked data-logo (a logo mark, exempt from the contrast lint)");
+eq(got.sidebar_head_pad, "14px", "sidebar: a list heading starts one size-1 below the sidebar edge (Mobile 14px)");
+eq([got.dark_prime_kicker, got.dark_prime_button], ["rgba(0, 0, 0, 0.55)", "rgba(0, 0, 0, 0.05)"], "card: prime in Dark keeps the Light muted and darken (prime is the same orange in both modes)");
 eq(errors, [], "no page errors");
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

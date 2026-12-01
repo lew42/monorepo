@@ -176,6 +176,23 @@ class LintChecks {
 		return !!el.querySelector(":scope > input, :scope > textarea, :scope > select");   // a field wrapper holding its own control
 	}
 
+	/* An inline code or keyboard chip (`code`, `kbd`) is a pill: it gets the control floor, not the card one. */
+	is_chip(el){
+		return ["CODE", "KBD"].includes(el.tagName);
+	}
+
+	/* A painted box only has a visible edge when its paint differs from what is behind it: a flush section with
+	 * the same fill as the section it sits in (and no border or image) shows no edge for text to touch. */
+	paints_edge(el){
+		if (!this.is_painted(el)) return false;
+		const cs = getComputedStyle(el);
+		if (cs.backgroundImage !== "none") return true;
+		if (["Top", "Right", "Bottom", "Left"].some(s => parseFloat(cs[`border${s}Width`]) > 0 && cs[`border${s}Style`] !== "none" && (this.parse_color(cs[`border${s}Color`])?.a ?? 0) > 0.01)) return true;
+		if (!el.parentElement) return true;
+		const own = this.effective_bg(el), behind = this.effective_bg(el.parentElement);
+		return Math.abs(own.r - behind.r) >= 3 || Math.abs(own.g - behind.g) >= 3 || Math.abs(own.b - behind.b) >= 3;
+	}
+
 	/* The law's exemption for "text inside an image overlay that has its own pad": a painted
 	 * ancestor that is itself a photo/background-image (a card cover, not a flat colour) counts
 	 * the same as a control once it has real padding. */
@@ -223,14 +240,21 @@ class LintChecks {
 			const rects = this.direct_text_rects(el);
 			if (!rects.length) continue;
 			let ancestor = el;
-			while (ancestor && !this.is_painted(ancestor)) ancestor = ancestor.parentElement;
+			while (ancestor && !this.paints_edge(ancestor)) ancestor = ancestor.parentElement;
 			if (!ancestor) continue;
-			const minPad = Math.min(...["Top", "Right", "Bottom", "Left"].map(s => parseFloat(getComputedStyle(ancestor)[`padding${s}`])));
-			if ((this.is_control(ancestor) || this.is_image_overlay(ancestor)) && minPad >= 4) continue;
-			const s = this.l42_scale_px(ancestor);
-			const threshold = s ? s * 0.5 : 8;
-			const pr = ancestor.getBoundingClientRect();
 			const cs = getComputedStyle(ancestor);
+			const minPad = Math.min(...["Top", "Right", "Bottom", "Left"].map(s => parseFloat(cs[`padding${s}`])));
+			// A control, chip or image overlay needs 4px of clear space (the law's control floor), not half a scale step.
+			const small = this.is_control(ancestor) || this.is_chip(ancestor) || this.is_image_overlay(ancestor);
+			if (small && minPad >= 4) continue;
+			const s = this.l42_scale_px(ancestor);
+			const threshold = small ? 4 : s ? s * 0.5 : 8;
+			const pr = ancestor.getBoundingClientRect();
+			// An inline box's top and bottom are its font's own content area (padding there moves no line), so only
+			// its sides can crowd text. A side that a horizontal scroller has scrolled out of view is not an edge.
+			const sides = cs.display === "inline" ? ["left", "right"] : ["left", "right", "top", "bottom"];
+			const scrolls = (cs.overflowX === "auto" || cs.overflowX === "scroll") && ancestor.scrollWidth > ancestor.clientWidth + 1;
+			const checked = scrolls ? sides.filter(s => s === "top" || s === "bottom") : sides;
 			const pad = { top: parseFloat(cs.paddingTop), right: parseFloat(cs.paddingRight), bottom: parseFloat(cs.paddingBottom), left: parseFloat(cs.paddingLeft) };
 			// A board preview (.l42-board-cols) shows a component shrunk with CSS `zoom` (L42Board.js,
 			// --l42-z): getComputedStyle still reports the UNZOOMED padding (e.g. 20px), but
@@ -246,7 +270,7 @@ class LintChecks {
 					top: (r.top - pr.top) / zoom,
 					bottom: (pr.bottom - r.bottom) / zoom,
 				};
-				for (const side of ["left", "right", "top", "bottom"]){
+				for (const side of checked){
 					if (near[side] >= 0 && near[side] < threshold){
 						if (pad[side] < 1){
 							this.add("bg-no-pad", 1, "P0", ancestor, `painted box has no ${side} padding and text sits ${Math.round(near[side])}px from its ${side} edge`, Math.round(near[side]));
@@ -304,7 +328,10 @@ class LintChecks {
 		for (const el of this.els){
 			const cs = getComputedStyle(el);
 			if (cs.overflowX === "auto" || cs.overflowX === "scroll") continue;
-			if (el.scrollWidth > el.clientWidth + 1 && cs.overflow !== "hidden" && cs.overflowX !== "hidden"){
+			// A text field scrolls its own value inside itself (Chrome reports a 7-character value as 922px in a
+			// 920px input): its own scrollWidth is never a spill. Sticking out of its parent still counts, below.
+			const field = el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !["checkbox", "radio", "range", "color", "button", "submit", "reset", "image", "file"].includes(el.type));
+			if (!field && el.scrollWidth > el.clientWidth + 1 && cs.overflow !== "hidden" && cs.overflowX !== "hidden"){
 				this.add("overflow", 3, "P0", el, `content (${el.scrollWidth}px) spills past its own box (${el.clientWidth}px)`, el.scrollWidth - el.clientWidth);
 			}
 			const parent = el.parentElement;
@@ -390,6 +417,7 @@ class LintChecks {
 			if (!rects.length) continue;
 			const cs = getComputedStyle(el);
 			if (cs.backgroundImage !== "none") continue; // over an image: skip
+			if (el.closest("[data-logo]")) continue;     // a logo or brand mark: WCAG 1.4.3 sets no contrast minimum for logotypes
 			let bgImgAncestor = false, node = el;
 			while (node){ if (getComputedStyle(node).backgroundImage !== "none"){ bgImgAncestor = true; break; } node = node.parentElement; }
 			if (bgImgAncestor) continue;
@@ -427,22 +455,32 @@ class LintChecks {
 	raw_color(){
 		const scopes = this.root.querySelectorAll(".l42");
 		if (!scopes.length) return;
-		for (const scopeEl of scopes){
-			const tokenValues = new Map();
-			const cs = getComputedStyle(scopeEl);
-			for (const rule of this.all_style_rules()){
-				for (let i = 0; i < rule.style.length; i++){
-					const name = rule.style[i];
-					if (!name.startsWith("--l42-")) continue;
-					const v = cs.getPropertyValue(name).trim();
-					if (v && this.parse_color(v)) tokenValues.set(v, name);   // every --l42- custom property whose resolved value IS a colour, not a name guess
-				}
+		const names = new Set();
+		for (const rule of this.all_style_rules()){
+			for (let i = 0; i < rule.style.length; i++) if (rule.style[i].startsWith("--l42-")) names.add(rule.style[i]);
+		}
+		// The colour tokens resolve where they are SET: a light section inside a dark scope reads light tokens, and a
+		// prime card pins its own (l42.css), so resolve them at the nearest [data-mode] or [data-prime] box (or the scope).
+		const cache = new Map();
+		const known_at = (root) => {
+			if (cache.has(root)) return cache.get(root);
+			const cs = getComputedStyle(root), known = new Set();
+			for (const name of names){
+				const v = cs.getPropertyValue(name).trim();
+				if (v && this.parse_color(v)) known.add(v);   // every --l42- custom property whose resolved value IS a colour, not a name guess
 			}
-			if (!tokenValues.size) continue;
-			const known = new Set(tokenValues.keys());
+			cache.set(root, known);
+			return known;
+		};
+		for (const scopeEl of scopes){
+			if (!known_at(scopeEl).size) continue;
 			for (const el of scopeEl.querySelectorAll("*")){
 				if (!this.visible(el)) continue;
 				const ecs = getComputedStyle(el);
+				// A blend layer (mix-blend-mode, e.g. L42Image's tint) recolours a photo: its colour is image data, not a UI colour.
+				if (ecs.mixBlendMode && ecs.mixBlendMode !== "normal") continue;
+				const mode_root = el.closest("[data-mode], [data-prime]");
+				const known = known_at(mode_root && scopeEl.contains(mode_root) ? mode_root : scopeEl);
 				const checks = ["backgroundColor"];
 				if (parseFloat(ecs.borderTopWidth) > 0) checks.push("borderTopColor");
 				if (this.has_own_rule(el, "color")) checks.push("color");

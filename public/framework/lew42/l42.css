@@ -89,6 +89,10 @@
 	.l42 .l42-t.l42-muted { color: var(--l42-muted); }
 	.l42 .l42-t a { color: var(--l42-link); }
 	.l42 .l42-icon { font-size: var(--l42-size-1-5); line-height: 1; flex: none; color: inherit; }
+	/* Framework content inside an L42 scope: table rules flip with the mode (framework.css's --line is a fixed light grey),
+	 * and an inline code chip that wraps keeps its padding on every line, not only the first. */
+	.l42 th, .l42 td { border-color: var(--l42-panel-border); }
+	.l42 code { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 	/* ── Wrappers: no background, no padding; they only space ─────────────── */
 	.l42 .l42-stack { display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; }
@@ -122,6 +126,10 @@
 	 * would otherwise inherit on-color white, still barely readable under the darken overlay those
 	 * buttons use in Dark mode) both read it, so a card-on-prime never needs a second fix. */
 	.l42 .l42-card[data-prime] { background: var(--l42-prime); color: var(--l42-on-prime); }
+	/* Prime is the same orange in both modes, so what sits on it reads the LIGHT values in both: in Dark,
+	 * the dark --l42-muted (white 70%) is 2.59:1 on prime and the dark --l42-darken pulls a button under 4.5:1.
+	 * These are the Light values verbatim, so a prime card in Light mode does not change. */
+	.l42 .l42-card[data-prime] { --l42-text: #000000cc; --l42-muted: #0000008c; --l42-darken: #0000000d; }
 	.l42 .l42-card[data-prime] .l42-button:not([data-role="primary"]) { color: var(--l42-on-prime); }
 	/* A card that sets its OWN dark mode (not one merely nested in an already-dark ancestor) is a card sitting straight on a
 	 * light page forced to Dark for a demo (a "Dark scheme" swatch): card-fill's alpha token needs a dark backdrop to read as
@@ -276,6 +284,8 @@
 
 	.l42 .l42-sidebar { background: var(--l42-card-fill); display: flex; flex-direction: column; min-width: 0; width: 100%; }
 	.l42 .l42-sidebar > * + * { border-top: 1px solid var(--l42-panel-border); }
+	/* A list heading in a sidebar starts at the sidebar's top edge or a divider: one size-1 above it, as beside it (Figma's sidebar title has more). */
+	.l42 .l42-sidebar > .l42-list > .l42-t.l42-h4:first-child { padding-top: var(--l42-size-1); }
 
 	/* App shell: bars on top and bottom, sidebars beside main; below 900px of its own width the sidebars stack. */
 	.l42 .l42-shell { container-type: inline-size; background: var(--l42-section-fill); color: var(--l42-text); min-width: 0; }

@@ -35,6 +35,15 @@ const pairs = [
 	{ check: "raw-color", bad: "bad-raw-color", good: "good-raw-color" },
 	{ check: "raw-space", bad: "bad-raw-space", good: "good-raw-space" },
 	{ check: "line-length", bad: "bad-line-length", good: "good-line-length" },
+	// the measured-gap rules (2026-12-01): each good twin is a real /system/ case the checker used to flag
+	{ check: "text-edge", bad: "bad-ctl-gap", good: "good-ctl-gap" },          // a control: 4px of measured clear space, not its padding
+	{ check: "bg-no-pad", bad: "bad-flush-edge", good: "good-flush-edge" },    // a same-fill box shows no edge
+	{ check: "text-edge", bad: "bad-chip", good: "good-chip" },                // a wrapped code chip: sides only, the control floor
+	{ check: "bg-no-pad", bad: "bad-bg-no-pad", good: "good-scroller" },       // a side scrolled out of view is not an edge
+	{ check: "overflow", bad: "bad-overflow", good: "good-input" },            // a text field scrolls its own value
+	{ check: "contrast", bad: "bad-contrast", good: "good-logo" },             // a logo mark has no contrast minimum
+	{ check: "raw-color", bad: "bad-raw-color", good: "good-mode-color" },     // tokens resolve at the nearest mode box
+	{ check: "raw-color", bad: "bad-raw-color", good: "good-blend" },          // a blend layer colours a photo, not the UI
 ];
 
 for (const p of pairs){

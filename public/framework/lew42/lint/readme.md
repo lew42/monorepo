@@ -30,17 +30,17 @@ Each finding's `law` is its number in the [layout law](../../../../../design/doc
 
 | check | law | level | what it flags |
 |---|---|---|---|
-| `text-edge` | 1 | P0 | text sits within 8px (half `--l42-s` where set) of a painted ancestor's edge, where that side is padded enough that it isn't `bg-no-pad` instead. Exempt: text centred in its ancestor (an avatar's initials, a badge's number), a control or image-overlay ancestor with ≥4px padding |
+| `text-edge` | 1 | P0 | text sits within 8px (half `--l42-s` where set) of a painted ancestor's visible edge, where that side is padded enough that it isn't `bg-no-pad` instead. A control, an inline `code`/`kbd` chip or an image overlay needs only 4px (passes outright with ≥4px padding on every side). Exempt: text centred in its ancestor (an avatar's initials, a badge's number) |
 | `bg-no-pad` | 1 | P0 | a painted box holding text has (near) zero padding on the side the text is close to — folds into `text-edge` where both would fire |
 | `pad-no-bg` | 2 | P1 | an unpainted box has its own padding inside a painted, padded parent (an invisible wrapper); native controls and field wrappers are exempt — their own padding is normal |
 | `double-pad` | 2 | P0 | a painted, padded box's first child (spanning its parent's content width, whether or not it has siblings) is another painted, padded box with the same background — doubled padding |
-| `overflow` | 3 | P0 | the page scrolls sideways, an element's own content spills past its box, or it sticks out past its parent's right edge |
+| `overflow` | 3 | P0 | the page scrolls sideways, an element's own content spills past its box (not a text field, which scrolls its own value), or it sticks out past its parent's right edge |
 | `clip` | 3 | P0/P1 | text or a control cut off by an `overflow:hidden` ancestor (P0), or an ellipsis actually truncating (P1) |
 | `fixed-width-text` | 7 | P1 | a text element with a fixed inline px width, or one much narrower than a much wider parent with nothing to explain it |
 | `line-length` | 7 | P1 | a text line wider than ~75 characters (canvas-measured), over the law's ~65ch cap |
-| `contrast` | 6 | P0 | text vs. its effective (alpha-composited) background below 4.5:1 (3:1 for ≥24px or ≥18.66px bold); skipped over an image |
+| `contrast` | 6 | P0 | text vs. its effective (alpha-composited) background below 4.5:1 (3:1 for ≥24px or ≥18.66px bold); skipped over an image and inside `[data-logo]` (a logo mark: WCAG 1.4.3 sets no minimum for logotypes; `L42NavBar` marks its brand icon) |
 | `same-on-same` | 6 | P1 | a painted, padded, borderless box whose background matches the background behind it |
-| `raw-color` | 5 | P1 | inside a `.l42` scope: a background/text/border colour that matches no `--l42-*` colour token resolved in that scope |
+| `raw-color` | 5 | P1 | inside a `.l42` scope: a background/text/border colour that matches no `--l42-*` colour token, resolved at the nearest `[data-mode]` or `[data-prime]` box (a Light section in a Dark scope reads Light tokens). A blend layer (`mix-blend-mode`, `L42Image`'s tint) is skipped: its colour is image data |
 | `raw-space` | 5 | P1 | inside a `.l42` scope: a padding or gap that is not a multiple of a quarter of that element's OWN nearest `--l42-s` (nested cards can sit at a different scale) |
 | `fixed-height` | 4 | P1 | an explicit px height, except on an image/video/canvas/svg, a control, an `.l42-screen`, or a board frame |
 
@@ -59,6 +59,7 @@ Then on all nine `/system/` pages × 500/1000/1920/3440 × light/dark (2026-11-3
 - **Zoomed previews.** A board preview (`.l42-board-body`, CSS `zoom: var(--l42-z)`, about 0.24 at 500 wide) draws a real 20px pad as 5px on screen. Every gap is divided by `effective_zoom(el)` (the product of the ancestors' `zoom`), so the check judges the CSS, not the shrunken picture.
 - **Board scaffolding.** `.l42-board-body`/`-frame` are fixed frames by design: exempt from `clip` and `fixed-height` (match the class itself; `.closest('.l42-board')` never matches them).
 - **Framework content.** `th`, `td` and `code` take their padding from `framework.css` (`--pad-cell`, a fixed em value), not the L42 scale: exempt from `raw-space`.
+- **Edges nobody can see.** A painted box whose fill matches what is behind it (a `flush` section on its section, no border) shows no edge, so text is measured against the next visible one. An inline box is measured on its sides only (its top and bottom are the font's own content area), and a side a horizontal scroller has scrolled out of view is not an edge (2026-12-01: these three, with the control floor on the measured gap, were 132 of the 176 /system/ P0).
 - **The dev bar** (`.dev-bar`) is local-dev tooling on every page: skipped entirely.
 
 ## Add a check

@@ -41,6 +41,18 @@
 	.bad-same { background: #ffffff; padding: 16px; }
 	.good-same { background: #333; padding: 16px; }
 
+	/* the measured-gap rules (2026-12-01): each good twin is a real case the checker used to flag */
+	.bad-ctl-gap { font: 16px/1 sans-serif; padding: 1px; width: 200px; text-align: left; background: #333; color: #fff; border: 0; }
+	.good-ctl-gap { font: 16px/1.4 sans-serif; padding: 3px 10px; width: 200px; text-align: left; background: #333; color: #fff; border: 0; }
+	.flat-outer { background: #eeeeee; padding: 16px; width: 300px; }
+	.bad-flush-edge { background: #cccccc; padding: 0; }
+	.good-flush-edge { background: #eeeeee; padding: 0; }
+	.chip-col { width: 120px; font: 16px/1.6 monospace; }
+	.bad-chip { background: #ddd; padding: 0 1px 0 8px; }   /* uneven on purpose: an evenly padded one-line chip counts as centred */
+	.good-chip { background: #ddd; padding: 0 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+	.good-scroller { display: flex; overflow-x: auto; width: 200px; background: #333; color: #fff; padding: 0; font: 16px/1.4 monospace; }
+	.good-scroller > span { flex: none; padding: 12px 16px; }
+	.good-input { width: 100px; }
 	.bad-fixed-height { height: 50px; }
 	.good-fixed-height { }
 </style></head>
@@ -79,6 +91,24 @@
 
 		<div class="bad-fixed-height">fixed height box (CSS rule, not inline)</div>
 		<div class="good-fixed-height">hugs its content</div>
+
+		<button class="bad-ctl-gap">Tight label</button>
+		<button class="good-ctl-gap">Roomy label</button>
+
+		<div class="flat-outer"><div class="bad-flush-edge">a darker box, no pad</div></div>
+		<div class="flat-outer"><div class="good-flush-edge">same fill as behind: no edge</div></div>
+
+		<div class="chip-col">a <code class="bad-chip">tight</code> chip</div>
+		<div class="chip-col">see <code class="good-chip">--l42-size-0-75</code> wrap</div>
+
+		<div class="good-scroller"><span style="width: 128px">a</span><span>ab</span></div>
+
+		<input class="good-input" value="a value far longer than its hundred pixel field, which scrolls it">
+
+		<div style="background:#fff; padding:16px;"><span class="good-logo" data-logo style="color:#ff7950">◆ brand mark</span></div>
+
+		<div data-mode="x" style="--l42-card-fill: #123456;"><div class="good-mode-color" style="background:#123456; padding:16px;">a token set on a mode box</div></div>
+		<div style="position:relative; height:16px;"><span class="good-blend" style="position:absolute; inset:0; background:#b5532e; mix-blend-mode:color;"></span></div>
 
 		<div class="bad-raw-color">off-token magenta fill</div>
 		<div class="good-raw-color">on-token white fill</div>

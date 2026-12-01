@@ -8,7 +8,8 @@ export default class L42NavBar extends L42View {
 	render(){
 		const o = this.o, brand = typeof o.brand === "string" ? { title: o.brand } : o.brand;
 		if (brand) div.c("l42-navbar-brand", () => {
-			if (brand.icon) L42View.icon(brand.icon).style("color", "var(--l42-prime)");
+			// The brand mark is a logo, in prime on purpose (as in Figma): data-logo tells the lint that contrast rules exempt it (WCAG 1.4.3, logotypes).
+			if (brand.icon) L42View.icon(brand.icon).style("color", "var(--l42-prime)").attr("data-logo", "");
 			span(brand.title ?? "");
 		});
 		if (o.links?.length) div.c("l42-navbar-links", () => o.links.forEach(l => {
