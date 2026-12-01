@@ -1,0 +1,444 @@
+{
+ "note": "Headless Playwright, each page waited for networkidle + 2.5 s. wt-before = worktree server before the conversion, wt-after = after, dev = monorepo.localhost (compliance/dev). Every wt page has 1 console error and 2+ 404s both before and after: gitignored files missing in the worktree (new failures versus wt-before: 0).",
+ "at": "2026-12-01T03:25:57.171Z",
+ "wt-before": {
+  "/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 2618,
+    "title": "lew42"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json"
+   ]
+  },
+  "/framework/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 3798,
+    "title": "Framework"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json"
+   ]
+  },
+  "/framework/core/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 4775,
+    "title": "Core"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json"
+   ]
+  },
+  "/framework/ext/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 6745,
+    "title": "Ext"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json"
+   ]
+  },
+  "/framework/ui/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 5606,
+    "title": "UI"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json"
+   ]
+  },
+  "/framework/core/Page/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 2231,
+    "title": "Page"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json",
+    "net::ERR_ABORTED http://127.0.0.1:59597/directory.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json",
+    "404 http://127.0.0.1:59597/directory.json"
+   ]
+  },
+  "/framework/ai/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 2109,
+    "title": "AI"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json",
+    "404 http://127.0.0.1:59597/framework/ai/usage.json"
+   ]
+  },
+  "/framework/ai/sessions/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 2188,
+    "title": "AI"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json",
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/index.json",
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/sessions/session-tree.json",
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/sessions/session-index.json",
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/sessions/2026/11/30/index.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json",
+    "404 http://127.0.0.1:59597/framework/ai/usage.json",
+    "404 http://127.0.0.1:59597/framework/ai/index.json",
+    "404 http://127.0.0.1:59597/framework/ai/sessions/session-tree.json",
+    "404 http://127.0.0.1:59597/framework/ai/sessions/session-index.json",
+    "404 http://127.0.0.1:59597/framework/ai/sessions/2026/11/30/index.json"
+   ]
+  },
+  "/live/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 2775,
+    "title": "Live"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json"
+   ]
+  }
+ },
+ "wt-after": {
+  "/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 2618,
+    "title": "lew42"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json"
+   ]
+  },
+  "/framework/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 3798,
+    "title": "Framework"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json"
+   ]
+  },
+  "/framework/core/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 4775,
+    "title": "Core"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json"
+   ]
+  },
+  "/framework/ext/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 6745,
+    "title": "Ext"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json"
+   ]
+  },
+  "/framework/ui/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 5606,
+    "title": "UI"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json"
+   ]
+  },
+  "/framework/core/Page/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 2231,
+    "title": "Page"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json",
+    "net::ERR_ABORTED http://127.0.0.1:59597/directory.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json",
+    "404 http://127.0.0.1:59597/directory.json"
+   ]
+  },
+  "/framework/ai/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 2109,
+    "title": "AI"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json",
+    "404 http://127.0.0.1:59597/framework/ai/usage.json"
+   ]
+  },
+  "/framework/ai/sessions/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 2520,
+    "title": "AI"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json",
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/index.json",
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/sessions/session-index.json",
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/sessions/session-tree.json",
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/sessions/2026/11/30/index.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json",
+    "404 http://127.0.0.1:59597/framework/ai/usage.json",
+    "404 http://127.0.0.1:59597/framework/ai/index.json",
+    "404 http://127.0.0.1:59597/framework/ai/sessions/session-index.json",
+    "404 http://127.0.0.1:59597/framework/ai/sessions/session-tree.json",
+    "404 http://127.0.0.1:59597/framework/ai/sessions/2026/11/30/index.json"
+   ]
+  },
+  "/live/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 2775,
+    "title": "Live"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "net::ERR_ABORTED http://127.0.0.1:59597/framework/ai/page-work.json"
+   ],
+   "notfound": [
+    "404 http://127.0.0.1:59597/framework/ai/page-work.json"
+   ]
+  }
+ },
+ "dev": {
+  "/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 2618,
+    "title": "lew42"
+   },
+   "errors": [],
+   "failed": [],
+   "notfound": []
+  },
+  "/framework/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 3798,
+    "title": "Framework"
+   },
+   "errors": [],
+   "failed": [],
+   "notfound": []
+  },
+  "/framework/core/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 4806,
+    "title": "Core"
+   },
+   "errors": [],
+   "failed": [],
+   "notfound": []
+  },
+  "/framework/ext/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 6776,
+    "title": "Ext"
+   },
+   "errors": [],
+   "failed": [],
+   "notfound": []
+  },
+  "/framework/ui/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 5606,
+    "title": "UI"
+   },
+   "errors": [],
+   "failed": [],
+   "notfound": []
+  },
+  "/framework/core/Page/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 2256,
+    "title": "Page"
+   },
+   "errors": [],
+   "failed": [],
+   "notfound": []
+  },
+  "/framework/ai/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 3551,
+    "title": "AI"
+   },
+   "errors": [
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+   ],
+   "failed": [],
+   "notfound": [
+    "502 http://monorepo.localhost/dev/folder-names?dir=%2Fframework%2Flab%2Fnotifications%2F",
+    "502 http://monorepo.localhost/dev/folder-names?dir=%2Fframework%2Fsandbox%2F"
+   ]
+  },
+  "/framework/ai/sessions/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 8076,
+    "title": "(150) AI"
+   },
+   "errors": [],
+   "failed": [],
+   "notfound": []
+  },
+  "/live/": {
+   "ok": true,
+   "why": "",
+   "body": {
+    "text": 2775,
+    "title": "Live"
+   },
+   "errors": [],
+   "failed": [],
+   "notfound": []
+  }
+ }
+}
