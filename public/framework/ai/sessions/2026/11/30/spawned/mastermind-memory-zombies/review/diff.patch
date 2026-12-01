@@ -1,0 +1,1206 @@
+diff --git a/Servex/Alarm.js b/Servex/Alarm.js
+new file mode 100644
+index 0000000000..d3d57ad90c
+--- /dev/null
++++ b/Servex/Alarm.js
+@@ -0,0 +1,39 @@
++import { stamp } from "./home.js";
++
++/* ALARM — tell the owner loudly, and again while it lasts (memory-zombies, 2026-11-30, the owner: "alert loudly and early …
++ * repeat it while the condition lasts"; "never let agents sit silently queued"). One call reaches two places:
++ *   1. an owner_note (the owner's Inbox on the site), and
++ *   2. the voice app's `updates` inbox (External.deliver), for each id in SERVEX_ALARM_TO (default `voice-app`) that is registered.
++ * `raise(key, note)` posts at once the first time and then at most once per `every_ms` (SERVEX_ALARM_EVERY_MIN, default 10) for
++ * the same key; `clear(key)` ends the episode, so the next raise posts at once again. One `alarm` line on the `servex` log per post.
++ * Used by Relief.js (low commit headroom) and Heartbeat.js (a spawn held at the gate). Doc: Servex/doc/processes.md, "Alarms". */
++export default class Alarm {
++	constructor({ servex = null, every_ms = (Number(process.env.SERVEX_ALARM_EVERY_MIN) || 10) * 60000, to = process.env.SERVEX_ALARM_TO ?? "voice-app" } = {}){
++		this.servex = servex;
++		this.every_ms = every_ms;
++		this.to = String(to).split(",").map(s => s.trim()).filter(Boolean);
++		this.last = new Map();   // key -> when it last posted
++		this.sent = [];          // the last 20 posts, newest last: { key, title, at, to }
++	}
++
++	/* Post `{title, text, kind, links}` now, unless the same key posted less than every_ms ago. Returns true when it posted. */
++	raise(key, { title, text, kind = "risk", links = [] } = {}, now = Date.now()){
++		const prev = this.last.get(key);
++		if (prev != null && now - prev < this.every_ms) return false;
++		this.last.set(key, now);
++		const sv = this.servex, to = [];
++		try { sv?.cards?.owner_note?.({ title, text, kind, links, by: "servex-alarm" })?.catch?.(() => {}); } catch {}
++		for (const id of this.to){
++			try { if (sv?.agents?.external?.has?.(id)){ sv.agents.external.deliver(id, `⚠ ${title}. ${text}`, { from: "servex-alarm" }); to.push(id); } } catch {}
++		}
++		const entry = { type: "alarm", at: stamp(), key, title, text, kind, to };
++		sv?.log?.append?.("servex", entry)?.catch?.(() => {});
++		this.sent.push({ key, title, at: entry.at, to }); if (this.sent.length > 20) this.sent.shift();
++		return true;
++	}
++
++	/* The condition is over: the next raise for this key posts at once. */
++	clear(key){ return this.last.delete(key); }
++
++	active(){ return [...this.last.keys()]; }
++}
+diff --git a/Servex/Alarm.test.mjs b/Servex/Alarm.test.mjs
+new file mode 100644
+index 0000000000..3351cdde1b
+--- /dev/null
++++ b/Servex/Alarm.test.mjs
+@@ -0,0 +1,26 @@
++/* node Servex/Alarm.test.mjs — one alarm reaches the owner's Inbox and the voice app, and repeats only while it lasts. */
++import assert from "node:assert/strict";
++import Alarm from "./Alarm.js";
++
++const notes = [], delivered = [], lines = [];
++const servex = {
++	cards: { owner_note: n => { notes.push(n); return Promise.resolve(); } },
++	agents: { external: { has: id => id === "voice-app", deliver: (id, text, note) => delivered.push({ id, text, from: note.from }) } },
++	log: { append: (_name, e) => { lines.push(e); return Promise.resolve(); } }
++};
++const a = new Alarm({ servex, every_ms: 10 * 60000, to: "voice-app,not-registered" });
++const T = 1_000_000_000;
++
++assert.equal(a.raise("memory", { title: "Memory is low", text: "8 GB left" }, T), true);
++assert.equal(notes.length, 1); assert.equal(notes[0].kind, "risk"); assert.equal(notes[0].by, "servex-alarm");
++assert.deepEqual(delivered.map(d => d.id), ["voice-app"], "only a registered id is delivered to");
++assert.match(delivered[0].text, /Memory is low\. 8 GB left/);
++assert.deepEqual(lines[0].to, ["voice-app"]);
++
++assert.equal(a.raise("memory", { title: "Memory is low", text: "7 GB left" }, T + 5 * 60000), false, "no repeat inside 10 minutes");
++assert.equal(a.raise("gate", { title: "Queued", text: "x" }, T + 5 * 60000), true, "another key posts on its own clock");
++assert.equal(a.raise("memory", { title: "Memory is low", text: "7 GB left" }, T + 10 * 60000), true, "repeats every 10 minutes while it lasts");
++a.clear("memory");
++assert.equal(a.raise("memory", { title: "Memory is low", text: "9 GB left" }, T + 11 * 60000), true, "a new episode posts at once");
++assert.equal(notes.length, 4); assert.deepEqual(a.active().sort(), ["gate", "memory"]);
++console.log("Alarm.test: 13 checks pass");
+diff --git a/Servex/Gate-loud.test.mjs b/Servex/Gate-loud.test.mjs
+index b6f0308818..ccc9afa45f 100644
+--- a/Servex/Gate-loud.test.mjs
++++ b/Servex/Gate-loud.test.mjs
+@@ -21,7 +21,7 @@ const read = () => fs.readFileSync(path.join(dir, "session.jsonl"), "utf8").spli
+ 
+ const started = [];
+ const fake = {
+-	queue: [], log: { append: () => Promise.resolve() }, procmon: { commit_mb: 8200, commit_limit_mb: 10000 }, global: { commit_pct: () => 82 },
++	queue: [], log: { append: () => Promise.resolve() }, procmon: { commit_mb: 8200, commit_limit_mb: 10000 }, global: { commit_pct: () => 82, headroom_mb: () => 1800 },
+ 	agents: { live: new Map([["mastermind-p", { task: { dir } }]]), name: ({ role, name }) => `${role}-${name}`, spawn_now: spec => (started.push(spec.id), { id: spec.id, send(){} }) },
+ 	reserve(spec){ return Servex.prototype.reserve.call(this, spec); },
+ 	save_queue(){}, stale: () => false, next_ready(){ return this.queue.length ? 0 : -1; }, emit(){}, dispatcher: { queue: [] }, pool: null,
+@@ -32,7 +32,7 @@ Servex.prototype.hold.call(fake, { role: "minion", name: "r", parent: "mastermin
+ await SpawnLog.flush();
+ let lines = read();
+ assert.equal(lines.length, 1, "one queued line, none for the restored entry");
+-assert.deepEqual(lines[0].queued, { agent: "minion-a", reason: "commit charge is 82%", commit_pct: 82, page_file_mb: null });
++assert.deepEqual(lines[0].queued, { agent: "minion-a", reason: "commit charge is 82%", commit_pct: 82, headroom_mb: 1800, page_file_mb: null });
+ assert.equal(lines[0].by, "servex"); assert.ok(lines[0].ts);
+ assert.equal(Object.keys(lines[0])[0], "queued");
+ 
+diff --git a/Servex/Heartbeat-gate.test.mjs b/Servex/Heartbeat-gate.test.mjs
+new file mode 100644
+index 0000000000..040c8bc5b9
+--- /dev/null
++++ b/Servex/Heartbeat-gate.test.mjs
+@@ -0,0 +1,21 @@
++/* node Servex/Heartbeat-gate.test.mjs — a spawn held at the gate for over a minute raises the alarm, with its reason (2026-11-30). */
++import assert from "node:assert/strict";
++import Heartbeat from "./Heartbeat.js";
++import Alarm from "./Alarm.js";
++
++const notes = [];
++const servex = { cards: { owner_note: n => { notes.push(n); return Promise.resolve(); } }, log: { append: () => Promise.resolve() } };
++const hb = { servex, gate_alert_ms: 60000 };
++servex.alarm = new Alarm({ servex, to: "" });
++const T = Date.parse("2026-11-30T18:00:00Z"), at = s => new Date(T - s * 1000).toISOString();
++const alarm = (q, now = T) => Heartbeat.prototype.gate_alarm.call(hb, q, now);
++
++assert.equal(alarm([{ spec: { id: "minion-a" }, at: at(30), reason: "working 8/8" }]), false, "held 30 s: quiet");
++assert.equal(notes.length, 0);
++assert.equal(alarm([{ spec: { id: "minion-a", parent: "mastermind-p" }, at: at(75), reason: "only 3.1 GB of commit headroom is left" }]), true, "held 75 s: the owner hears");
++assert.match(notes[0].title, /1 agent is queued, not running/);
++assert.ok(notes[0].text.includes("minion-a (for mastermind-p), 1 min: only 3.1 GB of commit headroom is left"), notes[0].text);
++assert.equal(alarm([{ spec: { id: "minion-a" }, at: at(200), reason: "x" }], T + 120000), false, "not again inside 10 minutes");
++assert.equal(alarm([], T + 180000), false, "nothing held: the episode ends");
++assert.equal(alarm([{ spec: { id: "minion-b" }, at: at(0), reason: "y" }], T + 250000), true, "a new hold posts at once");
++console.log("Heartbeat-gate: 7 checks pass");
+diff --git a/Servex/Heartbeat.js b/Servex/Heartbeat.js
+index 989bd9639c..27d23316fd 100644
+--- a/Servex/Heartbeat.js
++++ b/Servex/Heartbeat.js
+@@ -38,6 +38,10 @@ export default class Heartbeat {
+         this.watch = new Map();       // task.jsonl -> { owner, card, check_at, answered, told }
+         this.stopped_by = new Map();  // agent id -> { by, at } — stopped on purpose, never revived
+         this.gate = new Map();        // a queued spawn spec -> { at, reason, told }
++        /* NEVER SILENTLY QUEUED (the owner, 2026-11-30: "If anything is held more than 1 minute, alert the owner immediately with
++         * the reason"): past gate_alert_ms a held spawn raises the alarm (Alarm.js: the owner's Inbox and the voice app), again
++         * every 10 minutes while anything is still held. SERVEX_GATE_ALERT_S moves the line. */
++        this.gate_alert_ms ??= env("SERVEX_GATE_ALERT_S", 60) * 1000;
+         this.admitted = new WeakSet();
+         this.booted = Date.now();
+         this.last_revive = 0;
+@@ -351,7 +355,7 @@ export default class Heartbeat {
+             const entry = q.find(e => e.spec === spec);
+             if (entry) g.reason = entry.reason;
+             if (!entry && (this.admitted.has(spec) || g.told || !spec.parent)){ this.gate.delete(spec); continue; }
+-            if (g.told || !spec.parent || (entry && now - g.at < this.silent_ms)) continue;
++            if (g.told || !spec.parent || (entry && now - g.at < this.gate_alert_ms)) continue;
+             g.told = true;
+             const who = spec.id ?? spec.name ?? spec.role ?? "a minion", min = Math.round((now - g.at) / 6000) / 10;
+             const text = entry ? `${who} has been waiting ${min} min at the spawn gate and has not started: ${g.reason}.`
+@@ -359,6 +363,21 @@ export default class Heartbeat {
+             try { this.agents.send(spec.parent, text, { from: FROM }); this.servex.say?.(`heartbeat: told ${spec.parent}: ${text}`); }
+             catch (e){ this.servex.say?.(`heartbeat: could not tell ${spec.parent} about ${who}: ${e.message || e}`); }
+         }
++        this.gate_alarm(q, now);
++    }
++
++    /* The owner hears about every spawn held past gate_alert_ms, with its reason; the alarm ends when nothing is held that long. */
++    gate_alarm(q = this.servex.queue ?? [], now = Date.now()){
++        const alarm = this.servex.alarm;
++        if (!alarm) return false;
++        const held = q.filter(e => now - (Date.parse(e.at) || now) >= this.gate_alert_ms);
++        if (!held.length){ alarm.clear("gate"); return false; }
++        const row = e => `${e.spec?.id ?? e.spec?.name ?? "?"}${e.spec?.parent ? ` (for ${e.spec.parent})` : ""}, ${Math.max(1, Math.round((now - Date.parse(e.at)) / 60000))} min: ${e.reason}`;
++        return alarm.raise("gate", {
++            title: `${held.length} agent${held.length === 1 ? " is" : "s are"} queued, not running`,
++            text: `Held at the spawn gate for over a minute: ${held.slice(0, 5).map(row).join("; ")}${held.length > 5 ? `; and ${held.length - 5} more` : ""}. They start by themselves once the reason clears.`,
++            kind: "risk", links: ["/Servex/doc/processes.md"]
++        }, now);
+     }
+ 
+     status(){
+diff --git a/Servex/Pool.js b/Servex/Pool.js
+index f6777a2f9a..bb368694c5 100644
+--- a/Servex/Pool.js
++++ b/Servex/Pool.js
+@@ -85,6 +85,15 @@ export default class Pool extends Events {
+         this.servex?.say(msg, { event: "pool", ...extra });
+     }
+ 
++    /* A one-line "qf-1:taken (mastermind-x), qf-3:preparing" summary, for a caller that refuses a spawn with no ready slot
++     * and wants to say WHY instead of just "none free" (pool-refusal, 2026-11-30: a minion's own refusal message named no
++     * slots at all, so "no worktree ready" read as a bug when every slot was simply busy). take_sync's own null return
++     * carries no detail — a synchronous call can't await anything — so a caller builds the message from this instead. */
++    describe(){
++        if (!this.slots.length) return "no worktree slots exist yet";
++        return this.slots.map(s => `${s.id}:${s.state}${s.state === "taken" ? ` (${s.taken_by ?? "?"})` : ""}`).join(", ");
++    }
++
+     /* ── the two tools ────────────────────────────────────────────────── */
+ 
+     tools(){
+@@ -156,7 +165,12 @@ export default class Pool extends Events {
+     take_sync(caller){
+         if (this.adopting) return null;   // adopt() is still checking inherited slots; taking one now raced its remove() (qf-1 15:43, qf-2 20:17, 2026-11-06). Doc: doc/pool.md
+         const slot = this.slots.find(s => s.state === "ready");
+-        if (!slot) return null;
++        /* POOL-REFUSAL (2026-11-30): with none ready, take() (async) checks for a preparing slot or starts one; this synchronous
++         * twin used to just return null, so nothing began preparing a new slot until the next successful take_sync's own top_up()
++         * or the 10-minute sweep. Three minions queued at 17:51 (all 3 slots already taken) sat stuck until an UNRELATED minion's
++         * take_sync happened to succeed at 17:57 and called top_up() on its way out — the only reason a 4th slot (qf-5) started
++         * preparing at all. Calling top_up() here too means a refusal always kicks off the next slot at once, never relying on luck. */
++        if (!slot){ this.top_up(); return null; }
+         Object.assign(slot, { state: "taken", taken_by: caller || "unknown", taken_at: stamp(), idle_since: null });
+         this.save();
+         const ff = this.freshen_sync(slot);
+diff --git a/Servex/Pool.test.mjs b/Servex/Pool.test.mjs
+index f9ac2fca4a..7be3b0c19a 100644
+--- a/Servex/Pool.test.mjs
++++ b/Servex/Pool.test.mjs
+@@ -81,5 +81,17 @@ assert.ok(pool.held(dslot("d2"), [dorm("d2", tdir2)], []), "dormant 1 h, task no
+ assert.equal(Pool.server_log("public/framework/ai/board.jsonl"), true, "board.jsonl is clean noise");
+ assert.equal(Pool.server_log("public/framework/ai/other/board.jsonl"), false, "only the one board");
+ 
++// pool-refusal (2026-11-30): take_sync with no ready slot kicks off top_up() itself, instead of leaning on
++// luck (an unrelated take_sync's own top_up, or the next 10-minute sweep) to ever start preparing a 4th slot.
++let topped_up = false; pool.top_up = () => { topped_up = true; };
++for (const s of pool.slots) s.state = "taken";
++assert.equal(pool.take_sync("someone"), null, "nothing ready: refused");
++assert.equal(topped_up, true, "take_sync calls top_up() on its way out, same as the refusal branch of the async take()");
++
++// describe(): the readable slot-status line a refusal message can quote instead of saying just "none free"
++assert.equal(pool.describe(), pool.slots.map(s => `${s.id}:taken (${s.taken_by})`).join(", "));
++pool.slots.push({ id: "qf-9", state: "preparing" });
++assert.match(pool.describe(), /qf-9:preparing$/);
++
+ console.log("Pool.test: all checks passed");
+ fs.rmSync(root, { recursive: true, force: true });
+diff --git a/Servex/Processes.js b/Servex/Processes.js
+index 9496ff7814..796935742f 100644
+--- a/Servex/Processes.js
++++ b/Servex/Processes.js
+@@ -1,7 +1,7 @@
+ import os from "os";
+ import fs from "fs";
+ import path from "path";
+-import { spawn } from "child_process";
++import { spawn, execFileSync } from "child_process";
+ import Events from "../Server/Events.js";
+ import { stamp, place } from "./home.js";
+ import SpawnLog from "./SpawnLog.js";
+@@ -64,7 +64,7 @@ import Lineage from "./Lineage.js";
+  * game only when idle AND RAM is tight; see its own file for the rule. */
+ 
+ // Names that are ours when their parent chain leads to us.
+-const OUR_KINDS = /^(claude|node|bash|sh|tail|grep|egrep|fgrep|rg|du|xargs|ls|sleep|git|cmd|conhost|powershell|cat|head|sed|awk|timeout|find|python|whisper-server|npm|npx|cloudflared|chrome|chromium)\.exe$/i;
++const OUR_KINDS = /^(claude|node|bash|sh|tail|grep|egrep|fgrep|rg|du|xargs|ls|sleep|git|cmd|conhost|powershell|cat|head|sed|awk|timeout|find|python|whisper-server|npm|npx|cloudflared|chrome|chromium|pythonw|blender|ffmpeg|ffprobe)\.exe$/i;
+ // Leftovers that do nothing on their own: safe to end once their parent is gone.
+ const WAITERS = /^(bash|sh|tail|grep|egrep|fgrep|rg|du|xargs|ls|sleep|cat|head|sed|awk|timeout|find)\.exe$/i;
+ // A command line that points into this system: the repo, a worktree, Claude's temp dirs, shell snapshots, and Playwright's own cache.
+@@ -87,6 +87,12 @@ const TUNNEL_CMD = /Tunnel\.mjs|cloudflared/i;
+ const WHISPER_CMD = /whisper-server/i;
+ const PLAYWRIGHT_CMD = /ms-playwright|--user-data-dir[= ].*playwright/i;
+ const SHELL_NAME = /^(cmd|bash|powershell|conhost)\.exe$/i;
++// Never ended by the leftover reaper, whoever started them: the owner's own apps, a Claude session, a GUI Blender, a non-Playwright
++// Chrome, and the servers and watchers Lifecycle owns (it ends those itself when their task closes).
++const NEVER_REAP = p => /^(claude|code|figma|notion|explorer|msedge|firefox|slack|discord|whisper-server)\.exe$/i.test(p.name ?? "")
++	|| (/^(chrome|chromium)\.exe$/i.test(p.name ?? "") && !PLAYWRIGHT_CMD.test(p.cmd ?? ""))
++	|| (/^blender\.exe$/i.test(p.name ?? "") && !/\s(-b|--background)\b/.test(p.cmd ?? ""))
++	|| /Servex[\\/]+(index|sustain)|[\\/]Server[\\/]run\.js\b|\bserver\.js\b|gate\.mjs|Tunnel\.mjs|health(-supervisor)?\.mjs|browser-watchdog/i.test(p.cmd ?? "");
+ 
+ /* A parent-gone process that is not a waiter: what kind it really is, by looking at
+  * its whole subtree (members), not just its own name — a shell that only wraps a
+@@ -130,6 +136,15 @@ export default class Processes extends Events {
+ 		this.spin = new Map();         // agent id -> { pid, since }: idle and over spin_core_pct of a core, since then
+ 		this.lineage = new Lineage();  // Lineage.js: start and end lines for processes SpawnLog cannot see (SERVEX_LINEAGE=0 turns it off)
+ 		this.lineage_on ??= process.env.SERVEX_LINEAGE !== "0";
++		/* THE LEFTOVER REAPER (memory-zombies, 2026-11-30): a parent-gone tree of ours that is not a server (node, python, blender -b,
++		 * ffmpeg …) is ended with its whole tree once it has used no CPU for leftover_idle_ms, or once the agent that started it has
++		 * stopped and it has been parent-gone for ownerless_ms. SERVEX_REAP_LEFTOVERS=0 only logs. Doc: doc/processes.md, "Leftovers". */
++		this.leftover_idle_ms ??= Number(process.env.SERVEX_REAP_LEFTOVER_IDLE_MS) || 30 * 60000;
++		this.ownerless_ms ??= Number(process.env.SERVEX_REAP_OWNERLESS_MS) || 15 * 60000;
++		this.reaping_leftovers ??= process.env.SERVEX_REAP_LEFTOVERS !== "0";
++		this.leftovers = [];           // this tick's parent-gone trees of ours that are not servers: { pid, key, members }
++		this.parentless = new Map();   // pid -> { born, since }: when each leftover root was first seen without a parent
++		this.flagged = new Set();      // "pid@born" already logged as "would reap" (SERVEX_REAP_LEFTOVERS=0)
+ 	}
+ 
+ 	start(){
+@@ -169,7 +184,7 @@ export default class Processes extends Events {
+ 	 * `idle_s` (GetLastInputInfo) feeds Games.js's idle rule and holds Relief.js's owner note; `commit_mb` /
+ 	 * `commit_limit_mb` (Win32_OperatingSystem's virtual memory) are the
+ 	 * pagefile-backed charge, which shows pressure free RAM alone hides. */
+-	take({ rows = [], self, msys, idle_s, commit_mb, commit_limit_mb }){
++	take({ rows = [], self, msys, idle_s, commit_mb, commit_limit_mb, pc = [] }){
+ 		this.msys(msys);
+ 		if (typeof idle_s === "number") this.idle_s = idle_s;
+ 		if (typeof commit_mb === "number") this.commit_mb = commit_mb;
+@@ -188,6 +203,7 @@ export default class Processes extends Events {
+ 				idle_since: busy ? at : prev.idle_since,
+ 				cpu_hist });
+ 		}
++		for (const [pid, c] of pc ?? []){ const p = next.get(pid); if (p) p.commit = c; }   // private commit (PrivatePageCount), only listed over 20 MB
+ 		this.procs = next;
+ 		this.cost = typeof self === "number" ? self : null;
+ 		this.now = this.sort(at);
+@@ -231,7 +247,7 @@ export default class Processes extends Events {
+ 	/* ── sorting every process into a group ───────────────────────────── */
+ 
+ 	sort(at){
+-		const procs = this.procs, kids = new Map(), group = new Map(), groups = new Map();
++		const procs = this.procs, kids = new Map(), group = new Map(), groups = new Map(), leftovers = [];
+ 		// a parent pid only counts if that process was born before the child (Windows reuses pids)
+ 		const parent = p => this.up(p);
+ 		for (const p of procs.values()){ const q = parent(p); if (q) (kids.get(q.pid) ?? kids.set(q.pid, []).get(q.pid)).push(p.pid); }
+@@ -274,7 +290,8 @@ export default class Processes extends Events {
+ 		// parent-gone cloudflared, chromium, whisper-server or bare shell is never counted
+ 		// as a dev server just because its command line points at this repo.
+ 		for (const p of procs.values()){
+-			if (group.has(p.pid) || parent(p) || !OUR_KINDS.test(p.name ?? "") || !ours_cmd(p)) continue;
++			// ours: Lineage logged it under one of our agents (whatever its command line says: `python peek.py` names no path), or its kind and path say so
++			if (group.has(p.pid) || parent(p) || !(this.owner_of(p) || (OUR_KINDS.test(p.name ?? "") && ours_cmd(p)))) continue;
+ 			const members = tree(p.pid, kids).map(x => procs.get(x)).filter(Boolean);
+ 			const leaf = m => /^conhost.exe$/i.test(m.name ?? "") || WAITERS.test(m.name ?? "") || is_search(m);   // a console host ends with its process;
+ 			const waiter = (WAITERS.test(p.name) || is_search(p)) && members.every(leaf);
+@@ -282,15 +299,19 @@ export default class Processes extends Events {
+ 			if (info.key === "dev servers") { serve(p.pid); continue; }
+ 			meet(info.key, { kind: info.kind, label: info.label });
+ 			claim(p.pid, info.key);
++			if (!["orphans", "tunnel", "whisper"].includes(info.key)) leftovers.push({ pid: p.pid, key: info.key, members });
+ 		}
++		this.leftovers = leftovers;
++		for (const [pid, r] of this.parentless) if (procs.get(pid)?.born !== r.born) this.parentless.delete(pid);
++		for (const l of leftovers) if (!this.parentless.has(l.pid)) this.parentless.set(l.pid, { born: procs.get(l.pid).born, since: at });
+ 
+ 		const ours = { n: 0, mb: 0, cpu: 0 }, other = { n: 0, mb: 0, cpu: 0 }, names = new Map();
+ 		for (const p of procs.values()){
+ 			const key = group.get(p.pid);
+ 			const g = key ? groups.get(key) ?? meet(key, { kind: "other", label: key }) : null;
+-			for (const t of g ? [g, ours] : [other]){ t.n++; t.mb += p.mb; t.cpu += p.cpu; }
++			for (const t of g ? [g, ours] : [other]){ t.n++; t.mb += p.mb; t.cpu += p.cpu; t.commit = (t.commit ?? 0) + (p.commit ?? 0); }
+ 			if (g) g.pids.push(p.pid);
+-			else if (p.pid){ const n = names.get(p.name) ?? names.set(p.name, { name: p.name, n: 0, mb: 0, cpu: 0 }).get(p.name); n.n++; n.mb += p.mb; n.cpu += p.cpu; }
++			else if (p.pid){ const n = names.get(p.name) ?? names.set(p.name, { name: p.name, n: 0, mb: 0, cpu: 0 }).get(p.name); n.n++; n.mb += p.mb; n.cpu += p.cpu; n.commit = (n.commit ?? 0) + (p.commit ?? 0); }
+ 		}
+ 		/* Ask 3: a VS Code session is STALE once nothing in it — its claude.exe or
+ 		 * any child shell — has used CPU for `stale_h` hours. `idle_since` per
+@@ -310,7 +331,7 @@ export default class Processes extends Events {
+ 		}
+ 		sessions.stale_mb = Math.round(sessions.stale_mb);
+ 
+-		const tidy = t => ({ ...t, mb: Math.round(t.mb), cpu: round(t.cpu, 1) });
++		const tidy = t => ({ ...t, mb: Math.round(t.mb), cpu: round(t.cpu, 1), commit: Math.round(t.commit ?? 0) });
+ 		const list = [...groups.values()].filter(g => g.n).map(tidy).sort((a, b) => b.mb - a.mb);
+ 		const orphans = (groups.get("orphans")?.pids ?? []).map(pid => this.row(procs.get(pid), at));
+ 		const free_mb = Math.round(os.freemem() / 1024 ** 2), total_mb = Math.round(os.totalmem() / 1024 ** 2);
+@@ -320,6 +341,10 @@ export default class Processes extends Events {
+ 			ours: tidy(ours), other: tidy(other),
+ 			groups: list,
+ 			other_top: [...names.values()].map(tidy).sort((a, b) => b.mb - a.mb).slice(0, 8),
++			/* WHO HOLDS THE COMMIT (memory-zombies, 2026-11-30): working set hides a paged-out process (whisper-server held 2.6 GB of commit
++			 * with a 5 MB working set), and commit is what runs out. Our groups and everyone else's apps by exe name, biggest first. */
++			commit_top: [...list.map(g => ({ name: g.label ?? g.key, commit: g.commit, ours: true })),
++				...[...names.values()].map(tidy).map(n => ({ name: n.name, n: n.n, commit: n.commit, ours: false }))].sort((a, b) => b.commit - a.commit).slice(0, 8),
+ 			orphans, reaped: this.reaped.slice(-10),
+ 			sessions,
+ 			idle_s: this.idle_s, commit_mb: this.commit_mb, commit_limit_mb: this.commit_limit_mb,
+@@ -417,6 +442,69 @@ export default class Processes extends Events {
+ 			const cpu_avg = this.burn_avg(p);
+ 			if (cpu_avg !== null && cpu_avg >= this.burn_core_pct) this.kill(p, "burning", { cpu_avg });
+ 		}
++		this.reap_leftovers(at);
++	}
++
++	/* The agent (Lineage's record) that started this process, or null: { agent, session, dir }; agent is null for Servex itself. */
++	owner_of(p){
++		const k = this.lineage?.known?.get(p.pid);
++		return k && k.born === p.born ? k.ctx : null;
++	}
++
++	/* A leftover tree (this.leftovers, from sort) is ended whole when it has used no CPU for leftover_idle_ms, or when its agent
++	 * has stopped and it has been parent-gone for ownerless_ms. A busy tree whose owner is unknown or still alive is only shown. */
++	reap_leftovers(at = Date.now()){
++		for (const l of this.leftovers ?? []){
++			const p = this.procs.get(l.pid);
++			if (!p || l.members.some(NEVER_REAP)) continue;
++			const ctx = this.owner_of(p) ?? l.members.map(m => this.owner_of(m)).find(Boolean) ?? null;
++			const a = ctx?.agent ? this.servex?.agents?.live?.get(ctx.agent) : null;
++			const owner_gone = !!ctx?.agent && (!a || a.state === "stopped");
++			const idle_ms = Math.min(...l.members.map(m => m.idle_since ? at - m.idle_since : 0));
++			const alone_ms = at - (this.parentless.get(l.pid)?.since ?? at);
++			const why = idle_ms >= this.leftover_idle_ms ? "idle-leftover" : owner_gone && alone_ms >= this.ownerless_ms ? "owner-gone" : null;
++			if (!why) continue;
++			const extra = { group: l.key, owner: ctx?.agent ?? null, owner_state: a?.state ?? (ctx?.agent ? "gone" : null),
++				idle_min: Math.round(idle_ms / 60000), alone_min: Math.round(alone_ms / 60000), tree: l.members.length,
++				commit: Math.round(l.members.reduce((n, m) => n + (m.commit ?? 0), 0)) };
++			if (!this.reaping_leftovers){
++				const key = p.pid + "@" + p.born;
++				if (!this.flagged.has(key)){ this.flagged.add(key); this.log({ type: "leftover", at: stamp(), why, pid: p.pid, name: p.name, ...extra, cmd: String(p.cmd).slice(0, 200), action: "logged" }); }
++				continue;
++			}
++			this.kill(p, why, extra);
++			for (const m of l.members) this.procs.delete(m.pid);
++		}
++	}
++
++	/* AN AGENT'S WHOLE TREE ENDS WITH IT (memory-zombies, 2026-11-30). Agent.stop() and sleep() abort the claude.exe, and Node's
++	 * abort ends that one process (TerminateProcess), not what it started. Called just BEFORE the abort: the processes under
++	 * `root` are listed now, from the live table; after two samples (so the table is fresh), claude.exe itself if it survived and
++	 * every listed process still running (same pid, same birth time) are ended with their trees. Servers and watchers Lifecycle
++	 * owns, and the owner's apps, are left alone (NEVER_REAP). One `agent-tree` line on the `processes` log when anything was ended. */
++	end_agent_tree(root, { agent = null, why = "stopped", wait_ms = 2 * this.every } = {}){
++		const r = root && this.procs.get(root);
++		if (!r) return 0;
++		const kids = new Map();
++		for (const p of this.procs.values()){ const q = this.up(p); if (q) (kids.get(q.pid) ?? kids.set(q.pid, []).get(q.pid)).push(p.pid); }
++		const under = tree(root, kids).filter(pid => pid !== root).map(pid => this.procs.get(pid))
++			.filter(p => p && !NEVER_REAP(p) && !/^conhost\.exe$/i.test(p.name ?? "")).map(p => ({ pid: p.pid, born: p.born, name: p.name }));
++		const t = setTimeout(() => {
++			const ended = [], same = q => { const now = this.procs.get(q.pid); return now && now.born === q.born; };
++			if (same(r) && this.end_tree(root)) ended.push({ pid: root, name: r.name });
++			for (const q of under) if (same(q) && this.end_tree(q.pid)) ended.push(q);
++			if (ended.length) this.log({ type: "agent-tree", at: stamp(), agent, why, root, ended: ended.map(e => `${e.name} ${e.pid}`) });
++		}, wait_ms);
++		t.unref?.();
++		return under.length;
++	}
++
++	/* End a process AND everything under it (taskkill /T): a reaped bash used to take only itself, and a python or blender it
++	 * ran lived on with no parent (memory-zombies, 2026-11-30). True when it is gone. */
++	end_tree(pid){
++		if (process.platform !== "win32"){ try { process.kill(pid); return true; } catch (e) { return e.code === "ESRCH"; } }
++		try { execFileSync("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true, stdio: "ignore", timeout: 10000 }); return true; }
++		catch { try { process.kill(pid, 0); return false; } catch { return true; } }   // taskkill fails on a pid already gone: that is success
+ 	}
+ 
+ 	/* The average % of ONE core over the last `burn_samples` ticks (`burn_window_ms`), or
+@@ -429,7 +517,7 @@ export default class Processes extends Events {
+ 	}
+ 
+ 	kill(p, why, extra = {}){
+-		let ok = true; try { process.kill(p.pid); } catch (e) { ok = e.code === "ESRCH"; }
++		const ok = this.end_tree(p.pid);
+ 		const entry = { type: "reaped", at: stamp(), why, pid: p.pid, name: p.name, mb: p.mb, ...extra, cmd: String(p.cmd).slice(0, 200), ok };
+ 		this.reaped.push(entry);
+ 		if (this.reaped.length > 50) this.reaped.shift();
+@@ -450,7 +538,8 @@ export default class Processes extends Events {
+ 		if (!s) return;
+ 		this.log({ type: "minute", free_mb: s.free_mb, used_mb: s.used_mb, ours: s.ours, other: s.other,
+ 			groups: s.groups.map(({ key, n, mb, cpu }) => ({ key, n, mb, cpu })),
+-			orphans: s.orphans.length, other_top: s.other_top.slice(0, 5) });
++			orphans: s.orphans.length, other_top: s.other_top.slice(0, 5),
++			commit_mb: s.commit_mb, commit_limit_mb: s.commit_limit_mb, commit_top: (s.commit_top ?? []).slice(0, 5) });
+ 	}
+ 
+ 	/* What `/api/processes` and `system_health` hand out. */
+@@ -530,12 +619,14 @@ while ($true) {
+   if (-not (Get-Process -Id $parent -ErrorAction SilentlyContinue)) { exit }
+   $now = @{}
+   $rows = New-Object System.Collections.Generic.List[object]
+-  foreach ($p in Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,Name,WorkingSetSize,CreationDate,KernelModeTime,UserModeTime,CommandLine) {
++  $pc = New-Object System.Collections.Generic.List[object]
++  foreach ($p in Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,Name,WorkingSetSize,PrivatePageCount,CreationDate,KernelModeTime,UserModeTime,CommandLine) {
+     $born = $null; if ($p.CreationDate) { $born = [DateTimeOffset]::new($p.CreationDate).ToUnixTimeMilliseconds() }
+     $key = "$($p.ProcessId)|$born"; $now[$key] = 1
+     $r = @($p.ProcessId, $p.ParentProcessId, $p.Name, [math]::Round($p.WorkingSetSize / 1MB, 1), [math]::Round(($p.KernelModeTime + $p.UserModeTime) / 1e7, 2), $born)
+     if (-not $seen.ContainsKey($key)) { $r += ,[string]$p.CommandLine }
+     $rows.Add($r)
++    if ($p.PrivatePageCount -gt 20MB) { $pc.Add(@($p.ProcessId, [math]::Round($p.PrivatePageCount / 1MB))) }
+   }
+   $seen = $now
+   $msys = New-Object System.Collections.Generic.List[object]
+@@ -545,7 +636,7 @@ while ($true) {
+   $idle = [math]::Round([Lew42.Idle]::IdleSeconds(), 1)
+   $commit_mb = [math]::Round(($os.TotalVirtualMemorySize - $os.FreeVirtualMemory) / 1024, 1)
+   $commit_limit_mb = [math]::Round($os.TotalVirtualMemorySize / 1024, 1)
+-  [Console]::Out.WriteLine((@{ rows = $rows; msys = $msys; self = [math]::Round($me.CPU, 2); idle_s = $idle; commit_mb = $commit_mb; commit_limit_mb = $commit_limit_mb } | ConvertTo-Json -Compress -Depth 3))
++  [Console]::Out.WriteLine((@{ rows = $rows; msys = $msys; self = [math]::Round($me.CPU, 2); idle_s = $idle; commit_mb = $commit_mb; commit_limit_mb = $commit_limit_mb; pc = $pc } | ConvertTo-Json -Compress -Depth 3))
+   [Console]::Out.Flush()
+   Start-Sleep -Seconds $every
+ }
+diff --git a/Servex/Relief.js b/Servex/Relief.js
+index cf73b2d151..f28f7b4985 100644
+--- a/Servex/Relief.js
++++ b/Servex/Relief.js
+@@ -1,39 +1,41 @@
+ import Events from "../Server/Events.js";
+ import { stamp } from "./home.js";
++import Alarm from "./Alarm.js";
+ 
+-/* RELIEF — ease the machine at 70% commit, before Windows runs out of memory at 100% (resources,
+- * 2026-11-06). The Games.js shape: `decide()` is the whole rule, exported and pure; the class reads
+- * Processes.js's snapshot once a minute and, when the rule says so, runs `run()`.
++/* RELIEF — the memory alarm and the early relief, both on commit HEADROOM: the commit limit minus the commit charge, in MB,
++ * what is left before Windows starts refusing allocations (memory-zombies, 2026-11-30, the owner: "measure free commit headroom
++ * in GB, not percent … at under 10 GB headroom, alert loudly and early … repeat it while the condition lasts"; it was 70% commit,
++ * resources 2026-11-06). The Games.js shape: `decide()` is the whole rule, exported and pure; the class reads Processes.js's
++ * snapshot once a minute.
+  *
+- * run(): Lifecycle sweep, stop finished worktrees' servers, put idle agents to sleep, count what the
+- * monitor already reaped. Anything still over the line afterwards gets ONE owner_note (a suggestion
+- * naming the biggest apps that are not ours). It NEVER ends a process of its own accord and never
+- * touches `other`: only Lifecycle, Worktrees and Agent.sleep do the closing, each by its own path.
+- * The note waits until the owner is away (no keyboard or mouse for `note_idle_min`, GetLastInputInfo
+- * through the monitor's `idle_s`): a suggestion to close their own apps never interrupts them (2026-11-07).
+- * Doc: Servex/doc/processes.md, "Early relief at 70%". */
+-
+-export const REARM_PCT = 65;
++ * Under `line_mb` (SERVEX_RELIEF_HEADROOM_MB, 10 GB): the ALARM fires at once (Alarm.js: an owner_note plus the voice app's
++ * updates, repeated every 10 minutes while it lasts) naming the biggest commit holders, ours and the owner's apps, and the spawn
++ * queue; and run() goes at most once per 15 minutes: Lifecycle sweep, stop finished worktrees' servers, put idle agents to sleep,
++ * count what the monitor reaped. It NEVER ends a process of its own accord and never touches `other`: only Lifecycle, Worktrees
++ * and Agent.sleep do the closing, each by its own path. The episode ends (the alarm is cleared) once headroom is back over
++ * line_mb + 1 GB. Doc: Servex/doc/processes.md, "The memory alarm and early relief". */
++
+ const STANDING = /^(assistant-|manager-|master-assistant|session-|dispatcher$)/;   // the same list as STANDING in agents/Agents.js; copied because importing that file loads the SDK
++export const CLEAR_MB = 1024;   // hysteresis: the episode ends only this far above the line
+ 
+-/** The rule. `armed`: may a note be posted for this episode. Returns { run, armed } (armed re-arms below 65%). */
+-export function decide({ commit_pct, last_run = 0, armed = true, now = Date.now(), threshold = 70, every_ms = 15 * 60000 } = {}){
+-	if (typeof commit_pct !== "number" || Number.isNaN(commit_pct)) return { run: false, armed };
+-	if (commit_pct < REARM_PCT) armed = true;
+-	const run = commit_pct >= threshold && now - last_run >= every_ms;
+-	return { run, armed };
++/** The rule. Returns { alarm, run, clear }: alarm while under the line, run at most once per every_ms, clear once well over it. */
++export function decide({ headroom_mb, last_run = 0, now = Date.now(), line_mb = 10240, every_ms = 15 * 60000 } = {}){
++	if (typeof headroom_mb !== "number" || Number.isNaN(headroom_mb)) return { alarm: false, run: false, clear: false };
++	const under = headroom_mb < line_mb;
++	return { alarm: under, run: under && now - last_run >= every_ms, clear: headroom_mb >= line_mb + CLEAR_MB };
+ }
+ 
++const gb = mb => (mb / 1024).toFixed(1);
++
+ export default class Relief extends Events {
+ 
+ 	initialize(){
+-		this.threshold ??= Number(process.env.SERVEX_RELIEF_PCT) || 70;
++		this.line_mb ??= Number(process.env.SERVEX_RELIEF_HEADROOM_MB) || 10240;
+ 		this.every ??= Number(process.env.SERVEX_RELIEF_EVERY_MS) || 60000;
+ 		this.every_ms ??= 15 * 60000;
+ 		this.idle_min ??= Number(process.env.SERVEX_RELIEF_IDLE_MIN) || 10;
+-		this.note_idle_min ??= Number(process.env.SERVEX_RELIEF_NOTE_IDLE_MIN) || 10;
++		this.alarm ??= this.servex?.alarm ?? new Alarm({ servex: this.servex });
+ 		this.last_run = 0;
+-		this.armed = true;
+ 		this.runs = [];            // the last 20 relief lines, newest last
+ 	}
+ 
+@@ -47,27 +49,43 @@ export default class Relief extends Events {
+ 
+ 	log(entry){ return this.servex?.log?.append("processes", entry)?.catch?.(() => {}); }
+ 
++	headroom_mb(){
++		const p = this.servex?.procmon;
++		return p?.commit_limit_mb && typeof p.commit_mb === "number" ? Math.round(p.commit_limit_mb - p.commit_mb) : null;
++	}
++
+ 	commit_pct(){
+ 		const p = this.servex?.procmon;
+ 		return p?.commit_limit_mb ? Math.round(1000 * p.commit_mb / p.commit_limit_mb) / 10 : null;
+ 	}
+ 
+ 	async tick(now = Date.now()){
+-		const pct = this.commit_pct();
+-		const d = decide({ commit_pct: pct, last_run: this.last_run, armed: this.armed, now, threshold: this.threshold, every_ms: this.every_ms });
+-		this.armed = d.armed;
+-		if (!d.run){
+-			if (this.held && this.armed && pct >= this.threshold) await this.note(pct);   // a held note is asked again every tick (a minute), so a short absence is not missed
+-			else if (pct === null || pct < this.threshold) this.held = false;
+-			return null;
+-		}
++		const headroom = this.headroom_mb();
++		const d = decide({ headroom_mb: headroom, last_run: this.last_run, now, line_mb: this.line_mb, every_ms: this.every_ms });
++		if (d.clear && this.alarm.clear("memory")) await this.log({ type: "relief-clear", at: stamp(), headroom_mb: headroom });
++		if (d.alarm) this.warn(headroom, now);
++		if (!d.run) return null;
+ 		this.last_run = now;
+-		return this.run(pct, now);
++		return this.run(this.commit_pct(), now, headroom);
++	}
++
++	/* The loud part: what is left, who holds the most commit (ours and the owner's apps), and what is waiting to start. */
++	warn(headroom = this.headroom_mb(), now = Date.now()){
++		const p = this.servex?.procmon, top = (p?.now?.commit_top ?? []).filter(t => t.commit > 0).slice(0, 6);
++		const q = this.servex?.queue ?? [];
++		const who = top.length ? top.map(t => `${t.name}${t.ours ? " (Servex)" : ""} ${gb(t.commit)} GB`).join(", ") : "no per-process reading yet";
++		const queue = q.length ? `${q.length} agent${q.length === 1 ? "" : "s"} waiting to start: ${q.slice(0, 4).map(e => `${e.spec?.id ?? e.spec?.name ?? "?"} (${Math.round((now - (Date.parse(e.at) || now)) / 60000)} min)`).join(", ")}.` : "No agents are waiting to start.";
++		const gate = this.servex?.global?.min_headroom_mb ?? 4096;
++		return this.alarm.raise("memory", {
++			title: `Memory: only ${gb(headroom)} GB of commit headroom left`,
++			text: `${gb(p?.commit_mb ?? 0)} of ${gb(p?.commit_limit_mb ?? 0)} GB is committed. Biggest: ${who}. ${queue} New agents are held below ${gb(gate)} GB. Closing a big app helps most; Servex never closes your apps.`,
++			kind: "risk", links: ["/Servex/doc/processes.md"]
++		}, now);
+ 	}
+ 
+ 	step(step, detail){ return this.log({ type: "relief-step", at: stamp(), step, ...detail }); }
+ 
+-	async run(pct = this.commit_pct(), now = Date.now()){
++	async run(pct = this.commit_pct(), now = Date.now(), headroom = this.headroom_mb()){
+ 		const sv = this.servex, closed = [], dormant = [];
+ 		let freed = 0;
+ 
+@@ -98,28 +116,14 @@ export default class Relief extends Events {
+ 		for (const r of reaped) freed += r.mb ?? 0;
+ 		await this.step("reaped", { reaped: reaped.length });
+ 
+-		const entry = { type: "relief", at: stamp(), commit_pct: pct, closed, dormant, reaped: reaped.length, freed_mb_estimate: Math.round(freed) };
++		const entry = { type: "relief", at: stamp(), commit_pct: pct, headroom_mb: headroom, closed, dormant, reaped: reaped.length, freed_mb_estimate: Math.round(freed) };
+ 		await this.log(entry);
+ 		this.runs.push(entry); if (this.runs.length > 20) this.runs.shift();
+ 
+-		const after = await this.fresh_pct();   // the snapshot the run started from is stale: wait for the monitor's next reading (review 2026-11-06)
+-		if (after !== null && after >= this.threshold && this.armed) await this.note(after);
+ 		this.emit("run", entry);
+ 		return entry;
+ 	}
+ 
+-	/* The commit charge after the monitor's next tick (Processes.js samples every 10 s), or now if no tick comes within settle_ms. */
+-	fresh_pct(){
+-		const p = this.servex?.procmon;
+-		if (typeof p?.once !== "function") return Promise.resolve(this.commit_pct());
+-		return new Promise(done => {
+-			let t = null;
+-			const fire = () => { clearTimeout(t); p.off?.("tick", fire); done(this.commit_pct()); };
+-			t = setTimeout(fire, this.settle_ms ?? 30000); t.unref?.();
+-			p.once("tick", fire);
+-		});
+-	}
+-
+ 	/* Agents that may sleep now: idle past `idle_min`, not standing (front desk, voice seats, the fixer), not holding "session". */
+ 	sleepers(now = Date.now()){
+ 		const sv = this.servex, g = sv.global, out = [];
+@@ -134,24 +138,4 @@ export default class Relief extends Events {
+ 		}
+ 		return out;
+ 	}
+-
+-	/* The five biggest apps that are NOT ours, as a suggestion, posted only while the owner is away. Never closed from here. */
+-	async note(pct){
+-		const now = this.servex?.procmon?.now, top = (now?.other_top ?? []).slice(0, 5);
+-		if (!top.length){ this.armed = false; return; }
+-		const idle_s = typeof now?.idle_s === "number" ? now.idle_s : null;
+-		if (idle_s === null || idle_s < this.note_idle_min * 60){   // in use (or no reading): stay armed, the next tick asks again
+-			if (!this.held) await this.log({ type: "relief-note-held", at: stamp(), commit_pct: pct, idle_s, need_s: this.note_idle_min * 60 });
+-			this.held = true;
+-			return;
+-		}
+-		this.armed = false; this.held = false;
+-		const list = top.map(t => `${t.name} (${t.mb} MB)`).join(", ");
+-		await this.log({ type: "relief-note", at: stamp(), commit_pct: pct, top });
+-		return this.servex?.cards?.owner_note?.({
+-			title: `Memory is at ${pct}% of the limit even after relief`,
+-			text: `Servex closed what it could. The biggest apps that are not Servex: ${list}. Closing one of them would help most; Servex will not touch them.`,
+-			kind: "risk", links: ["/Servex/doc/processes.md"], by: "relief"
+-		})?.catch?.(() => {});
+-	}
+ }
+diff --git a/Servex/Relief.test.mjs b/Servex/Relief.test.mjs
+index e89dfe809e..f708448734 100644
+--- a/Servex/Relief.test.mjs
++++ b/Servex/Relief.test.mjs
+@@ -1,32 +1,29 @@
+-/* node Servex/Relief.test.mjs — early relief at 70% commit (resources, 2026-11-06). Doc: Servex/doc/processes.md
+- * Pure rule first, then one run with fake agents, lifecycle, worktrees and monitor: the order of the steps, who may sleep,
+- * the ONE owner note per episode, and that nothing in `other` is ever ended. */
++/* node Servex/Relief.test.mjs — the memory alarm and early relief, on commit headroom (memory-zombies, 2026-11-30). Doc: Servex/doc/processes.md
++ * Pure rule first, then runs with fake agents, lifecycle, worktrees and monitor: the order of the steps, who may sleep,
++ * the alarm (at once under 10 GB, repeated every 10 minutes, cleared over 11 GB), and that nothing in `other` is ever ended. */
+ import assert from "node:assert/strict";
+ import Relief, { decide } from "./Relief.js";
++import Alarm from "./Alarm.js";
+ 
+ let checks = 0;
+ const check = async (name, fn) => { await fn(); checks++; };
+-const MIN = 60000, NOW = 10 * 3600000;
++const MIN = 60000, NOW = 10 * 3600000, GB = 1024;
+ 
+-await check("decide: below the line never runs, at or above runs", () => {
+-    assert.equal(decide({ commit_pct: 69.9, now: NOW }).run, false);
+-    assert.equal(decide({ commit_pct: 70, now: NOW }).run, true);
+-    assert.equal(decide({ commit_pct: 91, now: NOW }).run, true);
+-    assert.equal(decide({ commit_pct: 70, now: NOW, threshold: 80 }).run, false, "SERVEX_RELIEF_PCT moves the line");
++await check("decide: under 10 GB alarms and runs; at or over does neither; clear only past 11 GB", () => {
++    assert.deepEqual(decide({ headroom_mb: 9.9 * GB, now: NOW }), { alarm: true, run: true, clear: false });
++    assert.deepEqual(decide({ headroom_mb: 10 * GB, now: NOW }), { alarm: false, run: false, clear: false });
++    assert.equal(decide({ headroom_mb: 10.9 * GB, now: NOW }).clear, false, "between 10 and 11 GB the episode stays open");
++    assert.equal(decide({ headroom_mb: 11 * GB, now: NOW }).clear, true);
++    assert.equal(decide({ headroom_mb: 15 * GB, now: NOW, line_mb: 20 * GB }).alarm, true, "SERVEX_RELIEF_HEADROOM_MB moves the line");
+ });
+-await check("decide: at most once per 15 minutes", () => {
+-    assert.equal(decide({ commit_pct: 80, last_run: NOW - 14 * MIN, now: NOW }).run, false);
+-    assert.equal(decide({ commit_pct: 80, last_run: NOW - 15 * MIN, now: NOW }).run, true);
+-});
+-await check("decide: an unreadable commit never runs; armed re-arms only below 65", () => {
+-    assert.equal(decide({ commit_pct: null, now: NOW }).run, false);
+-    assert.equal(decide({ commit_pct: undefined, armed: false, now: NOW }).armed, false);
+-    assert.equal(decide({ commit_pct: 68, armed: false, now: NOW }).armed, false, "between 65 and 70 stays disarmed");
+-    assert.equal(decide({ commit_pct: 64.9, armed: false, now: NOW }).armed, true);
+-    assert.equal(decide({ commit_pct: 75, armed: true, now: NOW }).armed, true);
++await check("decide: the run at most once per 15 minutes, the alarm every tick (Alarm.js throttles it)", () => {
++    assert.deepEqual(decide({ headroom_mb: 5 * GB, last_run: NOW - 14 * MIN, now: NOW }), { alarm: true, run: false, clear: false });
++    assert.equal(decide({ headroom_mb: 5 * GB, last_run: NOW - 15 * MIN, now: NOW }).run, true);
++    assert.deepEqual(decide({ headroom_mb: null, now: NOW }), { alarm: false, run: false, clear: false }, "no reading: nothing");
+ });
+ 
+-function world(pct = 80){
++function world(headroom_gb = 8){
++    const LIMIT = 64 * GB;
+     const calls = [], logged = [], notes = [];
+     const agent = (id, extra = {}) => ({ id, state: "idle", rss_mb: 200, sleep(why){ calls.push(`sleep:${this.id}`); this.state = "dormant"; return true; }, ...extra });
+     const agents = [
+@@ -37,9 +34,10 @@ function world(pct = 80){
+     const other_proc = { kill_called: false };
+     const sv = {
+         procmon: {
+-            commit_mb: pct * 100, commit_limit_mb: 10000,
++            commit_mb: LIMIT - headroom_gb * GB, commit_limit_mb: LIMIT,
+             reaped: [{ at: new Date(Date.now() - MIN).toISOString(), mb: 40 }],
+-            now: { idle_s: 30 * 60, other_top: ["Chrome", "Figma", "Slack", "Teams", "Docker", "Spotify"].map((name, i) => ({ name, n: 3, mb: 3000 - i * 100, cpu: 1 })) },   // the owner has been away 30 minutes
++            now: { commit_top: [{ name: "Figma.exe", commit: 5120, ours: false }, { name: "Agents", commit: 4096, ours: true }, { name: "chrome.exe", commit: 3072, ours: false },
++                { name: "a", commit: 900 }, { name: "b", commit: 800 }, { name: "c", commit: 700 }, { name: "Spotify.exe", commit: 600 }] },
+             kill(){ other_proc.kill_called = true; }
+         },
+         log: { append: async (name, line) => { logged.push({ name, ...line }); } },
+@@ -56,13 +54,15 @@ function world(pct = 80){
+             mark_slept: a => calls.push(`marked:${a.id}`)
+         },
+         agents: { live: new Map(agents.map(a => [a.id, a])) },
+-        cards: { owner_note: n => { notes.push(n); return Promise.resolve(); } }
++        cards: { owner_note: n => { notes.push(n); return Promise.resolve(); } },
++        queue: [{ spec: { id: "minion-x" }, at: new Date(NOW - 3 * MIN).toISOString(), reason: "r" }]
+     };
++    sv.alarm = new Alarm({ servex: sv, to: "" });
+     return { sv, calls, logged, notes, other_proc, agents };
+ }
+ 
+ await check("a run goes sweep, then servers, then sleeping, then the reaped count; sleeps only who may", async () => {
+-    const w = world(80);
++    const w = world(8);
+     const relief = new Relief({ servex: w.sv });
+     const entry = await relief.tick(Date.now());
+     assert.ok(entry, "it ran");
+@@ -73,72 +73,51 @@ await check("a run goes sweep, then servers, then sleeping, then the reaped coun
+     assert.deepEqual(w.logged.filter(l => l.type === "relief-step").map(l => l.step), ["sweep", "servers", "dormant", "reaped"]);
+     const line = w.logged.find(l => l.type === "relief");
+     assert.equal(line.name, "processes");
+-    assert.equal(line.commit_pct, 80);
++    assert.equal(line.commit_pct, 87.5);
++    assert.equal(line.headroom_mb, 8 * GB);
+     assert.deepEqual(line.dormant, ["minion-old"]);
+     assert.deepEqual(line.closed, ["agent:x", "server:y", "servers:1 worktree"]);
+     assert.equal(line.reaped, 1);
+     assert.equal(line.freed_mb_estimate, 100 + 50 + 200 + 40);
+ });
+ 
+-await check("still over the line: ONE note naming the five biggest not-ours apps; a second run in the episode adds none", async () => {
+-    const w = world(80);
+-    const relief = new Relief({ servex: w.sv });
+-    await relief.tick(Date.now());
++await check("under 10 GB: the alarm posts at once, naming what is left, the biggest holders and the queue", async () => {
++    const w = world(8);
++    await new Relief({ servex: w.sv }).tick(NOW);
+     assert.equal(w.notes.length, 1);
+     const n = w.notes[0];
+     assert.equal(n.kind, "risk");
+-    for (const name of ["Chrome", "Figma", "Slack", "Teams", "Docker"]) assert.ok(n.text.includes(name), name);
+-    assert.ok(!n.text.includes("Spotify"), "only five");
+-    assert.match(n.text, /3000 MB/);
+-    await relief.tick(Date.now() + 16 * MIN);
+-    assert.equal(w.notes.length, 1, "same episode: no second note");
+-    w.sv.procmon.commit_mb = 6000;                       // 60%: the episode ends
+-    await relief.tick(Date.now() + 17 * MIN);
+-    assert.equal(relief.armed, true, "re-armed below 65%");
+-    w.sv.procmon.commit_mb = 8000;
+-    await relief.tick(Date.now() + 40 * MIN);
+-    assert.equal(w.notes.length, 2, "the next episode may post again");
++    assert.ok(n.title.includes("8.0 GB of commit headroom"), n.title);
++    assert.ok(n.text.includes("56.0 of 64.0 GB"), n.text);
++    assert.ok(n.text.includes("Figma.exe 5.0 GB, Agents (Servex) 4.0 GB, chrome.exe 3.0 GB"), n.text);
++    assert.ok(!n.text.includes("Spotify"), "six names at most");
++    assert.ok(n.text.includes("1 agent waiting to start: minion-x ("), n.text);
+ });
+ 
+-await check("the owner at the keyboard: the note is held (one held line), stays armed, and posts at a later run once they are away", async () => {
+-    const w = world(80);
+-    w.sv.procmon.now.idle_s = 60;
++await check("the alarm repeats every 10 minutes while it lasts, and the next episode posts at once", async () => {
++    const w = world(8);
+     const relief = new Relief({ servex: w.sv });
+-    await relief.tick(Date.now());
+-    assert.equal(w.notes.length, 0, "never while they are using the PC");
+-    assert.equal(w.logged.filter(l => l.type === "relief-note-held").length, 1);
+-    assert.equal(relief.armed, true, "still armed");
+-    delete w.sv.procmon.now.idle_s;
+-    await relief.tick(Date.now() + 1 * MIN);
+-    assert.equal(w.notes.length, 0, "no idle reading counts as not idle");
+-    assert.equal(w.logged.filter(l => l.type === "relief-note-held").length, 1, "one held line per hold, not one a minute");
+-    w.sv.procmon.now.idle_s = 11 * 60;
+-    await relief.tick(Date.now() + 2 * MIN);
+-    assert.equal(w.notes.length, 1, "away 11 minutes: posted on the next 1-minute tick, not the next 15-minute run");
+-    assert.equal(relief.armed, false);
+-    await relief.tick(Date.now() + 3 * MIN);
+-    assert.equal(w.notes.length, 1, "posted once");
++    await relief.tick(NOW);
++    await relief.tick(NOW + 5 * MIN);
++    assert.equal(w.notes.length, 1, "not again inside 10 minutes");
++    await relief.tick(NOW + 10 * MIN);
++    assert.equal(w.notes.length, 2, "again at 10 minutes");
++    w.sv.procmon.commit_mb = 64 * GB - 12 * GB;           // 12 GB free: the episode ends
++    await relief.tick(NOW + 11 * MIN);
++    assert.ok(w.logged.some(l => l.type === "relief-clear"));
++    w.sv.procmon.commit_mb = 64 * GB - 9 * GB;
++    await relief.tick(NOW + 12 * MIN);
++    assert.equal(w.notes.length, 3, "a new episode posts at once");
+ });
+ 
+-await check("relief that gets the commit under the line posts no note", async () => {
+-    const w = world(80);
+-    w.sv.lifecycle.sweep = async () => { w.sv.procmon.commit_mb = 5000; return { close: [], gone: [], kept: [] }; };
+-    await new Relief({ servex: w.sv }).tick(Date.now());
++await check("with headroom to spare there is no alarm and no run", async () => {
++    const w = world(20);
++    assert.equal(await new Relief({ servex: w.sv }).tick(NOW), null);
+     assert.equal(w.notes.length, 0);
+ });
+ 
+-await check("the 'still over' check waits for the monitor's next reading, not the stale snapshot", async () => {
+-    const w = world(80);
+-    const fns = [];
+-    w.sv.procmon.once = (ev, fn) => { if (ev === "tick") fns.push(fn); };
+-    w.sv.procmon.off = () => {};
+-    w.sv.lifecycle.sweep = async () => { setTimeout(() => { w.sv.procmon.commit_mb = 5000; fns.splice(0).forEach(fn => fn()); }, 20); return { close: [], gone: [], kept: [] }; };
+-    await new Relief({ servex: w.sv }).tick(Date.now());
+-    assert.equal(w.notes.length, 0, "the fresh reading is under the line: no note");
+-});
+-
+ await check("nothing in `other` is ever ended, and a missing worktrees/lifecycle does not stop the run", async () => {
+-    const w = world(80);
++    const w = world(8);
+     delete w.sv.worktrees; delete w.sv.lifecycle;
+     const entry = await new Relief({ servex: w.sv }).tick(Date.now());
+     assert.ok(entry, "still ran");
+diff --git a/Servex/Servex.js b/Servex/Servex.js
+index df443849d2..31ad08c2e0 100644
+--- a/Servex/Servex.js
++++ b/Servex/Servex.js
+@@ -13,6 +13,7 @@ import Monitor from "./Monitor.js";
+ import Processes from "./Processes.js";
+ import Games from "./Games.js";
+ import Relief from "./Relief.js";
++import Alarm from "./Alarm.js";
+ import Worktrees from "./Worktrees.js";
+ import TaskLoop from "./TaskLoop.js";
+ import { hooks as page_tool_hooks, serve_item } from "./agents/page_tools.js";
+@@ -283,7 +284,9 @@ export default class Servex extends Events {
+          * Games.js says the rule; it reads idle time and RAM off `this.procmon`, so it
+          * starts after it, same as Worktrees below. */
+         if (!process.env.SERVEX_NO_GAMES) this.games = new this.constructor.Games({ servex: this }).start();
+-        /* RELIEF (resources, 2026-11-06): at SERVEX_RELIEF_PCT (70) commit, once per 15 min, sweep + stop finished servers + sleep idle agents. Relief.js, doc/processes.md. */
++        /* THE ALARM (memory-zombies, 2026-11-30): one way to tell the owner loudly, in the Inbox and the voice app, repeated while it lasts. Alarm.js. */
++        this.alarm = new Alarm({ servex: this });
++        /* RELIEF (2026-11-06; on commit headroom since 2026-11-30): under SERVEX_RELIEF_HEADROOM_MB (10 GB) the alarm fires and, once per 15 min, sweep + stop finished servers + sleep idle agents. Relief.js, doc/processes.md. */
+         if (!process.env.SERVEX_NO_RELIEF) this.relief = new this.constructor.Relief({ servex: this }).start();
+         /* WORKTREE CLEAN-UP (same task): a finished worktree is removed, its branch kept,
+          * and Servex forgets its project, port and subdomain. Worktrees.js says when. */
+diff --git a/Servex/SpawnLog.js b/Servex/SpawnLog.js
+index 4cb7acfa3e..42d34d8b2a 100644
+--- a/Servex/SpawnLog.js
++++ b/Servex/SpawnLog.js
+@@ -58,7 +58,8 @@ export default class SpawnLog {
+ 	/* The machine's load as the queued line records it; the process monitor has no page-file reading yet, so page_file_mb is null until it grows one. */
+ 	static load(servex){
+ 		const pct = servex?.global?.commit_pct?.() ?? null;   // one rule: Global.commit_pct() (Servex/agents/Global.js)
+-		return { commit_pct: pct == null ? null : Math.round(pct * 10) / 10, page_file_mb: servex?.procmon?.page_file_mb ?? null };
++		const headroom = servex?.global?.headroom_mb?.() ?? null;
++		return { commit_pct: pct == null ? null : Math.round(pct * 10) / 10, headroom_mb: headroom == null ? null : Math.round(headroom), page_file_mb: servex?.procmon?.page_file_mb ?? null };
+ 	}
+ 
+ 	/* Called by Crumbs after spawn/exec/execFile/fork. `result` is the ChildProcess, or (promisified exec/execFile) a promise carrying `.child`.
+diff --git a/Servex/agents/Agents.js b/Servex/agents/Agents.js
+index 6e01c56b68..2fe5554537 100644
+--- a/Servex/agents/Agents.js
++++ b/Servex/agents/Agents.js
+@@ -182,7 +182,7 @@ export class Agents {
+ 		 * clear error and can wait, retry, or spawn a `mastermind` at the work's path instead (session-smart.md). */
+ 		if (spec.role === "minion" && !again && !worktree_of(spec.cwd) && this.servex?.pool){
+ 			const slot = this.servex.pool.take_sync(spec.parent ?? id);
+-			if (!slot) throw new Error(`No pool worktree is ready for minion "${id}" — main stays refused for minions. Wait for the pool (take_worktree/return_worktree), or spawn a mastermind (role "mastermind", at the work's path) instead.`);
++			if (!slot) throw new Error(`No pool worktree is ready for minion "${id}" — main stays refused for minions. The slots now: ${this.servex.pool.describe?.() ?? "unknown"}; a new one starts preparing at once (a few minutes). Retry then, or spawn a mastermind (role "mastermind", at the work's path) instead.`);
+ 			spec = { ...spec, cwd: slot.path };
+ 			this.servex.say?.(`minion ${id} moved into pool worktree ${slot.id} — a minion never writes to the main tree`, { event: "pool", id: slot.id });
+ 		}
+@@ -925,7 +925,7 @@ export class Agents {
+ 	 * the slots. Not counted: the standing front desk (assistants, managers,
+ 	 * master-assistant, voice sessions, the Dispatcher stand-in) and an agent
+ 	 * blocked in wait_for_agent. Global.admit() queues a new spawn above it. */
+-	get working_cap(){ return Number(process.env.SERVEX_WORKING_CAP) || 8; }
++	get working_cap(){ return Number(process.env.SERVEX_WORKING_CAP) || 40; }   // 8 until 2026-11-30 (the owner raised it to 40; memory is held by the headroom gate instead)
+ 
+ 	/* NEVER-LOSE-A-WAKE, item 2 (2026-10-01): a row counts toward the cap only while its
+ 	 * claude.exe is actually alive — `claude_pid` and a direct `process.kill(pid, 0)`, the same
+@@ -1636,6 +1636,7 @@ Agents.Agent = class Agent {
+ 		 * `mark_phantom()`'s own copy of this same guard. */
+ 		const pending = this.queue.items.splice(0);
+ 		if (pending.length) (this.held_messages ??= []).push(...pending);
++		this.end_tree(why);
+ 		this.queue.close();
+ 		try { this.query.close(); } catch {}
+ 		try { this.aborter.abort(); } catch {}
+@@ -1824,11 +1825,19 @@ Agents.Agent = class Agent {
+ 		return true;
+ 	}
+ 
++	/* THE WHOLE TREE (memory-zombies, 2026-11-30): the abort below ends claude.exe alone; a python, blender -b or node script it
++	 * started could live on with no parent. The monitor lists what is under it now and ends whatever is still running a little
++	 * later (Processes.end_agent_tree). Never throws: a stop must always go through. */
++	end_tree(why){
++		try { return this.host?.servex?.procmon?.end_agent_tree?.(this.claude_pid, { agent: this.id, why }) ?? 0; } catch { return 0; }
++	}
++
+ 	/* Three things end a session, and a long-lived host needs all three: close the
+ 	 * prompt stream so nothing new starts, close the query so the SDK tears its
+ 	 * transport down, and abort so the `claude` child process actually exits —
+ 	 * one survived `close()` alone on 2026-09-22 and sat there burning memory. */
+ 	stop(){
++		if (this.state !== "stopped") this.end_tree("stopped");
+ 		this.queue.close();
+ 		try { this.query.close(); } catch {}
+ 		try { this.aborter.abort(); } catch {}
+diff --git a/Servex/agents/Global.js b/Servex/agents/Global.js
+index ddf4aa42d9..2a80b465bd 100644
+--- a/Servex/agents/Global.js
++++ b/Servex/agents/Global.js
+@@ -88,7 +88,7 @@ export default class Global {
+ 			// more direct measurement of resume overhead alone ever crosses 3 s, raise this.
+ 			// Detail and the raw numbers: doc/dormant.md.
+ 			grace_ms: env("SERVEX_DORMANT_GRACE_MS", 0), dormant_freed_mb: 0,
+-			measure_every_ms: env("SERVEX_MEASURE_EVERY_MS", 5 * 60000), last_measure: 0, cap: env("SERVEX_AGENT_CAP", 30), min_free_mb: env("SERVEX_MIN_FREE_MB", 1024), commit_high: env("SERVEX_COMMIT_HIGH_PCT", 80), commit_full: env("SERVEX_COMMIT_FULL_PCT", 90),
++			measure_every_ms: env("SERVEX_MEASURE_EVERY_MS", 5 * 60000), last_measure: 0, cap: env("SERVEX_AGENT_CAP", 30), min_free_mb: env("SERVEX_MIN_FREE_MB", 1024), min_headroom_mb: env("SERVEX_MIN_HEADROOM_MB", 4096),
+ 			pending: [], timer: null, last_sent: 0, touched: new Map(), idle_seen: new Map(), ready: null };
+ 	}
+ 
+@@ -416,7 +416,13 @@ export default class Global {
+ 		return p?.commit_mb && p?.commit_limit_mb ? 100 * p.commit_mb / p.commit_limit_mb : null;
+ 	}
+ 
+-	admit(spec = {}, free_mb = os.freemem() / 1048576, commit_pct = this.commit_pct()){
++	/* Commit headroom in MB: the commit limit minus the commit charge, what is left before Windows refuses allocations; null before the monitor's first reading. */
++	headroom_mb(){
++		const p = this.servex?.procmon;
++		return p?.commit_mb && p?.commit_limit_mb ? p.commit_limit_mb - p.commit_mb : null;
++	}
++
++	admit(spec = {}, free_mb = os.freemem() / 1048576, headroom_mb = this.headroom_mb()){
+ 		/* ALWAYS ON (the owner, 2026-10-02): "the Servex mastermind should always stay
+ 		 * on… we can't afford to have it go down… just force it." The holder
+ 		 * (mastermind-servex or mastermind-servex-N) skips every gate: memory, the
+@@ -426,13 +432,12 @@ export default class Global {
+ 		/* THE WORKING CAP (Agents.working). A resume is a wake that must deliver its
+ 		 * message, and the front desk answers the owner: neither is held by it. */
+ 		const wake = !!spec.resume && !spec.fork, desk = DESK.test(spec.role ?? "") || STANDING.test(spec.id ?? "");
+-		/* THE COMMIT GATE (the owner, 2026-11-04: the machine thrashes on commit charge, not free RAM). From `commit_high` percent
+-		 * only a mastermind (or a child of a live parent, so parents never starve) is admitted; from `commit_full` nothing new is. */
+-		if (!wake && !desk && commit_pct != null){
+-			const parent = spec.parent && this.agents.live.get(spec.parent);
+-			if (commit_pct >= this.commit_full) return `commit charge is ${Math.round(commit_pct)}% (limit ${this.commit_full}%): no new agents until it falls`;
+-			if (commit_pct >= this.commit_high && spec.role !== "mastermind" && !(parent && parent.state !== "stopped")) return `commit charge is ${Math.round(commit_pct)}% (above ${this.commit_high}%): only masterminds and their children start until it falls`;
+-		}
++		/* THE HEADROOM GATE (the owner, 2026-11-30; replaces the 80% / 90% commit-percent gate of 2026-11-04): a new agent waits only
++		 * while less than `min_headroom_mb` (SERVEX_MIN_HEADROOM_MB, 4 GB) of commit is left. A percent meant different things as the
++		 * page file grew, and 90% of a 64 GB limit still left 6 GB. Above that line nothing is held for memory; the loud part is
++		 * Relief.js's alarm under 10 GB, and Heartbeat's alarm for anything held over a minute. Wakes and the front desk never wait. */
++		if (!wake && !desk && headroom_mb != null && headroom_mb < this.min_headroom_mb)
++			return `only ${(headroom_mb / 1024).toFixed(1)} GB of commit headroom is left (Servex holds new agents below ${(this.min_headroom_mb / 1024).toFixed(0)} GB): close an app or wait for an agent to end`;
+ 		if (!wake && !desk && this.agents.working){
+ 			const working = this.agents.working().length, cap = this.agents.working_cap;
+ 			if (working >= cap) return `working ${working}/${cap}: waits for a working agent to end its turn`;
+diff --git a/Servex/agents/global.test.mjs b/Servex/agents/global.test.mjs
+index efb553ce8a..4b60e60df7 100644
+--- a/Servex/agents/global.test.mjs
++++ b/Servex/agents/global.test.mjs
+@@ -390,19 +390,18 @@ const reset = () => { for (const f of ["claims.json", "global.json"]) fs.rmSync(
+ 	t(g.admit({ role: "minion" }, 8000) === null, "4 working: admitted");
+ }
+ 
+-// The commit gate: 80% only masterminds and children of a live parent start; 90% nothing new; wakes and the desk never wait
++// The headroom gate (2026-11-30): a new agent waits only under 4 GB of commit headroom; wakes and the desk never wait
+ {
+ 	reset();
+ 	const f = fake_servex();
+ 	const g = new Global({ servex: f.servex, cap: 30, min_free_mb: 10 });
+-	f.servex.agents.live.set("task-mastermind-x", { state: "working" });
+-	t(g.admit({ role: "minion" }, 8000, 70) === null, "70% commit: admitted");
+-	t(/80%/.test(g.admit({ role: "minion" }, 8000, 85) ?? ""), "85% commit: a loose minion waits");
+-	t(g.admit({ role: "mastermind" }, 8000, 85) === null, "85% commit: a mastermind starts");
+-	t(g.admit({ role: "minion", parent: "task-mastermind-x" }, 8000, 85) === null, "85% commit: a child of a live parent starts");
+-	t(/90%/.test(g.admit({ role: "mastermind" }, 8000, 92) ?? ""), "92% commit: nothing new starts");
+-	t(g.admit({ role: "minion", resume: "sid" }, 8000, 95) === null && g.admit({ role: "assistant" }, 8000, 95) === null, "95% commit: a wake and the front desk are never held");
++	t(g.admit({ role: "minion" }, 8000, 20000) === null, "20 GB headroom: admitted");
++	t(g.admit({ role: "minion" }, 8000, 4096) === null, "exactly 4 GB: admitted");
++	t(/3.0 GB of commit headroom/.test(g.admit({ role: "mastermind" }, 8000, 3072) ?? ""), "3 GB: even a mastermind waits, and the reason says how much is left");
++	t(g.admit({ role: "minion", resume: "sid" }, 8000, 1000) === null && g.admit({ role: "assistant" }, 8000, 1000) === null, "1 GB: a wake and the front desk are never held");
+ 	t(g.admit({ role: "minion" }, 8000, null) === null, "no reading yet: admitted");
++	f.servex.procmon = { commit_mb: 60000, commit_limit_mb: 65000 };
++	t(g.headroom_mb() === 5000 && g.admit({ role: "minion" }, 8000) === null, "headroom_mb() reads the monitor: limit minus charge");
+ }
+ 
+ // The admission check: memory, then a ceiling a live parent's child skips
+diff --git a/Servex/doc/pool.md b/Servex/doc/pool.md
+index 16aed3cf60..0732f4c5df 100644
+--- a/Servex/doc/pool.md
++++ b/Servex/doc/pool.md
+@@ -39,6 +39,8 @@ head in `.merge-landed.json`. A worktree whose head is listed there counts as me
+ it is removed instead of fast-forwarded, and a fresh one is prepared
+ (proof: `ai/sessions/2026/09/25/quickfix-worktrees/landing/`).
+ 
++**A refusal starts the next slot itself (2026-11-30).** `take_sync()` (`Servex/agents/Agents.js`'s minion spawn, which cannot `await`) used to just return `null` when nothing was ready, leaning on luck — either an unrelated, concurrent `take_sync()` succeeding and calling its own `top_up()`, or the next 10-minute `sweep()` — to ever start preparing a new slot. Three minions queued at 17:51 with all 3 slots already taken sat stuck until another minion's spawn happened to free up and take one at 17:57, which is the only reason a 4th slot began preparing before the sweep. `take_sync()` now calls `this.top_up()` itself on the refusal path, same as `take()` already did, so a refusal always kicks off the next slot at once. The refusal message itself (`Agents.js`) named no slots at all ("No pool worktree is ready…"), which read as a bug when every slot was simply busy or warming; `Pool.describe()` gives a one-line `qf-1:taken (mastermind-x), qf-3:preparing` summary for that message to quote instead. Story: `public/framework/ai/sessions/2026/11/30/session-1862a64b/minion-pool-refusal/`.
++
+ **A ready slot stays current (2026-11-24).** An idle slot's own dev server rewrites tracked `files.jsonl`/`page.jsonl`, and the "log sweep" commits change the same files, so a plain `merge --ff-only` failed ("local changes would be overwritten") and the only ready slot was dropped at spawn. `Pool.freshen_sync()` (used by `take_sync`) and `Pool.freshen()` (used by `take()` and the 10-minute `sweep()`, which now fast-forwards the newest ready slot) put the generated dirt back to HEAD (diff kept in `.worktree-logs/`) and retry once; any other uncommitted file is left alone and the ff fails as before, with git's reason in the pool log. Test: `node Servex/pool-freshen.test.mjs`.
+ 
+ ## The numbers
+diff --git a/Servex/doc/processes.md b/Servex/doc/processes.md
+index 95788da75e..82e60d8677 100644
+--- a/Servex/doc/processes.md
++++ b/Servex/doc/processes.md
+@@ -34,7 +34,7 @@ Not registered yet: tunnels, whisper-server and the recite python process (the i
+ 
+ **A failed process listing is not an empty one.** `processes_async` asks PowerShell for every process (30 s limit) and retries twice (after 1.5 s, then 3 s) on an empty answer; if the list is still empty, `closeout` returns `left: [{kind: "process-list", why: "... (<the PowerShell or netstat error>) ..."}]` and `ok: false` instead of claiming everything closed, and the sweep writes no `found gone` line (an unreadable list makes every process look dead). `closeout.test.mjs` check 12 covers both.
+ 
+-**New work is gated on commit charge.** `Global.admit` refuses a spawn when the machine's commit charge is at `SERVEX_COMMIT_HIGH_PCT` (default 80: only masterminds and children of a live parent get in) or `SERVEX_COMMIT_FULL_PCT` (default 90: nothing new), on top of the working cap and `SERVEX_MIN_FREE_MB` (default 1024). See "The commit charge" below.
++**New work is gated on commit headroom** (the owner, 2026-11-30; it was 80% / 90% of commit before). `Global.admit` holds a new agent only while less than `SERVEX_MIN_HEADROOM_MB` (default 4096) of commit is left: the commit limit minus the commit charge. Wakes and the front desk never wait. On top of that come the working cap (`SERVEX_WORKING_CAP`, 40) and `SERVEX_MIN_FREE_MB` (1024 of free RAM). Anything held over a minute raises the alarm (below, "Alarms").
+ 
+ **Machine-written files never block a return.** `Pool.generated()` treats a modified tracked `*.jsonl` and the named server logs as machine-written: `give_back` sets them aside as a patch in `.worktree-logs/` and restores them, so the slot is returned. A NEW `.jsonl` or any source file is real work and still blocks the return, by name.
+ 
+@@ -126,31 +126,44 @@ and shows under `games_closed` here.
+ `Win32_OperatingSystem`: total minus free virtual memory) — RAM plus whatever has spilled to the
+ pagefile. Free RAM alone can look fine while the pagefile is almost full; commit charge is the
+ number that actually explains thrashing. Read by the same PowerShell loop as everything else,
+-once a tick.
++once a tick. Since 2026-11-30 each process also carries its own private commit (`PrivatePageCount`, listed
++when over 20 MB): working set hides a paged-out process, commit does not. The minute line logs
++`commit_mb`, `commit_limit_mb` and the five biggest holders (`commit_top`).
+ 
+-## Early relief at 70%
++## The memory alarm and early relief (headroom, since 2026-11-30)
+ 
+-[`Relief.js`](../Relief.js) acts before the machine runs out of memory: Global's spawn gate only slows new work at `SERVEX_COMMIT_HIGH_PCT` (80), and Windows starts failing allocations near 100. Once a minute it reads `commit_mb / commit_limit_mb` from the monitor. When that is at or above `SERVEX_RELIEF_PCT` (default 70), and the last run was 15 or more minutes ago, it runs, in this order (each step is a `relief-step` line on the `processes` log):
++**Headroom** is the commit limit minus the commit charge: how much more Windows will hand out before allocations fail. [`Relief.js`](../Relief.js) reads it from the monitor once a minute (`decide({headroom_mb})`, exported and pure).
+ 
+-1. `Lifecycle.sweep()`: close what landed or dead tasks still own.
+-2. Stop the dev servers of finished worktrees, through `Worktrees.stop_idle` (the same call the worktree tick makes; nothing copied).
+-3. Put idle agents to sleep with their own `sleep` method (`SERVEX_RELIEF_IDLE_MIN`, default 10 minutes idle). Never the front desk, the voice seats (`session-fast`, `session-smart`), the standing fixer, an agent whose `dormant_after` is `"session"`, a parent with a child still working, or anything that is not `idle`. The owner's own tabs are not agents, so they are never in the list.
+-4. Count what the monitor already reaped as orphans (`procmon.reaped`).
++**Under 10 GB** (`SERVEX_RELIEF_HEADROOM_MB`):
++- **The alarm fires at once** (Alarm.js, below). It says how much is left and how much is committed, the biggest commit holders (ours as groups, the owner's apps by exe name, from `commit_top`), and the spawn queue with each wait. It repeats every 10 minutes while it lasts. The episode ends, with one `relief-clear` line, once headroom is back over 11 GB.
++- **Relief runs**, at most once per 15 minutes. Each step is a `relief-step` line on the `processes` log:
++  1. `Lifecycle.sweep()`: close what landed or dead tasks still own.
++  2. Stop the dev servers of finished worktrees (`Worktrees.stop_idle`, the same call the worktree tick makes).
++  3. Put idle agents to sleep with their own `sleep` method (`SERVEX_RELIEF_IDLE_MIN`, 10 minutes idle). This skips the front desk, the voice seats, the standing fixer, any agent whose `dormant_after` is `"session"`, a parent with a child still working, and anything not `idle`.
++  4. Count what the monitor already reaped.
+ 
+-It then writes one line, `{type: "relief", commit_pct, closed, dormant, reaped, freed_mb_estimate}`. If the commit is still at the line after the run, it posts ONE `owner_note` (kind `risk`) per episode: the five biggest apps that are **not ours** (the monitor's `other`, grouped by exe name), each with its MB, as a suggestion to close. It never ends any of them, and never ends anything itself: only the three owners above close things. The note is re-armed only when the commit falls below 65%. `SERVEX_NO_RELIEF=1` boots without it.
++  Then one `{type: "relief", commit_pct, headroom_mb, closed, dormant, reaped, freed_mb_estimate}` line.
+ 
+-**The note waits until the owner is away** (2026-11-07). It is posted only when there has been no keyboard or mouse input for `SERVEX_RELIEF_NOTE_IDLE_MIN` minutes (default 10; the monitor's `idle_s`, read with GetLastInputInfo). While the owner is using the PC, or when there is no idle reading, the run writes one `relief-note-held` line (`idle_s`, `need_s`), and the note stays armed: every 1-minute tick asks again while the commit is still over the line, so it is posted within a minute of them going away. The owner's own apps (Chrome, VS Code, Figma and the rest) are only ever a suggestion in a note, never an action.
++It never ends a process itself, and never touches the owner's apps: it names them so the owner can close one. `SERVEX_NO_RELIEF=1` boots without it. Proof: `node Servex/Relief.test.mjs`.
+ 
+-The rule is the exported pure `decide({commit_pct, last_run, armed})`. Proof: `node Servex/Relief.test.mjs`.
++## Alarms
+ 
+-## The page file: insurance, not the fix
++[`Alarm.js`](../Alarm.js) is the one way Servex tells the owner something loudly. `servex.alarm.raise(key, {title, text})` does three things:
++- posts an `owner_note` (kind `risk`), which lands in the owner's Inbox;
++- delivers the same text to each registered id in `SERVEX_ALARM_TO` (default `voice-app`), so the voice app hears it in `updates`;
++- writes an `alarm` line to the `servex` log.
+ 
+-**Option, not a decision:** a 48 GB page file, up from 26 GB. The owner (2026-11-07) agrees it's insurance at best and isn't changing it now; the fix he wants is leak accounting. That lifts the commit limit from about 57 GB to about 80 GB. Setting it is the owner's job: System Properties, Advanced, Performance, Virtual memory, then a restart.
++The same key posts again at most every `SERVEX_ALARM_EVERY_MIN` (10) minutes; `clear(key)` ends the episode.
+ 
+-- **What it helps:** short peaks. A burst of spawns, or a big build, gets room instead of failed allocations near 100%.
+-- **What it does not help:** leaks. A process that never ends keeps its memory, and a bigger page file only fills more slowly. Paged-out memory is also slow, so the PC drags before it fails.
+-- **The real fix is leak accounting.** Every process an agent or Servex starts gets a start line and an exit line ([Who started this pid](#who-started-this-pid), below), and `node Servex/leaks.mjs` lists every start with no end. The relief run at 70% and the spawn gate at 80% act on top of that.
+-- **Alternative:** keep 26 GB and lower the gate instead. That is safer for disk space, but it queues work sooner.
++There are two alarms today:
++- **`memory`**: Relief, under 10 GB of headroom (above).
++- **`gate`**: Heartbeat, for any spawn held at the gate for more than `SERVEX_GATE_ALERT_S` (60) seconds. It lists each held agent, who it is for, how long it has waited and the reason. A held spawn's parent is also told once, after the same minute (it used to be 5).
++
++The owner's words: "never let agents sit silently queued … Mike has lost hours thinking work was running when it was queued" (2026-11-30). Proof: `node Servex/Alarm.test.mjs`, `node Servex/Heartbeat-gate.test.mjs`.
++
++## The page file
++
++**Set (2026-11-30):** the owner made the page file custom, 32 GB minimum and 64 GB maximum, so the commit limit read about 63.7 GB after the reboot (about 57 GB before, with 26 GB). A bigger page file helps short peaks: a burst of spawns gets room instead of failed allocations. It does not help leaks: a process that never ends keeps its memory, and paged-out memory is slow, so the PC drags before it fails. The leak side is the accounting below ([Who started this pid](#who-started-this-pid), `node Servex/leaks.mjs`), the leftover reaper and the agent tree kill above. With a page file that grows, watch the headroom alarm, not a percent.
+ 
+ ## A spinning idle agent
+ 
+@@ -164,12 +177,26 @@ Servex starts every agent's claude.exe itself (`Agents.spawn_claude`, through th
+ 
+ The monitor checks that PID every 10 seconds. An agent that says `working` or `idle` but has no live claude.exe is shown as **lost**. A dormant agent has no process on purpose ([dormant.md](./dormant.md)).
+ 
+-## Orphans: flagged, and ours reaped
++## Orphans and leftovers: flagged, and ours reaped
+ 
+-- **Flagged:** a process of our kinds whose parent is gone, and whose command line points into this repo, a worktree, Claude's own folders, or Git for Windows' own tools.
+-- **Reaped idle** after 10 minutes with no CPU (`SERVEX_REAP_ORPHANS_MS`), and only if it is a waiter: bash, sh, tail, grep, egrep, fgrep, rg, du, xargs, ls, sleep, cat, head, sed, awk, timeout or find. A node process with no parent is never a waiter, so it is never reaped: it lands in "dev servers" (a real server) or "other of ours" (`classify_leftover`, `Processes.js`), either way shown, never killed. `SERVEX_REAP_ORPHANS=0` only flags.
++- **Flagged:** a process whose parent is gone and that is ours: Lineage logged it under one of our agents (whatever its command line says, so `python peek.py` counts), or it is one of our kinds (now including blender, ffmpeg, ffprobe, pythonw) and its command line points into this repo, a worktree, Claude's own folders, or Git for Windows' own tools.
++- **Every reap ends the whole tree** (`taskkill /T /F`, `Processes.end_tree`), since 2026-11-30. Before, a reaped bash went alone and the python or blender it ran lived on with no parent.
++- **Reaped idle** after 10 minutes with no CPU (`SERVEX_REAP_ORPHANS_MS`), if it is a waiter: bash, sh, tail, grep, egrep, fgrep, rg, du, xargs, ls, sleep, cat, head, sed, awk, timeout or find. `SERVEX_REAP_ORPHANS=0` only flags.
++- **Leftovers reaped** (2026-11-30, `Processes.reap_leftovers`): a parent-gone tree of ours that is not a waiter and not a server ("other of ours", "leftover shells", "browsers") is ended whole when every process in it has used no CPU for 30 minutes (`SERVEX_REAP_LEFTOVER_IDLE_MS`, why `idle-leftover`), or when the agent that started it has stopped and it has been parent-gone for 15 minutes (`SERVEX_REAP_OWNERLESS_MS`, why `owner-gone`, busy or not). A busy tree whose agent is alive, dormant or unknown is only shown. Never: dev servers, tunnel, whisper, Lifecycle's servers and watchers (`run.js`, `server.js`, health, browser-watchdog), a Claude session, a GUI Blender (no `-b`), a non-Playwright Chrome, or the owner's apps (`NEVER_REAP`). `SERVEX_REAP_LEFTOVERS=0` only logs one `leftover` line per process.
+ - **Reaped burning** (2026-11-09, `runaway-search`): a search kind — grep, egrep, fgrep, find, rg, du, xargs, ls, or a `git grep` / `git log -S...` invocation — never node, never an app — whose parent is gone and that has averaged at least `SERVEX_BURN_CORE_PCT` (default 25) of ONE core over the last `SERVEX_BURN_WINDOW_MS` (default 2 minutes), from the per-pid 10-second CPU samples `take()` already keeps (`cpu_hist`). This is what catches a recursive search started by an agent whose shell is gone: it keeps walking the tree and spinning a fan long after nobody is waiting on it. The idle rule above is unchanged and runs independently.
+-- **Every reap** writes one line to the `processes` log and shows under `reaped`, `{type: "reaped", why: "idle" | "burning", pid, name, mb, cmd, ok, idle_min | cpu_avg}`.
++- **Every reap** writes one line to the `processes` log and shows under `reaped`, `{type: "reaped", why: "idle" | "burning" | "idle-leftover" | "owner-gone", pid, name, mb, cmd, ok, …}`; a leftover line also carries `owner`, `owner_state`, `tree` (how many processes) and `commit`.
++- **An agent's tree ends with it** (2026-11-30). `Agent.stop()` and `sleep()` call `Processes.end_agent_tree(claude_pid)` just before the abort, which ends claude.exe alone. It lists what runs under claude.exe now; two samples later (20 s) it ends claude.exe if it survived and each listed process that still runs (same pid and birth time), with its tree. Same `NEVER_REAP` list. One `agent-tree` line when it ended anything.
++
++### Lesson: the 92–94% commit before the 2026-11-30 reboot was not zombies
++
++The owner rebooted at 17:52 thinking leftover processes held the memory. The record says otherwise. `leaks.mjs` had no "alive, owner done" rows. All 1,369 logged agent children since 11-20 ended within 15 s of their claude.exe. The orphan count was 0 for the last 90 minutes. Relief ran four times at 81–97% and found nothing to close. What filled the commit: the owner's apps (20–22 GB working set: Figma, Chrome, Notion, Memory Compression), 5–8 working agents at about 600 MB of commit each, and idle helpers that are almost all paged out (whisper-server holds 2.6 GB of commit in a 5 MB working set, the recite python 1.1 GB). The limit was about 57 GB then.
++
++Why it was hard to see, and is fixed now:
++1. **The monitor measured working set, not commit.** A paged-out process looked empty. Rows now carry private commit, groups and apps sum it, and `commit_top` (in `/api/processes` and the minute line) names the biggest holders.
++2. **The gate was a percent.** 90% meant 6 GB left on a 64 GB limit and 3.7 GB on a 37 GB one. It is now headroom in GB, with a loud alarm.
++3. **Real leak paths existed, just unused that day.** A reaped bash left its children; parent-gone node, python, blender and ffmpeg were never reaped, and blender and ffmpeg were not even counted as ours; a python run with a relative path was "other". All three are closed above.
++
++The earlier fixes (closeout 2026-11-04, start/end accounting and Relief 2026-11-06, the boot sweep 2026-11-08, burning searches 2026-11-09) still hold; none of them was broken. Check a future "it's zombies" claim with `node Servex/leaks.mjs` and `commit_top` before rebooting.
+ 
+ ⚠ **Windows lies about Git Bash parents.** A Git Bash tool starts through `exec`, so Windows names a parent that already exited, even while the pipeline is alive and being read. A `tail -f | grep` under a live Claude session looks parentless. So the monitor also reads Git's own `ps -e`, which keeps the true tree, and trusts it over Windows. Without that, a live session's monitor would be killed. The proof plants both a dead and a live pipeline: [proof.txt](/framework/ai/sessions/2026/09/30/2976c23c-62af-4aa8-b898-5e56e1c025f8/process-monitor/proof.txt).
+ 
+diff --git a/Servex/processes.test.mjs b/Servex/processes.test.mjs
+index 12dd9797d0..d8dca04290 100644
+--- a/Servex/processes.test.mjs
++++ b/Servex/processes.test.mjs
+@@ -81,7 +81,7 @@ ok(p.procs.get(700).cpu === Math.round(1000 * 2 / 10 / p.cores) / 10, "CPU % is
+ // reaping: only the waiters, only after the idle time, never the node
+ const killed = [];
+ const real = process.kill;
+-process.kill = pid => { killed.push(pid); };
++p.end_tree = pid => { killed.push(pid); return true; };
+ try {
+ 	p.reaping = true; p.reap_after_ms = 60000;
+ 	for (const q of p.procs.values()) q.idle_since = Date.now() - 120000;
+@@ -105,7 +105,7 @@ ok(p.reaped.length === 2 && p.reaped[0].ok, "each reap is recorded");
+ 	m.now = { orphans: [700, 701, 702].map(pid => ({ pid })) };
+ 	const burned = [];
+ 	const real2 = process.kill;
+-	process.kill = pid => { burned.push(pid); };
++	m.end_tree = pid => { burned.push(pid); return true; };
+ 	try { m.reap(); } finally { process.kill = real2; }
+ 	ok(burned.join() === "700", "only the search orphan with a full hot window is reaped");
+ 	ok(m.reaped[0].why === "burning" && m.reaped[0].cpu_avg === 30, "the reaped line says why:\"burning\" and the averaged cpu");
+@@ -245,3 +245,57 @@ console.log(`processes.test (with worktrees): ${pass} checks pass`);
+ 	ok(m.watch_spin(T + 5 * 60000)[0].action === "sleep-refused", "an agent that refuses to sleep is logged as such");
+ }
+ console.log(`processes.test (idle: stale sessions + games): ${pass} checks pass`);
++
++// THE LEFTOVER REAPER (memory-zombies, 2026-11-30): a parent-gone tree of ours that is not a server is ended whole,
++// through end_tree (taskkill /T), when idle 30 min or when its agent has stopped and it has been alone 15 min.
++{
++	const T = 50 * 3600000, MIN = 60000;
++	const live = new Map([["minion-done", { id: "minion-done", state: "stopped" }], ["minion-busy", { id: "minion-busy", state: "working" }]]);
++	const m = new Processes({ reaping: false, servex: { agents: { live } } });
++	const row = (pid, name, cmd, idle_min, born = pid) => [pid, { pid, ppid: 1, name, mb: 50, commit: 400, born, cmd, idle_since: T - idle_min * MIN }];
++	m.procs = new Map([
++		row(800, "python.exe", "python peek.py a.png", 1),                     // busy, its agent stopped 20 min ago: owner-gone
++		row(801, "blender.exe", "blender.exe -b scene.blend --python r.py", 1), // its child
++		row(810, "node.exe", "node C:/Code/lew42/monorepo/x.mjs", 31),       // idle 31 min, no known owner: idle-leftover
++		row(820, "python.exe", "python render.py", 1),                          // busy, its agent still working: kept
++		row(830, "ffmpeg.exe", "ffmpeg -i a.mp4 b.mp4", 1),                    // busy, no known owner: kept
++		row(840, "Figma.exe", "Figma.exe", 300),                                // the owner's app: never
++		row(850, "blender.exe", "blender.exe scene.blend", 300)                 // a GUI Blender: never
++	]);
++	m.lineage.known.set(800, { born: 800, ctx: { agent: "minion-done" } });
++	m.lineage.known.set(820, { born: 820, ctx: { agent: "minion-busy" } });
++	const tree = (...pids) => pids.map(pid => m.procs.get(pid));
++	m.leftovers = [{ pid: 800, key: "other of ours", members: tree(800, 801) }, { pid: 810, key: "other of ours", members: tree(810) },
++		{ pid: 820, key: "other of ours", members: tree(820) }, { pid: 830, key: "other of ours", members: tree(830) },
++		{ pid: 840, key: "other of ours", members: tree(840) }, { pid: 850, key: "other of ours", members: tree(850) }];
++	for (const l of m.leftovers) m.parentless.set(l.pid, { born: l.pid, since: T - 20 * MIN });
++	const ended = []; m.end_tree = pid => { ended.push(pid); return true; };
++	m.reaping_leftovers = false; m.reap_leftovers(T);
++	ok(ended.length === 0 && m.flagged.size === 2, "SERVEX_REAP_LEFTOVERS=0 only logs, once per process");
++	m.reaping_leftovers = true; m.reap_leftovers(T);
++	ok(ended.sort().join() === "800,810", "ends the stopped agent's tree and the idle one; keeps the busy, the unowned busy, Figma and a GUI Blender");
++	ok(m.reaped.find(r => r.pid === 800).why === "owner-gone" && m.reaped.find(r => r.pid === 810).why === "idle-leftover", "each says why");
++	ok(m.reaped.find(r => r.pid === 800).tree === 2 && m.reaped.find(r => r.pid === 800).commit === 800, "the line says how big the tree was and its commit");
++	ok(!m.procs.has(801), "the tree's members are gone from the table");
++	m.parentless.set(820, { born: 820, since: T - 20 * MIN }); live.get("minion-busy").state = "dormant"; ended.length = 0; m.reap_leftovers(T);
++	ok(!ended.includes(820), "a dormant agent's busy child is kept (it may wake for it)");
++}
++console.log(`processes.test (leftovers): ${pass} checks pass`);
++
++// AN AGENT'S WHOLE TREE ENDS WITH IT: listed before the abort, ended if still running after a fresh sample.
++{
++	const m = new Processes({ reaping: false, servex: { agents: { live: new Map() } } });
++	const P = (pid, ppid, name, cmd = name) => [pid, { pid, ppid, name, cmd, born: pid * 10, mb: 10 }];
++	m.procs = new Map([P(900, 1, "claude.exe"), P(901, 900, "bash.exe"), P(902, 901, "python.exe", "python peek.py"), P(903, 900, "node.exe", "node C:/x/Server/run.js"),
++		P(904, 900, "conhost.exe"), P(905, 900, "blender.exe", "blender.exe -b a.blend")]);
++	const lines = []; m.log = e => lines.push(e);
++	const ended = []; m.end_tree = pid => { ended.push(pid); return true; };
++	ok(m.end_agent_tree(900, { agent: "minion-z", why: "stopped", wait_ms: 0 }) === 3, "lists bash, python and blender -b under it; never the dev server or the console host");
++	m.procs.delete(900); m.procs.delete(901);                       // the abort took claude.exe and its shell
++	m.procs.set(905, { ...m.procs.get(905), born: 1 });             // pid 905 now belongs to a different process: never ended
++	await new Promise(r => setTimeout(r, 20));
++	ok(ended.join() === "902", "only the python still running is ended (claude.exe and bash already went; a reused pid is left alone)");
++	ok(lines[0]?.type === "agent-tree" && lines[0].agent === "minion-z" && lines[0].ended[0] === "python.exe 902", "one agent-tree line names what was ended");
++	ok(m.end_agent_tree(12345) === 0, "an unknown pid lists nothing");
++}
++console.log(`processes.test (agent tree): ${pass} checks pass`);
+diff --git a/Servex/readme.md b/Servex/readme.md
+index d076f24c8b..73a61278a7 100644
+--- a/Servex/readme.md
++++ b/Servex/readme.md
+@@ -116,4 +116,4 @@ The words that find this module's past work (counts: `sessions N files · M comm
+ 
+ ## More
+ 
+-[doc/architecture.md](doc/architecture.md) · [doc/sdk.md](doc/sdk.md) (how an agent is started) · [doc/lifecycle.md](doc/lifecycle.md) · [doc/dormant.md](doc/dormant.md) · [doc/processes.md](doc/processes.md) (closing a task leaves nothing running; who started a pid; early relief at 70% memory; the page file) · [doc/pool.md](doc/pool.md) · [doc/worktree-preview.md](doc/worktree-preview.md) (a worktree waiting for review, on your phone) · [doc/steps.md](doc/steps.md) · [doc/task-loop.md](doc/task-loop.md) · [doc/landing.md](doc/landing.md) · [doc/skills.md](doc/skills.md) · [doc/module-inbox.md](doc/module-inbox.md) · [doc/restart.md](doc/restart.md) (surviving a reboot) · [ext/remote/readme.md](ext/remote/readme.md) · [../Server/doc/scripts.md](../Server/doc/scripts.md) · the old readme with its dated notes: [doc/readme-before-2026-10-19.md](doc/readme-before-2026-10-19.md) and [doc/readme-full-2026-10-12.md](doc/readme-full-2026-10-12.md).
++[doc/architecture.md](doc/architecture.md) · [doc/sdk.md](doc/sdk.md) (how an agent is started) · [doc/lifecycle.md](doc/lifecycle.md) · [doc/dormant.md](doc/dormant.md) · [doc/processes.md](doc/processes.md) (closing a task leaves nothing running; who started a pid; the memory alarm and the headroom gate; leftovers and agent trees; the page file) · [doc/pool.md](doc/pool.md) · [doc/worktree-preview.md](doc/worktree-preview.md) (a worktree waiting for review, on your phone) · [doc/steps.md](doc/steps.md) · [doc/task-loop.md](doc/task-loop.md) · [doc/landing.md](doc/landing.md) · [doc/skills.md](doc/skills.md) · [doc/module-inbox.md](doc/module-inbox.md) · [doc/restart.md](doc/restart.md) (surviving a reboot) · [ext/remote/readme.md](ext/remote/readme.md) · [../Server/doc/scripts.md](../Server/doc/scripts.md) · the old readme with its dated notes: [doc/readme-before-2026-10-19.md](doc/readme-before-2026-10-19.md) and [doc/readme-full-2026-10-12.md](doc/readme-full-2026-10-12.md).
