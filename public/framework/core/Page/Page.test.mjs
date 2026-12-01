@@ -35,7 +35,7 @@ const names = list => [...list].map(x => `${x.constructor.name}:${x.id}`);
 // ---- 1b. part-view and part-file replay into their classes, with their fields ----
 {
 	const page = Page.replay([{ title: "T" }, { content: { add: { id: "v", type: "part-view", class: "./A.js", data: { value: 92 } } } }, { content: { add: { id: "f", type: "part-file", file: "./r.md" } } }]);
-	ok(names(page.content).join() === "PageView:v,PageFile:f", "part-view and part-file become PageView and PageFile: " + names(page.content));
+	ok(names(page.content).join() === "PageModule:v,PageFile:f", "part-view and part-file become PageModule and PageFile: " + names(page.content));
 	const [view, file] = [...page.content];
 	ok(view.get("class") === "./A.js" && file.get("file") === "./r.md", "their class and file fields are kept");
 	ok(view.parent === page, "a part's parent is its page");
@@ -92,7 +92,7 @@ const names = list => [...list].map(x => `${x.constructor.name}:${x.id}`);
 		r = await call("page_add", { path: URL, item: { type: "card", title: "plain data typed card" } });
 		ok(r.ok, "a plain (non part-) type is still written: pages hold card/note/request/task data");
 		const page = Page.replay(parse(fs.readFileSync(FILE, "utf8")));
-		ok(names(page.content).includes("PageHeading:h") && names(page.content).includes("PageView:" + [...page.content][0].id), "what the tool wrote replays as the real class");
+		ok(names(page.content).includes("PageHeading:h") && names(page.content).includes("PageModule:" + [...page.content][0].id), "what the tool wrote replays as the real class");
 	} finally { fs.rmSync(DIR, { recursive: true, force: true }); }
 }
 
