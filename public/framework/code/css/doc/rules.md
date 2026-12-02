@@ -25,14 +25,14 @@ Exact definitions, not summaries. Always `public/framework/framework.css` (utili
 reset, base theme — most "new" needs are already a word). Then, only what applies: the module's
 own `.css`; the **container's** css when the thing lives in one (`core/Page/Page.css` for
 anything in a page — tracks, previews; the parent component's for a card in a rail or a panel);
-the theme (`styles/layers/theme/lew42/lew42.css`) only when colour or type is in play — and a bare
-`<button>` IS in play with neither written: the theme styles every `button, .btn` from
-`.theme-lew42 :is(button, .btn)` in lew42.css — INSIDE `@layer theme` at (0,2,0), so it wins on
-specificity and load order, not on layer — beating any component `@layer theme` rule by layer
-order alone — a tree toggle glyph silently got 33px of padding (2026-08-19; the fix was a
-clickable span, not a fight). Headings work the same way (`.theme-lew42 :is(h1, .h1)` at (0,2,0)),
-so a single-class `font-size` on an h1/h2/h3 loses whatever the load order gives it (2026-09-17).
-Most CSS doesn't interact — parent layout and theme trickle are where it does.
+the kit (`lew42/l42.css`) only for a box wearing `.l42` and a `.l42-*` class — its component rules
+are all compounded with those, so they never leak onto a bare `<button>` or heading the way the old
+`styles/layers/theme/lew42/` theme did (deleted, css-theme-phase-4, 2026-12-02: it used to style
+every `button, .btn` from `.theme-lew42 :is(button, .btn)` at (0,2,0), winning on specificity and
+load order regardless of layer — a tree toggle glyph once silently got 33px of padding from it,
+2026-08-19, fixed with a clickable span, not a fight). A bare `<button>` or `h1`–`h6` now takes
+framework.css's own control grammar and type scale, full stop — nothing else is in play for it.
+Most CSS doesn't interact — parent layout is where it does.
 
 ⚠ The costliest miss so far was not cascade but a property already ON the box: a `container-type`
 means the box may not be sized by its own contents — `size` always, and `inline-size` whenever

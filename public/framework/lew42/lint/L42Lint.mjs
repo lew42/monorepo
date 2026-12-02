@@ -25,7 +25,9 @@ export default class L42Lint {
 		const results = [];
 		for (const width of widths){
 			for (const mode of modes){
-				const page = await browser.newPage({ viewport: { width, height: 1000 } });
+				// colorScheme too, not only ?mode=dark: a site whose mode follows the OS (monorepo mode.js "auto")
+				// ignores the param, so its "dark" runs were light and a dark-only break passed (2026-12-02).
+				const page = await browser.newPage({ viewport: { width, height: 1000 }, colorScheme: mode === "dark" ? "dark" : "light" });
 				if (opts.overrides){   // {"/url/path.css": {body, type} | null}: serve one version of these files (null = 404); LintGate's base vs head
 					await page.route(u => Object.hasOwn(opts.overrides, new URL(u).pathname), async route => {
 						const hit = opts.overrides[new URL(route.request().url()).pathname];

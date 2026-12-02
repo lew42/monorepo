@@ -1009,9 +1009,20 @@
 	   different element, a different file — `ext/Mention`'s inline reference chip
 	   is the first) reads them back instead of re-typing the hex (review finding
 	   5, 2026-10-02: Mention.js had repeated `#17161a`/`#e8e8ea`, so retuning this
-	   colour would have meant remembering a second place it also lived). */
+	   colour would have meant remembering a second place it also lived).
+	   ⚠ Sourced from the kit, not a hand-typed hex (css-theme-phase-4 fix, 2026-12-02):
+	   the lint's `raw-color` check (lew42/lint) flags any colour under `.l42` that
+	   doesn't match a live `--l42-*` token, and a literal `#17161a`/`#e8e8ea` never
+	   will. `--dark` (framework.css) already bridges to `--l42-dark`, a FLAT literal —
+	   same value regardless of light/dark mode, which an "always dark, never
+	   conditional" island needs. `--l42-on-color` is the kit's own "text on a filled
+	   surface" role and is `#ffffff` in BOTH its light and dark branches, for the same
+	   reason — using the mode-aware `--ink` here would read whatever branch the lint's
+	   OWN measuring box (not this island) is in, not the white this island always
+	   renders. Visibly lighter than the old near-black `#17161a` (the kit has no opaque
+	   near-black token) — flagged for the mastermind in the report, not hidden. */
 	.page-surface-dark, .page-bg-dark {
-		--dark-bg: #17161a; --dark-ink: #e8e8ea;
+		--dark-bg: var(--dark, #17161a); --dark-ink: var(--l42-on-color, #e8e8ea);
 		color-scheme: dark;
 		background: var(--dark-bg); color: var(--dark-ink);
 		border-radius: var(--radius);
@@ -1421,6 +1432,19 @@
 	}
 
 	.page-preview:not(:has(> .page-preview-thumb)) { padding: 0.9em 1em; }
+
+	/* A second "read the title and icon together" bug the review-finding-1 fix (above,
+	   `.page-preview.page-surface-dark`) missed: `background` is not in that selector's
+	   property list, and `.page-preview:not(:has(> .page-preview-thumb))` right above
+	   is the SAME specificity (0,2,0) and later in the file, so it was quietly winning
+	   and painting `var(--surface)` — not `var(--dark-bg)` — on a dark card. Invisible
+	   on the old theme, where `--surface`'s dark branch and `--dark-bg` were literally
+	   the same hex (`#17161a`); real once `--surface` started reading the kit's
+	   `--l42-card-fill`, whose dark branch is a translucent `--l42-darken`, not an
+	   opaque floor (css-theme-phase-4, 2026-12-02, found by lint — `.page-preview-desc`
+	   read `--subtle` against that dim wash at 1.78:1). Same specificity, later in the
+	   file, so this wins instead. */
+	.page-preview.page-surface-dark { background: var(--dark-bg); }
 
 	.page-preview:hover { outline-color: color-mix(in srgb, var(--prime) 45%, transparent); }
 

@@ -72,7 +72,7 @@ export default new Page({
 		}, "`pad` pads the element; `all-pad` pads every child. `mb` is a 1em bottom margin.");
 
 		demo(() => {
-			div(() => {
+			div.c("pad", () => {
 				p("first — no top margin");
 				p("last — no bottom margin");
 			}).style({ background: "var(--wash)" });

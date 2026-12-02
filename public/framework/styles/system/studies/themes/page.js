@@ -14,7 +14,8 @@ const here = new URL(".", import.meta.url).pathname;
  * Five hand-built alternates + the six the generator makes live, every one of
  * them painted on the SAME mock UI, so the only variable in the whole page is
  * the token set. Ground truth: /framework/styles/system/studies/color/ (29 tokens, one seam) and
- * styles/layers/theme/lew42/lew42.css.
+ * the old styles/layers/theme/lew42/lew42.css (deleted 2026-12-02, css-theme phase 4: the site now
+ * wears the kit, lew42/l42.css). The notes below describe the study as it was run.
  */
 
 const THEMES = [

@@ -77,9 +77,11 @@ for (const p of pairs){
 t.ok(findings.length > 0, "the fixture produced findings");
 
 // --site: a tiny local server stands in for a real page; one path is swapped from disk, one isn't.
+// os.tmpdir(), not a repo folder (css-theme-phase-4): the old `rm` only ran on success, so a
+// failing run left `lew42/lint/site-fixture/` behind in the tree.
 const http = await import("node:http");
-const site_dir = path.join(HERE, "site-fixture");
-fs.mkdirSync(site_dir, { recursive: true });
+const os = await import("node:os");
+const site_dir = fs.mkdtempSync(path.join(os.tmpdir(), "l42lint-site-"));
 fs.writeFileSync(path.join(site_dir, "swapped.txt"), "FROM_DISK");
 const server = http.createServer((req, res) => {
 	if (req.url === "/swapped.txt" || req.url === "/network-only.txt") { res.end("FROM_NETWORK"); return; }
