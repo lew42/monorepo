@@ -101,18 +101,9 @@
 	 * (L42Board.js). --l42-s doesn't need any of this: it follows the screen, not the container. */
 	.l42 .l42-section, .l42 .l42-cols > *, .l42 .l42-sidebar, .l42 .l42-screen-frame, .l42 .l42-board-body { container-type: inline-size; }
 
-	/* A cols column (a card, a stat, anything dropped straight into `cols`) is BOTH the thing above (a size
-	 * container, for whatever it holds) and something that itself needs a pad — and a box can't query its own
-	 * size: bare cqi on an element always resolves against the nearest ANCESTOR container, skipping the element
-	 * itself, even though the browser reports its own container-type as inline-size. With no narrower ancestor
-	 * container above it (cols itself isn't one), that search falls through to the page's own width, so every
-	 * card in a 3-up row read 4cqi of ~1920px (clamped to the 4rem max) instead of 4cqi of its own ~550px column
-	 * — the home page's "doors" cards after phase 1 (2026-12-01, home-doors-fix): the preview strip read as
-	 * inset with big gutters, and the taller pad/gap made the whole card (and its h1-h2/h3-sized title+button)
-	 * grow enough to push the second row past the fold. A column falls back to the SCREEN ramp instead (the
-	 * same --l42-size tokens already above, already close to the old mobile-scale pad/gap this replaces) —
-	 * its own children keep reading its real width for theirs, which still works (the card is a legitimate
-	 * ancestor container for whatever IT holds; only its own padding can't see it). */
+	/* The one exception to the cqi pad: a cols column is a container for what it holds, but it can't query its own
+	 * width (its own cqi reads the next container up, often the whole page). So its OWN pad and gap follow the
+	 * screen ramp (40px at 1920); everything inside it still pads by the column's real width. */
 	.l42 .l42-cols > * { --l42-pad: calc(var(--l42-s) * 2.5); --l42-gap: var(--l42-size-2); }
 
 	/* ── Hand-written tokens: not Figma variables (yet) ─────────────────────── */
@@ -201,17 +192,9 @@
 	/* The image runs edge to edge: the card drops its top padding and the image bleeds sideways (a top margin loses to page flow rules). */
 	.l42 .l42-card:has(> .l42-card-image) { padding-top: 0; }
 	/* Figma's Image Card: the photo, then a Body with the full pad all round, so the words start one pad below the photo (not one gap). */
-	/* `--l42-pad: inherit` forces the parent CARD's own --l42-pad (whatever rule won it, cqi or the cols-column
-	 * fallback above) back onto this element — without it, the blanket `:where(.l42, .l42 *)` rule re-declares a
-	 * fresh one straight on this image, which (being a plain child, not itself a container) correctly cqi's off
-	 * the CARD's real width while the card's OWN pad, two rules up, can't see that same width (a box can't query
-	 * itself) — two different numbers, so the negative margin undershot the card's padding and the "bleed" sat
-	 * inset instead of full-width (home-doors-fix, 2026-12-01: still inset after the cols-column pad fix above,
-	 * because that fix only reaches the CARD, not this image). --l42-gap stays its OWN cqi value, not inherited:
-	 * when this image is ALSO a `.l42-cols` (the doors cards' preview strip), its grid-template-columns formula
-	 * reads that same --l42-gap to size its columns, and inheriting the card's (different) gap here shifted that
-	 * math enough to auto-fill two extra, empty tracks. The margin-bottom below is a hair off as a result (it
-	 * subtracts this element's own gap, not quite the card's), a small trade next to a broken column count. */
+	/* The image takes the card's own --l42-pad (inherit), so its negative margin matches the card's padding exactly.
+	 * Its --l42-gap stays its own: when the image is also a cols (a preview strip), its column math reads that gap.
+	 * Known trade: margin-bottom subtracts the image's gap, not the card's, so the space under it can be a pixel or two off. */
 	.l42 .l42-card > .l42-card-image { --l42-pad: inherit; margin-inline: calc(var(--l42-pad) * -1); margin-bottom: calc(var(--l42-pad) - var(--l42-gap)); width: auto; }
 	.l42 .l42-card[data-side] { flex-direction: row; flex-wrap: wrap; padding: 0; gap: 0; }
 	.l42 .l42-card[data-side] > .l42-card-image { margin: 0; flex: 1 1 16em; width: auto; }

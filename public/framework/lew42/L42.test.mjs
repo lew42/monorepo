@@ -58,7 +58,7 @@ const got = await page.evaluate(async () => {
 		{ name: "C", col: 2, figma: "1:2", node: { is: "card", title: "c" } } ] });
 	const navbar = add({ is: "navbar", brand: { title: "Lew42", icon: "hexagon" } });
 	const sidebar = add({ is: "sidebar", children: [{ is: "list", title: "Studio", items: ["Home"] }] });
-	const gapOff = add({ is: "stack", scale: "desktop", children: ["a", "b"] }), gapPad = add({ is: "stack", scale: "desktop", gap: "pad", children: ["a", "b"] });
+	const gapOff = add({ is: "stack", children: ["a", "b"] }), gapPad = add({ is: "stack", gap: "pad", children: ["a", "b"] });
 	const bottomSection = add({ is: "section", bottom: true });
 	const fillOff = add({ is: "buttons", buttons: ["Save for later", "Read the story"] });
 	const fillOn = add({ is: "buttons", fill: true, buttons: ["Save for later", "Read the story"] });

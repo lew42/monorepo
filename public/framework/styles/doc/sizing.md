@@ -68,11 +68,11 @@ only. Measured (same-origin iframe per width, the real rule — not a re-typed f
 about 590px wide, rising on the shallow line to 16px at 1920, then faster on the steep line to
 18px at about 2490px, flat at 18px beyond.
 
-**Open:** the kit has a second type ramp today, `--l42-s` (from `cqi`, phase 1's scale block).
-One ramp has to win in the next phase. Recommendation: body text stays on the screen ramp above
-(one reading size per screen, whether in a sidebar card or the main column); headings get a `cqi`
-clamp so a big title shrinks in a narrow card. Alternative: everything on `cqi` — text in narrow
-columns shrinks too.
+**Decided (phase 1):** the kit's text size, `--l42-s`, uses this same screen ramp, so there is one
+reading size per screen, whether in a sidebar card or the main column. Only pad and gap follow
+`cqi`. Still open for phase 1b: headings could get a `cqi` clamp, so a big title shrinks in a
+narrow card. The alternative, everything on `cqi`, was built first and dropped: at 1920 it made the
+kit's text 23% bigger and wrapped a six-card row.
 
 ## Section-specific styles
 
