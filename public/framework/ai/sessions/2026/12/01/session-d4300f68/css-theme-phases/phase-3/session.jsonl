@@ -4317,3 +4317,4 @@
 {"review":{"at":"2026-12-02T01:33:04-06:00","answer":{"n":7,"reply":"noted: the order dependency is commented in Page.css; a /read/ fixture is phase-6 work"}},"by":"mastermind-css-theme","session":"d4300f68-5003-455a-b438-afc0fa25c119"}
 {"review":{"at":"2026-12-02T01:33:04-06:00","answer":{"n":8,"reply":"noted: no fixed or sticky direct .page child on the design site today; phase 6's census checks the monorepo's"}},"by":"mastermind-css-theme","session":"d4300f68-5003-455a-b438-afc0fa25c119"}
 {"review":{"at":"2026-12-02T01:33:04-06:00","answer":{"n":9,"reply":"noted: agreed, recorded in styles/doc/decisions.md"}},"by":"mastermind-css-theme","session":"d4300f68-5003-455a-b438-afc0fa25c119"}
+{"assign":{"closed_by":"unknown caller","closed_at":"2026-12-02T01:36:03-06:00","closed_why":null}}
