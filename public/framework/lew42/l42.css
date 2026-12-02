@@ -414,8 +414,11 @@
 	.l42 .l42-image > img, .l42 .l42-image > a > img { width: 100%; height: 100%; object-fit: cover; object-position: var(--l42-focus, 50% 50%); filter: grayscale(1); display: block; }
 	.l42 .l42-image > .l42-icon { font-size: var(--l42-size-3); opacity: 0.6; }
 	/* open: true|"<url>" wraps the img in a real <a target=_blank>; display:contents keeps the anchor out of the grid/absolute
-	   layout so every .l42-image > img rule still applies through it (the `> a > img` pairs below). */
+	   layout so every .l42-image > img rule still applies through it (the `> a > img` pairs below). The img itself needs the
+	   cursor rule too — framework.css's `a * { cursor: pointer }` (a real UA-gap fix) sets it directly on the img, which beats
+	   a cursor inherited from the <a>, same layer or not. */
 	.l42 .l42-image > a { display: contents; cursor: zoom-in; }
+	.l42 .l42-image > a img { cursor: zoom-in; }
 	.l42 .l42-avatar { flex: none; width: var(--l42-av, var(--l42-size-2)); height: var(--l42-av, var(--l42-size-2)); border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--l42-darken); color: var(--l42-text); font-weight: 700; font-size: calc(var(--l42-av, var(--l42-size-2)) * 0.4); }
 	.l42 .l42-avatar > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; filter: grayscale(1); }
 
