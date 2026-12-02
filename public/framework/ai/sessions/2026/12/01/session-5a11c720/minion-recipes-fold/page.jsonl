@@ -1,1 +1,3 @@
 {"inbox":{"id":"n-gvm1stmp","from":"servex-heartbeat","text":"minion-recipes-fold its agent is not running: it was stopped on purpose by mastermind-design at 2026-12-01T19:42:43-06:00; not revived.","at":"2026-12-01T19:48:26.848-06:00"}}
+{"file":"session.jsonl"}
+{"inbox":{"id":"n-hnppsd9c","from":"servex-task-loop","text":"minion-recipes-fold is started but silent: 3 status asks went unanswered. Close it, or keep chasing?","at":"2026-12-01T20:10:17.968-06:00"}}
