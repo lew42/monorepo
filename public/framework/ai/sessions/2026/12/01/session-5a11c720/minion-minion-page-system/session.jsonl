@@ -21,3 +21,4 @@
 {"log":{"at":"2026-12-01T17:05:12-06:00","msg":"task-loop status ask 2: minion-minion-page-system was stopped on purpose; not woken","ask":2}}
 {"log":{"at":"2026-12-01T17:10:12-06:00","msg":"task-loop status ask 3: minion-minion-page-system was stopped on purpose; not woken","ask":3}}
 {"log":{"at":"2026-12-01T17:15:12-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"stop":{"at":"2026-12-01T18:15:15-06:00","why":"dropped: owner minion-minion-page-system is stopped"}}
