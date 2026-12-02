@@ -67,10 +67,15 @@ at a measure, but by **padding**, not `max-width` + auto margins: `padding-inlin
 max(var(--pad), (100% - 1600px) / 2)` keeps the section's own fill (a background, a photo, a
 dark band) running edge to edge, and only pushes its content in once the box is wider than
 1600px plus two pads — capping the box itself would leave grey showing around an island on a
-wide screen. Running text narrows further still, to about 70ch, inside that: a 1600px band is
-still too wide a line to read. The first section carries the page's top inset and the last its
-bottom one; a section in between relies on its own flow/margin for rhythm. The design site
-wears `flush`; the monorepo does not yet. [`core/Page/readme.md`](/framework/core/Page/readme.md).
+wide screen. Running text (`p`, `blockquote`, unclassed lists) narrows further still, to
+65ch, the cap the sitewide `line-length` lint check enforces: a 1600px band is too wide a line
+to read. A page's content rows (`.page-content-rows`) lose their 40em cap, so a table or a grid
+in a row gets the full band. A direct `.page` child that is itself prose (`core/Page/read/`
+flattens a markdown file onto `.page`) starts at the same left edge as a heading beside it and
+reaches 65ch through its end padding. The first section carries the page's top inset and the
+last its bottom one; a section in between relies on its own flow/margin for
+rhythm. The design site wears `flush`; the monorepo does not yet.
+[`core/Page/readme.md`](/framework/core/Page/readme.md).
 
 ## Variants: none yet
 

@@ -408,11 +408,19 @@ child was held to 40em unless it claimed `.wide` — behind five site-audit widt
 header, a 520px column on `/results/css-theme/`). `.app.flush` (opt-in) gives `.pages`/`.page`
 up their inset; every direct child of `.page` is a section instead, paying `--pad` inline
 itself and capping its own content at 1600px by padding, not `max-width`, so its fill still
-runs edge to edge. Running text stops further in, at about 70ch. The design site wears it now;
-the monorepo does not (phase 6, after a census of 130+ pages built on the padded track).
+runs edge to edge. Running text stops further in, at 65ch, the sitewide `line-length` lint
+check's own cap (the brief said about 70; 70ch read 66–69 characters, over the law). The design site wears it now; the monorepo does
+not (phase 6, after a census of 130+ pages built on the padded track).
 **Alternative, rejected:** make it the framework default today — breaks every monorepo page's
 inset at once, and the per-page census for 130 pages costs more than this phase; wins once the
 design site has proven the rule. **Alternative, rejected:** a per-page word (`.page.flush`)
 instead of a per-app one — finer control, but the rule is site-wide and every design page
-would need to repeat it. Full brief, the before/after lint counts and shots:
+would need to repeat it.
+
+Three bugs found while linting it, all the same shape: a `padding` shorthand (or `padding-block: 0`)
+in `@layer site` (the design site's `styles.css`) zeroed padding flush gives a direct `.page` child,
+because `@layer site` outranks `@layer theme` whatever the specificity. A site stylesheet sets a
+section's background, never its padding. And `core/Page/read/`'s own `max-width: var(--measure)`
+fought the section padding at 3440 (words broke letter by letter); flush now sets `max-width: none`
+on every section and caps direct prose through its end padding instead. Full brief, the before/after lint counts and shots:
 [`ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-3/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-3/).

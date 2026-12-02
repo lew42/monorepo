@@ -210,7 +210,15 @@
 	     1600px island on a wide screen. `padding-inline: max(var(--pad), …)`
 	     only grows past the ordinary pad once the box is wider than 1600px plus
 	     two pads; the box stays full width throughout and only its CONTENT
-	     moves in.
+	     moves in. `max-width: none` says so explicitly, so a page's own
+	     pre-flush CSS can't fight it by accident: `core/Page/read/read.css`'s
+	     `.page--read > * { max-width: var(--measure) }` predates this phase,
+	     and at (0,1,0) it lost the grid-column war to this rule's (0,3,0) but
+	     still set `max-width` unopposed — padding alone (1840px at 3440) then
+	     exceeded that 1008px cap, and a box can never be narrower than its own
+	     mandatory padding, so the browser grew it back to the padding sum with
+	     ~0px left for content: every heading word broke letter by letter (13
+	     Law 4 P0s on `/read/` at 3440, found 2026-12-02).
 	   ⚠ The FIRST section carries the top inset and the LAST the bottom one, so
 	     nothing touches the screen's top or bottom edge; a section in between
 	     relies on its own flow/margin for rhythm, the same as any other stack of
@@ -225,21 +233,73 @@
 	.app.flush .page > * {
 		grid-column: bleed;
 		padding-inline: max(var(--pad), calc((100% - 1600px) / 2));
+		max-width: none;
 	}
-	.app.flush .page > *:first-child { padding-block-start: var(--pad); }
-	.app.flush .page > *:last-child  { padding-block-end: var(--pad); }
-	.app.flush .page > .bleed { margin-inline: 0; }   /* nothing to spend back — the page pays no inset to begin with */
-	/* Running text keeps a readable measure even inside a full-width section —
-	   about 70 characters, the printed-page number, never the section's own
-	   1600px band cap.
-	   ⚠ `ul:not([class]), ol:not([class])`, not a bare `ul, ol`: a classed list is
-	     almost always layout (a nav, a card grid built on `ul`), not prose, and
-	     capping it at 70ch broke exactly that (review, mastermind-css-theme,
+	/* The prose cap itself, at any depth — a direct `.page` child (below,
+	   `/read/`) or prose inside an ordinary section (a card, a text block)
+	   alike. 65ch, not the brief's rough "about 70": the sitewide
+	   `line-length` lint check already enforces the layout law's 65ch cap
+	   (`lew42/lint/LintChecks.js`, canvas-measured), so 70 was a second,
+	   slightly looser number competing with the one already on the books —
+	   it read 66-69ch on several kit pages (`/system/recipes/`, `/system/`,
+	   `/system/tokens/`, `/system/lint/`), each a brand-new P1 the law would
+	   have caught anyway. Matching the law's own number instead of inventing
+	   a close one is what made that count go down, which was the brief's own
+	   check (found 2026-12-02).
+	   ⚠ `ul:not([class]), ol:not([class])`, not a bare `ul, ol`: a classed list
+	     is almost always layout (a nav, a card grid built on `ul`), not prose,
+	     and capping it broke exactly that (review, mastermind-css-theme,
 	     2026-12-02) — a plain list with no class is the one that is actually
 	     running text. */
 	.app.flush .page :is(p, blockquote, ul:not([class]), ol:not([class])):not(.wide) {
-		max-width: 70ch;
+		max-width: 65ch;
 	}
+	/* A direct child that IS running prose (not a section wrapping one) shares
+	   ONE LEFT EDGE with a heading beside it, never a second one of its own.
+	   `core/Page/read/` flattens a markdown file so every top-level block
+	   (heading, paragraph, list) becomes a direct `.page` child on purpose
+	   ("answer the page grid's own vocabulary") — a plain `padding-inline:
+	   var(--pad)` left prose starting at `--pad` while a heading (no max-width
+	   of its own, so the section formula above decides it) started at that
+	   formula's own `--start`, two different left edges on the same page,
+	   worst at 3440 where `--start` (~920px) is nothing like `--pad` (64px) —
+	   lint alone never catches an edge MISALIGNMENT, only an overflow; found
+	   from the shots by the mastermind, 2026-12-02. `--start` here is the
+	   SAME value the section formula computes, so prose's left edge is
+	   EXACTLY a heading's; the 65ch cap now lands on the END instead, as
+	   whatever inline padding is left once `--start` and 65ch of content are
+	   both spent — `max(var(--start), …)` so a box narrower than the 1600px
+	   band still gets at least `--start` back on the right, the same floor
+	   the left edge has.
+	   ⚠ SAME SPECIFICITY as the depth rule above (0,5,1) — order decides, and
+	     this rule comes SECOND on purpose: `max-width: none` here overrides
+	     that rule's `65ch`, the END padding now doing the same job from the
+	     other side instead. */
+	.app.flush .page > :is(p, blockquote, ul:not([class]), ol:not([class])):not(.wide) {
+		--start: max(var(--pad), calc((100% - 1600px) / 2));
+		padding-inline: var(--start) max(var(--start), calc(100% - var(--start) - 65ch));
+		max-width: none;
+	}
+	.app.flush .page > *:first-child { padding-block-start: var(--pad); }
+	/* ⚠ NOT a bare `:last-child`: Page.class.js's render() appends three trailing
+	   utility chips after a page's real content — `.page-ai-cost`,
+	   `.page-open`, `.page-inbox-chip` — filled in async and `display: none`
+	   while empty (most pages, most of the time), but still the literal LAST
+	   element in the DOM. A bare `:last-child` gave the bottom inset to
+	   whichever of those happened to be last — invisible padding on a hidden
+	   box — and the real, visible last block sat flush against `.app`'s own
+	   edge instead (a Law 2 P0 on `/results/css-theme/` at 3440, found
+	   2026-12-02). This is the same "is any of this mine" trick the
+	   arrangement contract at the top of this file uses for `.active-ancestor`:
+	   a real child with no LATER real sibling. */
+	.app.flush .page > *:not(.page-ai-cost, .page-open, .page-inbox-chip):not(:has(~ *:not(.page-ai-cost, .page-open, .page-inbox-chip))) {
+		padding-block-end: var(--pad);
+	}
+	.app.flush .page > .bleed { margin-inline: 0; }   /* nothing to spend back — the page pays no inset to begin with */
+	/* A page's content rows (`.page-content-rows`, below) drop their 40em cap too: under flush
+	   the 65ch prose rule above keeps text readable, and a table or a grid in a row gets the
+	   section's width instead of a 640px column (site audit #12, #16; 2026-12-02). */
+	.app.flush .page-content-rows { max-width: none; }
 
 	/* The theme sets every `h1` to a flat `3em` (`lew42.css`). A TITLE THAT IS ONE
 	   LONG WORD has no space to wrap on, so at a phone width that word can be wider
