@@ -13,7 +13,8 @@ import { el } from "../core/View/View.js";
  * fills the height of its cell (a half of a fixed-height Left/Right), cropped to cover. `open: true` wraps the img in a
  * real link (<a target=_blank rel=noopener>) to its own `src`, so a click opens it full size; `open: "<url>"` opens that
  * url instead. Opt-in only — a caller with its own click handler (the /models/ rail thumbnails) leaves it off. Not
- * meant for `cutout`: its stage sits at z-index: -1 under its siblings, so the link could be covered; set `open`
+ * meant for `cutout` (its stage sits at z-index: -1 under its siblings) or an L42Card `cover` image (position:
+ * absolute at z-index: -2 — the display:contents anchor doesn't click there, measured 2026-12-01); set `open`
  * on a plain or `fill` image. */
 export default class L42Image extends L42View {
 	render(){
