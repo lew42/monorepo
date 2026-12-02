@@ -6,16 +6,26 @@
     /* ⚠ Every token is PAIRED with light-dark(), or it exists in one mode and goes
        missing in the other — `--code-bg` falls back to the mode-aware `--wash`, so a
        light-only palette put `#cf222e` keywords on a dark box. */
+    /* ⚠ The light branches of comment/meta, keyword and fn are darkened past GitHub's own
+       Primer values (css-theme-phase-4 fix, 2026-12-02): `--wash` (what `pre`'s own
+       background reads, framework.css) used to be an OPAQUE `#f2f2f2`, so a bare code
+       block on the page floor always painted exactly that, no matter what was behind it.
+       It is now the kit's `--l42-darken`, a TRANSLUCENT 5% black — painted on top of the
+       page's own floor (`--base`, itself `#f2f2f2`-ish) it composites to `#e6e6e6`, a shade
+       darker, and these three colours had almost no contrast margin against `#f2f2f2` to
+       begin with (measured: comment 3.64:1, keyword 4.29:1, fn 4.04:1 against `#e6e6e6` —
+       all under the 4.5:1 floor). Darkened here with margin to spare against `#e6e6e6`
+       (≥4.8:1 each); dark-mode branches untouched, not part of this regression. */
     :root {
-        --syn-comment:  light-dark(#6e7781, #8b949e);
-        --syn-keyword:  light-dark(#cf222e, #ff7b72);   /* const, if, return, @media */
+        --syn-comment:  light-dark(#5b6470, #8b949e);
+        --syn-keyword:  light-dark(#a81d2a, #ff7b72);   /* const, if, return, @media */
         --syn-string:   light-dark(#0a3069, #a5d6ff);   /* strings, regex, attr values */
         --syn-number:   light-dark(#0550ae, #79c0ff);   /* numbers, literals, booleans */
-        --syn-fn:       light-dark(#8250df, #d2a8ff);   /* function + class names */
+        --syn-fn:       light-dark(#6f3dc4, #d2a8ff);   /* function + class names */
         --syn-builtin:  light-dark(#953800, #ffa657);   /* built-ins, types, params */
         --syn-tag:      light-dark(#116329, #7ee787);   /* tag names, selectors, md headings */
         --syn-attr:     light-dark(#0550ae, #79c0ff);   /* attributes, object keys, css props */
-        --syn-meta:     light-dark(#6e7781, #8b949e);   /* doctype, shebang, punctuation */
+        --syn-meta:     light-dark(#5b6470, #8b949e);   /* doctype, shebang, punctuation */
         --syn-error:    var(--error);                   /* the fetch-failed message */
     }
 
