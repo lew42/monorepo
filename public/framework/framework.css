@@ -428,6 +428,16 @@
         /* `--rail-ease` so a rail being DRAGGED can turn the easing off — a width
            written every frame trails the pointer by 0.18s and reads as lag. */
         transition: padding var(--rail-ease, 0.18s);
+        /* ⚠ `color`/`background` redeclared HERE, not left to inherit from `body`: a custom
+           property's `light-dark()` resolves using the color-scheme of the element it is
+           DECLARED on (body's, pinned light by :root), not the element that inherits it — a
+           descendant that flips its own `color-scheme` (mode.js's button, a page's own
+           `[data-mode]` rule) changes nothing unless something redeclares these two here, on
+           that same box. A theme already did this for itself (`lew42.css`'s own comment says
+           as much); a page with no theme had nothing — text stayed light-mode ink on a
+           dark-flipped background (css-theme-phases phase 2, 2026-12-01). */
+        color: var(--ink);
+        background: var(--surface);
     }
 
     /* ---- the type scale: six levels, and that's the whole vocabulary --------
