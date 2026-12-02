@@ -14,9 +14,11 @@ container's width, at most 64px.
 ```
 
 Landed (phase 1, 2026-12-01): `public/framework/lew42/l42.css`, the hand-written scale block.
-Landed (phase 1b, 2026-12-01): lifted unchanged into `framework.css` as `--pad` (`--pad-card` is
-now a plain alias of `--pad`); `l42.css`'s `--l42-pad` is now `var(--pad)`. One formula, one
-place. Figma's three Scale modes (mobile/default/desktop) are gone from the web entirely — every
+Landed (phase 1b, 2026-12-01): lifted unchanged into `framework.css` as `--pad`; `l42.css`'s
+`--l42-pad` is now `var(--pad)`. One formula, one place. `--pad-card` keeps its own `%` formula
+for now: aliased to `--pad`, a card in a narrow box with no container above it read the window
+(64px of padding in the dev bar's 280px drawer). It folds in once those boxes sit in containers
+(phase 3). The drawer (`ext/drawer/drawer.css`) is a size container for the same reason. Figma's three Scale modes (mobile/default/desktop) are gone from the web entirely — every
 `.l42-section`, `.l42-cols` column, `.l42-sidebar`, `.l42-screen-frame` and `.l42-board-body`
 (the kit's own classes, unchanged, phase 1) is a size container (`container-type: inline-size`),
 so a box's pad follows the width of the section or column it sits in (never its own width: a box

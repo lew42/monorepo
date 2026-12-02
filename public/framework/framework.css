@@ -285,9 +285,13 @@
        (one-pad-token, 2026-12-01, `styles/doc/decisions.md`): 16px floor, 4% of the
        nearest `container-type` ancestor's width (`cqi`, not a viewport-relative %, so
        it needs one declared somewhere above — falls back to the viewport with none,
-       same as `--gap`/`--flow` always have), 64px ceiling. `--pad-card` is kept only
-       as a plain alias so nothing that still names it breaks — a card's own padding
-       is just `--pad` now. Phase 1b adds no new `container-type` boxes here: tried on
+       same as `--gap`/`--flow` always have), 64px ceiling.
+       ⚠ `--pad-card` keeps its own `%` formula, NOT an alias of `--pad`: a `%` reads the
+       box's own containing block, so a card in a narrow rail outside any container stays
+       small. Aliased, the dev bar's chat rail (`ext/Chat/Chat.css`, 366 `--pad-card` uses
+       sitewide) read the 1920 window and got 64px of padding in a 280px rail
+       (one-pad-token review, 2026-12-01). It folds into `--pad` once those boxes sit
+       inside containers (phase 3). Phase 1b adds no new `container-type` boxes here: tried on
        `.card`/`.surface` and `.cols > *`, both reverted — either one silently rebinds
        any OTHER module's unqualified `@container` query (no named container) that
        happens to sit inside one, to that box's width instead of whatever it used to
@@ -296,7 +300,7 @@
        page/card split, the floor/ceiling study, `rails-as-containers`): git and
        `styles/doc/decisions.md`. */
     :where(*) {
-        --pad-card: var(--pad);
+        --pad-card: calc(clamp(1rem, 2.6%, 2em) * var(--size));
     }
 
     /* THE RUNGS - four steps UNDER `--gap`, and nothing above it.
@@ -458,8 +462,8 @@
 
        `.card` shares this exact selector on purpose — one declaration, never
        a fork of the look — and adds only the one thing `.surface` leaves
-       out: padding, from `--pad-card` (now a plain alias of `--pad`, one-pad-token
-       2026-12-01). It is padded BY DEFINITION, so nothing wearing it can forget
+       out: padding, from `--pad-card` (a `%` of its own containing block; see
+       `--pad-card` above). It is padded BY DEFINITION, so nothing wearing it can forget
        the second word the way 180 hand-rolled card/tile classes across the site
        did (padding-audit, 2026-09-19). `--pad-card` already reads `--size`, so
        `.card.size-small` is the dense form with no `.tight` word needed. */
@@ -1124,9 +1128,9 @@
          self-scales correctly whether the cell is 144px (a stat tile) or 600px (a wide
          card); a flat em value tuned for `.cols`'s wider columns (2.5em ≈ 40px) left only
          62px of content here, still too narrow for "executable"/"gzipped" to fit one line.
-         This is the old `--pad-card` formula verbatim — the exact problem it always solved. */
+         That is `--pad-card`'s formula — the exact problem it always solved. */
     .grid.auto > :is(.surface, .card, .pad), .flex.auto > :is(.surface, .card, .pad) {
-        --pad: calc(clamp(1rem, 2.6%, 2em) * var(--size));
+        --pad: var(--pad-card);
     }
     /* The gap allowance is the live --gap, not 1rem: --gap reaches 43.5px at 3440, and with 1rem
        a three-item wall fell to TWO tracks up there (measured 2026-09-17, /layouts/practice/). */

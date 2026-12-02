@@ -362,7 +362,8 @@ and a card-local % with a 1rem/2em floor/ceiling) standing in for one idea: the 
 `--l42-pad` (`clamp(1rem, 4cqi, 4rem)`, decided on `design.localhost/layout/padding/`) already
 reads as both at once — 16px floor, 4% of the nearest size container's width, 64px ceiling —
 once the box wearing it is a declared `container-type: inline-size`. `--pad` now is that
-formula; `--pad-card` is a plain alias of `--pad`, kept only so nothing that still names it
-breaks. Reason: one token instead of three (`--pad`, `--pad-card`, `--l42-pad`) means one
+formula. `--pad-card` stays its own `%` formula (the first pass aliased it to `--pad`; review
+found the dev bar drawer's `.card.pad` at 64px in a 280px rail, because `cqi` with no container
+above reads the window). It folds into `--pad` once its boxes sit inside containers (phase 3). Reason: one token instead of three (`--pad`, `--pad-card`, `--l42-pad`) means one
 formula to tune and one page (`styles/doc/sizing.md`) that is actually the whole story.
 Full brief and before/after measurements: [`ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-1b/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-1b/).
