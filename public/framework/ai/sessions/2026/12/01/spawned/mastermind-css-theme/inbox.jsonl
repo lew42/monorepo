@@ -42,3 +42,11 @@
 {"read_upto":41,"at":"2026-12-01T22:50:16-06:00","by":"servex-task-loop"}
 {"at":"2026-12-02T00:18:04-06:00","from":"minion-minion-css-phase-3","kind":"done","text":"Lint re-run is in progress in the background. I've applied the fix for the `.site-bar` layer-order bug, committed both worktrees per the mastermind's request, and logged progress. Waiting for the lint results to finish before investigating the remaining findings (`/system/`, `/results/css-theme/`, and the `/read/` 3440px timeout/regression)."}
 {"read_upto":43,"at":"2026-12-02T00:20:20-06:00","by":"servex-task-loop"}
+{"at":"2026-12-02T00:28:20-06:00","from":"minion-minion-css-phase-3","kind":"done","text":"Fixed a second instance of the same `@layer site` padding-shorthand bug (`.page-content-list`), narrowed the prose selector per review, committed both, and kicked off a clean after-lint run against the design server's direct port (sidestepping a hung Servex proxy I resolved via the sanctioned `restart_server` tool). Waiting for that run to finish before checking the remaining open items (`/system/`, `/results/css-theme/`, `/read/`)."}
+{"read_upto":45,"at":"2026-12-02T00:30:20-06:00","by":"servex-task-loop"}
+{"at":"2026-12-02T00:39:27-06:00","from":"minion-minion-css-phase-3","kind":"done","text":"Waiting for that run to finish before kicking off the final clean pass with the 65ch fix."}
+{"read_upto":47,"at":"2026-12-02T00:40:20-06:00","by":"servex-task-loop"}
+{"at":"2026-12-02T00:40:34-06:00","from":"minion-minion-css-phase-3","kind":"done","text":"Acknowledged — landing steps noted (commit exact paths, write `report.md` with per-page before/after P0 counts and shots at 1920×880 + 3440×1240). Waiting for the current lint pass to confirm `/read/` is clean before running the final 65ch pass."}
+{"read_upto":49,"at":"2026-12-02T00:45:20-06:00","by":"servex-task-loop"}
+{"at":"2026-12-02T00:46:17-06:00","from":"minion-minion-css-phase-3","kind":"done","text":"Running the final verification pass now with both fixes (65ch cap matching the sitewide line-length law, and `max-width: none` to stop a pre-flush page override from fighting the padding formula). Will check results when it completes."}
+{"read_upto":51,"at":"2026-12-02T00:50:20-06:00","by":"servex-task-loop"}
