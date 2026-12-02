@@ -1,0 +1,1873 @@
+{
+  "url": "http://127.0.0.1:52997/framework/",
+  "width": 1920,
+  "mode": "dark",
+  "count": {
+    "P0": 8,
+    "P1": 125
+  },
+  "findings": [
+    {
+      "check": "bg-no-pad",
+      "law": 2,
+      "level": "P0",
+      "selector": "div.drawer-ai-session.flex",
+      "rect": {
+        "x": 1629,
+        "y": 65,
+        "w": 279,
+        "h": 174
+      },
+      "msg": "painted box has no left padding and text sits 0px from its left edge",
+      "value": 0
+    },
+    {
+      "check": "pad-no-bg",
+      "law": 3,
+      "level": "P1",
+      "selector": "div.widget-thread.ux-dictate-widget-thread",
+      "rect": {
+        "x": 1648,
+        "y": 266,
+        "w": 243,
+        "h": 9868
+      },
+      "msg": "unpainted wrapper has its own padding inside a painted, padded parent",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.sidebar",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 10309
+      },
+      "msg": "content (263px) spills past its own box (255px)",
+      "value": 8
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.drawer-ai.flex",
+      "rect": {
+        "x": 1629,
+        "y": 65,
+        "w": 279,
+        "h": 10244
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.drawer-ai-panel",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 10060
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.widget.ux-dictate-widget",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 10060
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.ux-dictate-widget-shell.flex",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 10060
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.widget-composer.ux-dictate-widget-composer",
+      "rect": {
+        "x": 1629,
+        "y": 10150,
+        "w": 279,
+        "h": 159
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.chatbox-compose",
+      "rect": {
+        "x": 1615,
+        "y": 10150,
+        "w": 307,
+        "h": 159
+      },
+      "msg": "sticks out of its parent's right edge by 14px",
+      "value": 14
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P1",
+      "selector": "span.drawer-ai-feed-text",
+      "rect": {
+        "x": 1675,
+        "y": 369,
+        "w": 118,
+        "h": 18
+      },
+      "msg": "text truncates with an ellipsis",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P1",
+      "selector": "span.drawer-ai-feed-text",
+      "rect": {
+        "x": 1675,
+        "y": 387,
+        "w": 118,
+        "h": 18
+      },
+      "msg": "text truncates with an ellipsis",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P1",
+      "selector": "span.drawer-ai-feed-text",
+      "rect": {
+        "x": 1675,
+        "y": 405,
+        "w": 118,
+        "h": 18
+      },
+      "msg": "text truncates with an ellipsis",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P1",
+      "selector": "span.drawer-ai-feed-text",
+      "rect": {
+        "x": 1675,
+        "y": 424,
+        "w": 118,
+        "h": 18
+      },
+      "msg": "text truncates with an ellipsis",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P1",
+      "selector": "span.drawer-ai-feed-text",
+      "rect": {
+        "x": 1675,
+        "y": 442,
+        "w": 118,
+        "h": 18
+      },
+      "msg": "text truncates with an ellipsis",
+      "value": null
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 336,
+        "y": 491,
+        "w": 282,
+        "h": 121
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 336,
+        "y": 491,
+        "w": 282,
+        "h": 121
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 352,
+        "y": 506,
+        "w": 69,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 352,
+        "y": 510,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 379,
+        "y": 506,
+        "w": 42,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 642,
+        "y": 491,
+        "w": 282,
+        "h": 121
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 642,
+        "y": 491,
+        "w": 282,
+        "h": 121
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 658,
+        "y": 506,
+        "w": 70,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 658,
+        "y": 510,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 685,
+        "y": 506,
+        "w": 43,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 948,
+        "y": 491,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 948,
+        "y": 491,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 964,
+        "y": 506,
+        "w": 84,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 964,
+        "y": 510,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 991,
+        "y": 506,
+        "w": 57,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 1254,
+        "y": 491,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 1254,
+        "y": 491,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 1270,
+        "y": 506,
+        "w": 62,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 1270,
+        "y": 510,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 1297,
+        "y": 506,
+        "w": 34,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 336,
+        "y": 636,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 336,
+        "y": 636,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 352,
+        "y": 650,
+        "w": 91,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 352,
+        "y": 655,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 379,
+        "y": 650,
+        "w": 64,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 642,
+        "y": 636,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 642,
+        "y": 636,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 658,
+        "y": 650,
+        "w": 68,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 658,
+        "y": 655,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 685,
+        "y": 650,
+        "w": 41,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 642,
+        "y": 718,
+        "w": 282,
+        "h": 189
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 642,
+        "y": 718,
+        "w": 282,
+        "h": 189
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 658,
+        "y": 732,
+        "w": 71,
+        "h": 32
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 658,
+        "y": 737,
+        "w": 21,
+        "h": 21
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 686,
+        "y": 732,
+        "w": 43,
+        "h": 32
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "pre.page-preview-architecture",
+      "rect": {
+        "x": 658,
+        "y": 769,
+        "w": 250,
+        "h": 123
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 948,
+        "y": 718,
+        "w": 282,
+        "h": 314
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 948,
+        "y": 718,
+        "w": 282,
+        "h": 314
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 964,
+        "y": 732,
+        "w": 61,
+        "h": 32
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 964,
+        "y": 737,
+        "w": 21,
+        "h": 21
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 992,
+        "y": 732,
+        "w": 33,
+        "h": 32
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "pre.page-preview-architecture",
+      "rect": {
+        "x": 964,
+        "y": 769,
+        "w": 250,
+        "h": 248
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 336,
+        "y": 1056,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 336,
+        "y": 1056,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 352,
+        "y": 1070,
+        "w": 66,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 352,
+        "y": 1074,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 379,
+        "y": 1070,
+        "w": 38,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 336,
+        "y": 2505,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 336,
+        "y": 2505,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 352,
+        "y": 2519,
+        "w": 122,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 352,
+        "y": 2524,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 379,
+        "y": 2519,
+        "w": 94,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 1254,
+        "y": 2505,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 1254,
+        "y": 2505,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 1270,
+        "y": 2519,
+        "w": 60,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 1270,
+        "y": 2524,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 1297,
+        "y": 2519,
+        "w": 33,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 336,
+        "y": 2587,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 336,
+        "y": 2587,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 352,
+        "y": 2601,
+        "w": 66,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 352,
+        "y": 2605,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 379,
+        "y": 2601,
+        "w": 39,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 642,
+        "y": 2587,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 642,
+        "y": 2587,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 658,
+        "y": 2601,
+        "w": 92,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 658,
+        "y": 2605,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 685,
+        "y": 2601,
+        "w": 64,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 1254,
+        "y": 2668,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 1254,
+        "y": 2668,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 1270,
+        "y": 2683,
+        "w": 80,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 1270,
+        "y": 2687,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 1297,
+        "y": 2683,
+        "w": 52,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 642,
+        "y": 2750,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 642,
+        "y": 2750,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 658,
+        "y": 2764,
+        "w": 73,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 658,
+        "y": 2768,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 685,
+        "y": 2764,
+        "w": 46,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 948,
+        "y": 2750,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 948,
+        "y": 2750,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 964,
+        "y": 2764,
+        "w": 115,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 964,
+        "y": 2768,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 991,
+        "y": 2764,
+        "w": 88,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 1254,
+        "y": 2750,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 1254,
+        "y": 2750,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 1270,
+        "y": 2764,
+        "w": 78,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 1270,
+        "y": 2768,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 1297,
+        "y": 2764,
+        "w": 51,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 336,
+        "y": 2831,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 336,
+        "y": 2831,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 352,
+        "y": 2846,
+        "w": 75,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 352,
+        "y": 2850,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 379,
+        "y": 2846,
+        "w": 47,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 948,
+        "y": 2831,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 948,
+        "y": 2831,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 964,
+        "y": 2846,
+        "w": 78,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 964,
+        "y": 2850,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 991,
+        "y": 2846,
+        "w": 51,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 1254,
+        "y": 2831,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 1254,
+        "y": 2831,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 1270,
+        "y": 2846,
+        "w": 100,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 1270,
+        "y": 2850,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 1297,
+        "y": 2846,
+        "w": 73,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 642,
+        "y": 2913,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 642,
+        "y": 2913,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 658,
+        "y": 2927,
+        "w": 82,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 658,
+        "y": 2932,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 685,
+        "y": 2927,
+        "w": 55,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 642,
+        "y": 2994,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 642,
+        "y": 2994,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 658,
+        "y": 3009,
+        "w": 80,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 658,
+        "y": 3013,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 685,
+        "y": 3009,
+        "w": 52,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 336,
+        "y": 3411,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "backgroundColor (rgb(23, 22, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(23, 22, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "div.page-preview.page-surface-dark",
+      "rect": {
+        "x": 336,
+        "y": 3411,
+        "w": 282,
+        "h": 58
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 352,
+        "y": 3425,
+        "w": 84,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 352,
+        "y": 3430,
+        "w": 20,
+        "h": 20
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 379,
+        "y": 3425,
+        "w": 57,
+        "h": 29
+      },
+      "msg": "color (rgb(232, 232, 234)) matches no --l42- colour token in scope",
+      "value": "rgb(232, 232, 234)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "button.chatbox-compose-send.prim",
+      "rect": {
+        "x": 1837,
+        "y": 10219,
+        "w": 69,
+        "h": 38
+      },
+      "msg": "color (rgb(26, 26, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(26, 26, 26)"
+    },
+    {
+      "check": "fixed-height",
+      "law": 5,
+      "level": "P1",
+      "selector": "span.ux-dictate-level",
+      "rect": {
+        "x": 1672,
+        "y": 10241,
+        "w": 3,
+        "h": 4
+      },
+      "msg": "explicit fixed height (4px)",
+      "value": "4px"
+    }
+  ]
+}

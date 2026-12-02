@@ -1,0 +1,669 @@
+{
+  "url": "http://127.0.0.1:52997/framework/core/Page/",
+  "width": 1920,
+  "mode": "light",
+  "count": {
+    "P0": 12,
+    "P1": 35
+  },
+  "findings": [
+    {
+      "check": "bg-no-pad",
+      "law": 2,
+      "level": "P0",
+      "selector": "div.drawer-ai-session.flex",
+      "rect": {
+        "x": 1629,
+        "y": 65,
+        "w": 279,
+        "h": 174
+      },
+      "msg": "painted box has no left padding and text sits 0px from its left edge",
+      "value": 0
+    },
+    {
+      "check": "pad-no-bg",
+      "law": 3,
+      "level": "P1",
+      "selector": "div.item",
+      "rect": {
+        "x": 377,
+        "y": 941,
+        "w": 508,
+        "h": 38
+      },
+      "msg": "unpainted wrapper has its own padding inside a painted, padded parent",
+      "value": 10
+    },
+    {
+      "check": "pad-no-bg",
+      "law": 3,
+      "level": "P1",
+      "selector": "div.item",
+      "rect": {
+        "x": 377,
+        "y": 979,
+        "w": 508,
+        "h": 38
+      },
+      "msg": "unpainted wrapper has its own padding inside a painted, padded parent",
+      "value": 10
+    },
+    {
+      "check": "pad-no-bg",
+      "law": 3,
+      "level": "P1",
+      "selector": "div.item",
+      "rect": {
+        "x": 377,
+        "y": 1018,
+        "w": 508,
+        "h": 38
+      },
+      "msg": "unpainted wrapper has its own padding inside a painted, padded parent",
+      "value": 10
+    },
+    {
+      "check": "pad-no-bg",
+      "law": 3,
+      "level": "P1",
+      "selector": "div.item",
+      "rect": {
+        "x": 377,
+        "y": 1056,
+        "w": 508,
+        "h": 38
+      },
+      "msg": "unpainted wrapper has its own padding inside a painted, padded parent",
+      "value": 10
+    },
+    {
+      "check": "pad-no-bg",
+      "law": 3,
+      "level": "P1",
+      "selector": "div.item",
+      "rect": {
+        "x": 377,
+        "y": 1094,
+        "w": 508,
+        "h": 38
+      },
+      "msg": "unpainted wrapper has its own padding inside a painted, padded parent",
+      "value": 10
+    },
+    {
+      "check": "pad-no-bg",
+      "law": 3,
+      "level": "P1",
+      "selector": "div.widget-thread.ux-dictate-widget-thread",
+      "rect": {
+        "x": 1648,
+        "y": 266,
+        "w": 243,
+        "h": 2892
+      },
+      "msg": "unpainted wrapper has its own padding inside a painted, padded parent",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.sidebar",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 3333
+      },
+      "msg": "content (263px) spills past its own box (255px)",
+      "value": 8
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.demo-mini-tile",
+      "rect": {
+        "x": 1263,
+        "y": 2902,
+        "w": 61,
+        "h": 49
+      },
+      "msg": "sticks out of its parent's right edge by 25px",
+      "value": 25
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.demo-mini-tile",
+      "rect": {
+        "x": 1331,
+        "y": 2902,
+        "w": 61,
+        "h": 49
+      },
+      "msg": "sticks out of its parent's right edge by 93px",
+      "value": 93
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.demo-mini-tile",
+      "rect": {
+        "x": 1398,
+        "y": 2902,
+        "w": 61,
+        "h": 49
+      },
+      "msg": "sticks out of its parent's right edge by 160px",
+      "value": 160
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.drawer-ai.flex",
+      "rect": {
+        "x": 1629,
+        "y": 65,
+        "w": 279,
+        "h": 3268
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.drawer-ai-panel",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 3084
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.widget.ux-dictate-widget",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 3084
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.ux-dictate-widget-shell.flex",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 3084
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.widget-composer.ux-dictate-widget-composer",
+      "rect": {
+        "x": 1629,
+        "y": 3174,
+        "w": 279,
+        "h": 159
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.chatbox-compose",
+      "rect": {
+        "x": 1615,
+        "y": 3174,
+        "w": 307,
+        "h": 159
+      },
+      "msg": "sticks out of its parent's right edge by 14px",
+      "value": 14
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P1",
+      "selector": "span.ui-tree-text",
+      "rect": {
+        "x": 90,
+        "y": 557,
+        "w": 158,
+        "h": 20
+      },
+      "msg": "text truncates with an ellipsis",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P1",
+      "selector": "span.ui-tree-text",
+      "rect": {
+        "x": 90,
+        "y": 874,
+        "w": 158,
+        "h": 20
+      },
+      "msg": "text truncates with an ellipsis",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P1",
+      "selector": "span.drawer-ai-feed-text",
+      "rect": {
+        "x": 1675,
+        "y": 369,
+        "w": 118,
+        "h": 18
+      },
+      "msg": "text truncates with an ellipsis",
+      "value": null
+    },
+    {
+      "check": "fixed-width-text",
+      "law": 8,
+      "level": "P1",
+      "selector": "p.md",
+      "rect": {
+        "x": 310,
+        "y": 562,
+        "w": 401,
+        "h": 274
+      },
+      "msg": "text box (401px) is far narrower than its parent (1251px) with no max-width",
+      "value": 401
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 53,
+        "y": 338,
+        "w": 16,
+        "h": 16
+      },
+      "msg": "text-to-background contrast is 2.59:1 (needs 4.5:1)",
+      "value": 2.59
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-keyword",
+      "rect": {
+        "x": 799,
+        "y": 668,
+        "w": 40,
+        "h": 14
+      },
+      "msg": "color (rgb(168, 29, 42)) matches no --l42- colour token in scope",
+      "value": "rgb(168, 29, 42)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-keyword",
+      "rect": {
+        "x": 847,
+        "y": 668,
+        "w": 47,
+        "h": 14
+      },
+      "msg": "color (rgb(168, 29, 42)) matches no --l42- colour token in scope",
+      "value": "rgb(168, 29, 42)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-keyword",
+      "rect": {
+        "x": 901,
+        "y": 668,
+        "w": 20,
+        "h": 14
+      },
+      "msg": "color (rgb(168, 29, 42)) matches no --l42- colour token in scope",
+      "value": "rgb(168, 29, 42)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.class_",
+      "rect": {
+        "x": 928,
+        "y": 668,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(111, 61, 196)) matches no --l42- colour token in scope",
+      "value": "rgb(111, 61, 196)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-attr",
+      "rect": {
+        "x": 813,
+        "y": 689,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(5, 80, 174)) matches no --l42- colour token in scope",
+      "value": "rgb(5, 80, 174)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-keyword",
+      "rect": {
+        "x": 853,
+        "y": 689,
+        "w": 40,
+        "h": 14
+      },
+      "msg": "color (rgb(168, 29, 42)) matches no --l42- colour token in scope",
+      "value": "rgb(168, 29, 42)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-property",
+      "rect": {
+        "x": 901,
+        "y": 689,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(5, 80, 174)) matches no --l42- colour token in scope",
+      "value": "rgb(5, 80, 174)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-attr",
+      "rect": {
+        "x": 813,
+        "y": 711,
+        "w": 34,
+        "h": 14
+      },
+      "msg": "color (rgb(5, 80, 174)) matches no --l42- colour token in scope",
+      "value": "rgb(5, 80, 174)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-string",
+      "rect": {
+        "x": 860,
+        "y": 711,
+        "w": 40,
+        "h": 14
+      },
+      "msg": "color (rgb(10, 48, 105)) matches no --l42- colour token in scope",
+      "value": "rgb(10, 48, 105)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-attr",
+      "rect": {
+        "x": 813,
+        "y": 733,
+        "w": 54,
+        "h": 14
+      },
+      "msg": "color (rgb(5, 80, 174)) matches no --l42- colour token in scope",
+      "value": "rgb(5, 80, 174)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-string",
+      "rect": {
+        "x": 880,
+        "y": 733,
+        "w": 88,
+        "h": 14
+      },
+      "msg": "color (rgb(10, 48, 105)) matches no --l42- colour token in scope",
+      "value": "rgb(10, 48, 105)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-punctuation",
+      "rect": {
+        "x": 1225,
+        "y": 668,
+        "w": 7,
+        "h": 14
+      },
+      "msg": "color (rgb(91, 100, 112)) matches no --l42- colour token in scope",
+      "value": "rgb(91, 100, 112)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-attr",
+      "rect": {
+        "x": 1231,
+        "y": 668,
+        "w": 47,
+        "h": 14
+      },
+      "msg": "color (rgb(5, 80, 174)) matches no --l42- colour token in scope",
+      "value": "rgb(5, 80, 174)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-punctuation",
+      "rect": {
+        "x": 1278,
+        "y": 668,
+        "w": 7,
+        "h": 14
+      },
+      "msg": "color (rgb(91, 100, 112)) matches no --l42- colour token in scope",
+      "value": "rgb(91, 100, 112)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-string",
+      "rect": {
+        "x": 1292,
+        "y": 668,
+        "w": 40,
+        "h": 14
+      },
+      "msg": "color (rgb(10, 48, 105)) matches no --l42- colour token in scope",
+      "value": "rgb(10, 48, 105)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-punctuation",
+      "rect": {
+        "x": 1332,
+        "y": 668,
+        "w": 7,
+        "h": 14
+      },
+      "msg": "color (rgb(91, 100, 112)) matches no --l42- colour token in scope",
+      "value": "rgb(91, 100, 112)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-punctuation",
+      "rect": {
+        "x": 1255,
+        "y": 689,
+        "w": 7,
+        "h": 14
+      },
+      "msg": "color (rgb(91, 100, 112)) matches no --l42- colour token in scope",
+      "value": "rgb(91, 100, 112)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-attr",
+      "rect": {
+        "x": 1262,
+        "y": 689,
+        "w": 47,
+        "h": 14
+      },
+      "msg": "color (rgb(5, 80, 174)) matches no --l42- colour token in scope",
+      "value": "rgb(5, 80, 174)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-punctuation",
+      "rect": {
+        "x": 1309,
+        "y": 689,
+        "w": 7,
+        "h": 14
+      },
+      "msg": "color (rgb(91, 100, 112)) matches no --l42- colour token in scope",
+      "value": "rgb(91, 100, 112)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-string",
+      "rect": {
+        "x": 1323,
+        "y": 689,
+        "w": 61,
+        "h": 14
+      },
+      "msg": "color (rgb(10, 48, 105)) matches no --l42- colour token in scope",
+      "value": "rgb(10, 48, 105)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-punctuation",
+      "rect": {
+        "x": 1383,
+        "y": 689,
+        "w": 7,
+        "h": 14
+      },
+      "msg": "color (rgb(91, 100, 112)) matches no --l42- colour token in scope",
+      "value": "rgb(91, 100, 112)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "button.flex.gap",
+      "rect": {
+        "x": 310,
+        "y": 1325,
+        "w": 182,
+        "h": 38
+      },
+      "msg": "color (rgb(26, 26, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(26, 26, 26)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "button.chatbox-compose-send.prim",
+      "rect": {
+        "x": 1837,
+        "y": 3243,
+        "w": 69,
+        "h": 38
+      },
+      "msg": "color (rgb(26, 26, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(26, 26, 26)"
+    },
+    {
+      "check": "fixed-height",
+      "law": 5,
+      "level": "P1",
+      "selector": "span.ux-dictate-level",
+      "rect": {
+        "x": 1672,
+        "y": 3265,
+        "w": 3,
+        "h": 4
+      },
+      "msg": "explicit fixed height (4px)",
+      "value": "4px"
+    },
+    {
+      "check": "console",
+      "law": null,
+      "level": "P1",
+      "selector": "(console)",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "msg": "console error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "value": null
+    }
+  ]
+}

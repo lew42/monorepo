@@ -1,0 +1,319 @@
+{
+  "url": "http://monorepo.localhost/",
+  "width": 1920,
+  "mode": "light",
+  "count": {
+    "P0": 11,
+    "P1": 11
+  },
+  "findings": [
+    {
+      "check": "bg-no-pad",
+      "law": 2,
+      "level": "P0",
+      "selector": "div.drawer-ai-session.flex",
+      "rect": {
+        "x": 1629,
+        "y": 65,
+        "w": 279,
+        "h": 174
+      },
+      "msg": "painted box has no left padding and text sits 0px from its left edge",
+      "value": 0
+    },
+    {
+      "check": "pad-no-bg",
+      "law": 3,
+      "level": "P1",
+      "selector": "div.widget-thread.ux-dictate-widget-thread",
+      "rect": {
+        "x": 1648,
+        "y": 266,
+        "w": 243,
+        "h": 1231
+      },
+      "msg": "unpainted wrapper has its own padding inside a painted, padded parent",
+      "value": 14
+    },
+    {
+      "check": "double-pad",
+      "law": 3,
+      "level": "P0",
+      "selector": "a.demo-app-link",
+      "rect": {
+        "x": 754,
+        "y": 412,
+        "w": 144,
+        "h": 35
+      },
+      "msg": "painted padded box's only child is another painted padded box, same background: doubled padding",
+      "value": null
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.sidebar",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 1672
+      },
+      "msg": "content (263px) spills past its own box (255px)",
+      "value": 8
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.demo-stage",
+      "rect": {
+        "x": 737,
+        "y": 308,
+        "w": 796,
+        "h": 382
+      },
+      "msg": "content (798px) spills past its own box (796px)",
+      "value": 2
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.drawer-ai.flex",
+      "rect": {
+        "x": 1629,
+        "y": 65,
+        "w": 279,
+        "h": 1607
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.drawer-ai-panel",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 1423
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.widget.ux-dictate-widget",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 1423
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.ux-dictate-widget-shell.flex",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 1423
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.widget-composer.ux-dictate-widget-composer",
+      "rect": {
+        "x": 1629,
+        "y": 1513,
+        "w": 279,
+        "h": 159
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.chatbox-compose",
+      "rect": {
+        "x": 1615,
+        "y": 1513,
+        "w": 307,
+        "h": 159
+      },
+      "msg": "sticks out of its parent's right edge by 14px",
+      "value": 14
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P1",
+      "selector": "span.drawer-ai-feed-text",
+      "rect": {
+        "x": 1675,
+        "y": 266,
+        "w": 118,
+        "h": 18
+      },
+      "msg": "text truncates with an ellipsis",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P1",
+      "selector": "span.drawer-ai-feed-text",
+      "rect": {
+        "x": 1675,
+        "y": 285,
+        "w": 118,
+        "h": 18
+      },
+      "msg": "text truncates with an ellipsis",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P1",
+      "selector": "span.drawer-ai-feed-text",
+      "rect": {
+        "x": 1675,
+        "y": 303,
+        "w": 118,
+        "h": 18
+      },
+      "msg": "text truncates with an ellipsis",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P1",
+      "selector": "span.drawer-ai-feed-text",
+      "rect": {
+        "x": 1675,
+        "y": 321,
+        "w": 118,
+        "h": 18
+      },
+      "msg": "text truncates with an ellipsis",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P1",
+      "selector": "span.drawer-ai-feed-text",
+      "rect": {
+        "x": 1675,
+        "y": 340,
+        "w": 118,
+        "h": 18
+      },
+      "msg": "text truncates with an ellipsis",
+      "value": null
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "button.demo-btn",
+      "rect": {
+        "x": 1491,
+        "y": 54,
+        "w": 28,
+        "h": 29
+      },
+      "msg": "text-to-background contrast is 4.26:1 (needs 4.5:1)",
+      "value": 4.26
+    },
+    {
+      "check": "same-on-same",
+      "law": 7,
+      "level": "P1",
+      "selector": "div.page-preview",
+      "rect": {
+        "x": 917,
+        "y": 422,
+        "w": 183,
+        "h": 58
+      },
+      "msg": "painted, padded box's background matches the background behind it, with no border",
+      "value": null
+    },
+    {
+      "check": "same-on-same",
+      "law": 7,
+      "level": "P1",
+      "selector": "div.page-preview",
+      "rect": {
+        "x": 1116,
+        "y": 422,
+        "w": 183,
+        "h": 58
+      },
+      "msg": "painted, padded box's background matches the background behind it, with no border",
+      "value": null
+    },
+    {
+      "check": "same-on-same",
+      "law": 7,
+      "level": "P1",
+      "selector": "div.page-preview",
+      "rect": {
+        "x": 1314,
+        "y": 422,
+        "w": 183,
+        "h": 58
+      },
+      "msg": "painted, padded box's background matches the background behind it, with no border",
+      "value": null
+    },
+    {
+      "check": "same-on-same",
+      "law": 7,
+      "level": "P1",
+      "selector": "div.page-preview",
+      "rect": {
+        "x": 917,
+        "y": 495,
+        "w": 183,
+        "h": 58
+      },
+      "msg": "painted, padded box's background matches the background behind it, with no border",
+      "value": null
+    },
+    {
+      "check": "fixed-height",
+      "law": 5,
+      "level": "P1",
+      "selector": "span.ux-dictate-level",
+      "rect": {
+        "x": 1672,
+        "y": 1604,
+        "w": 3,
+        "h": 4
+      },
+      "msg": "explicit fixed height (4px)",
+      "value": "4px"
+    }
+  ]
+}

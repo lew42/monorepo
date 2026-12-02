@@ -1,0 +1,977 @@
+{
+  "url": "http://monorepo.localhost/framework/library/",
+  "width": 1920,
+  "mode": "dark",
+  "count": {
+    "P0": 66,
+    "P1": 3
+  },
+  "findings": [
+    {
+      "check": "text-edge",
+      "law": 2,
+      "level": "P0",
+      "selector": "span.ui-badge.ui-pill",
+      "rect": {
+        "x": 495,
+        "y": 939,
+        "w": 46,
+        "h": 16
+      },
+      "msg": "text sits 2px from its painted ancestor's top edge (under 8px)",
+      "value": 2
+    },
+    {
+      "check": "text-edge",
+      "law": 2,
+      "level": "P0",
+      "selector": "span",
+      "rect": {
+        "x": 323,
+        "y": 2874,
+        "w": 31,
+        "h": 13
+      },
+      "msg": "text sits 2px from its painted ancestor's top edge (under 8px)",
+      "value": 2
+    },
+    {
+      "check": "text-edge",
+      "law": 2,
+      "level": "P0",
+      "selector": "span.muted",
+      "rect": {
+        "x": 354,
+        "y": 2874,
+        "w": 6,
+        "h": 13
+      },
+      "msg": "text sits 2px from its painted ancestor's top edge (under 8px)",
+      "value": 2
+    },
+    {
+      "check": "text-edge",
+      "law": 2,
+      "level": "P0",
+      "selector": "span",
+      "rect": {
+        "x": 373,
+        "y": 2874,
+        "w": 56,
+        "h": 13
+      },
+      "msg": "text sits 2px from its painted ancestor's top edge (under 8px)",
+      "value": 2
+    },
+    {
+      "check": "text-edge",
+      "law": 2,
+      "level": "P0",
+      "selector": "span.muted",
+      "rect": {
+        "x": 429,
+        "y": 2874,
+        "w": 6,
+        "h": 13
+      },
+      "msg": "text sits 2px from its painted ancestor's top edge (under 8px)",
+      "value": 2
+    },
+    {
+      "check": "text-edge",
+      "law": 2,
+      "level": "P0",
+      "selector": "span",
+      "rect": {
+        "x": 449,
+        "y": 2874,
+        "w": 24,
+        "h": 13
+      },
+      "msg": "text sits 2px from its painted ancestor's top edge (under 8px)",
+      "value": 2
+    },
+    {
+      "check": "text-edge",
+      "law": 2,
+      "level": "P0",
+      "selector": "span.muted",
+      "rect": {
+        "x": 472,
+        "y": 2874,
+        "w": 6,
+        "h": 13
+      },
+      "msg": "text sits 2px from its painted ancestor's top edge (under 8px)",
+      "value": 2
+    },
+    {
+      "check": "bg-no-pad",
+      "law": 2,
+      "level": "P0",
+      "selector": "p.ui-decision-because",
+      "rect": {
+        "x": 305,
+        "y": 4281,
+        "w": 265,
+        "h": 38
+      },
+      "msg": "painted box has no top padding and text sits 5px from its top edge",
+      "value": 5
+    },
+    {
+      "check": "bg-no-pad",
+      "law": 2,
+      "level": "P0",
+      "selector": "p.ui-decision-because",
+      "rect": {
+        "x": 305,
+        "y": 4281,
+        "w": 265,
+        "h": 38
+      },
+      "msg": "painted box has no bottom padding and text sits 5px from its bottom edge",
+      "value": 5
+    },
+    {
+      "check": "text-edge",
+      "law": 2,
+      "level": "P0",
+      "selector": "span",
+      "rect": {
+        "x": 407,
+        "y": 6635,
+        "w": 67,
+        "h": 19
+      },
+      "msg": "text sits 1px from its painted ancestor's right edge (under 8px)",
+      "value": 1
+    },
+    {
+      "check": "bg-no-pad",
+      "law": 2,
+      "level": "P0",
+      "selector": "p.ui-decision-because",
+      "rect": {
+        "x": 1304,
+        "y": 3771,
+        "w": 265,
+        "h": 38
+      },
+      "msg": "painted box has no top padding and text sits 5px from its top edge",
+      "value": 5
+    },
+    {
+      "check": "bg-no-pad",
+      "law": 2,
+      "level": "P0",
+      "selector": "p.ui-decision-because",
+      "rect": {
+        "x": 1304,
+        "y": 3771,
+        "w": 265,
+        "h": 38
+      },
+      "msg": "painted box has no bottom padding and text sits 5px from its bottom edge",
+      "value": 5
+    },
+    {
+      "check": "bg-no-pad",
+      "law": 2,
+      "level": "P0",
+      "selector": "div.drawer-ai-session.flex",
+      "rect": {
+        "x": 1629,
+        "y": 65,
+        "w": 279,
+        "h": 174
+      },
+      "msg": "painted box has no left padding and text sits 0px from its left edge",
+      "value": 0
+    },
+    {
+      "check": "pad-no-bg",
+      "law": 3,
+      "level": "P1",
+      "selector": "div.item",
+      "rect": {
+        "x": 1316,
+        "y": 1845,
+        "w": 242,
+        "h": 25
+      },
+      "msg": "unpainted wrapper has its own padding inside a painted, padded parent",
+      "value": 10
+    },
+    {
+      "check": "pad-no-bg",
+      "law": 3,
+      "level": "P1",
+      "selector": "div.widget-thread.ux-dictate-widget-thread",
+      "rect": {
+        "x": 1648,
+        "y": 266,
+        "w": 243,
+        "h": 7784
+      },
+      "msg": "unpainted wrapper has its own padding inside a painted, padded parent",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.sidebar",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 8225
+      },
+      "msg": "content (263px) spills past its own box (255px)",
+      "value": 8
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "details.ui-menu",
+      "rect": {
+        "x": 399,
+        "y": 4478,
+        "w": 75,
+        "h": 25
+      },
+      "msg": "content (160px) spills past its own box (113px)",
+      "value": 47
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.datagrid-cell.datagrid-head-cell",
+      "rect": {
+        "x": 316,
+        "y": 6591,
+        "w": 76,
+        "h": 36
+      },
+      "msg": "content (124px) spills past its own box (115px)",
+      "value": 9
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.datagrid-cell.datagrid-head-cell",
+      "rect": {
+        "x": 399,
+        "y": 6591,
+        "w": 76,
+        "h": 36
+      },
+      "msg": "content (124px) spills past its own box (115px)",
+      "value": 9
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.drawer-ai.flex",
+      "rect": {
+        "x": 1629,
+        "y": 65,
+        "w": 279,
+        "h": 8160
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.drawer-ai-panel",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 7976
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.widget.ux-dictate-widget",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 7976
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.ux-dictate-widget-shell.flex",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 7976
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.widget-composer.ux-dictate-widget-composer",
+      "rect": {
+        "x": 1629,
+        "y": 8066,
+        "w": 279,
+        "h": 159
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.chatbox-compose",
+      "rect": {
+        "x": 1615,
+        "y": 8066,
+        "w": 307,
+        "h": 159
+      },
+      "msg": "sticks out of its parent's right edge by 14px",
+      "value": 14
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 305,
+        "y": 1912,
+        "w": 44,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 305,
+        "y": 1915,
+        "w": 13,
+        "h": 13
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 323,
+        "y": 1912,
+        "w": 26,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 305,
+        "y": 2140,
+        "w": 42,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 305,
+        "y": 2143,
+        "w": 13,
+        "h": 13
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 323,
+        "y": 2140,
+        "w": 24,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 305,
+        "y": 2479,
+        "w": 65,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 305,
+        "y": 2482,
+        "w": 13,
+        "h": 13
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 323,
+        "y": 2479,
+        "w": 47,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 305,
+        "y": 2741,
+        "w": 75,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 305,
+        "y": 2744,
+        "w": 13,
+        "h": 13
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 323,
+        "y": 2741,
+        "w": 57,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.ui-decision-say",
+      "rect": {
+        "x": 317,
+        "y": 4200,
+        "w": 242,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "p.ui-decision-why",
+      "rect": {
+        "x": 317,
+        "y": 4223,
+        "w": 242,
+        "h": 38
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "p.ui-decision-because",
+      "rect": {
+        "x": 305,
+        "y": 4281,
+        "w": 265,
+        "h": 38
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 305,
+        "y": 5656,
+        "w": 54,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 305,
+        "y": 5659,
+        "w": 13,
+        "h": 13
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 323,
+        "y": 5656,
+        "w": 36,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 305,
+        "y": 5966,
+        "w": 75,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 305,
+        "y": 5969,
+        "w": 13,
+        "h": 13
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 323,
+        "y": 5966,
+        "w": 57,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "p.ui-timeline-when.h4",
+      "rect": {
+        "x": 305,
+        "y": 6227,
+        "w": 60,
+        "h": 63
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "p.muted",
+      "rect": {
+        "x": 404,
+        "y": 6252,
+        "w": 166,
+        "h": 38
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 305,
+        "y": 6876,
+        "w": 124,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 305,
+        "y": 6879,
+        "w": 13,
+        "h": 13
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 323,
+        "y": 6876,
+        "w": 106,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 324,
+        "y": 6930,
+        "w": 21,
+        "h": 21
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 385,
+        "y": 6929,
+        "w": 19,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 542,
+        "y": 6932,
+        "w": 19,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 523,
+        "y": 6927,
+        "w": 24,
+        "h": 24
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 305,
+        "y": 7484,
+        "w": 47,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 305,
+        "y": 7487,
+        "w": 13,
+        "h": 13
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 323,
+        "y": 7484,
+        "w": 29,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "a.page-preview-link",
+      "rect": {
+        "x": 305,
+        "y": 8166,
+        "w": 92,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 305,
+        "y": 8168,
+        "w": 13,
+        "h": 13
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "span.page-preview-title",
+      "rect": {
+        "x": 323,
+        "y": 8166,
+        "w": 74,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "p",
+      "rect": {
+        "x": 1316,
+        "y": 1624,
+        "w": 242,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.ui-decision-say",
+      "rect": {
+        "x": 1316,
+        "y": 3690,
+        "w": 242,
+        "h": 19
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "p.ui-decision-why",
+      "rect": {
+        "x": 1316,
+        "y": 3713,
+        "w": 242,
+        "h": 38
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "clip",
+      "law": 4,
+      "level": "P0",
+      "selector": "p.ui-decision-because",
+      "rect": {
+        "x": 1304,
+        "y": 3771,
+        "w": 265,
+        "h": 38
+      },
+      "msg": "text or a control is cut off by an overflow:hidden ancestor",
+      "value": null
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "a.library-chip.on",
+      "rect": {
+        "x": 342,
+        "y": 290,
+        "w": 43,
+        "h": 37
+      },
+      "msg": "text-to-background contrast is 1.00:1 (needs 4.5:1)",
+      "value": 1
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "a.library-chip.on",
+      "rect": {
+        "x": 1376,
+        "y": 290,
+        "w": 87,
+        "h": 37
+      },
+      "msg": "text-to-background contrast is 1.00:1 (needs 4.5:1)",
+      "value": 1
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "button.library-chip.on",
+      "rect": {
+        "x": 604,
+        "y": 628,
+        "w": 60,
+        "h": 38
+      },
+      "msg": "text-to-background contrast is 1.00:1 (needs 4.5:1)",
+      "value": 1
+    },
+    {
+      "check": "fixed-height",
+      "law": 5,
+      "level": "P1",
+      "selector": "span.ux-dictate-level",
+      "rect": {
+        "x": 1672,
+        "y": 8157,
+        "w": 3,
+        "h": 4
+      },
+      "msg": "explicit fixed height (4px)",
+      "value": "4px"
+    }
+  ]
+}

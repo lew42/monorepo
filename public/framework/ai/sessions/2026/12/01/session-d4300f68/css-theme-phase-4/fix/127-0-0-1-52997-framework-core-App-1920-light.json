@@ -1,0 +1,1089 @@
+{
+  "url": "http://127.0.0.1:52997/framework/core/App/",
+  "width": 1920,
+  "mode": "light",
+  "count": {
+    "P0": 29,
+    "P1": 48
+  },
+  "findings": [
+    {
+      "check": "bg-no-pad",
+      "law": 2,
+      "level": "P0",
+      "selector": "div.drawer-ai-session.flex",
+      "rect": {
+        "x": 1629,
+        "y": 65,
+        "w": 279,
+        "h": 174
+      },
+      "msg": "painted box has no left padding and text sits 0px from its left edge",
+      "value": 0
+    },
+    {
+      "check": "pad-no-bg",
+      "law": 3,
+      "level": "P1",
+      "selector": "div.widget-thread.ux-dictate-widget-thread",
+      "rect": {
+        "x": 1648,
+        "y": 266,
+        "w": 243,
+        "h": 2560
+      },
+      "msg": "unpainted wrapper has its own padding inside a painted, padded parent",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.sidebar",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 3001
+      },
+      "msg": "content (263px) spills past its own box (255px)",
+      "value": 8
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.drawer-ai.flex",
+      "rect": {
+        "x": 1629,
+        "y": 65,
+        "w": 279,
+        "h": 2936
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.drawer-ai-panel",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 2752
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.widget.ux-dictate-widget",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 2752
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.ux-dictate-widget-shell.flex",
+      "rect": {
+        "x": 1629,
+        "y": 249,
+        "w": 279,
+        "h": 2752
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.widget-composer.ux-dictate-widget-composer",
+      "rect": {
+        "x": 1629,
+        "y": 2842,
+        "w": 279,
+        "h": 159
+      },
+      "msg": "content (293px) spills past its own box (279px)",
+      "value": 14
+    },
+    {
+      "check": "overflow",
+      "law": 4,
+      "level": "P0",
+      "selector": "div.chatbox-compose",
+      "rect": {
+        "x": 1615,
+        "y": 2842,
+        "w": 307,
+        "h": 159
+      },
+      "msg": "sticks out of its parent's right edge by 14px",
+      "value": 14
+    },
+    {
+      "check": "line-length",
+      "law": 8,
+      "level": "P1",
+      "selector": "p.md",
+      "rect": {
+        "x": 310,
+        "y": 353,
+        "w": 1011,
+        "h": 29
+      },
+      "msg": "a text line is about 69 characters wide (cap ~65)",
+      "value": 69
+    },
+    {
+      "check": "line-length",
+      "law": 8,
+      "level": "P1",
+      "selector": "p.md",
+      "rect": {
+        "x": 310,
+        "y": 669,
+        "w": 1011,
+        "h": 58
+      },
+      "msg": "a text line is about 74 characters wide (cap ~65)",
+      "value": 74
+    },
+    {
+      "check": "line-length",
+      "law": 8,
+      "level": "P1",
+      "selector": "p.md",
+      "rect": {
+        "x": 310,
+        "y": 1346,
+        "w": 1011,
+        "h": 29
+      },
+      "msg": "a text line is about 67 characters wide (cap ~65)",
+      "value": 67
+    },
+    {
+      "check": "line-length",
+      "law": 8,
+      "level": "P1",
+      "selector": "p.md",
+      "rect": {
+        "x": 310,
+        "y": 1738,
+        "w": 1011,
+        "h": 58
+      },
+      "msg": "a text line is about 76 characters wide (cap ~65)",
+      "value": 76
+    },
+    {
+      "check": "line-length",
+      "law": 8,
+      "level": "P1",
+      "selector": "p.md",
+      "rect": {
+        "x": 310,
+        "y": 1835,
+        "w": 1011,
+        "h": 58
+      },
+      "msg": "a text line is about 92 characters wide (cap ~65)",
+      "value": 92
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.material-icons.icon",
+      "rect": {
+        "x": 53,
+        "y": 401,
+        "w": 16,
+        "h": 16
+      },
+      "msg": "text-to-background contrast is 2.59:1 (needs 4.5:1)",
+      "value": 2.59
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-keyword",
+      "rect": {
+        "x": 374,
+        "y": 188,
+        "w": 40,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.29:1 (needs 4.5:1)",
+      "value": 4.29
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.class_",
+      "rect": {
+        "x": 422,
+        "y": 188,
+        "w": 20,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-keyword",
+      "rect": {
+        "x": 449,
+        "y": 188,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.29:1 (needs 4.5:1)",
+      "value": 4.29
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-keyword",
+      "rect": {
+        "x": 462,
+        "y": 232,
+        "w": 20,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.29:1 (needs 4.5:1)",
+      "value": 4.29
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.class_",
+      "rect": {
+        "x": 489,
+        "y": 232,
+        "w": 20,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 374,
+        "y": 903,
+        "w": 40,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.class_",
+      "rect": {
+        "x": 489,
+        "y": 925,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 523,
+        "y": 925,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 509,
+        "y": 968,
+        "w": 7,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 455,
+        "y": 990,
+        "w": 7,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 556,
+        "y": 990,
+        "w": 7,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 624,
+        "y": 990,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 550,
+        "y": 1012,
+        "w": 7,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.class_",
+      "rect": {
+        "x": 401,
+        "y": 1077,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 435,
+        "y": 1077,
+        "w": 67,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 374,
+        "y": 1552,
+        "w": 40,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 435,
+        "y": 1573,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-comment",
+      "rect": {
+        "x": 617,
+        "y": 1573,
+        "w": 195,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 3.64:1 (needs 4.5:1)",
+      "value": 3.64
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 435,
+        "y": 1595,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 4.04:1 (needs 4.5:1)",
+      "value": 4.04
+    },
+    {
+      "check": "contrast",
+      "law": 7,
+      "level": "P0",
+      "selector": "span.hljs-comment",
+      "rect": {
+        "x": 617,
+        "y": 1595,
+        "w": 195,
+        "h": 14
+      },
+      "msg": "text-to-background contrast is 3.64:1 (needs 4.5:1)",
+      "value": 3.64
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-keyword",
+      "rect": {
+        "x": 374,
+        "y": 188,
+        "w": 40,
+        "h": 14
+      },
+      "msg": "color (rgb(207, 34, 46)) matches no --l42- colour token in scope",
+      "value": "rgb(207, 34, 46)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.class_",
+      "rect": {
+        "x": 422,
+        "y": 188,
+        "w": 20,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-keyword",
+      "rect": {
+        "x": 449,
+        "y": 188,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(207, 34, 46)) matches no --l42- colour token in scope",
+      "value": "rgb(207, 34, 46)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-string",
+      "rect": {
+        "x": 482,
+        "y": 188,
+        "w": 189,
+        "h": 14
+      },
+      "msg": "color (rgb(10, 48, 105)) matches no --l42- colour token in scope",
+      "value": "rgb(10, 48, 105)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-variable.language_",
+      "rect": {
+        "x": 374,
+        "y": 232,
+        "w": 40,
+        "h": 14
+      },
+      "msg": "color (rgb(149, 56, 0)) matches no --l42- colour token in scope",
+      "value": "rgb(149, 56, 0)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-property",
+      "rect": {
+        "x": 422,
+        "y": 232,
+        "w": 20,
+        "h": 14
+      },
+      "msg": "color (rgb(5, 80, 174)) matches no --l42- colour token in scope",
+      "value": "rgb(5, 80, 174)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-keyword",
+      "rect": {
+        "x": 462,
+        "y": 232,
+        "w": 20,
+        "h": 14
+      },
+      "msg": "color (rgb(207, 34, 46)) matches no --l42- colour token in scope",
+      "value": "rgb(207, 34, 46)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.class_",
+      "rect": {
+        "x": 489,
+        "y": 232,
+        "w": 20,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 374,
+        "y": 903,
+        "w": 40,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-variable.language_",
+      "rect": {
+        "x": 401,
+        "y": 925,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(149, 56, 0)) matches no --l42- colour token in scope",
+      "value": "rgb(149, 56, 0)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-property",
+      "rect": {
+        "x": 435,
+        "y": 925,
+        "w": 34,
+        "h": 14
+      },
+      "msg": "color (rgb(5, 80, 174)) matches no --l42- colour token in scope",
+      "value": "rgb(5, 80, 174)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.class_",
+      "rect": {
+        "x": 489,
+        "y": 925,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 523,
+        "y": 925,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-variable.language_",
+      "rect": {
+        "x": 401,
+        "y": 968,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(149, 56, 0)) matches no --l42- colour token in scope",
+      "value": "rgb(149, 56, 0)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-property",
+      "rect": {
+        "x": 435,
+        "y": 968,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(5, 80, 174)) matches no --l42- colour token in scope",
+      "value": "rgb(5, 80, 174)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 509,
+        "y": 968,
+        "w": 7,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-string",
+      "rect": {
+        "x": 523,
+        "y": 968,
+        "w": 34,
+        "h": 14
+      },
+      "msg": "color (rgb(10, 48, 105)) matches no --l42- colour token in scope",
+      "value": "rgb(10, 48, 105)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 455,
+        "y": 990,
+        "w": 7,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-string",
+      "rect": {
+        "x": 469,
+        "y": 990,
+        "w": 34,
+        "h": 14
+      },
+      "msg": "color (rgb(10, 48, 105)) matches no --l42- colour token in scope",
+      "value": "rgb(10, 48, 105)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 556,
+        "y": 990,
+        "w": 7,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-string",
+      "rect": {
+        "x": 570,
+        "y": 990,
+        "w": 40,
+        "h": 14
+      },
+      "msg": "color (rgb(10, 48, 105)) matches no --l42- colour token in scope",
+      "value": "rgb(10, 48, 105)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 624,
+        "y": 990,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-string",
+      "rect": {
+        "x": 657,
+        "y": 990,
+        "w": 20,
+        "h": 14
+      },
+      "msg": "color (rgb(10, 48, 105)) matches no --l42- colour token in scope",
+      "value": "rgb(10, 48, 105)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-variable.language_",
+      "rect": {
+        "x": 428,
+        "y": 1012,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(149, 56, 0)) matches no --l42- colour token in scope",
+      "value": "rgb(149, 56, 0)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-property",
+      "rect": {
+        "x": 462,
+        "y": 1012,
+        "w": 40,
+        "h": 14
+      },
+      "msg": "color (rgb(5, 80, 174)) matches no --l42- colour token in scope",
+      "value": "rgb(5, 80, 174)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 550,
+        "y": 1012,
+        "w": 7,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-string",
+      "rect": {
+        "x": 563,
+        "y": 1012,
+        "w": 47,
+        "h": 14
+      },
+      "msg": "color (rgb(10, 48, 105)) matches no --l42- colour token in scope",
+      "value": "rgb(10, 48, 105)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.class_",
+      "rect": {
+        "x": 401,
+        "y": 1077,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 435,
+        "y": 1077,
+        "w": 67,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-variable.language_",
+      "rect": {
+        "x": 509,
+        "y": 1077,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(149, 56, 0)) matches no --l42- colour token in scope",
+      "value": "rgb(149, 56, 0)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-property",
+      "rect": {
+        "x": 543,
+        "y": 1077,
+        "w": 40,
+        "h": 14
+      },
+      "msg": "color (rgb(5, 80, 174)) matches no --l42- colour token in scope",
+      "value": "rgb(5, 80, 174)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 374,
+        "y": 1552,
+        "w": 40,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-variable.language_",
+      "rect": {
+        "x": 401,
+        "y": 1573,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(149, 56, 0)) matches no --l42- colour token in scope",
+      "value": "rgb(149, 56, 0)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 435,
+        "y": 1573,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-string",
+      "rect": {
+        "x": 469,
+        "y": 1573,
+        "w": 81,
+        "h": 14
+      },
+      "msg": "color (rgb(10, 48, 105)) matches no --l42- colour token in scope",
+      "value": "rgb(10, 48, 105)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-comment",
+      "rect": {
+        "x": 617,
+        "y": 1573,
+        "w": 195,
+        "h": 14
+      },
+      "msg": "color (rgb(110, 119, 129)) matches no --l42- colour token in scope",
+      "value": "rgb(110, 119, 129)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-variable.language_",
+      "rect": {
+        "x": 401,
+        "y": 1595,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(149, 56, 0)) matches no --l42- colour token in scope",
+      "value": "rgb(149, 56, 0)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-title.function_",
+      "rect": {
+        "x": 435,
+        "y": 1595,
+        "w": 27,
+        "h": 14
+      },
+      "msg": "color (rgb(130, 80, 223)) matches no --l42- colour token in scope",
+      "value": "rgb(130, 80, 223)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-string",
+      "rect": {
+        "x": 469,
+        "y": 1595,
+        "w": 108,
+        "h": 14
+      },
+      "msg": "color (rgb(10, 48, 105)) matches no --l42- colour token in scope",
+      "value": "rgb(10, 48, 105)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "span.hljs-comment",
+      "rect": {
+        "x": 617,
+        "y": 1595,
+        "w": 195,
+        "h": 14
+      },
+      "msg": "color (rgb(110, 119, 129)) matches no --l42- colour token in scope",
+      "value": "rgb(110, 119, 129)"
+    },
+    {
+      "check": "raw-color",
+      "law": 6,
+      "level": "P1",
+      "selector": "button.chatbox-compose-send.prim",
+      "rect": {
+        "x": 1837,
+        "y": 2911,
+        "w": 69,
+        "h": 38
+      },
+      "msg": "color (rgb(26, 26, 26)) matches no --l42- colour token in scope",
+      "value": "rgb(26, 26, 26)"
+    },
+    {
+      "check": "fixed-height",
+      "law": 5,
+      "level": "P1",
+      "selector": "span.ux-dictate-level",
+      "rect": {
+        "x": 1672,
+        "y": 2933,
+        "w": 3,
+        "h": 4
+      },
+      "msg": "explicit fixed height (4px)",
+      "value": "4px"
+    }
+  ]
+}
