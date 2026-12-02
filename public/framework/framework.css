@@ -552,7 +552,7 @@
     .tint { background: var(--tint); }
 
     /* ---- a ground you paint yourself, and the fields on it ---------------
-       `--darken-1/2/3` (up with the tokens) are what you reach for when you are
+       `--shade-a08/16/32` (up with the tokens) are what you reach for when you are
        painting a step onto a ground of your own and you know which direction you
        mean. These are the three CLASSES for them, so a toolbar or a rail can say
        it in markup instead of an inline style — the same pairing `--tint` was
@@ -582,8 +582,13 @@
        amount." So the class never names a step (no `-1/-2/-3`); the GROUND it
        lands on declares how far `--bg-lighten`/`--bg-darken` should go, through
        the two `--bg-*-amt` variables below, and the two classes just read them.
-       A ground that opts into nothing gets the quietest step (`--lighten-1` /
-       `--darken-1`) — the same default a plain white/light surface already has.
+       A ground that opts into nothing gets the quietest step (`--paper-a08` /
+       `--shade-a08`) — the same default a plain white/light surface already has.
+
+       Say a DIRECTION (`--paper-aNN` lighten, `--shade-aNN` darken) when you paint a
+       step onto a ground you chose and know which way you mean; say `--fill-aNN`
+       when the step should flip with the colour scheme (elevation reads lighter in
+       dark mode, darker in light). Measured numbers: the colour lab below.
 
        ⚠ Darker grounds need a BIGGER lighten step before it reads at all — a
        white-at-8%-alpha lighten is barely visible once the floor under it is

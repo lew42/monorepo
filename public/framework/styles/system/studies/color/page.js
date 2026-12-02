@@ -38,7 +38,7 @@ export default new Page({
 		//   directly under the two sliders that write it — see `lab()` in study.js.
 		const study = new ColorStudy();
 
-		md("**Lighten** is white at some alpha; **darken** is black at some alpha. Six tokens say those two directions at three strengths that double — `--lighten-1/2/3` and `--darken-1/2/3`, 8%, 16% and 32%.");
+		md("**Lighten** is white at some alpha; **darken** is black at some alpha. Two token families say those two directions at strengths that double — `--paper-a08/16/32` (lighten) and `--shade-a08/16/32` (darken), 8%, 16% and 32%.");
 
 		// No wrapper div: the page's own prose flow owns the rhythm between these, and a
 		// box around them would take the flow — and the `--measure` cap on the headings
@@ -53,7 +53,7 @@ export default new Page({
 		study.watch($wall);
 
 		h2("Where the tokens live");
-		md("The six names are aliases onto the alpha ladder that was already in `public/framework/framework.css` — `--lighten-2` and `--paper-a16` paint the identical pixel. Nothing moved; the ladder just gained the words you actually think in. Reach for `--fill-aNN` when you want the step to flip with the colour scheme (elevation is lighter on both sides), and for lighten/darken when you are painting onto a ground of your own and already know which direction you mean.");
+		md("The steps are the alpha ladder in `public/framework/framework.css`: `--paper-aNN` is white at an alpha (a lighten), `--shade-aNN` is black at an alpha (a darken). (The six `--lighten-N`/`--darken-N` aliases for them were deleted on 2026-12-02; one name per colour.) Reach for `--fill-aNN` when you want the step to flip with the colour scheme (elevation is lighter on both sides), and for lighten/darken when you are painting onto a ground of your own and already know which direction you mean.");
 		md("**The rule this study exists to serve:** a thing needs padding only when it needs a box — a background different from its parent's. Padding with no background change floats the thing in midair, off the margins its siblings line up with. The layout skill's *Boxes, padding and contrast* section is the long form, and it points back here.");
 
 		// ⚠ The link is a few words, not the whole sentence. A three-line link reads as

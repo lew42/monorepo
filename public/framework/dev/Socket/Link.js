@@ -14,7 +14,7 @@ const STYLE = `.dev-wire { position: fixed; inset-block-start: 0; inset-inline: 
 .dev-wire[hidden], .dev-wire-dot[hidden] { display: none; }
 .dev-wire-why { flex: 1; min-inline-size: 0; }
 .dev-wire-go { flex: none; font: inherit; font-weight: 600; padding: 0.3em 0.8em; min-block-size: 2rem; color: #fff; background: #1f2937; border: 0; border-radius: 999px; cursor: pointer; }
-.dev-wire-dot { position: absolute; inset-block-end: -0.1em; inset-inline-start: -0.15em; inline-size: 0.45em; block-size: 0.45em; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 2px var(--bg, #fff); cursor: pointer; }
+.dev-wire-dot { position: absolute; inset-block-end: -0.1em; inset-inline-start: -0.15em; inline-size: 0.45em; block-size: 0.45em; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 2px var(--dark, #fff); cursor: pointer; }
 .dev-wire-dot.dev-wire-corner { position: fixed; inset-block-start: 0.5rem; inset-inline-end: 0.5rem; inset-block-end: auto; inset-inline-start: auto; z-index: 1000; inline-size: 0.6rem; block-size: 0.6rem; }`;
 
 export default class Link {

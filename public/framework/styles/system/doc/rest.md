@@ -16,7 +16,7 @@ Shown: [/framework/styles/](/framework/styles/) · the reasoning:
 ## Colour — tokens, and a contrast ratio you can read back
 
 `--prime` `--prime-ink` `--ink` `--subtle` `--surface` `--wash` `--tint` `--line`, plus the
-state ramp `--ok` `--warn` `--hot` `--error`, and `--lighten-1/2/3` / `--darken-1/2/3` for a
+state ramp `--ok` `--warn` `--hot` `--error`, and `--paper-a08/16/32` / `--shade-a08/16/32` for a
 step off whatever ground you are on.
 
 The one rule: say the ratio out loud for every text-on-ground pair — 4.5:1 carries body text,

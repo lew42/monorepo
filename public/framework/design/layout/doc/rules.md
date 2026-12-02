@@ -277,7 +277,7 @@ text, 3:1 carries large text and UI shapes, below that nothing — because you c
 from 4.6. The accent is the pair most likely to fail: its saturation decides whether it can
 carry text at all, and at some hues draining the saturation changes nothing while at others
 it changes everything. [/framework/styles/system/studies/color/](/framework/styles/system/studies/color/) paints it and reads
-it back live, `--lighten-1/2/3` and `--darken-1/2/3` on five grounds.
+it back live, `--paper-a08/16/32` (lighten) and `--shade-a08/16/32` (darken) on five grounds.
 
 - **Where two grounds meet is a design decision, not a side effect.** White beside light gray, a
   dark band beside a light one, a dark section nested inside a light page (or the reverse) — each

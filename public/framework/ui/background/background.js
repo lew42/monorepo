@@ -96,7 +96,7 @@ css(`@layer theme {
 
 	/* 3. dots — a radial-gradient repeated as its own background-image, em
 	   sized so the dot grid keeps its density at any zoom instead of the pixel
-	   grid px would give it. --darken-3 is already the alpha the colour
+	   grid px would give it. --shade-a32 is already the alpha the colour
 	   system rates as "reads as its own surface" — no extra opacity to tune. */
 	.background-dots {
 		background-image: radial-gradient(currentColor 0.08em, transparent 0.08em);
@@ -147,7 +147,7 @@ css(`@layer theme {
 	}
 
 	/* 8. blobs — three plain divs, blurred. --prime needs its own opacity (it is
-	   the one OPAQUE token here); --darken-3/--lighten-3 already carry theirs.
+	   the one OPAQUE token here); --shade-a32/--paper-a32 already carry theirs.
 	   ⚠ Found on the wall at 400px: the FIRST size tried (14/18/10em, a 2.2em
 	   blur) was sized for a hero and swallowed an 11em-tall demo card whole — one
 	   grey smear, no corners, the "text sits away from the blobs" assumption in

@@ -16,7 +16,7 @@ export default {
 
             p("These are the colors built into this framework:");
             p("`--prime` (neon blue): use it if you want text, a button, or a background to stand out.");
-            p("`--bg` (gray): use it if you want text, a button, or a background to just be gray.");
+            p("`--dark` (gray): use it if you want text, a button, or a background to just be gray.");
             p("`--subtle` (transparent): use it if you want text, a button, or a background to be see-through.").ac("mb");
 
             hr();
@@ -33,7 +33,7 @@ export default {
 
             hr();
 
-            p("`--bg`: a dark neutral, used by `.btn.bg`.").ac("mb");
+            p("`--dark`: a dark neutral, used by `.btn.bg`.").ac("mb");
 
             p("As background:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
             p("Badge").ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", display: "inline-block" });
@@ -57,7 +57,7 @@ export default {
 
             hr();
 
-            p("All three together: `--bg` for the card, `--prime` for the heading, `--subtle` for the divider under it:").ac("mb");
+            p("All three together: `--dark` for the card, `--prime` for the heading, `--subtle` for the divider under it:").ac("mb");
 
             div.c("pad mb", () => {
                 h2("Notice").style({ color: "var(--prime)", "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" }).ac("mb");
@@ -75,7 +75,7 @@ export default {
 
             hr();
 
-            p("Want your own color instead of `--prime`/`--bg`/`--subtle`? Two ways:").ac("mb");
+            p("Want your own color instead of `--prime`/`--dark`/`--subtle`? Two ways:").ac("mb");
 
             p("Quick: just use any color value directly, no variable needed:").ac("mb");
 

@@ -183,7 +183,7 @@
 			"name": "alert",
 			"into": "card",
 			"note": "The tone becomes --card-edge.",
-			"after": "div.c('card', () => div.c('flex gap v-center', () => { icon('info'); p('Heads up').ac('flex-1'); })).style('--card-edge', 'var(--prim)');"
+			"after": "div.c('card', () => div.c('flex gap v-center', () => { icon('info'); p('Heads up').ac('flex-1'); })).style('--card-edge', 'var(--prime)');"
 		},
 		{
 			"name": "panel (dialog-look box)",
@@ -417,7 +417,7 @@
 			"name": "needs-you strip",
 			"into": "card",
 			"note": "Its 3px accent border is the card's --card-edge.",
-			"after": "div.c('card', () => { div.c('h4 muted', 'Only you can'); div.c('flex split v-center gap', () => { span('Log in to the host'); span.c('ui-pill', '5 min'); }); }).style('--card-edge', 'var(--prim)');"
+			"after": "div.c('card', () => { div.c('h4 muted', 'Only you can'); div.c('flex split v-center gap', () => { span('Log in to the host'); span.c('ui-pill', '5 min'); }); }).style('--card-edge', 'var(--prime)');"
 		},
 		{
 			"name": "fold (expando bar)",

@@ -2,6 +2,8 @@
 
 ### The six names are aliases, not new colours
 
+> **Superseded 2026-12-02** (css-theme phase 5): the six aliases were deleted and every reader renamed to the ladder name it pointed at (`--lighten-N` → `--paper-a08/16/32`, `--darken-N` → `--shade-a08/16/32`). One name per colour. The record below is kept as written.
+
 The ask was for `--lighten-1/2/3` and `--darken-1/2/3`. The site already had exactly those
 values under other names: `public/framework/framework.css`'s `:root` carries **`--shade-aNN`**
 (black at an alpha — a darken) and **`--paper-aNN`** (white at an alpha — a lighten), four rungs

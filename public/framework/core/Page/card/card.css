@@ -33,7 +33,7 @@
    `.card-gray` used `--wash` first, but `--wash` is also the page's own
    ground in this theme — a `.card-gray` placed straight on the page (not
    nested inside another card) painted nothing, just a faint outline
-   (2026-09-30 review). `--darken-1` is an alpha step (black/white at low
+   (2026-09-30 review). `--shade-a08` is an alpha step (black/white at low
    opacity — framework.css's lighten/darken ladder, line ~189) instead of a
    flat colour, so it reads as a visible step darker than WHATEVER ground
    sits under it — the page, a white card, or nested inside another card.
