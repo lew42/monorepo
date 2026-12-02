@@ -12,3 +12,7 @@
 {"log":{"at":"2026-12-01T18:15:15-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
 {"log":{"at":"2026-12-01T18:25:14-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
 {"log":{"at":"2026-12-01T18:30:14-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"commit":{"hash":"aa4018ba35dd90e930fd8cf00e14328854fab7d3","what":"css-theme phase 1, review fixes: sizing doc says the type ramp is decided; no stale scale/fit/data-scale in L42Scope, readme, Figma kit-structure or the test; l42.css comments say the rule, not the history","files":["public/framework/ext/Figma/doc/kit-structure.md","public/framework/lew42/L42.test.mjs","public/framework/lew42/L42Scope.js","public/framework/lew42/l42.css","public/framework/lew42/readme.md","public/framework/styles/doc/sizing.md"],"branch":"task/css-theme-phases","worktree":"C:/Code/lew42/worktrees/qf-4"},"by":"git-hook","ts":"2026-12-02T01:27:01.658Z"}
+{"log":{"at":"2026-12-01T19:35:17-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-01T19:45:17-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
+{"log":{"at":"2026-12-01T19:50:17-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
