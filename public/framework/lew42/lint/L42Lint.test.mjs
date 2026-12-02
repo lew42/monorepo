@@ -52,6 +52,7 @@ const pairs = [
 	{ check: "bg-no-pad", bad: "bad-flush-edge", good: "good-flush-edge" },    // a same-fill box shows no edge
 	{ check: "text-edge", bad: "bad-chip", good: "good-chip" },                // a wrapped code chip: sides only, the control floor
 	{ check: "bg-no-pad", bad: "bad-bg-no-pad", good: "good-scroller" },       // a side scrolled out of view is not an edge
+	{ check: "bg-no-pad", bad: "bad-vscroll", good: "good-vscroll" },         // ...nor is a vertical scroller's bottom with more below
 	{ check: "overflow", bad: "bad-overflow", good: "good-input" },            // a text field scrolls its own value
 	{ check: "contrast", bad: "bad-contrast", good: "good-logo" },             // a logo mark has no contrast minimum
 	{ check: "raw-color", bad: "bad-raw-color", good: "good-mode-color" },     // tokens resolve at the nearest mode box

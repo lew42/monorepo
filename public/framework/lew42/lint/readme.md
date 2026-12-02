@@ -35,7 +35,7 @@ Each finding's `law` is its number in the [layout law](../../../../../design/doc
 | check | law | level | what it flags |
 |---|---|---|---|
 | `text-edge` | 1 | P0 | text sits within 8px (half `--l42-s` where set) of a painted ancestor's visible edge, where that side is padded enough that it isn't `bg-no-pad` instead. A control, an inline `code`/`kbd` chip or an image overlay needs only 4px (passes outright with ≥4px padding on every side). Exempt: text centred in its ancestor (an avatar's initials, a badge's number) |
-| `bg-no-pad` | 1 | P0 | a painted box holding text has (near) zero padding on the side the text is close to — folds into `text-edge` where both would fire |
+| `bg-no-pad` | 1 | P0 | a painted box holding text has (near) zero padding on the side the text is close to — folds into `text-edge` where both would fire. Exempt: a side a scroller has scrolled text past (a sideways row, or `.app`'s bottom when `.pages` is taller than the 16000px shot) |
 | `pad-no-bg` | 2 | P1 | an unpainted box has its own padding inside a painted, padded parent (an invisible wrapper); native controls and field wrappers are exempt — their own padding is normal |
 | `double-pad` | 2 | P0 | a painted, padded box's first child (spanning its parent's content width, whether or not it has siblings) is another painted, padded box with the same background — doubled padding |
 | `overflow` | 3 | P0 | the page scrolls sideways, an element's own content spills past its box (not a text field, which scrolls its own value), or it sticks out past its parent's right edge |
