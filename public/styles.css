@@ -365,7 +365,11 @@
 	   The theme class moved off `.app` at css-theme-phase-4 (2026-12-02, `.theme-lew42` →
 	   `.l42`): this still wins by `@layer site`, not by specificity, exactly as warned. */
 	.app {
-		background: var(--wash);
+		/* `--base`, not `--wash` (css-theme-phase-4): the old theme's `--wash` was an opaque
+		   grey; the kit's (`--l42-darken`) is a 5% overlay, so `.app` showed the root's
+		   always-light floor through it in dark mode. `--base` is opaque and resolves here,
+		   where mode.js sets `color-scheme`. */
+		background: var(--base);
 		/* `.theme-lew42` used to carry `color-scheme: light dark` here, which is how
 		   mode.js's "auto" state followed the OS/browser preference (an empty inline
 		   style falls through to whatever the cascade says). The kit's `.l42` pins
