@@ -1,5 +1,7 @@
 # Can a theme carry behaviour?
 
+> **Superseded 2026-12-02 (css-theme phase 4):** the old `theme-lew42` class and `lew42.js` are deleted. A theme is now one stylesheet, the kit's `lew42/l42.css`, worn by the `l42` class on `.app`. The verdict below (behaviour is a plain function, never a class) still holds; its code examples are history.
+
 Asked directly: `theme-lew42` is a CSS class today, but it *used to be a class
 extending `App`*, and themes might want to ship plugins or behaviour. Settled by a
 three-persona council; all three landed in the same place by different routes.
