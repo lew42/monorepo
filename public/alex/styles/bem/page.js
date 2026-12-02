@@ -53,7 +53,7 @@ export default {
     padding: clamp(0.5rem, 2vw, 1rem);
 }
 .card__image {
-    background: var(--bg);
+    background: var(--dark);
     padding: clamp(1rem, 4vw, 2rem);
     text-align: center;
     font-size: clamp(1.5rem, 4vw, 2rem);

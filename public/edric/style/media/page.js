@@ -23,21 +23,21 @@ export default {
 
             img().attr("src", "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='400'><rect width='100%25' height='100%25' fill='%235a57ff'/><text x='50%25' y='50%25' fill='white' font-size='40' text-anchor='middle' dominant-baseline='middle'>1200x400 image</text></svg>").ac("mb");
             pre(`img().attr("src", "wide-image.jpg");
-// real size 1200x400, capped to the container's width`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+// real size 1200x400, capped to the container's width`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
             p("`svg` files work the same as any other image, just point `img()` at the file:").ac("mb");
 
             img().attr("src", "/edric/image/icon.svg").style({ width: "4em", height: "4em" }).ac("mb");
-            pre(`img().attr("src", "/edric/image/icon.svg").style({ width: "4em", height: "4em" });`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+            pre(`img().attr("src", "/edric/image/icon.svg").style({ width: "4em", height: "4em" });`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
             p("`video`: same capping applies. Add `controls` so it's playable:").ac("mb");
 
             video().attr("src", "/edric/image/sample-video.mp4").attr("controls", "").style({ width: "100%", "border-radius": "0.3em" }).ac("mb");
-            pre(`video().attr("src", "/edric/image/sample-video.mp4").attr("controls", "");`).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+            pre(`video().attr("src", "/edric/image/sample-video.mp4").attr("controls", "");`).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
         }).style({ "max-width": "40em", margin: "0 auto" });
     }
 }

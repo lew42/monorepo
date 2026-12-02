@@ -112,7 +112,7 @@ wide on purpose:
 - **`wave` rendered a solid black bar, not a wave**, on the very first shot at
   400px. `View.html()` runs the browser's Sanitizer API by default (`el.setHTML`)
   — and it silently strips a bare `class` attribute off an SVG `<path>`, so
-  `.background-wave-path { fill: var(--darken-2); }` never matched anything and
+  `.background-wave-path { fill: var(--shade-a16); }` (then named `--darken-2`) never matched anything and
   the path fell back to the SVG default fill, opaque black, across the whole
   card. Fixed with `.html_unsafe()` instead — the SVG string is 100% this
   module's own static markup, never user input, so raw is the right tool, not a

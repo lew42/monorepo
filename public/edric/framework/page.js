@@ -31,6 +31,6 @@ export default function() {
         pre(`div.c("flex gap", () => {
     p("child 1");
     p("child 2");
-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
     }).style({ "max-width": "40em", margin: "0 auto" });
 }

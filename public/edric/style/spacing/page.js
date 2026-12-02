@@ -44,7 +44,7 @@ export default {
             pre(`div.c("pad", () => p("content"));                      // 1em padding
 div(() => p("content")).style("padding", "2em"); // 2em padding
 div(() => p("content")).style("padding", "3em"); // 3em padding
-div(() => p("content")).style("padding", "4em"); // 4em padding`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+div(() => p("content")).style("padding", "4em"); // 4em padding`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             p("Padding on just one side, use `.style(\"padding-left\"/\"padding-right\"/\"padding-top\"/\"padding-bottom\", ...)`:").ac("mb");
 
@@ -57,51 +57,51 @@ div(() => p("content")).style("padding", "4em"); // 4em padding`).ac("pad mb").s
             pre(`div.c("pad").style("padding-left", "2em");
 div.c("pad").style("padding-right", "2em");
 div.c("pad").style("padding-top", "2em");
-div.c("pad").style("padding-bottom", "2em");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+div.c("pad").style("padding-bottom", "2em");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             p("`.all-pad > *`: pads every direct child instead of the container itself:").ac("mb");
 
             div.c("all-pad flex gap mb", () => {
-                div(() => p("one")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
-                div(() => p("two")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                div(() => p("one")).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+                div(() => p("two")).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
             });
             pre(`div.c("all-pad flex gap", () => {
     div(() => p("one"));
     div(() => p("two"));
-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
             p("`.mb`: `margin-bottom: 1em`, space below a box before the next one starts:").ac("mb");
 
-            div.c("mb", () => p("first")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
-            div(() => p("second")).ac("mb").style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+            div.c("mb", () => p("first")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+            div(() => p("second")).ac("mb").style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
             pre(`div.c("mb", () => p("first"));
-div(() => p("second"));`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+div(() => p("second"));`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             p("Margin on just one side, use `.style(\"margin-left\"/\"margin-right\"/\"margin-top\"/\"margin-bottom\", ...)`. A border box is drawn around each so the push is visible:").ac("mb");
 
             div.c("grid auto gap mb", () => {
                 div.c("pad", () => {
-                    div(() => p("margin-left")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "margin-left": "2em" });
+                    div(() => p("margin-left")).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", "margin-left": "2em" });
                 }).style({ border: "1px solid var(--subtle)", "border-radius": "0.3em" });
 
                 div.c("pad", () => {
-                    div(() => p("margin-right")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "margin-right": "2em" });
+                    div(() => p("margin-right")).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", "margin-right": "2em" });
                 }).style({ border: "1px solid var(--subtle)", "border-radius": "0.3em" });
 
                 div.c("pad", () => {
-                    div(() => p("margin-top")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "margin-top": "2em" });
+                    div(() => p("margin-top")).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", "margin-top": "2em" });
                 }).style({ border: "1px solid var(--subtle)", "border-radius": "0.3em" });
 
                 div.c("pad", () => {
-                    div(() => p("margin-bottom")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "margin-bottom": "2em" });
+                    div(() => p("margin-bottom")).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", "margin-bottom": "2em" });
                 }).style({ border: "1px solid var(--subtle)", "border-radius": "0.3em" });
             });
             pre(`div(() => p("...")).style("margin-left", "2em");
 div(() => p("...")).style("margin-right", "2em");
 div(() => p("...")).style("margin-top", "2em");
-div(() => p("...")).style("margin-bottom", "2em");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+div(() => p("...")).style("margin-bottom", "2em");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
@@ -109,32 +109,32 @@ div(() => p("...")).style("margin-bottom", "2em");`).ac("pad mb").style({ backgr
 
             p("1em (`.gap`)").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
             div.c("flex gap mb", () => {
-                div(() => p("a")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
-                div(() => p("b")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+                div(() => p("a")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+                div(() => p("b")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
             });
 
             p("2em (`.gap-2em`)").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
             div.c("flex gap-2em mb", () => {
-                div(() => p("a")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
-                div(() => p("b")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+                div(() => p("a")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+                div(() => p("b")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
             });
 
             p("3em (custom)").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
             div.c("flex mb", () => {
-                div(() => p("a")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
-                div(() => p("b")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+                div(() => p("a")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+                div(() => p("b")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
             }).style("gap", "3em");
 
             p("4em (custom)").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
             div.c("flex mb", () => {
-                div(() => p("a")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
-                div(() => p("b")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+                div(() => p("a")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+                div(() => p("b")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
             }).style("gap", "4em");
 
             pre(`div.c("flex gap", () => { ... });     // 1em gap
 div.c("flex gap-2em", () => { ... }); // 2em gap
 div.c("flex", () => { ... }).style("gap", "3em"); // 3em gap
-div.c("flex", () => { ... }).style("gap", "4em"); // 4em gap`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+div.c("flex", () => { ... }).style("gap", "4em"); // 4em gap`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 

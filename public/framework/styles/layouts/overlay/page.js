@@ -47,7 +47,7 @@ export default new Page(demo.layout({
 			if (this.shows("scrim"))
 				div().style({
 					position: "absolute", inset: "0",
-					background: "color-mix(in srgb, var(--bg) 55%, transparent)",
+					background: "color-mix(in srgb, var(--dark) 55%, transparent)",
 				});
 
 			if (this.shows("sheet"))

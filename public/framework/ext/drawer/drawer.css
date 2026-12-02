@@ -337,13 +337,13 @@
 	   a box-shadow of the same colour, so the element never moves by a pixel.
 	   '.pages' in front (0-2-0), so a card's own background cannot win the tie. */
 	.pages [data-drawer-hover] {
-		background-color: var(--lighten-2);
-		box-shadow: 0 0 0 0.3em var(--lighten-2);
+		background-color: var(--paper-a16);
+		box-shadow: 0 0 0 0.3em var(--paper-a16);
 		cursor: pointer;
 	}
 	.pages [data-drawer-selected] {
-		background-color: var(--lighten-3);
-		box-shadow: 0 0 0 0.3em var(--lighten-3), 0 0 0 calc(0.3em + 1px) var(--fill-a16);
+		background-color: var(--paper-a32);
+		box-shadow: 0 0 0 0.3em var(--paper-a32), 0 0 0 calc(0.3em + 1px) var(--fill-a16);
 	}
 
 	/* The chips above the AI tab's input: what the next message is about. */

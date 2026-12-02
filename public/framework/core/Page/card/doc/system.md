@@ -20,8 +20,8 @@ else in the site had a word for yet.
 | Ground | Class | Token | Use it when |
 |---|---|---|---|
 | Default | `.card` | `var(--surface)` | almost always — the ground every other card in the inventory already uses |
-| Light gray | `.card.card-gray` | `var(--darken-1)` | a quieter card beside a default one, or a default card nested inside a default card (done for you automatically — see Nesting grounds below) |
-| Dark | `.card.card-dark` | `var(--bg)` | a card that wants to read as "console" or "raw data", regardless of the page's own light/dark mode |
+| Light gray | `.card.card-gray` | `var(--shade-a08)` | a quieter card beside a default one, or a default card nested inside a default card (done for you automatically — see Nesting grounds below) |
+| Dark | `.card.card-dark` | `var(--dark)` | a card that wants to read as "console" or "raw data", regardless of the page's own light/dark mode |
 | Strong hue | `.card.card-prim` | `var(--prime)` | one card that must be the loudest thing on the page — a call to action, a selected state's home card. Never more than one at a time; it stops meaning "important" the moment two exist |
 
 `.card-gray` started as `var(--wash)`, but `--wash` is also this theme's own page

@@ -20,9 +20,9 @@ const verdict = r => r >= 4.5 ? "text ok" : r >= 3 ? "UI only" : "no";
 export const GROUNDS = [
 	["White",      { background: "var(--surface)" }],
 	["Light gray", { background: "var(--wash)" }],
-	["Primary",    { background: "var(--prime)", "--bg-lighten-amt": "var(--lighten-2)", "--bg-darken-amt": "var(--darken-1)" }],
-	["Dark gray",  { background: "var(--bg)" }],
-	["Black",      { background: "#000000", "--bg-lighten-amt": "var(--lighten-2)", "--bg-darken-amt": "var(--darken-1)" }],
+	["Primary",    { background: "var(--prime)", "--bg-lighten-amt": "var(--paper-a16)", "--bg-darken-amt": "var(--shade-a08)" }],
+	["Dark gray",  { background: "var(--dark)" }],
+	["Black",      { background: "#000000", "--bg-lighten-amt": "var(--paper-a16)", "--bg-darken-amt": "var(--shade-a08)" }],
 ];
 
 /** One child cell: a class name to paint ("bg-lighten", "bg-darken", or nested

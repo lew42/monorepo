@@ -25,7 +25,7 @@ export default {
                     input().attr("placeholder", "Say hello...");
                     button("Follow").ac("btn prim");
                 }).style("min-width", "0");
-            }).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+            }).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             p("That card, in code:").ac("mb");
 
@@ -38,7 +38,7 @@ export default {
         input().attr("placeholder", "Say hello...");
         button("Follow").ac("btn prim");
     });
-}).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });`).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+}).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });`).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
         }).style({ "max-width": "40em", margin: "0 auto" });
     }
 }

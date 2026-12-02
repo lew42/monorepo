@@ -27,7 +27,7 @@ const COLOURED = { dark: 1, prim: 1 };
  * every eyebrow on it stops trying.
  */
 export const band = tone => ({
-	background: tone === "dark"  ? "var(--bg)"
+	background: tone === "dark"  ? "var(--dark)"
 	          : tone === "prim"  ? "var(--prime)"
 	          : tone === "wash"  ? "var(--wash)"
 	          : "var(--surface)",

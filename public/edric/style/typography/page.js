@@ -33,22 +33,22 @@ export default {
             p("Long words wrap instead of overflowing (`overflow-wrap: break-word`).").ac("mb");
 
             p("Live:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
-            p("https://www.example.com/a/very/long/url/that/would/otherwise/overflow/its/container/if/it/couldnt/wrap").ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+            p("https://www.example.com/a/very/long/url/that/would/otherwise/overflow/its/container/if/it/couldnt/wrap").ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
             p("Code:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
             pre(`p("a-very-long-unbreakable-string...");
-// wraps on its own, no class needed`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+// wraps on its own, no class needed`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
             p("`pre` and `code` use a monospace font.").ac("mb");
 
             p("Live:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
-            pre(`const example = "monospace";`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+            pre(`const example = "monospace";`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
             p("This sentence has inline `code` in it too, from wrapping words in backticks.").ac("mb");
             p("Code:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
             pre(`pre('const example = "monospace";');
 
-p("This has inline \`code\` in it.");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+p("This has inline \`code\` in it.");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
@@ -72,7 +72,7 @@ p("This has inline \`code\` in it.");`).ac("pad mb").style({ background: "var(--
 ol(() => {
     li("First step");
     li("Second step");
-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
@@ -85,7 +85,7 @@ ol(() => {
             p("Code:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
             pre(`p("hello world");                   // hello world
 p("hello world").ac("capitalize"); // Hello World
-p("hello world").ac("uppercase");  // HELLO WORLD`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+p("hello world").ac("uppercase");  // HELLO WORLD`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
@@ -99,7 +99,7 @@ p("hello world").ac("uppercase");  // HELLO WORLD`).ac("pad mb").style({ backgro
                     li("Read the docs").ac("capitalize");
                     li("Run the example");
                 });
-            }).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+            }).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             pre(`div.c("pad", () => {
     p("category").ac("uppercase");
@@ -109,7 +109,7 @@ p("hello world").ac("uppercase");  // HELLO WORLD`).ac("pad mb").style({ backgro
         li("Read the docs").ac("capitalize");
         li("Run the example");
     });
-}).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });`).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+}).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });`).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
         }).style({ "max-width": "40em", margin: "0 auto" });
     }
 }

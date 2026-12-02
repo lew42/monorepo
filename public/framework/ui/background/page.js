@@ -8,16 +8,16 @@ View.stylesheet(import.meta, "page.css");
    #5. Kept here, not in background.js, because it's this PAGE's judgement about
    what's worth showing and measuring, not part of the primitive's own contract. */
 const KIND_DEMOS = {
-	ground:    { options: { tone: "darken-1" }, code: 'background("ground", { tone: "darken-1" })', fg: "var(--darken-1)" },
-	gradient:  { options: {}, code: 'background("gradient")', fg: "var(--darken-2)" },
-	dots:      { options: {}, code: 'background("dots")', fg: "var(--darken-3)" },
-	grid:      { options: {}, code: 'background("grid")', fg: "var(--darken-2)" },
-	stripes:   { options: {}, code: 'background("stripes")', fg: "var(--darken-1)" },
+	ground:    { options: { tone: "darken-1" }, code: 'background("ground", { tone: "darken-1" })', fg: "var(--shade-a08)" },
+	gradient:  { options: {}, code: 'background("gradient")', fg: "var(--shade-a16)" },
+	dots:      { options: {}, code: 'background("dots")', fg: "var(--shade-a32)" },
+	grid:      { options: {}, code: 'background("grid")', fg: "var(--shade-a16)" },
+	stripes:   { options: {}, code: 'background("stripes")', fg: "var(--shade-a08)" },
 	texture:   { options: { icon: "star", rotate: -15 }, code: 'background("texture", { icon: "star", rotate: -15 })', fg: "var(--ink)", alpha: 0.09 },
 	scatter:   { options: { icons: ["star", "bolt", "favorite"], count: 20, seed: 7 }, code: 'background("scatter", { icons: [...], count: 20, seed: 7 })', fg: "var(--ink)", alpha: 0.16 },
 	blobs:     { options: {}, code: 'background("blobs")', fg: "var(--surface)" },
-	wave:      { options: {}, code: 'background("wave")', fg: "var(--darken-2)" },
-	spotlight: { options: { follow: true }, code: 'background("spotlight", { follow: true })', fg: "var(--lighten-3)" },
+	wave:      { options: {}, code: 'background("wave")', fg: "var(--shade-a16)" },
+	spotlight: { options: { follow: true }, code: 'background("spotlight", { follow: true })', fg: "var(--paper-a32)" },
 };
 
 const cap = s => s[0].toUpperCase() + s.slice(1);

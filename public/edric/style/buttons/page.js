@@ -26,7 +26,7 @@ export default {
             p("`.btn`, `button`: padding and a pointer cursor, otherwise unstyled. Add `.c(\"cls\")` (or `.ac(\"cls\")`) to any element to apply it, `<button>` already looks like this without any class.").ac("mb");
 
             button("Click me").ac("btn mb");
-            pre(`button("Click me").ac("btn");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+            pre(`button("Click me").ac("btn");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
@@ -35,14 +35,14 @@ export default {
             button("Click me").ac("btn bg mb");
             pre(`button("Click me").ac("btn bg");
 // or on a link:
-a("Click me").ac("btn bg").href("/");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+a("Click me").ac("btn bg").href("/");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
             p("`.btn.prim` / `button.prim`: solid `--prime` background, white text.").ac("mb");
 
             button("Click me").ac("btn prim mb");
-            pre(`button("Click me").ac("btn prim");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+            pre(`button("Click me").ac("btn prim");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
         }).style({ "max-width": "40em", margin: "0 auto" });
     }
 }

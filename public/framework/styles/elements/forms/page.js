@@ -136,7 +136,7 @@ export default new Page({
 			note: "`textarea { max-width: 100%; resize: vertical }` in the reset, and `.auto` in `@layer util` adds `field-sizing: content` so the box follows the text. Drag the corner of each: only one axis moves." }),
 
 		demo.page("buttons", buttons, { icon: "smart_button",
-			note: "`.btn, button { padding: 0.25em 1em; cursor: pointer }` — `.btn` gets everything `button` does, so a link can look like a button without being one. `.prim` paints `var(--prime)` and `.bg` paints `var(--bg)`, both with a hardcoded `color: white`: the one place the base theme names a colour instead of a token, and the reason `--bg` stays dark in both modes." }),
+			note: "`.btn, button { padding: 0.25em 1em; cursor: pointer }` — `.btn` gets everything `button` does, so a link can look like a button without being one. `.prim` paints `var(--prime)` and `.bg` paints `var(--dark)`, both with a hardcoded `color: white`: the one place the base theme names a colour instead of a token, and the reason `--bg` stays dark in both modes." }),
 
 		demo.page("fieldset", fieldsets, { icon: "fence",
 			note: "`form, fieldset, legend { border: none; margin: 0; padding: 0 }` — the UA's `groove` border and its odd asymmetric padding are a 1996 look you'd never choose. `fieldset > p:first-of-type { margin-top: 0 }` clears the leading gap that survived it. `legend` has no look of its own, so `h4` gives it one." }),

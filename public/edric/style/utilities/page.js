@@ -29,13 +29,13 @@ export default {
             p("`.zoom-25` through `.zoom-200`, plus `.zoom-responsive`: scales an element with CSS `zoom`. Same box at three different zoom levels:").ac("mb");
 
             div.c("flex gap v-center mb", () => {
-                div.c("zoom-50", () => p("box")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
-                div.c("zoom-100", () => p("box")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
-                div.c("zoom-150", () => p("box")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+                div.c("zoom-50", () => p("box")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+                div.c("zoom-100", () => p("box")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+                div.c("zoom-150", () => p("box")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
             });
             pre(`div.c("zoom-50", () => p("box"));
 div.c("zoom-100", () => p("box"));
-div.c("zoom-150", () => p("box"));`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+div.c("zoom-150", () => p("box"));`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
@@ -43,7 +43,7 @@ div.c("zoom-150", () => p("box"));`).ac("pad mb").style({ background: "var(--bg)
 
             p("`pre`: scrolls horizontally instead of stretching the page. This line is long on purpose, try scrolling it instead of the page:").ac("mb");
 
-            pre(`const thisIsOneVeryLongLineThatWontWrapAndInsteadScrollsHorizontallyInsideThisBoxInsteadOfStretchingTheWholePage = true;`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+            pre(`const thisIsOneVeryLongLineThatWontWrapAndInsteadScrollsHorizontallyInsideThisBoxInsteadOfStretchingTheWholePage = true;`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
@@ -52,13 +52,13 @@ div.c("zoom-150", () => p("box"));`).ac("pad mb").style({ background: "var(--bg)
             p("There's no class for rounded corners in `framework.css`, this is just normal CSS via `.style(\"border-radius\", ...)`. Almost every box on this site uses `0.3em` for a subtle round, here it is next to a fully rounded pill and a circle:").ac("mb");
 
             div.c("flex gap v-center mb", () => {
-                div(() => p("0.3em")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
-                div(() => p("pill")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "999px" });
-                div().style({ background: "var(--bg)", width: "3em", height: "3em", "border-radius": "50%" });
+                div(() => p("0.3em")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+                div(() => p("pill")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "999px" });
+                div().style({ background: "var(--dark)", width: "3em", height: "3em", "border-radius": "50%" });
             });
             pre(`div(() => p("...")).style("border-radius", "0.3em");  // subtle round
 div(() => p("...")).style("border-radius", "999px"); // full pill
-div(() => p("...")).style("border-radius", "50%");   // circle (needs equal width/height)`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+div(() => p("...")).style("border-radius", "50%");   // circle (needs equal width/height)`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
@@ -73,7 +73,7 @@ div(() => p("...")).style("border-radius", "50%");   // circle (needs equal widt
             });
             pre(`div(() => p("...")).style("box-shadow", "0 1px 3px rgba(0,0,0,0.3)");  // small
 div(() => p("...")).style("box-shadow", "0 4px 8px rgba(0,0,0,0.3)");  // medium
-div(() => p("...")).style("box-shadow", "0 10px 20px rgba(0,0,0,0.3)"); // large`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+div(() => p("...")).style("box-shadow", "0 10px 20px rgba(0,0,0,0.3)"); // large`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
@@ -86,7 +86,7 @@ div(() => p("...")).style("box-shadow", "0 10px 20px rgba(0,0,0,0.3)"); // large
                 overflow: "hidden",
                 "text-overflow": "ellipsis",
                 "white-space": "nowrap",
-                background: "var(--bg)",
+                background: "var(--dark)",
                 color: "white",
                 padding: "0.5em 1em",
                 "border-radius": "0.3em"
@@ -96,7 +96,7 @@ div(() => p("...")).style("box-shadow", "0 10px 20px rgba(0,0,0,0.3)"); // large
     overflow: "hidden",
     "text-overflow": "ellipsis",
     "white-space": "nowrap"
-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
@@ -105,15 +105,15 @@ div(() => p("...")).style("box-shadow", "0 10px 20px rgba(0,0,0,0.3)"); // large
             p("There's no hover class, and inline `.style()` can't target `:hover` either, that needs real CSS. Swap styles with `.on(\"mouseenter\"/\"mouseleave\", ...)` instead:").ac("mb");
 
             div(() => p("Hover me"))
-                .style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em", display: "inline-block", cursor: "pointer" })
+                .style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em", display: "inline-block", cursor: "pointer" })
                 .ac("mb")
                 .on("mouseenter", function(){ this.style("background", "var(--prime)"); })
-                .on("mouseleave", function(){ this.style("background", "var(--bg)"); });
+                .on("mouseleave", function(){ this.style("background", "var(--dark)"); });
 
             pre(`div(() => p("Hover me"))
-    .style({ background: "var(--bg)", color: "white" })
+    .style({ background: "var(--dark)", color: "white" })
     .on("mouseenter", function() { this.style("background", "var(--prime)"); })
-    .on("mouseleave", function() { this.style("background", "var(--bg)"); });`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+    .on("mouseleave", function() { this.style("background", "var(--dark)"); });`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             p("If you'd rather write a real `:hover` rule instead of JS, that needs a loaded stylesheet, see ", a("Normal CSS").href("/edric/style/css/"), ".");
         }).style({ "max-width": "40em", margin: "0 auto" });

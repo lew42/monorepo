@@ -1,0 +1,298 @@
+[
+  {
+    "file": "public/alex/styles/bem/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/app/style.css",
+    "old": "--bg",
+    "skipped": "local redeclaration"
+  },
+  {
+    "file": "public/arya/styles/build/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/arya/styles/page.js",
+    "old": "--bg",
+    "skipped": "local redeclaration"
+  },
+  {
+    "file": "public/edric/framework/app/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/edric/framework/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/edric/framework/view/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/edric/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/edric/style/buttons/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/edric/style/colors/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/edric/style/css/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/edric/style/example/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/edric/style/forms/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/edric/style/layout/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/edric/style/media/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/edric/style/spacing/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/edric/style/tailwind/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/edric/style/typography/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/edric/style/utilities/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/framework/core/Page/card/card.css",
+    "old": "--darken-1",
+    "new": "--shade-a08",
+    "applied": true
+  },
+  {
+    "file": "public/framework/core/Page/card/grounds/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/framework/core/Page/card/grounds/page.js",
+    "old": "--darken-1",
+    "new": "--shade-a08",
+    "applied": true
+  },
+  {
+    "file": "public/framework/ext/drawer/drawer.css",
+    "old": "--lighten-2",
+    "new": "--paper-a16",
+    "applied": true
+  },
+  {
+    "file": "public/framework/ext/drawer/drawer.css",
+    "old": "--lighten-3",
+    "new": "--paper-a32",
+    "applied": true
+  },
+  {
+    "file": "public/framework/research/2026/10/29/persistence-sync/design/replay-lab.html",
+    "old": "--bg",
+    "skipped": "local redeclaration"
+  },
+  {
+    "file": "public/framework/research/2026/10/29/persistence-sync/persistence-sync/app/app.css",
+    "old": "--bg",
+    "skipped": "local redeclaration"
+  },
+  {
+    "file": "public/framework/styles/elements/forms/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/framework/styles/layouts/overlay/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/framework/styles/sections/tone.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/framework/styles/system/studies/color/adaptive.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/framework/styles/system/studies/color/adaptive.js",
+    "old": "--lighten-2",
+    "new": "--paper-a16",
+    "applied": true
+  },
+  {
+    "file": "public/framework/styles/system/studies/color/adaptive.js",
+    "old": "--darken-1",
+    "new": "--shade-a08",
+    "applied": true
+  },
+  {
+    "file": "public/framework/styles/system/studies/color/study.js",
+    "old": "--lighten-1",
+    "new": "--paper-a08",
+    "applied": true
+  },
+  {
+    "file": "public/framework/styles/system/studies/color/study.js",
+    "old": "--lighten-2",
+    "new": "--paper-a16",
+    "applied": true
+  },
+  {
+    "file": "public/framework/styles/system/studies/color/study.js",
+    "old": "--lighten-3",
+    "new": "--paper-a32",
+    "applied": true
+  },
+  {
+    "file": "public/framework/styles/system/studies/color/study.js",
+    "old": "--darken-1",
+    "new": "--shade-a08",
+    "applied": true
+  },
+  {
+    "file": "public/framework/styles/system/studies/color/study.js",
+    "old": "--darken-2",
+    "new": "--shade-a16",
+    "applied": true
+  },
+  {
+    "file": "public/framework/styles/system/studies/color/study.js",
+    "old": "--darken-3",
+    "new": "--shade-a32",
+    "applied": true
+  },
+  {
+    "file": "public/framework/ui/avatar/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  },
+  {
+    "file": "public/framework/ui/background/background.js",
+    "old": "--lighten-2",
+    "new": "--paper-a16",
+    "applied": true
+  },
+  {
+    "file": "public/framework/ui/background/background.js",
+    "old": "--lighten-3",
+    "new": "--paper-a32",
+    "applied": true
+  },
+  {
+    "file": "public/framework/ui/background/background.js",
+    "old": "--darken-1",
+    "new": "--shade-a08",
+    "applied": true
+  },
+  {
+    "file": "public/framework/ui/background/background.js",
+    "old": "--darken-2",
+    "new": "--shade-a16",
+    "applied": true
+  },
+  {
+    "file": "public/framework/ui/background/background.js",
+    "old": "--darken-3",
+    "new": "--shade-a32",
+    "applied": true
+  },
+  {
+    "file": "public/framework/ui/background/page.js",
+    "old": "--lighten-3",
+    "new": "--paper-a32",
+    "applied": true
+  },
+  {
+    "file": "public/framework/ui/background/page.js",
+    "old": "--darken-1",
+    "new": "--shade-a08",
+    "applied": true
+  },
+  {
+    "file": "public/framework/ui/background/page.js",
+    "old": "--darken-2",
+    "new": "--shade-a16",
+    "applied": true
+  },
+  {
+    "file": "public/framework/ui/background/page.js",
+    "old": "--darken-3",
+    "new": "--shade-a32",
+    "applied": true
+  },
+  {
+    "file": "public/framework/ux/Inbox/Inbox.css",
+    "old": "--darken-1",
+    "new": "--shade-a08",
+    "applied": true
+  },
+  {
+    "file": "public/michael/branding/page.js",
+    "old": "--bg",
+    "new": "--dark",
+    "applied": true
+  }
+]

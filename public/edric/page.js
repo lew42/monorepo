@@ -33,7 +33,7 @@ export default function() {
         pre(`git clone https://github.com/lew42/monorepo.git
 cd monorepo
 npm install
-node server.js`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+node server.js`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
         p("In plain terms: line 1 downloads the code, line 2 steps into the folder, line 3 installs a few small dependencies, and line 4 starts your local server.").ac("mb");
 
@@ -50,7 +50,7 @@ node server.js`).ac("pad mb").style({ background: "var(--bg)", color: "white", "
 export default function() {
     h1("Hello World");
     p("Some text");
-}`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+}`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
         p("No HTML file to write, no JSX, nothing to compile. Save, refresh your browser at `/yourname/`, and your change shows up.").ac("mb");
 
@@ -78,7 +78,7 @@ export default function() {
                 li("Book flights for the meetup").ac("uppercase");
                 li("Reply to the last message");
             });
-        }).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+        }).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
         app.loaded().then(() => console.log("Quick Notes ready"));
 
@@ -100,9 +100,9 @@ export default function() {
         li("Book flights for the meetup").ac("uppercase");
         li("Reply to the last message");
     });
-}).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+}).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
-app.loaded().then(() => console.log("Quick Notes ready"));`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+app.loaded().then(() => console.log("Quick Notes ready"));`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
         p("`img()`, `textarea()`, `button()`, `ul()`/`li()`, `.style()`, `.ac()`, and `app.loaded` are all `View`/`App` (Framework). `\"btn prim\"`, `\"uppercase\"`, `\"auto\"`, `\"flex\"` are all `framework.css` classes (Style).").ac("mb");
 
