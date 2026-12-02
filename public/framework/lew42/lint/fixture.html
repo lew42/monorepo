@@ -82,6 +82,9 @@
 	/* text at a vertical scroller's bottom with more content below: scrolled, not crowded (2026-12-02); the bad twin is the same box with nothing to scroll */
 	.bad-vscroll, .good-vscroll { width: 200px; background: #333; color: #fff; padding: 12px 12px 0; font: 16px/1.4 monospace; }
 	.good-vscroll { height: 60px; overflow-y: auto; }
+	/* a text box far narrower than its wide parent fires; a table cell in a wide table does not (2026-12-02) */
+	.wide-960 { width: 960px; }
+	.bad-narrow-text { width: 300px; }
 	.good-input { width: 100px; }
 	.bad-fixed-height { height: 50px; }
 	.good-fixed-height { }
@@ -159,6 +162,8 @@
 		<div class="chip-col">see <code class="good-chip">--l42-size-0-75</code> wrap</div>
 
 		<div class="good-scroller"><span style="width: 128px">a</span><span>ab</span></div>
+		<div class="wide-960"><div class="bad-narrow-text">a narrow box of text</div></div>
+		<table class="wide-960"><tr><td class="good-table-cell">a cell</td><td>another cell</td><td>a third</td></tr></table>
 		<div class="bad-vscroll">one<br>two</div>
 		<div class="good-vscroll">one<br>two<br>three<br>four</div>
 

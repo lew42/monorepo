@@ -467,6 +467,7 @@ class LintChecks {
 			if (!parent || !w) continue;
 			const pw = parent.getBoundingClientRect().width;
 			if (this.hugs_its_text(el, cs)) continue;
+			if (cs.display === "table-cell") continue;   // a cell's width is its column's share of the table, never narrower than its row by mistake
 			if (pw >= w * 2 && cs.display !== "inline" && cs.maxWidth === "none" && !cs.width.includes("%")){
 				// heuristic only: a text box far narrower than a much wider parent, with no max-width rule to explain it
 				if (w < 600 && pw > 900) this.add("fixed-width-text", 8, "P1", el, `text box (${Math.round(w)}px) is far narrower than its parent (${Math.round(pw)}px) with no max-width`, Math.round(w));
