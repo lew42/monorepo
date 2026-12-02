@@ -11,7 +11,7 @@ export default new Page({
 	title: "theme",
 	description: "The base theme — tokens plus the default look. The layer a theme replaces.",
 	icon: "brush",
-	children: "guide lew42",
+	children: "guide",
 
 	content(){
 
@@ -95,7 +95,7 @@ export default new Page({
 
 		md("## Next");
 
-		md("Read [Writing a theme](/framework/styles/layers/theme/guide/) for how to replace all of this — two sample themes, both modes, and why a theme should almost never contain a selector.\n\nThen [lew42](/framework/styles/layers/theme/lew42/), the theme this site is actually wearing: a real design ported from Figma, and the one place a theme was allowed to carry behaviour (a function, never a class).");
+		md("Read [Writing a theme](/framework/styles/layers/theme/guide/) for how to replace all of this — two sample themes, both modes, and why a theme should almost never contain a selector.\n\nThe lew42 theme that used to live here (Montserrat, its own hex) is gone (css-theme-phase-4, 2026-12-02): the site now reads [the kit](/framework/lew42/) directly — `l42.css` loaded by `/app.js`, no `config()` hook, no theme class.");
 
 	}
 });

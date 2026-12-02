@@ -25,6 +25,6 @@
 
 ## More
 
-- [Writing a theme](/framework/styles/layers/theme/guide/) — both themes side by side, both modes, the ladder; next: [lew42](/framework/styles/layers/theme/lew42/)
+- [Writing a theme](/framework/styles/layers/theme/guide/) — both themes side by side, both modes, the ladder; the site's own look is the kit, [`lew42/l42.css`](/framework/lew42/l42.css) (the old lew42 theme was deleted 2026-12-02)
 - [doc/decisions.md](./doc/decisions.md) — who owns component looks (tokens), the four-rung ladder, `:where()` tried and reverted, `light-dark()`, naming, the dark-mode record
 - Files: `paper.css` (tokens only, both modes), `terminal.css` (dark-only, one rung-3 rule), `page.js` (demos, Doc index); `doc/file/*.md` — per-file notes the `Doc` page renders

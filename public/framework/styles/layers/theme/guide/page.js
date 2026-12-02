@@ -73,7 +73,7 @@ export default new Doc({
 
 		md("**The test for \"is this a new theme or an axis?\"** — does it change the *vocabulary* or only the *values*? Values → an axis, or a token override on the class you already have. Vocabulary → a new theme. Almost everything is values.");
 
-		md("Next: [lew42](/framework/styles/layers/theme/lew42/) — a real theme, ported from a Figma comp.");
+		md("The site's own look is the kit, [`lew42/l42.css`](/framework/lew42/l42.css), generated from the Figma file (the old lew42 theme was deleted 2026-12-02).");
 
 		md.details(import.meta, "readme.md", "Readme");
 	}

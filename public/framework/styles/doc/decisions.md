@@ -424,3 +424,73 @@ section's background, never its padding. And `core/Page/read/`'s own `max-width:
 fought the section padding at 3440 (words broke letter by letter); flush now sets `max-width: none`
 on every section and caps direct prose through its end padding instead. Full brief, the before/after lint counts and shots:
 [`ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-3/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-3/).
+
+## 2026-12-02 — the monorepo's old colour names read the kit (phase 4, the bridge)
+
+`framework.css`'s `:root` carried its own hex for `--ink`/`--subtle`/`--surface`/`--wash`/`--line`/
+`--prime`/`--dark`, a second palette next to the kit's (`lew42/l42.css`'s `--l42-*`, Figma-
+generated). They now read it: `--ink: var(--l42-text, …)`, `--subtle: var(--l42-muted, …)`,
+`--surface: var(--l42-card-fill, …)`, `--line: var(--l42-panel-border, …)`, `--prime: var(--l42-
+prime, …)`, `--dark: var(--l42-dark, …)`. `--wash` reads `--l42-darken` (the kit's hover/code-fill
+role), **not** a `--l42-base` — that token doesn't exist; the brief's own example named it wrong.
+Every one keeps its OLD literal as the `var()` fallback, so a box with no `.l42` ancestor still
+gets the pre-bridge colour instead of silently breaking (see the long comment at `framework.css`'s
+bridge rule for why this matters more than it sounds). `/app.js` now loads `l42.css` and puts the
+`l42` class where `theme-lew42` was, on `.app`; `styles/layers/theme/lew42/` (the old theme:
+Montserrat, its own hex, `app.font()` calls) is deleted. `app.js` keeps loading both fonts itself:
+Material Icons was never a theme concern (`icon()`/`.material-icons` need it everywhere, and
+dropping it with the theme would have broken every icon on the site), and Montserrat — the kit
+*names* it (`l42.css:125`) but doesn't load it; a kit page fetches it itself
+(`lew42/L42Scope.js`), and this app is the one place that now has to, since nothing else does.
+
+**Two real bugs the deletion exposed, not introduced** (both pre-existing, both invisible only
+because an old-theme value happened to coincide with a hardcoded one elsewhere):
+1. `core/Sidebar/Sidebar.css` falls back to `background: var(--sidebar-bg, var(--dark))` with no
+   `--subtle` override for that case. `--sidebar-bg`/`--sidebar-ink` only ever existed because the
+   old theme defined them (`light-dark(#fff, #141414)` / `light-dark(#3f3f3f, #e6e6e6)` — exactly
+   the old `--surface`/`--ink`), so the fallback path never ran in production. Fixed by adding
+   `--sidebar-bg: var(--surface); --sidebar-ink: var(--ink);` to the bridge.
+2. `core/Page/Page.css`'s `.page-preview:not(:has(> .page-preview-thumb))` (specificity 0,2,0,
+   later in the file) was already beating `.page-surface-dark`'s own `background: var(--dark-bg)`
+   (0,1,0) — invisible because `--surface`'s dark branch and `--dark-bg` were the same hex
+   (`#17161a`) before; real once `--surface` started reading the kit's translucent `--l42-darken`.
+   Fixed with a same-specificity, later rule: `.page-preview.page-surface-dark { background:
+   var(--dark-bg); }`.
+3. `--prime-ink: var(--prime)` (the plain default) is 2.59:1 on white — fails AA as text. The old
+   theme supplied a darkened override (`#B84A24`); the kit has no equivalent (`--l42-on-prime` is a
+   different thing — text on a prime FILL, not prime-as-text on a light ground). Now `--prime-ink:
+   light-dark(color-mix(in srgb, var(--prime) 70%, black), var(--prime))` — 4.91:1 on white; dark
+   mode keeps the plain orange, which already reads there.
+4. `mode.js`'s "auto" state used to follow the OS/browser colour-scheme through the old theme's
+   `color-scheme: light dark` on `.app`. The kit's `.l42` pins `color-scheme: light` only (same
+   specificity as `:root`'s own `light`, so the tie never mattered before — both said "light").
+   Restated `color-scheme: light dark` on `.app` in `styles.css`'s `@layer site`, which wins
+   unconditionally by layer, so "auto" still means "follow the OS."
+
+**Found, not fixed — deferred or out of scope:**
+- `--l42-muted` (60% black, plan row 1) and `--l42-link`'s 4.08:1 light-mode contrast are both
+  inside `l42.css`'s generated `tokens:begin`/`tokens:end` block — Figma-sourced, and the file's own
+  header says never hand-edit between those markers. Logged for the Figma side, not fixed here.
+- `--pad-card` (fold-in 2): checked every declaration in the repo — there's exactly one, its own
+  `clamp(1rem, 2.6%, 2em)` formula, never aliased to `--pad` anywhere live today. Nothing to fold.
+- `--gap`/`--flow` do **not** read the kit's `--l42-gap` despite the plan row's wording. `--pad`
+  already does (phase 1b); `--gap`/`--flow` carry years of measured clamp tuning (this file logs
+  three rejected alternatives for `--gap`'s ceiling alone) and `--l42-gap` uses a different floor/
+  ceiling. Converting them with no dedicated measurement pass is a bigger, riskier change than "a
+  colour shift, once" — a decision for whoever owns the next phase, not a silent default here.
+- `.ui-avatar.accent`'s white text on `var(--prime)` fill (2.59:1) and the `hljs-*` syntax
+  contrast (`ext/highlight/highlight.css`'s own palette, unrelated to this bridge, ~4.3:1) are
+  pre-existing, unrelated component bugs — confirmed by A/B testing this phase's lint findings
+  against the literal untouched `HEAD` state (same findings, same counts, within normal variance).
+  Not this task's scope.
+- Could not reach `design.localhost` from this worktree to re-lint the 12 design pages directly
+  (page.goto timeouts; environment gap, not verified as a code issue). The `var()` fallbacks above
+  are the mitigation: wherever `.l42` isn't an ancestor, these tokens degrade to their pre-bridge
+  values instead of breaking. Whoever lands this should re-lint `design.localhost` directly before
+  merge, or confirm the fallback story is enough.
+
+A stability finding, not a code bug: `l42-lint.mjs` run three times in a row on the *same,
+untouched* `/framework/` sometimes reports `overflow: div.sidebar` (an 8px scrollbar/resize-grip
+mismatch) and sometimes doesn't — a timing/settle issue in the lint tool or the page, not this
+phase's doing, worth whoever owns lint stability's attention.
+Full brief, plan and report: [`ai/sessions/2026/12/01/session-d4300f68/css-theme-phase-4/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phase-4/).
