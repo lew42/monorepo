@@ -59,7 +59,7 @@ this phase (below), so its own knobs stay even though nothing sets them either, 
 ## The page root: `flush`
 
 Landed (phase 3, 2026-12-01): `core/Page/Page.css`, `.app.flush`. Opt-in, because the
-monorepo's 130+ pages are built on the padded 40em `main` track below and switching them is
+monorepo's 130+ pages are built on the padded 40em `main` track (`Page.css`, `.page`'s grid; still the default everywhere but the design site) and switching them is
 its own phase (6). Under `flush`, `.pages`/`.page` give up their own inset — every direct
 child of `.page` becomes a full-width SECTION instead, and pays `--pad` inline itself, the
 same token every other padded box on the site already reads. A section's content still stops
