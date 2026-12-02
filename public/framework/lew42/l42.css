@@ -113,7 +113,7 @@
 	 * same --l42-size tokens already above, already close to the old mobile-scale pad/gap this replaces) —
 	 * its own children keep reading its real width for theirs, which still works (the card is a legitimate
 	 * ancestor container for whatever IT holds; only its own padding can't see it). */
-	.l42 .l42-cols > * { --l42-pad: var(--l42-size-3); --l42-gap: var(--l42-size-2); }
+	.l42 .l42-cols > * { --l42-pad: calc(var(--l42-s) * 2.5); --l42-gap: var(--l42-size-2); }
 
 	/* ── Hand-written tokens: not Figma variables (yet) ─────────────────────── */
 	:where(.l42, .l42 [data-mode]) {
