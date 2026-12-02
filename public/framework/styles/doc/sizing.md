@@ -10,7 +10,7 @@ Every padded box (section, card, panel) uses one pad token: at least 16px, 4% of
 container's width, at most 64px.
 
 ```css
---l42-pad: clamp(var(--l42-pad-min, 1rem), 4cqi, var(--l42-pad-max, 4rem));
+--pad: calc(clamp(1rem, 4cqi, 4rem) * var(--size));   /* framework.css; --l42-pad: var(--pad) */
 ```
 
 Landed (phase 1, 2026-12-01): `public/framework/lew42/l42.css`, the hand-written scale block.
@@ -49,8 +49,10 @@ straight into `.grid.auto`/`.flex.auto` (the framework's generic auto-fit/auto-f
 block, container or none) rather than the cols-column's flat em multiple, because these cells
 can be any width, not consistently as wide as an `.l42-cols`/`.cols` column.
 
-`--l42-pad-min`/`-max` and `--l42-gap-min`/`-max` are gone (phase 1b): nothing on the site ever
-set them (checked by `git grep`), so the indirection they existed for had no caller.
+`--l42-pad-min`/`-max` are gone (phase 1b): nothing on the site ever set them (checked by
+`git grep`), so the indirection they existed for had no caller. `--l42-gap-min`/`-max` are
+UNCHANGED — the brief scoped the drop to pad, and `--l42-gap` itself isn't merging into `--gap`
+this phase (below), so its own knobs stay even though nothing sets them either, yet.
 
 ## Variants: none yet
 
