@@ -562,3 +562,5 @@
 {"log":{"at":"2026-12-01T23:34:29-06:00","msg":"phase 3 started: plan.md + requirements.md in phase-3/; opt-in .app.flush (page root pads 0, children are sections padded by --pad, 1600px cap, ch measure), design opts in, monorepo unchanged; scroll = census only. Worktrees qf-1 + design-worktrees/css-phase-3. Spawned minion-minion-css-phase-3 (sonnet high, $15 cap, session 18b8baea-5101-4a2c-8bb5-4e7529bfb101). Plan review skipped: the shape was reviewed with the whole proposal (review.md); the post-build review covers it."},"by":"mastermind-css-theme","session":"d4300f68-5003-455a-b438-afc0fa25c119"}
 {"log":{"at":"2026-12-01T23:40:19-06:00","msg":"task-loop status ask 1: minion-css-padding-page was stopped on purpose; not woken","ask":1}}
 {"log":{"at":"2026-12-01T23:50:18-06:00","msg":"task-loop status ask 2: minion-css-padding-page was stopped on purpose; not woken","ask":2}}
+{"log":{"at":"2026-12-01T23:55:18-06:00","msg":"task-loop status ask 3: minion-css-padding-page was stopped on purpose; not woken","ask":3}}
+{"log":{"at":"2026-12-02T00:00:21-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}

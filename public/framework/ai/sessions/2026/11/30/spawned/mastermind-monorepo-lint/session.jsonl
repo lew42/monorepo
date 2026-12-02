@@ -290,3 +290,5 @@
 {"pid_exit":33564,"ended":"2026-12-01T01:30:04-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"log":{"at":"2026-12-01T01:50:46-06:00","msg":"dropped: fixes: no owner agent was ever assigned","dropped":"/framework/ai/sessions/2026/11/30/spawned/mastermind-monorepo-lint/fixes/","reason":"never-assigned"}}
 {"log":{"at":"2026-12-01T22:00:35-06:00","heartbeat":"refused","msg":"status check not sent to mastermind-monorepo-lint: its log says complete; only the merge is open"}}
+{"task":"/framework/ai/sessions/2026/11/30/spawned/mastermind-monorepo-lint/fixes/","by":"SessionRecord --links","ts":"2026-12-02T06:00:20.697Z"}
+{"messages":{"add":{"type":"Ref","url":"/framework/ai/sessions/2026/11/30/spawned/mastermind-monorepo-lint/fixes/","by":"servex","at":"2026-12-02T06:00:20.697Z"}},"by":"servex","ts":"2026-12-02T06:00:20.697Z"}
