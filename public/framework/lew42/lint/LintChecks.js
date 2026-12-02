@@ -593,23 +593,39 @@ class LintChecks {
 		return false;
 	}
 
+	// Every .l42 that is not itself inside another .l42 (one page.jsonl content line's L42.scope() is a sibling
+	// of the next, never nested in practice — checked live on /system/ and /results/css-theme/, 2026-12-01 — but
+	// nesting is structurally possible: a "scope" node can be authored as a child of another). Walking only the
+	// outermost one still reaches every nested box via querySelectorAll, without examining — and so without
+	// possibly reporting — the same box twice at two different depths (once per enclosing scope).
+	outer_l42_scopes(){
+		return [...this.root.querySelectorAll(".l42")].filter(el => !el.parentElement?.closest(".l42"));
+	}
+
 	// Frozen (phase 1, 2026-12-01): the scale is container-driven now (l42.css); a data-scale attribute is
-	// leftover from the old mobile/default/desktop modes and does nothing any more.
+	// leftover from the old mobile/default/desktop modes and does nothing any more. Scoped to .l42 (like
+	// raw_color/raw_space below) so a page's OWN scoped demo of what data-scale used to look like — not a
+	// real kit box — doesn't trip it (design.localhost/results/css-theme/'s proof is explicitly "not the
+	// system's": no .l42 class at all; its .app carries no .l42 either, checked live).
 	data_scale(){
-		for (const el of this.els) if (el.hasAttribute("data-scale")) {
-			this.add("data-scale", null, "P0", el, `data-scale="${el.getAttribute("data-scale")}" is frozen: the scale is container-driven now, not a mode attribute`, el.getAttribute("data-scale"));
+		for (const scopeEl of this.outer_l42_scopes()){
+			for (const el of scopeEl.querySelectorAll("[data-scale]")){
+				this.add("data-scale", null, "P0", el, `data-scale="${el.getAttribute("data-scale")}" is frozen: the scale is container-driven now, not a mode attribute`, el.getAttribute("data-scale"));
+			}
 		}
 	}
 
 	/* Law 11 (nest by darkening): at most 3 darken layers stacked on one opaque surface. Count the near-black,
 	 * translucent (a < 1) ancestors — including the element itself — from the box up to the first OPAQUE
-	 * background; past 3, the edge between layers has faded enough that it stops reading as a real nest. */
+	 * background; past 3, the edge between layers has faded enough that it stops reading as a real nest.
+	 * Scoped to .l42 for the same reason as data_scale() above: the css-theme proposal's own live proof
+	 * deliberately nests its scoped demo CSS 4-5 deep to SHOW why the cap exists — not a real kit box. */
 	darken_depth(){
-		for (const el of this.els){
+		for (const scopeEl of this.outer_l42_scopes()) for (const el of scopeEl.querySelectorAll("*")){
 			const own = this.parse_color(getComputedStyle(el).backgroundColor);
 			if (!this.is_darken(own)) continue;   // only a box that IS a darken layer can be the deepest one to report from
 			let depth = 0, node = el;
-			while (node){
+			while (node && node !== scopeEl.parentElement){
 				const c = this.parse_color(getComputedStyle(node).backgroundColor);
 				if (c && c.a > 0.01){
 					if (c.a >= 0.999) break;   // the opaque floor: stop, it's not a darken layer itself
