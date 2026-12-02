@@ -65,6 +65,9 @@ const got = await page.evaluate(async () => {
 	darkBox.append(darkPrime);
 	const fillAlone = add({ is: "image", src: "/x.jpg", fill: true, ratio: "2/1" });
 	fillAlone.style.width = "400px";
+	const openTrue = add({ is: "image", src: "/o.jpg", open: true });
+	const openUrl = add({ is: "image", src: "/o.jpg", open: "/full.jpg" });
+	const plain = add({ is: "image", src: "/o.jpg" });
 	const foldNode ={ is: "section", row: true, ratio: "2/1", fold: true, children: [{ is: "card", title: "Meet Sofia" }, { is: "image", src: "/s.png", cutout: "head", crop: 2 }] };
 	const foldMobile = L42.build(foldNode).el, foldWide = L42.build(foldNode).el;
 	foldMobile.style.width = "400px";
@@ -73,6 +76,7 @@ const got = await page.evaluate(async () => {
 	await new Promise(r => setTimeout(r, 200));   // the stylesheet <link> loads async; field_border reads a computed style, which needs it in
 	const img = q(image, ".l42-image"), tints = [...img.querySelectorAll(".l42-recolor")];
 	const frames = [...board.querySelectorAll(".l42-board-frame")], bodies = [...board.querySelectorAll(".l42-board-body")];
+	const openLink = q(openTrue, ".l42-image > a");
 	return {
 		card_class: card.className, card_title: q(card, "h1,h2,h3,h4")?.textContent, card_buttons: card.querySelectorAll(".l42-button").length,
 		unknown: unknown.textContent.startsWith('Unknown component "nope"'),
@@ -85,6 +89,10 @@ const got = await page.evaluate(async () => {
 		figma_links: board.querySelectorAll(".l42-board-label a").length,
 		squeeze: squeeze.hasAttribute("data-squeeze"),
 		fill_alone: Math.round(fillAlone.getBoundingClientRect().height),
+		open_href: openLink?.getAttribute("href"), open_target: openLink?.getAttribute("target"), open_rel: openLink?.getAttribute("rel"),
+		open_nested_img: q(openTrue, ".l42-image > a > img")?.getAttribute("src"), open_cursor: openLink && getComputedStyle(q(openLink, "img")).cursor,
+		open_url: q(openUrl, ".l42-image > a")?.getAttribute("href"),
+		plain_no_link: q(plain, ".l42-image > a") == null,
 		fold: [foldWide.style.getPropertyValue("--l42-stage-ratio"), foldWide.hasAttribute("data-folded"), getComputedStyle(foldWide).flexDirection,
 			foldMobile.hasAttribute("data-folded"), getComputedStyle(foldMobile).flexDirection, getComputedStyle(foldMobile).aspectRatio],
 		squeeze_to: [squeezeTo.style.getPropertyValue("--l42-squeeze"), getComputedStyle(q(squeezeTo, ".l42-card")).maxWidth],
@@ -135,6 +143,10 @@ eq(got.figma_links, 1, "board: Open in Figma only where the frame names a node")
 eq(got.squeeze, true, "section: squeeze sets data-squeeze");
 eq(got.squeeze_to, ["28em", "448px"], "section: squeeze \"28em\" stops its content at that width (28em × 16px at Default)");
 eq(got.fill_alone, 200, "image: fill with a ratio keeps that ratio as its height when nothing stretches it (400 wide, 2/1)");
+eq([got.open_href, got.open_target, got.open_rel, got.open_nested_img], ["/o.jpg", "_blank", "noopener", "/o.jpg"], "image: open: true wraps the img in a real link to its own src");
+eq(got.open_cursor, "zoom-in", "image: open shows a zoom-in cursor through the display:contents anchor");
+eq(got.open_url, "/full.jpg", "image: open: \"<url>\" links there instead of src");
+eq(got.plain_no_link, true, "image: no open, no link — opt-in only");
 eq(got.fold,["2/1", false, "row", true, "column", "auto"], "section: fold keeps a wide cutout stage's ratio and row; under 760px of its own width it stacks with no ratio");
 eq(got.table,["TABLE", 2, 2, "$120", "Paid"], "table: a heading per column, a row per row, align end, a node in a cell");
 eq(got.darken, true, "section: darken sets data-darken");

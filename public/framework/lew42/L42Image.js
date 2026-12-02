@@ -1,7 +1,7 @@
 import L42View from "./L42View.js";
 import { el } from "../core/View/View.js";
 
-/* Image: a placeholder until it has a src; photos are grayscale. { is: "image", src, ratio: "16/9", alt, icon, color, cutout, focus }.
+/* Image: a placeholder until it has a src; photos are grayscale. { is: "image", src, ratio: "16/9", alt, icon, color, cutout, focus, open }.
  * Height comes from the ratio, never a fixed height. `focus` moves the crop (object-position) for a photo cropped tighter
  * than its subject — "top" keeps a face from being cut off; any CSS object-position value works too ("50% 20%").
  * `color` keeps the photo's colours; `cutout` is a figure with a transparent
@@ -10,7 +10,11 @@ import { el } from "../core/View/View.js";
  * (or a list) recolours one part of a cutout, Figma's Color-blend layer: a mask PNG the size of the image (its alpha is the
  * part), filled with the colour and blended with mix-blend-mode: color. `shade: 0.81` darkens the part first (Figma's
  * exposure −0.3 is about 2^−0.3 = 0.81), by a multiply layer under the colour. `fill` drops the ratio and
- * fills the height of its cell (a half of a fixed-height Left/Right), cropped to cover. */
+ * fills the height of its cell (a half of a fixed-height Left/Right), cropped to cover. `open: true` wraps the img in a
+ * real link (<a target=_blank rel=noopener>) to its own `src`, so a click opens it full size; `open: "<url>"` opens that
+ * url instead. Opt-in only — a caller with its own click handler (the /models/ rail thumbnails) leaves it off. Not
+ * meant for `cutout`: its stage sits at z-index: -1 under its siblings, so the link could be covered; set `open`
+ * on a plain or `fill` image. */
 export default class L42Image extends L42View {
 	render(){
 		this.flag("color");
@@ -19,8 +23,10 @@ export default class L42Image extends L42View {
 		if (this.o.cutout) this.attr("data-cutout", this.o.cutout === true ? "" : String(this.o.cutout)).attr("data-color", "");
 		if (this.o.ratio) this.style("--l42-ratio", String(this.o.ratio).replace(":", "/"));
 		if (this.o.focus) this.style("--l42-focus", { top: "50% 0%", bottom: "50% 100%", center: "50% 50%" }[this.o.focus] ?? this.o.focus);
-		if (this.o.src) el("img").attr("src", this.o.src).attr("alt", this.o.alt ?? "").attr("loading", "lazy");
-		else L42View.icon(this.o.icon || "image");
+		if (this.o.src){
+			const img = el("img").attr("src", this.o.src).attr("alt", this.o.alt ?? "").attr("loading", "lazy");
+			if (this.o.open) el.c("a", "l42-image-link", img).attr("href", this.o.open === true ? this.o.src : this.o.open).attr("target", "_blank").attr("rel", "noopener");
+		} else L42View.icon(this.o.icon || "image");
 		for (const t of [].concat(this.o.tint ?? [])){
 			const mask = `url("${t.mask}")`, grey = Math.round(255 * (t.shade ?? 1));
 			if (t.shade) el.c("span", "l42-recolor").attr("data-shade", "").style("--l42-mask", mask).style("background-color", `rgb(${grey} ${grey} ${grey})`);
