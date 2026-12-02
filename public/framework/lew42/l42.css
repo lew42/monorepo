@@ -83,8 +83,9 @@
 		--l42-size-2: calc(var(--l42-s) * 2);
 		--l42-size-3: calc(var(--l42-s) * 3);
 		--l42-size-4: calc(var(--l42-s) * 4);
-		--l42-h1: calc(var(--l42-s) * 3);
-		--l42-h2: calc(var(--l42-s) * 2);
+		/* Headings shrink in a narrow container (cqi), never past their screen-ramp size: a big title still fits a narrow column. */
+		--l42-h1: clamp(calc(var(--l42-s) * 1.5), 15cqi, calc(var(--l42-s) * 3));
+		--l42-h2: clamp(calc(var(--l42-s) * 1.25), 10cqi, calc(var(--l42-s) * 2));
 		--l42-h3: calc(var(--l42-s) * 1.5);
 		--l42-h4: calc(var(--l42-s) * .875);   /* Bold 14 caps at Default; Figma's h4 text style is not bound to Scale (open question) */
 		--l42-small: calc(var(--l42-s) * .75);
