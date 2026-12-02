@@ -15,6 +15,7 @@ node public/framework/lew42/lint/lint.mjs <url> [--widths 500,1920] [--modes lig
 - Exit code 1 when any width/mode has a P0 finding; 0 when clean.
 - `--out dir` (default `public/framework/ai/local/lint-out/`): where the `.json` report and `.png` shot for each width × mode are written.
 - `--framework dir`: serve every `/framework/*` request from this directory instead of the live one — lint a worktree's component fix against a page before merging it (`design.localhost` serves the monorepo MAIN tree's framework through a junction).
+- `--modes`: a `dark` run both adds `?mode=dark` (the kit's `data-mode` pages) and tells the browser to prefer dark (a site whose mode follows the OS, like the monorepo's "auto"). Before 2026-12-02 only the param was set, so monorepo "dark" runs were light.
 - `--json`: print the full result array instead of the one-line summaries.
 
 ## The landing gate
