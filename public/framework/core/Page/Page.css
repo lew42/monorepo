@@ -231,8 +231,13 @@
 	.app.flush .page > .bleed { margin-inline: 0; }   /* nothing to spend back — the page pays no inset to begin with */
 	/* Running text keeps a readable measure even inside a full-width section —
 	   about 70 characters, the printed-page number, never the section's own
-	   1600px band cap. */
-	.app.flush .page :is(p, ul, ol, blockquote):not(.wide) {
+	   1600px band cap.
+	   ⚠ `ul:not([class]), ol:not([class])`, not a bare `ul, ol`: a classed list is
+	     almost always layout (a nav, a card grid built on `ul`), not prose, and
+	     capping it at 70ch broke exactly that (review, mastermind-css-theme,
+	     2026-12-02) — a plain list with no class is the one that is actually
+	     running text. */
+	.app.flush .page :is(p, blockquote, ul:not([class]), ol:not([class])):not(.wide) {
 		max-width: 70ch;
 	}
 
