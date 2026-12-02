@@ -6075,3 +6075,4 @@
 {"pid_exit":50680,"ended":"2026-12-01T15:56:52-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"log":{"at":"2026-12-01T16:00:17-06:00","msg":"session ended (other) without landing"},"by":"ledger","ts":"2026-12-01T22:00:17.650Z"}
 {"log":{"at":"2026-12-02T00:17:42-06:00","heartbeat":"refused","msg":"status check not sent to mastermind-system-p1: its log says complete; only the merge is open"}}
+{"log":{"at":"2026-12-02T02:40:51-06:00","heartbeat":"refused","msg":"status check not sent to mastermind-system-p1: its log says complete; only the merge is open"}}
