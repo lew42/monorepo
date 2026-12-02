@@ -37,3 +37,6 @@
 {"pid_exit":47116,"ended":"2026-12-01T18:39:09-06:00","code":0,"signal":null,"by":"servex"}
 {"log":{"at":"2026-12-01T18:44:18-06:00","heartbeat":"deliberate","msg":"minion-models-3440 its agent is not running: it was stopped on purpose by mastermind-design at 2026-12-01T18:39:06-06:00; not revived."}}
 {"log":{"at":"2026-12-01T18:50:14-06:00","msg":"task-loop status ask 1: minion-models-3440 was stopped on purpose; not woken","ask":1}}
+{"log":{"at":"2026-12-01T18:55:14-06:00","msg":"task-loop status ask 2: minion-models-3440 was stopped on purpose; not woken","ask":2}}
+{"log":{"at":"2026-12-01T19:00:17-06:00","msg":"task-loop status ask 3: minion-models-3440 was stopped on purpose; not woken","ask":3}}
+{"log":{"at":"2026-12-01T19:10:17-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
