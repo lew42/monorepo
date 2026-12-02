@@ -1422,6 +1422,19 @@
 
 	.page-preview:not(:has(> .page-preview-thumb)) { padding: 0.9em 1em; }
 
+	/* A second "read the title and icon together" bug the review-finding-1 fix (above,
+	   `.page-preview.page-surface-dark`) missed: `background` is not in that selector's
+	   property list, and `.page-preview:not(:has(> .page-preview-thumb))` right above
+	   is the SAME specificity (0,2,0) and later in the file, so it was quietly winning
+	   and painting `var(--surface)` — not `var(--dark-bg)` — on a dark card. Invisible
+	   on the old theme, where `--surface`'s dark branch and `--dark-bg` were literally
+	   the same hex (`#17161a`); real once `--surface` started reading the kit's
+	   `--l42-card-fill`, whose dark branch is a translucent `--l42-darken`, not an
+	   opaque floor (css-theme-phase-4, 2026-12-02, found by lint — `.page-preview-desc`
+	   read `--subtle` against that dim wash at 1.78:1). Same specificity, later in the
+	   file, so this wins instead. */
+	.page-preview.page-surface-dark { background: var(--dark-bg); }
+
 	.page-preview:hover { outline-color: color-mix(in srgb, var(--prime) 45%, transparent); }
 
 	.page-preview:active { transform: translateY(1px); }

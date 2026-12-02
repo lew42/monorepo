@@ -56,25 +56,13 @@
     :root {
         color-scheme: light;
 
-        --prime: #FF6157;                         /* the one accent */
-        /* The accent's TEXT twin. An accent is picked to be seen as a fill — on
-           lew42 `--prime` is #FF8F60, which is 2.25:1 as ink on white and the only
-           mark an active link wears, so "no visible active state" and "an accidental
-           colour leak" were the same 10 vision findings. A theme that needs a darker
-           ink declares this one; the default IS the accent, so nothing changes for a
-           theme whose accent already reads. Marks, fills and outlines keep `--prime`. */
-        --prime-ink: var(--prime);
-        /* The style system's three colour tokens, named as the Figma file names them
-           (prime, dark) plus the owner's light: styles/doc/architecture.md. */
-        --dark: #42404B;                          /* the dark neutral — the sidebar's (was --bg) */
-        --light: light-dark(color-mix(in srgb, var(--dark) 8%, #fff), color-mix(in srgb, #fff 6%, #17161a));
+        /* `--prime`/`--prime-ink`/`--dark`/`--light`/`--subtle`/`--ink`/`--surface`/`--line`/
+           `--wash` moved to the `:where(*)` rule below (css-theme-phase-4, 2026-12-02): every
+           one of them now reads a kit `--l42-*` token, and a `var()` inside a custom property
+           substitutes where it's DECLARED (see the `--pad`/`--gap`/`--flow` note further down),
+           so declaring them here at `:root` would freeze them to whatever `--l42-*` resolves to
+           at `<html>` — above `.app`, where `.l42` actually sits — which is nothing. */
         --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 0.25em 0.75em rgb(0 0 0 / 0.08);   /* a card's breathing room */
-        /* Second text colour — captions, counts, tab labels, card descriptions.
-           ⚠ 0.55, was 0.5 (2026-08-17). "Low contrast" was the most-repeated vision
-             finding on this site: 6 of 6 pages, in both runs. 0.5 composites to #808080
-             = 3.95:1 on white and 3.81:1 on `--wash`, under AA either way; 0.55 is
-             #737373 = 4.74:1 and 4.54:1, over it on both. One step, one token. */
-        --subtle: light-dark(rgba(0,0,0,0.55), rgba(255,255,255,0.55));
         /* Dim to strong, one pair for every chat view (V1, V2, V3; the owner, 2026-11-01): words still being spoken
            (a Whisper guess, not yet written) are --draft-ink; a line once written to the session is --final-ink.
            Relative to the text colour, so it reads inside a dark bubble too. Set on ONE element only: two nested
@@ -87,11 +75,7 @@
         --draft-ink: color-mix(in srgb, currentColor 45%, transparent);
         --final-ink: currentColor;
 
-        --ink:     light-dark(#1a1a1a, #e8e8ea);            /* body text */
-        --surface: light-dark(#fff, #17161a);               /* content background */
-        --base:    light-dark(#f2f2f2, #0e0e10);            /* the page under it (.app): opaque, so a white card stands off it */
-        --line:    light-dark(rgba(0,0,0,0.15), rgba(255,255,255,0.15));  /* borders, rules */
-        --wash:    light-dark(rgba(0,0,0,0.08), rgba(255,255,255,0.08));  /* code, th, hover fill */
+        --base:    light-dark(#f2f2f2, #0e0e10);            /* the page under it (.app): opaque, so a white card stands off it; its own literal grey, not part of the kit bridge */
 
         /* One step between them: a table head or a caption is a panel INSIDE a card,
            and `--wash` painted it as dark as the floor two levels below. */
@@ -274,6 +258,57 @@
         --pad:  calc(clamp(1rem, 4cqi, 4rem) * var(--size));
         --gap:  calc(clamp(1em, 1.5cqi - 0.3em, 2.4em) * var(--size));
         --flow: calc(clamp(2em, 1.4cqi + 0.8em, 2.5em) * var(--size));
+
+        /* The colour bridge (css-theme-phase-4, 2026-12-02): every one of these reads a kit
+           `--l42-*` token (`lew42/l42.css`, scoped to `.l42`/`:where(.l42, .l42 [data-mode])`,
+           applied on `.app` by `/app.js`), and has to live here rather than on `:root` for the
+           same reason `--pad`/`--gap`/`--flow` do above — a `var()` substitutes where it's
+           declared, and `.l42` is below `:root`, not above it. Generated from Figma, not
+           hand-picked hex, so a palette change now happens in Figma, not in this file.
+           `--prime`/`--dark` cover the "…" the brief named (`--prime-ink` and `--light`
+           follow `--prime`/`--dark` for free, same as before). `--wash` reads `--l42-darken`,
+           not a `--l42-base` (there isn't one) — `--l42-darken` is the kit's own hover/code-
+           fill role, the same job `--wash` does here. `--base`/`--tint` stay their own literal
+           greys at `:root`, outside this bridge.
+           ⚠ Every one of these carries its own OLD literal as the `var()` fallback — not
+           belt-and-braces, a real need: the design site loads `framework.css` too, and
+           nothing here could confirm every design page always has `.l42` above whatever
+           uses `--ink`/`--surface`/etc. (couldn't reach design.localhost to check from this
+           worktree — Server/page-ai-cost.mjs-class environment gap, not a code one). A
+           `var()` fallback fires exactly when the referenced property is unset OR
+           guaranteed-invalid (which is what an undefined `--l42-*` computes to), so this
+           degrades to the pre-bridge colour instead of silently breaking wherever `.l42`
+           isn't an ancestor, and costs nothing wherever it is. */
+        --prime:   var(--l42-prime, #FF6157);
+        /* `--prime-ink: var(--prime)` (the plain default) fails AA as text: the kit's
+           orange is 2.59:1 on white, same problem framework.css's own comment already
+           warned about ("a theme that needs a darker ink declares this one") — the old
+           theme did (`#B84A24`, hand-picked); the kit has no equivalent (`--l42-on-prime`
+           is a different thing: text ON a prime FILL, not prime-as-text on a light
+           ground). Mixing 30% black computes `--prime-ink` to 4.91:1 on white and found
+           this by testing: `.page-preview`'s active/hover title and icon
+           (`core/Page/Page.css`) were the P0 this phase's lint caught. In dark mode the
+           unmixed orange already reads (5.7:1+ on the dark surfaces this sits on,
+           matching the old theme's own call to leave it alone there). */
+        --prime-ink: light-dark(color-mix(in srgb, var(--prime) 70%, black), var(--prime));
+        --dark:    var(--l42-dark, #42404B);
+        --light:   light-dark(color-mix(in srgb, var(--dark) 8%, #fff), color-mix(in srgb, #fff 6%, #17161a));
+        --subtle:  var(--l42-muted, light-dark(rgba(0,0,0,0.55), rgba(255,255,255,0.55)));   /* 2nd text; 60% is a Figma follow-up, see css-theme-phase-4's report */
+        --ink:     var(--l42-text, light-dark(#1a1a1a, #e8e8ea));           /* body text */
+        --surface: var(--l42-card-fill, light-dark(#fff, #17161a));        /* content background */
+        --line:    var(--l42-panel-border, light-dark(rgba(0,0,0,0.15), rgba(255,255,255,0.15)));   /* borders, rules */
+        --wash:    var(--l42-darken, light-dark(rgba(0,0,0,0.08), rgba(255,255,255,0.08)));         /* code, th, hover fill */
+        /* `--sidebar-bg`/`--sidebar-ink` had no definition anywhere in this file — they
+           only ever existed because the old theme set them (`light-dark(#fff, #141414)` /
+           `light-dark(#3f3f3f, #e6e6e6)`, i.e. exactly `--surface`/`--ink`'s own old
+           values), and `core/Sidebar/Sidebar.css` falls back to `var(--dark)` when
+           nobody defines `--sidebar-bg` — a DARK fill with no matching `--subtle`
+           override (contrast P0 on `.ui-tree-toggle` etc., found testing this phase;
+           `.bg-dark` below shows the override a real dark ground needs and this isn't
+           one). Declaring these keeps the sidebar the surface it already was. */
+        --sidebar-bg: var(--surface);
+        --sidebar-ink: var(--ink);
+
         /* Old names, kept so nothing breaks (renamed 2026-10-12 by script; manifest at
            ai/2026-10-12/style-system/rename-manifest.json). Declared here, not on :root,
            so they follow a theme that sets --prime / --dark on any box. */

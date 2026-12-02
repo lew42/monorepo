@@ -5,7 +5,6 @@ import devbar from "./framework/dev/DevBar/DevBar.js";
 import devshell from "./framework/dev/DevShell/DevShell.js";
 import push_to_talk from "./framework/ux/Dictate/push-to-talk.js";
 import { use_v1 } from "./framework/dev/DevShell/pref.js";
-import { lew42 } from "./framework/styles/layers/theme/lew42/lew42.js";
 import mode from "./framework/core/App/mode.js";
 import "./framework/ext/Classify/Classify.js";
 
@@ -18,6 +17,12 @@ performance.setResourceTimingBufferSize(100000);
 // stylesheet after it, including the ones core modules loaded during import.
 App.stylesheet("/framework/framework.css");
 document.head.prepend(document.head.lastElementChild);
+
+// The kit (css-theme-phase-4, 2026-12-02): "a theme is one stylesheet", loaded here instead
+// of through a `config(){ lew42(this) }` hook — framework.css's old-name tokens (`--ink`,
+// `--surface`, `--line`, `--wash`, `--prime`, `--dark`) now read `--l42-*` from this file,
+// and the `l42` class below (where `theme-lew42` was) is what brings `--l42-*` into scope.
+App.stylesheet("/framework/lew42/l42.css");
 
 App.stylesheet("/styles.css");
 
@@ -44,16 +49,20 @@ const app = window.app = new App({
 		});
 	},
 
-	/* The theme's behaviour, called once by the site — not triggered by the CSS
-	 * class, which can appear any number of times on a page. See lew42.js. */
-	config(){ lew42(this); },
+	/* The old theme's `lew42(this)` loaded two fonts: Montserrat (deleted with the
+	 * theme, css-theme-phase-4) and Material Icons, which `icon()`/`.material-icons`
+	 * (framework.css) need everywhere on this site — that one survives on its own,
+	 * not tied to a theme. See core/App/Font.js. */
+	config(){ this.font("Material Icons"); },
 
 	render(){
 		this.$body = View.body();
 
-		// `theme-lew42` is the site's look now. It's a class on a div: swap the
-		// word and the whole site is a different theme, with no component edited.
-		this.$app = div.c("app theme-lew42", () => {
+		// `l42` is the kit's scope class (`lew42/L42Scope.js` names it the same way
+		// per design page) — where `theme-lew42` was (css-theme-phase-4, 2026-12-02).
+		// It brings `--l42-*` into scope for the whole site; framework.css's old
+		// token names read them from here down.
+		this.$app = div.c("app l42", () => {
 			/* The measure is the REGION's default now (`.pages` in Page.css hands
 			 * every page the sheet), so there is nothing to declare here — `papers`
 			 * retired once the opt-in every region typed became the default.

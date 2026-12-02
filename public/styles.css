@@ -362,10 +362,18 @@
 	   field. While `.page` painted `--surface`, white was the floor and nothing on it
 	   could stand out.
 
-	   `.theme-lew42` paints `--surface` on this same element, so this wins by
-	   `@layer site` and NOT by specificity — if the theme class ever moves off `.app`
-	   this silently loses. See styles/layers/theme/lew42/readme.md §7. */
-	.app { background: var(--wash); }
+	   The theme class moved off `.app` at css-theme-phase-4 (2026-12-02, `.theme-lew42` →
+	   `.l42`): this still wins by `@layer site`, not by specificity, exactly as warned. */
+	.app {
+		background: var(--wash);
+		/* `.theme-lew42` used to carry `color-scheme: light dark` here, which is how
+		   mode.js's "auto" state followed the OS/browser preference (an empty inline
+		   style falls through to whatever the cascade says). The kit's `.l42` pins
+		   `color-scheme: light` instead (same specificity as `:root`'s own `light`, so
+		   it doesn't matter which wins — both are "light", never "light dark"). Restated
+		   here so "auto" still means "follow the OS", not "always light". */
+		color-scheme: light dark;
+	}
 
 	.page-link-block { background: rgba(0,0,0,0.1); display: block; padding: 1em; margin-bottom: calc(var(--gap) * 1); }   /* was margin-bottom 1em - 2026-09-05 ramps */
 
