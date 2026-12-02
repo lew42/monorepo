@@ -1,0 +1,286 @@
+diff --git a/public/framework/framework.css b/public/framework/framework.css
+index c1bdc94e83..4a90f368e1 100644
+--- a/public/framework/framework.css
++++ b/public/framework/framework.css
+@@ -238,9 +238,8 @@
+     }
+ 
+     /* THE STANDARD. Every element gets its own `--pad` / `--gap` / `--flow` here,
+-       not at `:root` (see the comment above). Padding is a %, which already
+-       resolves against a box's own containing block; gap and rhythm are `cqi`,
+-       which reads the nearest container and falls back to the viewport with none —
++       not at `:root` (see the comment above). All three are `cqi`: they read the
++       nearest `container-type` ancestor and fall back to the viewport with none —
+        a plain page measures exactly as before, a box inside a column, rail or
+        frame follows its own width instead of the window's. */
+     /* ⚠ `--flow`'s ceiling is 2.5em, not the 3em it shipped with (paging-spacing-3440,
+@@ -271,7 +270,7 @@
+        (removes the crossing by construction, but welds together two tokens the rest of
+        the system tunes separately). */
+     :where(*) {
+-        --pad:  calc(clamp(1em, 2.6% - 1.1em,   4em)   * var(--size));
++        --pad:  calc(clamp(1rem, 4cqi, 4rem) * var(--size));
+         --gap:  calc(clamp(1em, 1.5cqi - 0.3em, 2.4em) * var(--size));
+         --flow: calc(clamp(2em, 1.4cqi + 0.8em, 2.5em) * var(--size));
+         /* Old names, kept so nothing breaks (renamed 2026-10-12 by script; manifest at
+@@ -282,46 +281,22 @@
+         --bg: var(--dark);
+     }
+ 
+-    /* `--pad-card` — same knob (`--size`), same layer, a DIFFERENT band from
+-       `--pad` above it. `--pad` is a page REGION's word: it stays pinned at
+-       its 1em floor under any containing block narrower than ~1292px (the
+-       `- 1.1em` above), so a card reaching for `--pad` directly measured
+-       14/15/16/18px at 400/1280/1920/3440 while a full-page region on the
+-       SAME token ramped to 69.6px — the padding audit's finding,
+-       2026-09-19. `--pad-card` drops that deferral so a card's own width
+-       feeds it straight — a padding PERCENTAGE already resolves against the
+-       box's own containing block, so it never needed a container query. A
+-       `cqi` form (`1.6cqi + 0.4em`) was measured against it and rejected:
+-       outside a declared container — the honest default, since `.page` and
+-       every rail on this site deliberately are NOT one (padding-audit,
+-       `rails-as-containers`) — `cqi` reads the VIEWPORT, so a 250px card
+-       and a 1400px card at 3440 landed on the exact same 32px, and the
+-       SAME 250px card measured 12.8px at 400 and 32px at 3440: the padding
+-       tracked the screen, not the box wearing it.
+-
+-       ⚠ The FLOOR moved from `0.5em` to `1rem` the same day (`card-adopt`,
+-       correcting its own first pass here). `0.5em` is relative to the
+-       card's OWN font-size, not the page's — inside a smaller-type context
+-       (the dev bar's own rail runs its whole body at `0.8rem`) the floor
+-       shrank right along with the type, to 6.4px, MORE cramped than the
+-       12.8px the owner had already seen and accepted as fixed, on the exact
+-       card the owner's original complaint was about. `1rem` is relative to
+-       the ROOT element instead, which nothing on this site resizes — so the
+-       floor stays a real, readable 16px regardless of how small a
+-       component's own local type runs, while the `2em` ceiling stays
+-       relative to the CARD's own font on purpose (a card with deliberately
+-       large type, e.g. a heading-only tile, still gets proportionally more
+-       room at the top end; only the floor was the bug). Measured at the
+-       dev bar's own card widths, 0.8rem local type: 16 / 16px at 250 / 480px
+-       (both now floor-pinned — previously 8 / 12.5px); at a normal 1rem
+-       page's card widths: 16 / 16 / 19.2 / 32px at 250 / 480 / 740 / 1400px
+-       (previously 8 / 12.5 / 19.2 / 32 — only the two narrowest widths
+-       change; a card past ~615px wide was already clear of the old floor
+-       and is untouched). Full table and screenshots:
+-       `/framework/ai/2026-09-19/card-word/` (the original) and
+-       `/framework/ai/2026-09-19/card-adopt/` (this correction). */
++    /* `--pad` is now the kit's one pad token, lifted from `lew42/l42.css` unchanged
++       (one-pad-token, 2026-12-01, `styles/doc/decisions.md`): 16px floor, 4% of the
++       nearest `container-type` ancestor's width (`cqi`, not a viewport-relative %, so
++       it needs one declared somewhere above — falls back to the viewport with none,
++       same as `--gap`/`--flow` always have), 64px ceiling. `--pad-card` is kept only
++       as a plain alias so nothing that still names it breaks — a card's own padding
++       is just `--pad` now. Phase 1b adds no new `container-type` boxes here: tried on
++       `.card`/`.surface` and `.cols > *`, both reverted — either one silently rebinds
++       any OTHER module's unqualified `@container` query (no named container) that
++       happens to sit inside one, to that box's width instead of whatever it used to
++       read (measured: `/framework/ai/sessions/`'s datagrid, `sessions.css:117`,
++       fired its `width < 78em` breakpoint at a 3440 screen). History (the old
++       page/card split, the floor/ceiling study, `rails-as-containers`): git and
++       `styles/doc/decisions.md`. */
+     :where(*) {
+-        --pad-card: calc(clamp(1rem, 2.6%, 2em) * var(--size));
++        --pad-card: var(--pad);
+     }
+ 
+     /* THE RUNGS - four steps UNDER `--gap`, and nothing above it.
+@@ -483,12 +458,22 @@
+ 
+        `.card` shares this exact selector on purpose — one declaration, never
+        a fork of the look — and adds only the one thing `.surface` leaves
+-       out: padding, from `--pad-card` above, not the page-region `--pad`,
+-       because a card's padding scales with ITSELF, not with the page. It is
+-       padded BY DEFINITION, so nothing wearing it can forget the second
+-       word the way 180 hand-rolled card/tile classes across the site did
+-       (padding-audit, 2026-09-19). `--pad-card` already reads `--size`, so
++       out: padding, from `--pad-card` (now a plain alias of `--pad`, one-pad-token
++       2026-12-01). It is padded BY DEFINITION, so nothing wearing it can forget
++       the second word the way 180 hand-rolled card/tile classes across the site
++       did (padding-audit, 2026-09-19). `--pad-card` already reads `--size`, so
+        `.card.size-small` is the dense form with no `.tight` word needed. */
++    /* NOT a size container (tried, reverted, one-pad-token 2026-12-01): `.card`/`.surface`
++       can't query its OWN width through `cqi` either way — a box is never its own container —
++       so `container-type` here would only help a card's CHILDREN, and at a real cost: any
++       OTHER module's unqualified `@container` query (one with no named container) binds to the
++       NEAREST container ancestor, so adding one here silently rebinds every such query inside
++       any card, anywhere on the site, to the card's width instead of whatever it used to read.
++       Measured live: `/framework/ai/sessions/`'s datagrid (`sessions.css:117`,
++       `@container (width < 78em)`, unqualified) sits inside a card, and containering `.card`
++       made that query fire at 3440 — a screen nowhere near 78em (1248px) wide — because its
++       nearest container became the card, not the page; P0 21 → 358, `lint.mjs` on this page.
++       `rails-as-containers` (Page.css) is the same lesson from the other direction. */
+     .surface, .card {
+         background: var(--surface);
+         color: var(--ink);
+@@ -998,6 +983,20 @@
+                 * var(--cols-w) / var(--cols-sum)),
+             var(--cols-stack));
+         min-width: 0;
++        /* A column can't query its own width through `cqi` — it never reads the box wearing
++           it, only an ancestor — so its OWN pad is read off the body's screen ramp instead
++           (one-pad-token, 2026-12-01, moved from `lew42/l42.css`'s `.l42-cols > *` exception):
++           2.5em lands at the clamp's floor at 400px and roughly its middle at 1920/3440, never
++           the page-wide 4rem ceiling a bare `cqi` pad would clamp to in a column with no
++           narrower container of its own.
++           ⚠ NOT `container-type: inline-size` (tried, reverted) — it would let a card dropped
++           straight in read its real column width instead of the row's, but it also silently
++           rebinds any OTHER module's unqualified `@container` query (one with no named
++           container) that happens to sit inside a `.cols` column, to the column's width
++           instead of whatever it used to read: `/framework/ai/sessions/`'s datagrid
++           (`sessions.css:117`, `@container (width < 78em)`) fired that breakpoint at a 3440
++           screen once `.cols > *` became a container. */
++        --pad: calc(1em * 2.5 * var(--size));
+     }
+ 
+     .cols.half { --cols-n: 2; --cols-sum: 2; }
+@@ -1110,6 +1109,25 @@
+     .grid.auto:has(> .page-preview) {
+         grid-template-columns: repeat(auto-fill, minmax(min(var(--column), 100%), 1fr));
+     }
++
++    /* The same self-reference exception `.cols > *` carries, below: a direct child of an
++       auto-fit/auto-fill row or grid is itself the narrow "column" with no container between
++       it and whatever wide ancestor IS one — `cqi` always reads an ANCESTOR, never the box
++       wearing it, so `--pad` falls through to the far-wider row instead of this cell's own
++       ~14em track. Found live, one-pad-token 2026-12-01: `stats.js`'s five `.surface.pad`
++       tiles (144px each, `.grid.auto`'s direct children) each read the PAGE's cqi and
++       clamped to the 64px ceiling, leaving 16px of content — the word-wrap and overflow
++       `lint.mjs` caught on `/framework/`. Only `.surface`/`.card`/`.pad` need the fix (the
++       only classes that read `--pad`); an unpadded cell is untouched.
++       ⚠ `%`, not `--l42-s`'s fixed em-multiple (`.cols > *`, below) — a PERCENTAGE always
++         resolves against the box's OWN real containing block, container or none, so it
++         self-scales correctly whether the cell is 144px (a stat tile) or 600px (a wide
++         card); a flat em value tuned for `.cols`'s wider columns (2.5em ≈ 40px) left only
++         62px of content here, still too narrow for "executable"/"gzipped" to fit one line.
++         This is the old `--pad-card` formula verbatim — the exact problem it always solved. */
++    .grid.auto > :is(.surface, .card, .pad), .flex.auto > :is(.surface, .card, .pad) {
++        --pad: calc(clamp(1rem, 2.6%, 2em) * var(--size));
++    }
+     /* The gap allowance is the live --gap, not 1rem: --gap reaches 43.5px at 3440, and with 1rem
+        a three-item wall fell to TWO tracks up there (measured 2026-09-17, /layouts/practice/). */
+     .grid.three { grid-template-columns: repeat(auto-fit,
+diff --git a/public/framework/lew42/l42.css b/public/framework/lew42/l42.css
+index b4c110e846..86673de0d2 100644
+--- a/public/framework/lew42/l42.css
++++ b/public/framework/lew42/l42.css
+@@ -69,12 +69,14 @@
+ 	 * the owner's call (padding decision 6): a reader's type size is a property of their screen, not of
+ 	 * whatever box happens to hold it. Padding and gap stay container-driven (cqi, 1% of THAT box's own width):
+ 	 * every .l42-section, .l42-cols column, .l42-sidebar, .l42-screen-frame and .l42-board-body is a size
+-	 * container, so a narrow one still gets a narrow pad even on a wide screen. Kept self-contained here, at the
+-	 * top, so phase 1b can lift it into framework.css unchanged (the kit's tokens would then read the
+-	 * framework's --pad/--gap/--l42-s instead of their own clamp()). */
++	 * container, so a narrow one still gets a narrow pad even on a wide screen. `--l42-pad`'s formula is lifted
++	 * into framework.css unchanged, as `--pad` (phase 1b, 2026-12-01) — `--l42-pad` here is now just its alias. */
+ 	:where(.l42, .l42 *) {
+ 		--l42-s: clamp(var(--l42-s-min, .875rem), max(.82rem + .15vw, .58rem + .35vw), var(--l42-s-max, 1.125rem));
+-		--l42-pad: clamp(var(--l42-pad-min, 1rem), 4cqi, var(--l42-pad-max, 4rem));
++		/* `--l42-pad` is now a plain alias of the framework's `--pad` (one-pad-token, phase 1b,
++		   2026-12-01, styles/doc/decisions.md) — the formula that used to live here is `--pad`'s
++		   now. `--l42-pad-min`/`-max` are gone with it: nothing on the site ever set them. */
++		--l42-pad: var(--pad);
+ 		--l42-gap: clamp(var(--l42-gap-min, 1rem), 2.5cqi, var(--l42-gap-max, 3.75rem));
+ 		--l42-size-0-5: calc(var(--l42-s) * .5);
+ 		--l42-size-0-75: calc(var(--l42-s) * .75);
+@@ -103,9 +105,11 @@
+ 	.l42 .l42-section, .l42 .l42-cols > *, .l42 .l42-sidebar, .l42 .l42-screen-frame, .l42 .l42-board-body { container-type: inline-size; }
+ 
+ 	/* The one exception to the cqi pad: a cols column is a container for what it holds, but it can't query its own
+-	 * width (its own cqi reads the next container up, often the whole page). So its OWN pad and gap follow the
+-	 * screen ramp (40px at 1920); everything inside it still pads by the column's real width. */
+-	.l42 .l42-cols > * { --l42-pad: calc(var(--l42-s) * 2.5); --l42-gap: var(--l42-size-2); }
++	 * width (its own cqi reads the next container up, often the whole page). So its OWN pad follows the screen
++	 * ramp instead (40px at 1920) — the same exception `framework.css`'s own `.cols > *` now carries, written on
++	 * `--pad` directly (not `--l42-pad`, which is just its alias) so the one fix covers both. Gap keeps its own,
++	 * separate exception: everything inside the column still pads by the column's real width. */
++	.l42 .l42-cols > * { --pad: calc(var(--l42-s) * 2.5); --l42-gap: var(--l42-size-2); }
+ 
+ 	/* ── Hand-written tokens: not Figma variables (yet) ─────────────────────── */
+ 	:where(.l42, .l42 [data-mode]) {
+diff --git a/public/framework/styles/doc/decisions.md b/public/framework/styles/doc/decisions.md
+index 17ba4d2615..3b0a253598 100644
+--- a/public/framework/styles/doc/decisions.md
++++ b/public/framework/styles/doc/decisions.md
+@@ -354,3 +354,15 @@ ten of the multipliers the site actually wrote) would move by more than 15% if t
+ shrank to two. Two rungs wins on exactly one occasion: a brand-new site with no existing
+ spacing to retrofit, where there is nothing yet to be within 15% of. Full fit table:
+ [`doc/census.md`](/framework/styles/system/doc/census.md).
++
++## 2026-12-01 — one pad token, lifted from the kit into the framework (phase 1b)
++
++`--pad` and `--pad-card` were two formulas (a viewport-relative % with a 1em/4em floor/ceiling,
++and a card-local % with a 1rem/2em floor/ceiling) standing in for one idea: the kit's
++`--l42-pad` (`clamp(1rem, 4cqi, 4rem)`, decided on `design.localhost/layout/padding/`) already
++reads as both at once — 16px floor, 4% of the nearest size container's width, 64px ceiling —
++once the box wearing it is a declared `container-type: inline-size`. `--pad` now is that
++formula; `--pad-card` is a plain alias of `--pad`, kept only so nothing that still names it
++breaks. Reason: one token instead of three (`--pad`, `--pad-card`, `--l42-pad`) means one
++formula to tune and one page (`styles/doc/sizing.md`) that is actually the whole story.
++Full brief and before/after measurements: [`ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-1b/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-1b/).
+diff --git a/public/framework/styles/doc/sizing.md b/public/framework/styles/doc/sizing.md
+index 690878f653..f77e8bbf11 100644
+--- a/public/framework/styles/doc/sizing.md
++++ b/public/framework/styles/doc/sizing.md
+@@ -13,25 +13,44 @@ container's width, at most 64px.
+ --l42-pad: clamp(var(--l42-pad-min, 1rem), 4cqi, var(--l42-pad-max, 4rem));
+ ```
+ 
+-Today (phase 1, landed 2026-12-01): `public/framework/lew42/l42.css`, the hand-written scale
+-block. Figma's three Scale modes (mobile/default/desktop) are gone from the web entirely — every
+-`.l42-section`, `.l42-cols` column, `.l42-sidebar` and `.l42-screen-frame` is a size container
+-(`container-type: inline-size`) instead, so a box's pad follows the width of the section or column it sits in (never its own width: a box can't query itself).
++Landed (phase 1, 2026-12-01): `public/framework/lew42/l42.css`, the hand-written scale block.
++Landed (phase 1b, 2026-12-01): lifted unchanged into `framework.css` as `--pad` (`--pad-card` is
++now a plain alias of `--pad`); `l42.css`'s `--l42-pad` is now `var(--pad)`. One formula, one
++place. Figma's three Scale modes (mobile/default/desktop) are gone from the web entirely — every
++`.l42-section`, `.l42-cols` column, `.l42-sidebar`, `.l42-screen-frame` and `.l42-board-body`
++(the kit's own classes, unchanged, phase 1) is a size container (`container-type: inline-size`),
++so a box's pad follows the width of the section or column it sits in (never its own width: a box
++can't query itself).
++
++**Phase 1b adds NO new `container-type` boxes to the framework.** Tried on `.card`/`.surface`
++and the framework's own `.cols > *`, both reverted: `container-type` would only help a box's
++CHILDREN (a box can never query its own width this way either way), and costs something real —
++any OTHER module's unqualified `@container` query (one with no named container) binds to the
++NEAREST container ancestor, so adding one silently rebinds every such query inside it, anywhere
++on the site. Measured: `/framework/ai/sessions/`'s datagrid (`sessions.css:117`,
++`@container (width < 78em)`) sits inside both a `.card` and a `.cols` column somewhere in its
++ancestry, and either one made that breakpoint fire at 3440 — a screen nowhere near 1248px wide
++— once it became the query's new nearest container; P0 21 → 358, `lint.mjs` on that page. Same
++lesson as `rails-as-containers` (Page.css), from the other direction: a full audit of every
++unqualified `@container` query on the site would be needed before this is safe to try again.
+ 
+ A `.l42-cols` column is the one case where "the column it sits in" IS itself (a card dropped
+-straight into `cols` is both the container and the thing that needs a pad) — there's no narrower
+-ancestor to read, so it falls back to the far-away page width instead, clamping to the 4rem max
+-regardless of its real column width (home-doors-fix, 2026-12-01: the home page's cards all read
+-64px). A `.l42-cols > *` now reads the `--l42-s` screen ramp for its own pad/gap instead of `cqi`
+-(`l42.css`, right after the container-type rule) — only its own padding; its children still read
+-its real width correctly, since it's still a legitimate container for whatever it holds.
+-
+-Next phase (1b): lifted into `framework.css` unchanged, as `--pad`; `--l42-pad` becomes
+-`var(--pad)`.
+-
+-A theme nudges only the two limits, never the formula: `--l42-pad-min` and `--l42-pad-max` are
+-the var() fallbacks above, so setting just one of them on a scope leaves the clamp's shape
+-untouched.
++straight into `cols` is both the container and the thing that needs a pad) — there's no
++narrower ancestor to read, so it falls back to the far-away page width instead, clamping to the
++4rem max regardless of its real column width (home-doors-fix, 2026-12-01: the home page's cards
++all read 64px). A column reads the `--l42-s`/body screen ramp for its own pad instead of `cqi`
++(`l42.css`, right after the container-type rule; the framework's own `.cols > *` carries the
++identical exception, on `--pad` directly, `framework.css`) — only its own padding; its children
++still read its real width correctly, since it's still a legitimate container for whatever it
++holds. The same self-reference problem also hits any `.surface`/`.card`/`.pad` box dropped
++straight into `.grid.auto`/`.flex.auto` (the framework's generic auto-fit/auto-fill row or grid,
++~90+60 call sites, found live on `/framework/`'s five stat tiles) — its fix is the OLD
++`--pad-card` formula (a plain `%`, which always resolves against the box's own real containing
++block, container or none) rather than the cols-column's flat em multiple, because these cells
++can be any width, not consistently as wide as an `.l42-cols`/`.cols` column.
++
++`--l42-pad-min`/`-max` and `--l42-gap-min`/`-max` are gone (phase 1b): nothing on the site ever
++set them (checked by `git grep`), so the indirection they existed for had no caller.
+ 
+ ## Variants: none yet
+ 
