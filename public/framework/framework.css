@@ -89,6 +89,7 @@
 
         --ink:     light-dark(#1a1a1a, #e8e8ea);            /* body text */
         --surface: light-dark(#fff, #17161a);               /* content background */
+        --base:    light-dark(#f2f2f2, #0e0e10);            /* the page under it (.app): opaque, so a white card stands off it */
         --line:    light-dark(rgba(0,0,0,0.15), rgba(255,255,255,0.15));  /* borders, rules */
         --wash:    light-dark(rgba(0,0,0,0.08), rgba(255,255,255,0.08));  /* code, th, hover fill */
 
@@ -428,6 +429,18 @@
         /* `--rail-ease` so a rail being DRAGGED can turn the easing off — a width
            written every frame trails the pointer by 0.18s and reads as lag. */
         transition: padding var(--rail-ease, 0.18s);
+        /* ⚠ `color`/`background` redeclared HERE, not left to inherit from `body`: a custom
+           property's `light-dark()` resolves using the color-scheme of the element it is
+           DECLARED on (body's, pinned light by :root), not the element that inherits it — a
+           descendant that flips its own `color-scheme` (mode.js's button, a page's own
+           `[data-mode]` rule) changes nothing unless something redeclares these two here, on
+           that same box. A theme already did this for itself (`lew42.css`'s own comment says
+           as much); a page with no theme had nothing — text stayed light-mode ink on a
+           dark-flipped background (css-theme-phases phase 2, 2026-12-01).
+           `--base`, not `--surface`: the page is the grey floor and a card the white surface
+           raised off it, so a white card on a bare page still has an edge. */
+        color: var(--ink);
+        background: var(--base);
     }
 
     /* ---- the type scale: six levels, and that's the whole vocabulary --------
@@ -678,6 +691,14 @@
        max(fill, border, ring). 2026-08-17 found the gap, 2026-08-30 fixed the cause. */
     code { background: var(--fill-a08); box-shadow: inset 0 0 0 1px var(--line); }
     pre, code, kbd, samp, .code { font-family: var(--mono); }   /* kbd/samp are mono by meaning */
+    /* Mono runs wide: at 1em a long inline `code` pushed a list past its box with no theme on
+       (css-theme phase 2, /results/css-theme/). Same value the lew42 theme sets, so a themed page is unchanged. */
+    :is(code, pre, .code) { font-size: 0.875em; }
+    /* A long inline token may break mid-word rather than spill its line.
+       ⚠ Known, left open: a chip split at its own hyphen (`data-` | `wrap`) still spills ~2px, because
+       Chrome repeats the `clone` padding at the break without counting it. Dropping `clone` or making
+       the chip inline-block both measured far worse (text on the chip's edge), 2026-12-01. */
+    :not(pre) > code { overflow-wrap: anywhere; }
     pre > code { padding: 0; background: none; box-shadow: none; }   /* already in a padded box; the inline hairline must not ring the block — it read as a white rectangle on every dark `pre`, 2026-08-18 */
 
     /* ---- block elements the UA styles badly ----------------------------

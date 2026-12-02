@@ -367,3 +367,34 @@ found the dev bar drawer's `.card.pad` at 64px in a 280px rail, because `cqi` wi
 above reads the window). It folds into `--pad` once its boxes sit inside containers (phase 3). Reason: one token instead of three (`--pad`, `--pad-card`, `--l42-pad`) means one
 formula to tune and one page (`styles/doc/sizing.md`) that is actually the whole story.
 Full brief and before/after measurements: [`ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-1b/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-1b/).
+
+## 2026-12-01 — `.app` redeclares `color` and `background` (phase 2: a page with no theme)
+
+A page that flips its own `color-scheme` (the dark-mode button in `core/App/mode.js`, or a
+page's own `[data-mode]` CSS) got no change in its text or background colour unless a THEME
+also happened to redeclare `color: var(--ink)` / `background: var(--surface)` on the very same
+box. The reason: `--ink`/`--surface` are `light-dark()` pairs declared once, at `:root`
+(`color-scheme: light`, pinned there on purpose); a custom property's `light-dark()` resolves
+using the color-scheme of the element *where the custom property is substituted into a real
+property* — and since nothing but `body { color: var(--ink) }` ever did that substitution,
+every box always got `:root`'s pinned-light resolution, inherited down as an already-resolved
+colour, however its own descendant flipped `color-scheme`. `lew42.css`'s own theme happened to
+redeclare both on `.theme-lew42` (`.app` itself) already — its own comment says why
+("color inherits as a RESOLVED value, so a nested box redefining only `--ink` would change
+nothing") — so a themed app never saw the gap. Fix: `.app` in `framework.css` now redeclares
+`color: var(--ink); background: var(--surface);` on itself too, so ANY app's own dark-mode flip
+(themed or not) resolves correctly, same as the theme already did for itself. Found removing
+the `lew42` theme from `design.localhost` (`?mode=dark` on `/`, `/system/`… read as the light
+ink on a dark-painted `.app`, 1.22:1). Full brief and before/after shots:
+[`ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-2/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-2/).
+
+## 2026-12-01 — the page gets a grey base (`--base`, phase 2)
+
+`.app` paints `--base` (`light-dark(#f2f2f2, #0e0e10)`, opaque), not `--surface`. With no theme, the
+design site's page went white, and its white door cards (`/`, `/three/`, `/results/sofia-concepts/`)
+lost their edge (a `same-on-same` P1). The grey had come from the design site's own
+`.app.theme-lew42 { background: var(--wash) }`, which died with the theme class. The framework now owns
+the floor: page grey, card white. A themed app is unchanged, because `.theme-lew42` paints its own
+background later in the cascade (monorepo `/framework/` and `/framework/core/Page/` lint the same).
+Alternative: keep `--surface` and let each site paint its own floor. Rejected because the owner wants
+"the framework to look good with no theme", and this was phase 3's "grey base" anyway.
