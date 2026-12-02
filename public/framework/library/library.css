@@ -10,6 +10,20 @@
 		align-items: start;
 	}
 
+	/* Pinned to the pre-phase-1b formula, page-wide (one-pad-token, 2026-12-01,
+	   `library-thumb-pad-clip`): both side columns render a real `.page` at its full
+	   `optimalWidth` (`library/Rail.js`'s thumb, `Stage.js`'s render), then shrink it with CSS
+	   `zoom` for display — `overflow: hidden`/`auto` wrappers with zero reflow tolerance. The
+	   kit's bigger `--pad` (clamp(1rem, 4cqi, 4rem), up from ~32px at a ~300px native render
+	   width) was enough to wrap and clip a tight icon/title/heading inside those thumbnails.
+	   `* ` so every nested box recomputes against its own real containing block, exactly as
+	   `framework.css`'s own `:where(*)` redeclaration does (a plain override on `.library`
+	   alone would not reach a box three levels down). `:where()`, not a plain selector — zero
+	   specificity, so it still loses to a real modifier like `.ui-compact` (same shape
+	   `lew42/l42.css` uses for `--l42-pad`): a first pass without it clobbered `.ui-compact`'s
+	   own, smaller `--pad`, making ITS boxes clip worse, not better. */
+	:where(.library, .library *) { --pad: calc(clamp(1em, 2.6% - 1.1em, 4em) * var(--size)); }
+
 	.library-top { display: flex; flex-wrap: wrap; gap: var(--gap); justify-content: space-between; padding: var(--pad-card) var(--pad-card) 0; }
 
 	.library.is-wall { grid-template-columns: minmax(0, 1fr); }
