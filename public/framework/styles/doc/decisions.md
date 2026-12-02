@@ -387,3 +387,14 @@ nothing") — so a themed app never saw the gap. Fix: `.app` in `framework.css` 
 the `lew42` theme from `design.localhost` (`?mode=dark` on `/`, `/system/`… read as the light
 ink on a dark-painted `.app`, 1.22:1). Full brief and before/after shots:
 [`ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-2/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-2/).
+
+## 2026-12-01 — the page gets a grey base (`--base`, phase 2)
+
+`.app` paints `--base` (`light-dark(#f2f2f2, #0e0e10)`, opaque), not `--surface`. With no theme, the
+design site's page went white, and its white door cards (`/`, `/three/`, `/results/sofia-concepts/`)
+lost their edge (a `same-on-same` P1). The grey had come from the design site's own
+`.app.theme-lew42 { background: var(--wash) }`, which died with the theme class. The framework now owns
+the floor: page grey, card white. A themed app is unchanged, because `.theme-lew42` paints its own
+background later in the cascade (monorepo `/framework/` and `/framework/core/Page/` lint the same).
+Alternative: keep `--surface` and let each site paint its own floor. Rejected because the owner wants
+"the framework to look good with no theme", and this was phase 3's "grey base" anyway.

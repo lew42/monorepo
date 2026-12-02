@@ -89,6 +89,7 @@
 
         --ink:     light-dark(#1a1a1a, #e8e8ea);            /* body text */
         --surface: light-dark(#fff, #17161a);               /* content background */
+        --base:    light-dark(#f2f2f2, #0e0e10);            /* the page under it (.app): opaque, so a white card stands off it */
         --line:    light-dark(rgba(0,0,0,0.15), rgba(255,255,255,0.15));  /* borders, rules */
         --wash:    light-dark(rgba(0,0,0,0.08), rgba(255,255,255,0.08));  /* code, th, hover fill */
 
@@ -435,9 +436,11 @@
            `[data-mode]` rule) changes nothing unless something redeclares these two here, on
            that same box. A theme already did this for itself (`lew42.css`'s own comment says
            as much); a page with no theme had nothing — text stayed light-mode ink on a
-           dark-flipped background (css-theme-phases phase 2, 2026-12-01). */
+           dark-flipped background (css-theme-phases phase 2, 2026-12-01).
+           `--base`, not `--surface`: the page is the grey floor and a card the white surface
+           raised off it, so a white card on a bare page still has an edge. */
         color: var(--ink);
-        background: var(--surface);
+        background: var(--base);
     }
 
     /* ---- the type scale: six levels, and that's the whole vocabulary --------
