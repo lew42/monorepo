@@ -411,8 +411,11 @@
 	/* The one grid cell is the box (minmax(0, 1fr)), so the photo is cropped by object-fit around its centre (Figma's Fill).
 	   An auto track grew to the photo's own ratio and the box clipped it: every photo showed its top instead. */
 	.l42 .l42-image { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
-	.l42 .l42-image > img { width: 100%; height: 100%; object-fit: cover; object-position: var(--l42-focus, 50% 50%); filter: grayscale(1); display: block; }
+	.l42 .l42-image > img, .l42 .l42-image > a > img { width: 100%; height: 100%; object-fit: cover; object-position: var(--l42-focus, 50% 50%); filter: grayscale(1); display: block; }
 	.l42 .l42-image > .l42-icon { font-size: var(--l42-size-3); opacity: 0.6; }
+	/* open: true|"<url>" wraps the img in a real <a target=_blank>; display:contents keeps the anchor out of the grid/absolute
+	   layout so every .l42-image > img rule still applies through it (the `> a > img` pairs below). */
+	.l42 .l42-image > a { display: contents; cursor: zoom-in; }
 	.l42 .l42-avatar { flex: none; width: var(--l42-av, var(--l42-size-2)); height: var(--l42-av, var(--l42-size-2)); border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--l42-darken); color: var(--l42-text); font-weight: 700; font-size: calc(var(--l42-av, var(--l42-size-2)) * 0.4); }
 	.l42 .l42-avatar > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; filter: grayscale(1); }
 
@@ -453,7 +456,7 @@
 	.l42 .l42-section[data-tile] { background-repeat: repeat; background-position: 0 0; }
 	/* An image that fills its cell (a half of a fixed-height pair): no ratio, cropped to cover. */
 	.l42 .l42-image[data-fill] { aspect-ratio: auto; align-self: stretch; height: auto; min-height: 0; }
-	.l42 .l42-image[data-fill] > img { position: absolute; inset: 0; }
+	.l42 .l42-image[data-fill] > img, .l42 .l42-image[data-fill] > a > img { position: absolute; inset: 0; }
 	.l42 .l42-image[data-fill] { position: relative; }
 	/* fill + ratio: the ratio is a minimum height, so a fill image left alone on its row (two columns stacked on a phone) still
 	 * shows at that ratio instead of collapsing to nothing; beside a taller cell it still stretches to fill it. */
@@ -485,7 +488,7 @@
 	.l42 .l42-section[data-squeeze] > .l42-t:is(.l42-body, .l42-small) { max-width: min(var(--l42-squeeze), 65ch); margin-inline: max(0px, calc((100% - var(--l42-squeeze)) / 2)) auto; }
 	.l42 .l42-section-head { display: flex; align-items: center; gap: var(--l42-gap); flex-wrap: wrap; min-width: 0; }
 	.l42 .l42-section-head > .l42-t { flex: 1 1 auto; min-width: 0; }
-	.l42 .l42-image[data-color] > img { filter: none; }
+	.l42 .l42-image[data-color] > img, .l42 .l42-image[data-color] > a > img { filter: none; }
 	/* Cutouts (the owner, Dec 1): a figure trimmed to its alpha bounds (design tools/trim-cutout.py) sits in a safe zone inside
 	 * the stage's pad, the right half of a landscape stage or the bottom half of a portrait one, scaled to fit (contain), so its
 	 * head is never cropped. A full-body figure stands on the zone's bottom; a headshot (cutout: "head") hangs from its top,
@@ -493,12 +496,12 @@
 	.l42 .l42-section:has(> .l42-image[data-cutout]) { position: relative; isolation: isolate; container-type: size; aspect-ratio: var(--l42-stage-ratio, 2 / 1); }
 	.l42 .l42-section:has(> .l42-image[data-cutout]) > :not(.l42-image) { max-width: calc(50% - var(--l42-gap) / 2); }
 	.l42 .l42-image[data-cutout] { position: absolute; inset: var(--l42-pad) var(--l42-pad) var(--l42-pad) 50%; width: auto; height: auto; aspect-ratio: auto; background: none; overflow: visible; z-index: -1; }
-	.l42 .l42-image[data-cutout] > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+	.l42 .l42-image[data-cutout] > img, .l42 .l42-image[data-cutout] > a > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 	/* Head: hangs from one pad of headroom and runs off the stage's bottom edge; `crop: 2` scales it up (a bust from a
 	 * full-body cutout, as Figma's Meet Sofia), still never cropping the head. */
 	.l42 .l42-section:has(> .l42-image[data-cutout="head"]) { overflow: hidden; }
 	.l42 .l42-image[data-cutout="head"] { bottom: 0; }
-	.l42 .l42-image[data-cutout="head"] > img { height: calc(100% * var(--l42-crop, 1)); object-position: center top; }
+	.l42 .l42-image[data-cutout="head"] > img, .l42 .l42-image[data-cutout="head"] > a > img { height: calc(100% * var(--l42-crop, 1)); object-position: center top; }
 	/* Recolour (tint): the same box as the figure, the mask fitted like the photo, blended by colour (Figma's Color blend). */
 	.l42 .l42-image[data-cutout] > .l42-recolor { position: absolute; inset: 0; mix-blend-mode: color; pointer-events: none;
 		mask: var(--l42-mask) center bottom / contain no-repeat; -webkit-mask: var(--l42-mask) center bottom / contain no-repeat; }
