@@ -18,6 +18,14 @@ block. Figma's three Scale modes (mobile/default/desktop) are gone from the web 
 `.l42-section`, `.l42-cols` column, `.l42-sidebar` and `.l42-screen-frame` is a size container
 (`container-type: inline-size`) instead, so a box's pad follows the width of the section or column it sits in (never its own width: a box can't query itself).
 
+A `.l42-cols` column is the one case where "the column it sits in" IS itself (a card dropped
+straight into `cols` is both the container and the thing that needs a pad) — there's no narrower
+ancestor to read, so it falls back to the far-away page width instead, clamping to the 4rem max
+regardless of its real column width (home-doors-fix, 2026-12-01: the home page's cards all read
+64px). A `.l42-cols > *` now reads the `--l42-s` screen ramp for its own pad/gap instead of `cqi`
+(`l42.css`, right after the container-type rule) — only its own padding; its children still read
+its real width correctly, since it's still a legitimate container for whatever it holds.
+
 Next phase (1b): lifted into `framework.css` unchanged, as `--pad`; `--l42-pad` becomes
 `var(--pad)`.
 
