@@ -1,6 +1,17 @@
 # Phase 3 plan: a flush page root
 
-**MVP (this phase):** one opt-in word on `.app`, `flush`, in `core/Page/Page.css`. Under it `.pages` and `.page` pad 0, each direct child of `.page` is a section that pads itself by `--pad` and caps its content at 1600px, prose stops at about 70ch. The design site wears `flush`; the monorepo does not, so its pages cannot change. A census of which shells need `.pages` as the scroller decides 3b.
+**MVP (this phase):** one opt-in word, `flush`, on `.app` (in `core/Page/Page.css`). The design site wears it; the monorepo does not, so its pages cannot change.
+
+```
+.app.flush
+└── .pages          pads 0
+    └── .page       pads 0
+        ├── section   full-width band, pads itself by --pad, content stops at 1600px
+        ├── section   prose inside stops at about 70ch
+        └── section   (the last one also pads the bottom)
+```
+
+A census of which shells need `.pages` as the scroller decides 3b.
 
 **Why an opt-in and not the default:** the monorepo has 130+ pages built on the padded 40em `main` track (`Page.css:170-193`, its gutter history in the comment there). Switching them all is phase 6. An opt-in lets the design site follow the owner's rule today, and each step is one revertible merge.
 

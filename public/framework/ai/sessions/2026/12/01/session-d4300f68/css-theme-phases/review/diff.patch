@@ -1,0 +1,969 @@
+diff --git a/public/framework/lew42/L42.test.mjs b/public/framework/lew42/L42.test.mjs
+index 40668200d7..60e0f7a8e0 100644
+--- a/public/framework/lew42/L42.test.mjs
++++ b/public/framework/lew42/L42.test.mjs
+@@ -16,6 +16,12 @@ const got = await page.evaluate(async () => {
+ 	document.body.append(box);
+ 	const add = node => { const v = L42.build(node); box.append(v.el); return v.el; };
+ 	const q = (el, sel) => el.querySelector(sel);
++	// There's no fixed Mobile/Default/Desktop step any more (phase 1, 2026-12-01): --l42-s follows the SCREEN
++	// (the owner's call, padding decision 6 — a reader's type size is a property of their screen, not whatever
++	// box holds it), while --l42-pad/--l42-gap follow the box's OWN container. Either way a px expectation has to
++	// be measured, not hard-coded, since both depend on this test's actual viewport/layout. Same trick as
++	// Tokens.js's read_px: a plain child's width, set to the token, measures it in px wherever it's appended.
++	const px = (parent, name) => { const m = document.createElement("div"); m.style.cssText = `width:var(--l42-${name})`; parent.appendChild(m); const v = parseFloat(getComputedStyle(m).width); m.remove(); return v; };
+ 	const card = add({ is: "card", title: "Hi", buttons: ["Cancel", { label: "Save", role: "primary" }] });
+ 	const unknown = add({ is: "stack", children: [{ is: "nope" }] });
+ 	const section = add({ is: "section", center: true, tile: 512, image: "/x.jpg", row: true });
+@@ -95,7 +101,8 @@ const got = await page.evaluate(async () => {
+ 		plain_no_link: q(plain, ".l42-image > a") == null,
+ 		fold: [foldWide.style.getPropertyValue("--l42-stage-ratio"), foldWide.hasAttribute("data-folded"), getComputedStyle(foldWide).flexDirection,
+ 			foldMobile.hasAttribute("data-folded"), getComputedStyle(foldMobile).flexDirection, getComputedStyle(foldMobile).aspectRatio],
+-		squeeze_to: [squeezeTo.style.getPropertyValue("--l42-squeeze"), getComputedStyle(q(squeezeTo, ".l42-card")).maxWidth],
++		// 28em resolves against squeezeTo's OWN font-size (inherited by the card, which sets none of its own).
++		squeeze_to: [squeezeTo.style.getPropertyValue("--l42-squeeze"), parseFloat(getComputedStyle(q(squeezeTo, ".l42-card")).maxWidth), 28 * parseFloat(getComputedStyle(squeezeTo).fontSize)],
+ 		table: [table.tagName, table.querySelectorAll("th").length, table.querySelectorAll("tbody tr").length, q(table, "td[data-align=end]")?.textContent, q(table, "td .l42-pill")?.textContent],
+ 		darken: darkenSection.hasAttribute("data-darken"),
+ 		section_card: sectionCard.hasAttribute("data-section"),
+@@ -113,12 +120,17 @@ const got = await page.evaluate(async () => {
+ 		mode_dark_bg: getComputedStyle(modeDarkCard).backgroundColor, cover_bg: getComputedStyle(coverCard).backgroundColor,
+ 		cover_cap: [getComputedStyle(coverCard).maxHeight, getComputedStyle(capCard).maxHeight !== "none"],
+ 		brand_logo: q(navbar, ".l42-navbar-brand > .l42-icon")?.hasAttribute("data-logo"),
+-		sidebar_head_pad: getComputedStyle(q(sidebar, ".l42-list > h4")).paddingTop,
++		// --l42-size-1 (= --l42-s) follows the screen, not the sidebar's own container width, so measuring it
++		// inside the sidebar or inside box gives the same number either way — this just matches where the real
++		// padding is read (q(sidebar, ...)), for a reader who doesn't already know that.
++		sidebar_head_pad: [parseFloat(getComputedStyle(q(sidebar, ".l42-list > h4")).paddingTop), px(sidebar, "size-1")],
+ 		list_title_off: q(sidebar, ".l42-list-title")?.tagName, list_title_on: q(bigTitle, ".l42-list-title")?.tagName,
+-		stack_gap_off: getComputedStyle(gapOff).rowGap, stack_gap_pad: getComputedStyle(gapPad).rowGap,
++		// gapOff/gapPad are both direct children of box (no container of their own), same context as px(box, ...).
++		stack_gap_off: [parseFloat(getComputedStyle(gapOff).rowGap), px(box, "gap")], stack_gap_pad: [parseFloat(getComputedStyle(gapPad).rowGap), px(box, "pad")],
+ 		section_bottom_off: section.hasAttribute("data-bottom"), section_bottom_on: getComputedStyle(bottomSection).justifyContent,
+ 		fill_off: [...fillOff.children].map(b => Math.round(b.getBoundingClientRect().width)).every(w => w < 190),
+-		fill_on: [...fillOn.children].map(b => Math.round(b.getBoundingClientRect().width)),
++		// fillOn is a direct child of box too: the row's own gap is --l42-size-1 in that same context.
++		fill_on: [...fillOn.children].map(b => Math.round(b.getBoundingClientRect().width)), fill_on_expected: Math.round((396 - px(box, "size-1")) / 2),
+ 		item_value_small: q(bigTitle, ".l42-item-value")?.classList.contains("l42-small"),
+ 		dark_prime_kicker: getComputedStyle(q(darkPrime, "h4")).color, dark_prime_button: getComputedStyle(q(darkPrime, ".l42-button")).backgroundColor,
+ 		shell_side_off: getComputedStyle(q(wideShell, ".l42-sidebar")).width, shell_side_on: getComputedStyle(q(sideShell, ".l42-sidebar")).width,
+@@ -141,7 +153,7 @@ eq([got.frames, got.col_starts], [3, [true, false, true]], "board: a frame each,
+ eq([got.fixed, got.fixed_attr, got.scroll], ["1080px", true, true], "board: a fixed-height, scrolling frame");
+ eq(got.figma_links, 1, "board: Open in Figma only where the frame names a node");
+ eq(got.squeeze, true, "section: squeeze sets data-squeeze");
+-eq(got.squeeze_to, ["28em", "448px"], "section: squeeze \"28em\" stops its content at that width (28em × 16px at Default)");
++eq([got.squeeze_to[0], got.squeeze_to[1]], ["28em", got.squeeze_to[2]], "section: squeeze \"28em\" stops its content at 28 × its own font-size (--l42-s follows the screen now, not a fixed Default step)");
+ eq(got.fill_alone, 200, "image: fill with a ratio keeps that ratio as its height when nothing stretches it (400 wide, 2/1)");
+ eq([got.open_href, got.open_target, got.open_rel, got.open_nested_img], ["/o.jpg", "_blank", "noopener", "/o.jpg"], "image: open: true wraps the img in a real link to its own src");
+ eq(got.open_cursor, "zoom-in", "image: open shows a zoom-in cursor through the display:contents anchor");
+@@ -167,12 +179,12 @@ eq(got.cover_cap, ["none", true], "card: cap holds a cover card at the first scr
+ eq([got.shell_height, got.shell_fixed, got.shell_scroll], ["1080px", true, true], "shell: height and scroll fix its own height, no board needed");
+ eq([got.shell_side_off, got.shell_side_on], ["384px", "360px"], "shell: side is off by default (20% of 1920), on it fixes each sidebar column");
+ eq(got.brand_logo, true, "navbar: the brand icon is marked data-logo (a logo mark, exempt from the contrast lint)");
+-eq(got.sidebar_head_pad, "14px", "sidebar: a list heading starts one size-1 below the sidebar edge (Mobile 14px)");
++eq(Math.round(got.sidebar_head_pad[0]), Math.round(got.sidebar_head_pad[1]), "sidebar: a list heading starts one --l42-size-1 below the sidebar edge (--l42-s follows the screen now, not a fixed Mobile step)");
+ eq([got.list_title_off, got.list_title_on], ["H4", "H3"], "list: the title is h4 by default, size sets its style");
+-eq([got.stack_gap_off, got.stack_gap_pad], ["60px", "80px"], "stack: the gap by default (Desktop 60), gap pad spaces bands by the pad (Desktop 80)");
++eq([Math.round(got.stack_gap_off[0]), Math.round(got.stack_gap_pad[0])], [Math.round(got.stack_gap_off[1]), Math.round(got.stack_gap_pad[1])], "stack: the gap follows --l42-gap in its own context (no fixed Desktop step any more); gap pad follows --l42-pad");
+ eq([got.section_bottom_off, got.section_bottom_on], [false, "flex-end"], "section: bottom is off by default, on it puts the content at the bottom");
+ eq(got.fill_off, true, "buttons: hug their words by default");
+-eq(got.fill_on, [190, 190], "buttons: fill shares a 396 row evenly (Figma's 190 + 190)");
++eq(got.fill_on, [got.fill_on_expected, got.fill_on_expected], "buttons: fill shares a 396 row evenly, less one --l42-size-1 gap (no longer a fixed 190 + 190 — --l42-s follows the screen now)");
+ eq(got.item_value_small, true, "item: the value is small text (Figma Row Meta)");
+ eq([got.dark_prime_kicker, got.dark_prime_button], ["rgba(0, 0, 0, 0.55)", "rgba(0, 0, 0, 0.05)"], "card: prime in Dark keeps the Light muted and darken (prime is the same orange in both modes)");
+ eq(errors, [], "no page errors");
+diff --git a/public/framework/lew42/L42Board.js b/public/framework/lew42/L42Board.js
+index 2f39ee3062..d4a5dd8655 100644
+--- a/public/framework/lew42/L42Board.js
++++ b/public/framework/lew42/L42Board.js
+@@ -2,7 +2,7 @@ import L42View from "./L42View.js";
+ import { div, span, el } from "../core/View/View.js";
+ 
+ /* Board: Figma's bird's-eye view of a page of 1920 designs. { is: "board", file, width: 1920, gap: 60, frames: [{ name, figma, node }] }.
+- * Each frame is laid out at its true design width (1920 at Desktop scale), never reflowed, and the whole board is zoomed
++ * Each frame is laid out at its true design width (1920 by default), never reflowed, and the whole board is zoomed
+  * (CSS zoom) to fit the window: one frame across up to ~2600px of window (1920 fills it, 1440 shows it at 75%), two side
+  * by side from 2600 (3440), three from 4100. A narrow window zooms further (1000 shows it at half size) rather than reflowing:
+  * a 1920 design squeezed to 1000 breaks (its masonry and app shell were drawn for 1920), and the twin must never show a broken layout.
+@@ -33,7 +33,6 @@ export default class L42Board extends L42View {
+ 			const total = n * w + (n - 1) * gap;
+ 			this.style("--l42-frame-w", `${w}px`).style("--l42-board-gap", `${gap}px`).style("--l42-z", String(avail / total));
+ 			cols.attr("data-cols", String(n)).style("column-count", String(n)).style("width", `${total}px`).style("zoom", String(avail / total));
+-			cols.el.querySelectorAll(":scope > .l42-board-frame > .l42-board-body").forEach(b => b.dataset.scale = w >= 1500 ? "desktop" : "default");
+ 		};
+ 		if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe(this.el);
+ 		requestAnimationFrame(fit);
+diff --git a/public/framework/lew42/L42Cols.js b/public/framework/lew42/L42Cols.js
+index 331b2fdfe5..a5a681df29 100644
+--- a/public/framework/lew42/L42Cols.js
++++ b/public/framework/lew42/L42Cols.js
+@@ -1,7 +1,9 @@
+ import L42View from "./L42View.js";
+ 
+ /* Columns: { is: "cols", n: 3, children }. n columns when they fit, stacking when a column would go under `floor` (16em).
+- * Each column picks its own Scale mode from its width (scale "fit", see L42View.fit) unless it set one, or `fit: false`.
++ * Each column is its own size container (l42.css), so it picks its own scale from its own real width on its own —
++ * no `fit` prop needed any more (phase 1, 2026-12-01: the old `scale: "fit"` ResizeObserver, L42View.fit, is gone;
++ * a page that still passes `fit: false` is harmless, since there's nothing left to turn off).
+  * `masonry: true` places each child into whichever column is currently shortest (measured, not estimated), so
+  * children of uneven height never leave a column short at the bottom — use it for a card group whose children
+  * vary in height. Re-run whenever the column count itself changes (a resize crossing a `floor` breakpoint), since
+@@ -14,7 +16,6 @@ export default class L42Cols extends L42View {
+ 		this.flag("stretch");
+ 		this.flag("masonry");
+ 		this.kids();
+-		if (this.o.fit !== false) [...this.el.children].forEach(c => c.dataset.scale || L42View.fit(c));
+ 		if (this.o.masonry) L42Cols.pack(this.el, this.o.n ?? 2);
+ 	}
+ 
+diff --git a/public/framework/lew42/L42Screen.js b/public/framework/lew42/L42Screen.js
+index 555bc03b92..0499fb7205 100644
+--- a/public/framework/lew42/L42Screen.js
++++ b/public/framework/lew42/L42Screen.js
+@@ -2,18 +2,18 @@ import L42View from "./L42View.js";
+ import { div } from "../core/View/View.js";
+ 
+ /* Screen: a design frame at its real width, like a Figma frame. { is: "screen", width: 500 | 1000 | 1920, mode, label, children }.
+- * The width picks the Scale mode (500 Mobile, 1000 Default, 1920 Desktop) unless `scale` says otherwise; both modes go on
+- * the frame, not on this outer box. When the column is narrower than the frame, the frame is zoomed down (CSS zoom), never reflowed. */
++ * `mode` goes on the frame, not on this outer box. The frame's content is a size container (l42.css), so it sizes
++ * itself from the frame's own real width, not the window's — no Scale mode to pick. When the column is narrower
++ * than the frame, the frame is zoomed down (CSS zoom), never reflowed. */
+ export default class L42Screen extends L42View {
+ 	prerender(){
+-		const { scale, mode } = this.o;
+-		this.o = { ...this.o, scale: undefined, mode: undefined, frame_scale: scale, frame_mode: mode };
++		const { mode } = this.o;
++		this.o = { ...this.o, mode: undefined, frame_mode: mode };
+ 		super.prerender();
+ 	}
+ 	render(){
+ 		const o = this.o, w = Number(o.width ?? 500);
+-		const frame = div.c("l42-screen-frame", () => this.kids()).style("--l42-w", `${w}px`)
+-			.attr("data-scale", o.frame_scale ?? (w <= 600 ? "mobile" : w <= 1200 ? "default" : "desktop"));
++		const frame = div.c("l42-screen-frame", () => this.kids()).style("--l42-w", `${w}px`);
+ 		if (o.frame_mode) frame.attr("data-mode", o.frame_mode);
+ 		if (o.label) L42View.text(o.label, "small").ac("l42-screen-label");
+ 		const fit = () => { frame.el.style.zoom = String(Math.min(1, this.el.clientWidth / w) || 1); };
+diff --git a/public/framework/lew42/L42Sidebar.js b/public/framework/lew42/L42Sidebar.js
+index 5c4679d26b..a630682005 100644
+--- a/public/framework/lew42/L42Sidebar.js
++++ b/public/framework/lew42/L42Sidebar.js
+@@ -1,9 +1,9 @@
+ import L42View from "./L42View.js";
+ 
+ /* Sidebar: a card-fill column of flush panels and lists, divided. { is: "sidebar", children }.
+- * Its width comes from the shell it sits in (300-400px), so it is Mobile scale inside any screen. */
++ * Its width comes from the shell it sits in (300-400px); it's a size container itself (l42.css), so its text
++ * sizes by that narrow column, not by the wider shell around it. */
+ export default class L42Sidebar extends L42View {
+ 	static tag_for(){ return "aside"; }
+-	prerender(){ super.prerender(); if (!this.o.scale) this.attr("data-scale", "mobile"); }
+ }
+ L42View.register("sidebar", L42Sidebar);
+diff --git a/public/framework/lew42/L42View.js b/public/framework/lew42/L42View.js
+index 9ec477e710..ba9b264a38 100644
+--- a/public/framework/lew42/L42View.js
++++ b/public/framework/lew42/L42View.js
+@@ -6,9 +6,10 @@ View.stylesheet(import.meta, "l42.css");
+  *   new L42Card({ title: "Hi", buttons: ["Cancel", { label: "Save", role: "primary" }] }, () => { … any children … })
+  *   L42View.build({ is: "card", title: "Hi", children: ["Some text.", { is: "button", label: "Go" }] })   // from JSON (page.jsonl)
+  * Props live on `this.o`, never on the view itself: View already owns `text`, `href`, `toggle`, `show`… (core/View/View.js).
+- * Every component takes `scale` (mobile | default | desktop | auto) and `mode` (light | dark), as Figma's modes do,
+- * plus `class`, `basis` (its share of a row: `basis: 1200` or `"36em"`), and `padPx`/`gapPx` (a one-off --l42-pad/
+- * --l42-gap override, px or any length, for a spec that doesn't land on a Scale step). */
++ * Every component takes `mode` (light | dark | primary), as Figma's modes do, plus `class`, `basis` (its share of a
++ * row: `basis: 1200` or `"36em"`), and `padPx`/`gapPx` (a one-off --l42-pad/--l42-gap override, px or any length).
++ * The size scale is no longer a prop (phase 1, 2026-12-01): every `.l42-section` and `.l42-cols` column is a size
++ * container, and `--l42-s` etc. follow that box's own width in `cqi`, not a `scale` option — see l42.css. */
+ export default class L42View extends View {
+ 
+ 	assign(o = {}, fill){
+@@ -27,16 +28,14 @@ export default class L42View extends View {
+ 
+ 	prerender(){
+ 		super.prerender();
+-		const { scale, mode } = this.o;
+-		if (scale === "fit") L42View.fit(this.el);
+-		else if (scale) this.attr("data-scale", scale);
++		const { mode } = this.o;
+ 		if (mode) this.attr("data-mode", mode);
+ 		if (this.o.class) this.ac(this.o.class);
+ 		// basis: a fixed share of a row (px or any length), shrinking when the row is narrower. Never a fixed height.
+ 		if (this.o.basis != null) this.style("flex", `0 1 ${typeof this.o.basis === "number" ? this.o.basis + "px" : this.o.basis}`).style("max-width", "100%");
+ 		// padPx/gapPx: a one-off override of a box's own --l42-pad/--l42-gap (px or any length), for a nested demo
+-		// whose own spec doesn't land on a Scale step (Figma's "nest by darkening" cards halve their pad each
+-		// level in). Leaves `scale` and the plain `gap: "text" | "0"` flag alone — this is for the rest.
++		// whose own spec doesn't land on the scale's own steps (Figma's "nest by darkening" cards halve their pad
++		// each level in). Leaves the plain `gap: "text" | "0"` flag alone — this is for the rest.
+ 		if (this.o.padPx != null) this.style("--l42-pad", typeof this.o.padPx === "number" ? this.o.padPx + "px" : this.o.padPx);
+ 		if (this.o.gapPx != null) this.style("--l42-gap", typeof this.o.gapPx === "number" ? this.o.gapPx + "px" : this.o.gapPx);
+ 	}
+@@ -52,18 +51,6 @@ export default class L42View extends View {
+ 	// Sets a data attribute when the prop is truthy: this.flag("side") → data-side.
+ 	flag(name, on = this.o[name]){ if (on) this.attr(`data-${name}`, on === true ? "" : String(on)); return this; }
+ 
+-	/* scale: "fit" — the box picks its Scale mode from its OWN width, as the Figma kit's rule says ("the mode goes on the column
+-	 * and follows its real width"): under 700px Mobile, under 1500px Default, else Desktop. One shared ResizeObserver.
+-	 * offsetWidth, not the observer's rect: inside a zoomed L42Screen it is the frame's own (unzoomed) width. */
+-	static fit(el){
+-		L42View.fitter ??= new ResizeObserver(entries => entries.forEach(({ target }) => {
+-			const w = target.offsetWidth, s = w < 700 ? "mobile" : w < 1500 ? "default" : "desktop";
+-			if (w && target.dataset.scale !== s) target.dataset.scale = s;
+-		}));
+-		if (!el.dataset.scale) el.dataset.scale = "default";
+-		L42View.fitter.observe(el);
+-	}
+-
+ 	// ── Building from JSON ──
+ 	static types = {};
+ 	static register(name, Class){ L42View.types[name] = Class; return Class; }
+diff --git a/public/framework/lew42/l42.css b/public/framework/lew42/l42.css
+index 55aeb2990e..97d31c6bab 100644
+--- a/public/framework/lew42/l42.css
++++ b/public/framework/lew42/l42.css
+@@ -1,16 +1,25 @@
+ @layer base, theme, site, util;
+ 
+ /* Lew42 v3 on the web: the Figma file's variables as CSS custom properties, then the components.
+- * The tokens are GENERATED: Figma variables are the source of truth (file Lew42 v3, JYGQX0WaBO4HcGMZTkL2rx). The block between
+- * the tokens:begin and tokens:end markers is written by the design repo's tools/tokens-gen.mjs from its snapshot
+- * figma/tokens.json; to change a token, change it in Figma, export, run gen (design repo docs/ui-kit/lew42-v3.md, "Tokens
+- * come from Figma"). The live diff: design.localhost/system/tokens/. Hand-written CSS stays outside the markers.
++ * The COLOUR tokens between tokens:begin/tokens:end are GENERATED: Figma variables are the source of truth (file
++ * Lew42 v3, JYGQX0WaBO4HcGMZTkL2rx). The design repo's tools/tokens-gen.mjs writes that block from its snapshot
++ * figma/tokens.json; to change a colour, change it in Figma, export, run gen (design repo docs/ui-kit/lew42-v3.md,
++ * "Tokens come from Figma"). The live diff: design.localhost/system/tokens/. Hand-written CSS stays outside the
++ * markers — that now includes every SIZE token (the scale, below): Figma's three Scale modes (mobile/default/
++ * desktop, data-scale) don't exist on the web any more (phase 1, 2026-12-01). Body text (--l42-s) follows the
++ * SCREEN (the framework's own body font-size ramp); --l42-pad and --l42-gap follow the box's OWN container.
+  *
+  * Modes work like Figma's: an attribute on any box sets the mode for everything inside it.
+- *   data-scale="mobile | default | desktop | auto"   (auto follows the viewport: <760 mobile, <1500 default, else desktop)
+- *   data-mode="light | dark"
+- * ⚠ A token that refers to another (--l42-pad: var(--l42-size-4)) is declared in the SAME rule as what it refers to, on every
+- *   box that sets a mode: a custom property resolves var() where it is declared, so declaring it once on the root would freeze it. */
++ *   data-mode="light | dark | primary"
++ * Every colour above is written ONCE, as light-dark(light, dark), on :where(.l42, .l42 [data-mode]) — the actual
++ * light/dark branch is picked by color-scheme, set below on the box that names a mode. A custom property that
++ * refers to another one (--l42-h1: calc(var(--l42-s) * 3)) still has to be declared on every box a container
++ * token can differ at (:where(.l42, .l42 *)): a custom property resolves var() where it's declared, so writing
++ * it once at the root would freeze --l42-pad/--l42-gap-derived tokens to the root's own container width (--l42-s
++ * itself doesn't need this — it's the same vw-based value everywhere — but staying on this shared selector costs
++ * nothing and keeps every size token declared in one place). Colour tokens don't have this freezing problem
++ * either way: light-dark() resolves lazily, at whatever box finally reads the property, using that box's own
++ * inherited color-scheme. */
+ @layer theme {
+ 
+ 	/* tokens:begin · generated by the design repo's tools/tokens-gen.mjs from figma/tokens.json (Lew42 v3 JYGQX0WaBO4HcGMZTkL2rx, exported 2026-12-01).
+@@ -24,130 +33,94 @@
+ 		--l42-tint: #0000000d;
+ 		--l42-squeeze: 1600px;
+ 	}
+-	.l42, .l42 [data-scale="default"], .l42 [data-scale="auto"] {
+-		--l42-pad: var(--l42-size-4);
+-		--l42-gap: var(--l42-size-2);
+-		--l42-col-min: 500px;
+-		--l42-size-0-5: 8px;
+-		--l42-size-0-75: 12px;
+-		--l42-size-1: 16px;
+-		--l42-s: 16px;
+-		--l42-size-1-5: 24px;
+-		--l42-size-2: 32px;
+-		--l42-size-3: 48px;
+-		--l42-text-gap: var(--l42-size-1);
+-		--l42-size-4: 64px;
+-		--l42-h1: var(--l42-size-3);
+-		--l42-h2: var(--l42-size-2);
+-		--l42-h3: var(--l42-size-1-5);
+-		--l42-small: var(--l42-size-0-75);
++	:where(.l42, .l42 [data-mode]) {
++		--l42-text: light-dark(#000000cc, #ffffff);
++		--l42-muted: light-dark(#0000008c, #ffffffb2);
++		--l42-section-fill: light-dark(#f5f5f5, var(--l42-dark));
++		--l42-card-fill: light-dark(#ffffff, var(--l42-darken));
++		--l42-lighten: light-dark(#ffffff, #ffffff0d);
++		--l42-darken: light-dark(#0000000d, #00000033);
++		--l42-panel-border: light-dark(#00000026, #ffffff21);
++		--l42-on-color: light-dark(#ffffff, #ffffff);
++		--l42-link: light-dark(#de3400, #ff8863);
+ 	}
+-	.l42[data-scale="mobile"], .l42 [data-scale="mobile"] {
+-		--l42-pad: var(--l42-size-3);
+-		--l42-gap: var(--l42-size-2);
+-		--l42-col-min: 250px;
+-		--l42-size-0-5: 7px;
+-		--l42-size-0-75: 11px;
+-		--l42-size-1: 14px;
+-		--l42-s: 14px;
+-		--l42-size-1-5: 21px;
+-		--l42-size-2: 28px;
+-		--l42-size-3: 42px;
+-		--l42-text-gap: var(--l42-size-1);
+-		--l42-size-4: 56px;
+-		--l42-h1: var(--l42-size-3);
+-		--l42-h2: var(--l42-size-2);
+-		--l42-h3: var(--l42-size-1-5);
+-		--l42-small: var(--l42-size-0-75);
+-	}
+-	.l42[data-scale="desktop"], .l42 [data-scale="desktop"] {
+-		--l42-pad: var(--l42-size-4);
+-		--l42-gap: var(--l42-size-3);
+-		--l42-col-min: 1000px;
+-		--l42-size-0-5: 10px;
+-		--l42-size-0-75: 15px;
+-		--l42-size-1: 20px;
+-		--l42-s: 20px;
+-		--l42-size-1-5: 30px;
+-		--l42-size-2: 40px;
+-		--l42-size-3: 60px;
+-		--l42-text-gap: var(--l42-size-1-5);
+-		--l42-size-4: 80px;
+-		--l42-h1: var(--l42-size-3);
+-		--l42-h2: var(--l42-size-2);
+-		--l42-h3: var(--l42-size-1-5);
+-		--l42-small: var(--l42-size-0-75);
+-	}
+-	@media (max-width: 759px) {
+-		.l42[data-scale="auto"], .l42 [data-scale="auto"] {
+-			--l42-pad: var(--l42-size-3);
+-			--l42-gap: var(--l42-size-2);
+-			--l42-col-min: 250px;
+-			--l42-size-0-5: 7px;
+-			--l42-size-0-75: 11px;
+-			--l42-size-1: 14px;
+-			--l42-s: 14px;
+-			--l42-size-1-5: 21px;
+-			--l42-size-2: 28px;
+-			--l42-size-3: 42px;
+-			--l42-text-gap: var(--l42-size-1);
+-			--l42-size-4: 56px;
+-			--l42-h1: var(--l42-size-3);
+-			--l42-h2: var(--l42-size-2);
+-			--l42-h3: var(--l42-size-1-5);
+-			--l42-small: var(--l42-size-0-75);
+-		}
+-	}
+-	@media (min-width: 1500px) {
+-		.l42[data-scale="auto"], .l42 [data-scale="auto"] {
+-			--l42-pad: var(--l42-size-4);
+-			--l42-gap: var(--l42-size-3);
+-			--l42-col-min: 1000px;
+-			--l42-size-0-5: 10px;
+-			--l42-size-0-75: 15px;
+-			--l42-size-1: 20px;
+-			--l42-s: 20px;
+-			--l42-size-1-5: 30px;
+-			--l42-size-2: 40px;
+-			--l42-size-3: 60px;
+-			--l42-text-gap: var(--l42-size-1-5);
+-			--l42-size-4: 80px;
+-			--l42-h1: var(--l42-size-3);
+-			--l42-h2: var(--l42-size-2);
+-			--l42-h3: var(--l42-size-1-5);
+-			--l42-small: var(--l42-size-0-75);
+-		}
+-	}
+-	.l42, .l42 [data-mode="light"] {
+-		--l42-text: #000000cc;
+-		--l42-muted: #0000008c;
+-		--l42-section-fill: #f5f5f5;
+-		--l42-card-fill: #ffffff;
+-		--l42-lighten: #ffffff;
+-		--l42-darken: #0000000d;
+-		--l42-panel-border: #00000026;
+-		--l42-on-color: #ffffff;
+-		--l42-link: #de3400;
++	/* tokens:end */
++
++	/* Mode switches: color-scheme is what light-dark() above actually reads; a mode box only needs to set it
++	 * (and, for Light/Dark, its own `color`, as before). `.l42` shares the light rule, so the scope ROOT itself
++	 * defaults to light (regardless of the OS/browser preference) when nothing names a mode — written here, not
++	 * after the mode rules, on purpose: a box that is BOTH the root and data-mode="dark" (the common case —
++	 * L42Part.js puts `mode` straight on the scope) needs the dark rule to win, and two rules of equal
++	 * specificity resolve by source order, so light-for-the-root has to come first. Primary is one small block
++	 * of overrides — the same accent orange in both root schemes, so it carries fixed values, not a light-dark pair. */
++	.l42, [data-mode="light"] { color-scheme: light; color: var(--l42-text); }
++	[data-mode="dark"]  { color-scheme: dark;  color: var(--l42-text); }
++	[data-mode="primary"] {
++		color-scheme: light;
++		--l42-section-fill: var(--l42-prime);
++		--l42-text: var(--l42-on-prime);
++		--l42-muted: var(--l42-on-prime);
++		--l42-link: var(--l42-on-prime);
+ 	}
+-	.l42[data-mode="dark"], .l42 [data-mode="dark"] {
+-		--l42-text: #ffffff;
+-		--l42-muted: #ffffffb2;
+-		--l42-section-fill: var(--l42-dark);
+-		--l42-card-fill: var(--l42-darken);
+-		--l42-lighten: #ffffff0d;
+-		--l42-darken: #00000033;
+-		--l42-panel-border: #ffffff21;
+-		--l42-on-color: #ffffff;
+-		--l42-link: #ff8863;
++
++	/* ── The scale: one block (phase 1, 2026-12-01) ─────────────────────────── */
++	/* Figma's three Scale modes are gone on the web. Body text (--l42-s) follows the SCREEN, the same ramp as
++	 * framework.css's own body font-size (framework.css:411: 14px to ~590px, 16px at 1920, 18px from ~2490px) —
++	 * the owner's call (padding decision 6): a reader's type size is a property of their screen, not of
++	 * whatever box happens to hold it. Padding and gap stay container-driven (cqi, 1% of THAT box's own width):
++	 * every .l42-section, .l42-cols column, .l42-sidebar, .l42-screen-frame and .l42-board-body is a size
++	 * container, so a narrow one still gets a narrow pad even on a wide screen. Kept self-contained here, at the
++	 * top, so phase 1b can lift it into framework.css unchanged (the kit's tokens would then read the
++	 * framework's --pad/--gap/--l42-s instead of their own clamp()). */
++	:where(.l42, .l42 *) {
++		--l42-s: clamp(var(--l42-s-min, .875rem), max(.82rem + .15vw, .58rem + .35vw), var(--l42-s-max, 1.125rem));
++		--l42-pad: clamp(var(--l42-pad-min, 1rem), 4cqi, var(--l42-pad-max, 4rem));
++		--l42-gap: clamp(var(--l42-gap-min, 1rem), 2.5cqi, var(--l42-gap-max, 3.75rem));
++		--l42-size-0-5: calc(var(--l42-s) * .5);
++		--l42-size-0-75: calc(var(--l42-s) * .75);
++		--l42-size-1: var(--l42-s);
++		--l42-size-1-5: calc(var(--l42-s) * 1.5);
++		--l42-size-2: calc(var(--l42-s) * 2);
++		--l42-size-3: calc(var(--l42-s) * 3);
++		--l42-size-4: calc(var(--l42-s) * 4);
++		--l42-h1: calc(var(--l42-s) * 3);
++		--l42-h2: calc(var(--l42-s) * 2);
++		--l42-h3: calc(var(--l42-s) * 1.5);
++		--l42-h4: calc(var(--l42-s) * .875);   /* Bold 14 caps at Default; Figma's h4 text style is not bound to Scale (open question) */
++		--l42-small: calc(var(--l42-s) * .75);
++		--l42-text-gap: var(--l42-s);
+ 	}
+-	/* tokens:end */
++	/* The sidebar, screen frame and board frame are size containers too (not just section/cols) — all three are
++	 * real-width previews or narrow columns sitting inside something wider, so without their own container-type
++	 * --l42-pad/--l42-gap would size by that wider box instead of their own: the sidebar sits inside .l42-shell
++	 * (ALSO a container, below, for its own 900px breakpoint, but much wider than the sidebar's 300-400px
++	 * column) — the old data-scale="mobile" forcing (dropped from L42Sidebar.js, phase 1) was papering over
++	 * exactly this. The screen frame is a real Figma-width preview (500/1000/1920) — the old data-scale on the
++	 * frame (dropped from L42Screen.js) did the same job. The board frame (.l42-board-body) is the same case
++	 * again — a true-width Figma frame inside the zoomed board — and drops its own data-scale here too
++	 * (L42Board.js). --l42-s doesn't need any of this: it follows the screen, not the container. */
++	.l42 .l42-section, .l42 .l42-cols > *, .l42 .l42-sidebar, .l42 .l42-screen-frame, .l42 .l42-board-body { container-type: inline-size; }
++
++	/* A cols column (a card, a stat, anything dropped straight into `cols`) is BOTH the thing above (a size
++	 * container, for whatever it holds) and something that itself needs a pad — and a box can't query its own
++	 * size: bare cqi on an element always resolves against the nearest ANCESTOR container, skipping the element
++	 * itself, even though the browser reports its own container-type as inline-size. With no narrower ancestor
++	 * container above it (cols itself isn't one), that search falls through to the page's own width, so every
++	 * card in a 3-up row read 4cqi of ~1920px (clamped to the 4rem max) instead of 4cqi of its own ~550px column
++	 * — the home page's "doors" cards after phase 1 (2026-12-01, home-doors-fix): the preview strip read as
++	 * inset with big gutters, and the taller pad/gap made the whole card (and its h1-h2/h3-sized title+button)
++	 * grow enough to push the second row past the fold. A column falls back to the SCREEN ramp instead (the
++	 * same --l42-size tokens already above, already close to the old mobile-scale pad/gap this replaces) —
++	 * its own children keep reading its real width for theirs, which still works (the card is a legitimate
++	 * ancestor container for whatever IT holds; only its own padding can't see it). */
++	.l42 .l42-cols > * { --l42-pad: calc(var(--l42-s) * 2.5); --l42-gap: var(--l42-size-2); }
+ 
+ 	/* ── Hand-written tokens: not Figma variables (yet) ─────────────────────── */
+-	.l42, .l42 [data-scale] {
+-		--l42-h4: calc(var(--l42-s) * 0.875);  /* Bold 14 caps at Default; Figma's h4 text style is not bound to Scale (open question) */
+-		font-size: var(--l42-s);
++	:where(.l42, .l42 [data-mode]) {
++		--l42-placeholder: light-dark(#e3e3e3, #ffffff1f);   /* L42Image with no src, visible in both modes */
+ 	}
+ 	.l42 {
++		font-size: var(--l42-s);
+ 		/* White (--l42-on-color) on prime is 2.59:1 (law 7 needs 4.5:1); --l42-on-color itself stays
+ 		   white in both modes (the switch knob and the danger button, already 5.89:1 on --l42-error,
+ 		   both need it white) so a dedicated, mode-invariant dark reads instead, only where prime is
+@@ -157,17 +130,6 @@
+ 		font-weight: 500;
+ 		line-height: 1.8;
+ 	}
+-	/* --l42-link (generated) is prime as text: same hue, darkened in Light / lightened in Dark until it passes 4.5:1. */
+-	.l42, .l42 [data-mode="light"] {
+-		color-scheme: light;
+-		--l42-placeholder: #e3e3e3;   /* no Figma variable yet (proposal): L42Image with no src, visible in both modes */
+-		color: var(--l42-text);
+-	}
+-	.l42[data-mode="dark"], .l42 [data-mode="dark"] {
+-		color-scheme: dark;
+-		--l42-placeholder: #ffffff1f;
+-		color: var(--l42-text);
+-	}
+ 
+ 	/* ── Text: fills its column, never a fixed width ───────────────────────── */
+ 	.l42 .l42-t { margin: 0; max-width: none; min-width: 0; overflow-wrap: break-word; color: inherit; }
+@@ -196,7 +158,8 @@
+ 	.l42 .l42-stack[data-dir="row"][data-scroll] > * { flex: none; }
+ 	.l42 .l42-stack > * { min-width: 0; }
+ 
+-	/* Columns: n columns when they fit, stacking when they don't. The column floor is --l42-col-min, capped so n fit. */
++	/* Columns: n columns when they fit, stacking when they don't. The column floor is --l42-floor (default 16em,
++	 * set per instance by L42Cols); --l42-col-min was dead (0 readers — the comment here was stale) and is gone. */
+ 	.l42 .l42-cols {
+ 		display: grid; gap: var(--l42-gap); align-items: start;
+ 		grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--l42-floor, 16em), calc((100% - (var(--l42-n, 2) - 1) * var(--l42-gap)) / var(--l42-n, 2)))), 1fr));
+@@ -238,7 +201,18 @@
+ 	/* The image runs edge to edge: the card drops its top padding and the image bleeds sideways (a top margin loses to page flow rules). */
+ 	.l42 .l42-card:has(> .l42-card-image) { padding-top: 0; }
+ 	/* Figma's Image Card: the photo, then a Body with the full pad all round, so the words start one pad below the photo (not one gap). */
+-	.l42 .l42-card > .l42-card-image { margin-inline: calc(var(--l42-pad) * -1); margin-bottom: calc(var(--l42-pad) - var(--l42-gap)); width: auto; }
++	/* `--l42-pad: inherit` forces the parent CARD's own --l42-pad (whatever rule won it, cqi or the cols-column
++	 * fallback above) back onto this element — without it, the blanket `:where(.l42, .l42 *)` rule re-declares a
++	 * fresh one straight on this image, which (being a plain child, not itself a container) correctly cqi's off
++	 * the CARD's real width while the card's OWN pad, two rules up, can't see that same width (a box can't query
++	 * itself) — two different numbers, so the negative margin undershot the card's padding and the "bleed" sat
++	 * inset instead of full-width (home-doors-fix, 2026-12-01: still inset after the cols-column pad fix above,
++	 * because that fix only reaches the CARD, not this image). --l42-gap stays its OWN cqi value, not inherited:
++	 * when this image is ALSO a `.l42-cols` (the doors cards' preview strip), its grid-template-columns formula
++	 * reads that same --l42-gap to size its columns, and inheriting the card's (different) gap here shifted that
++	 * math enough to auto-fill two extra, empty tracks. The margin-bottom below is a hair off as a result (it
++	 * subtracts this element's own gap, not quite the card's), a small trade next to a broken column count. */
++	.l42 .l42-card > .l42-card-image { --l42-pad: inherit; margin-inline: calc(var(--l42-pad) * -1); margin-bottom: calc(var(--l42-pad) - var(--l42-gap)); width: auto; }
+ 	.l42 .l42-card[data-side] { flex-direction: row; flex-wrap: wrap; padding: 0; gap: 0; }
+ 	.l42 .l42-card[data-side] > .l42-card-image { margin: 0; flex: 1 1 16em; width: auto; }
+ 	.l42 .l42-card[data-side] > .l42-card-body { flex: 1 1 18em; padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; }
+diff --git a/public/framework/lew42/lint/L42Lint.mjs b/public/framework/lew42/lint/L42Lint.mjs
+index 343efbac2f..f4c8e758c7 100644
+--- a/public/framework/lew42/lint/L42Lint.mjs
++++ b/public/framework/lew42/lint/L42Lint.mjs
+@@ -12,7 +12,7 @@ const CHECKS_SRC = fs.readFileSync(path.join(HERE, "LintChecks.js"), "utf8");
+ 
+ export default class L42Lint {
+ 	/** @param {string} url
+-	 * @param {{widths?:number[], modes?:string[], out?:string, framework?:string, overrides?:Object}} opts
++	 * @param {{widths?:number[], modes?:string[], out?:string, framework?:string, site?:string, overrides?:Object}} opts
+ 	 * @returns {Promise<Array>} one result per width x mode
+ 	 */
+ 	static async run(url, opts = {}){
+@@ -35,12 +35,33 @@ export default class L42Lint {
+ 				if (opts.framework){
+ 					await page.route("**/framework/**", async route => {
+ 						const u = new URL(route.request().url());
+-						const rel = u.pathname.replace(/^.*\/framework\//, "framework/");
++						// opts.framework IS the framework folder itself (readme.md: "serve every /framework/*
++						// request from this directory"); joining it to a path that re-adds "framework/" doubled
++						// the segment, so every lookup 404'd and silently fell through to the live network
++						// (2026-12-01: every --framework run this session was actually testing stale CSS).
++						const rel = u.pathname.replace(/^.*\/framework\//, "");
+ 						const file = path.join(opts.framework, rel);
+ 						if (fs.existsSync(file) && fs.statSync(file).isFile()) return route.fulfill({ path: file });
+ 						return route.continue();
+ 					});
+ 				}
++				// --site <dir>: a worktree's whole public/, any same-origin path (not just /framework/**) -- so a page
++				// can be linted against ANOTHER repo's checkout (css-theme-phases: the design worktree's own pages,
++				// with --framework pointing at the monorepo's framework at the same time). Falls through to the real
++				// network when the file isn't there, so the page's live API routes keep working.
++				if (opts.site){
++					await page.route(u => {
++						const p = new URL(u).pathname;
++						if (opts.framework && /\/framework\//.test(p)) return false;   // the --framework route owns these
++						if (opts.overrides && Object.hasOwn(opts.overrides, p)) return false;   // LintGate's base/head swap owns these
++						return true;
++					}, async route => {
++						const u = new URL(route.request().url());
++						const file = path.join(opts.site, u.pathname.replace(/^\//, ""));
++						if (fs.existsSync(file) && fs.statSync(file).isFile()) return route.fulfill({ path: file });
++						return route.continue();
++					});
++				}
+ 				// The console is part of the page (2026-12-01): a part refused by its list ("settings" is a reserved name) drew
+ 				// nothing and only warned, so the page linted P0 0 with its whole content missing. An uncaught error is P0;
+ 				// a console error or warning is P1, listed so a run shows it.
+diff --git a/public/framework/lew42/lint/L42Lint.test.mjs b/public/framework/lew42/lint/L42Lint.test.mjs
+index 363fdbf003..681018917f 100644
+--- a/public/framework/lew42/lint/L42Lint.test.mjs
++++ b/public/framework/lew42/lint/L42Lint.test.mjs
+@@ -62,6 +62,9 @@ const pairs = [
+ 	{ check: "word-break", bad: "bad-word-break", good: "good-word-url" },     // a url may break anywhere
+ 	{ check: "word-break", bad: "bad-number-break", good: "good-word-break" }, // a number split across lines is as broken as a word
+ 	{ check: "text-edge", bad: "bad-text-edge", good: "good-closed-details" }, // text in a closed <details> keeps its boxes in Chrome, but nobody sees it
++	// phase 1 (2026-12-01): data-scale is frozen, darken nests at most 3 deep on one opaque floor (law 11)
++	{ check: "data-scale", bad: "bad-data-scale", good: "good-data-scale" },
++	{ check: "darken-depth", bad: "bad-darken-depth", good: "good-darken-depth" },
+ ];
+ 
+ for (const p of pairs){
+@@ -70,4 +73,29 @@ for (const p of pairs){
+ }
+ 
+ t.ok(findings.length > 0, "the fixture produced findings");
++
++// --site: a tiny local server stands in for a real page; one path is swapped from disk, one isn't.
++const http = await import("node:http");
++const site_dir = path.join(HERE, "site-fixture");
++fs.mkdirSync(site_dir, { recursive: true });
++fs.writeFileSync(path.join(site_dir, "swapped.txt"), "FROM_DISK");
++const server = http.createServer((req, res) => {
++	if (req.url === "/swapped.txt" || req.url === "/network-only.txt") { res.end("FROM_NETWORK"); return; }
++	res.setHeader("content-type", "text/html");
++	res.end(`<!doctype html><html><body><script>
++		Promise.all([fetch("/swapped.txt").then(r => r.text()), fetch("/network-only.txt").then(r => r.text())])
++			.then(([a, b]) => console.warn("site-fixture:" + a + "," + b));
++	</script></body></html>`);
++});
++await new Promise(r => server.listen(0, r));
++const port = server.address().port;
++const { default: L42Lint } = await import(pathToFileURL(path.join(HERE, "L42Lint.mjs")).href);
++const site_results = await L42Lint.run(`http://127.0.0.1:${port}/`, { widths: [500], modes: ["light"], site: site_dir });
++server.close();
++await Browser.close();
++const site_findings = site_results[0].findings;
++t.ok(site_findings.some(f => f.msg.includes("site-fixture:FROM_DISK,FROM_NETWORK")),
++	"--site swaps a path the dir has (swapped.txt) and falls through to the network for one it doesn't (network-only.txt)");
++fs.rmSync(site_dir, { recursive: true, force: true });
++
+ t.done();
+diff --git a/public/framework/lew42/lint/LintChecks.js b/public/framework/lew42/lint/LintChecks.js
+index 86bea8a126..b80463a437 100644
+--- a/public/framework/lew42/lint/LintChecks.js
++++ b/public/framework/lew42/lint/LintChecks.js
+@@ -37,6 +37,8 @@ class LintChecks {
+ 		this.raw_color();
+ 		this.raw_space();
+ 		this.fixed_height();
++		this.data_scale();
++		this.darken_depth();
+ 		return this.dedupe();
+ 	}
+ 
+@@ -74,9 +76,14 @@ class LintChecks {
+ 		return cls ? `${el.tagName.toLowerCase()}.${cls}` : el.tagName.toLowerCase();
+ 	}
+ 
+-	parse_color(str){
++	// scheme: "light" | "dark" — which light-dark() branch to read. An unregistered custom property never
++	// resolves light-dark() itself (var() substitutes, the function doesn't), so a raw getComputedStyle read
++	// of a kit colour token is still literally "light-dark(a, b)" text; this picks the branch by hand.
++	parse_color(str, scheme = "light"){
+ 		if (!str) return null;
+ 		str = str.trim();
++		const light_dark = str.match(/^light-dark\(\s*([^,]+?)\s*,\s*([\s\S]+?)\s*\)$/);
++		if (light_dark) return this.parse_color(scheme === "dark" ? light_dark[2] : light_dark[1], scheme);
+ 		const rgb = str.match(/rgba?\(([^)]+)\)/);
+ 		if (rgb){
+ 			const parts = rgb[1].split(/[,\s/]+/).filter(Boolean).map(s => parseFloat(s));
+@@ -537,13 +544,18 @@ class LintChecks {
+ 		}
+ 		// The colour tokens resolve where they are SET: a light section inside a dark scope reads light tokens, and a
+ 		// prime card pins its own (l42.css), so resolve them at the nearest [data-mode] or [data-prime] box (or the scope).
++		// Every token is light-dark(light, dark) (phase 1): an unregistered custom property never evaluates that
++		// function itself (getComputedStyle still returns the literal text, var()s substituted), so the branch is
++		// picked here, by the root's own computed color-scheme, and stored as a plain "r,g,b" key — a raw string
++		// compare against the element's real (already-resolved) rendered colour would never match the light-dark text.
+ 		const cache = new Map();
+ 		const known_at = (root) => {
+ 			if (cache.has(root)) return cache.get(root);
+-			const cs = getComputedStyle(root), known = new Set();
++			const cs = getComputedStyle(root), scheme = cs.colorScheme === "dark" ? "dark" : "light", known = new Set();
+ 			for (const name of names){
+ 				const v = cs.getPropertyValue(name).trim();
+-				if (v && this.parse_color(v)) known.add(v);   // every --l42- custom property whose resolved value IS a colour, not a name guess
++				const parsed = v && this.parse_color(v, scheme);   // every --l42- custom property whose resolved value IS a colour, not a name guess
++				if (parsed) known.add(`${parsed.r},${parsed.g},${parsed.b}`);
+ 			}
+ 			cache.set(root, known);
+ 			return known;
+@@ -562,9 +574,9 @@ class LintChecks {
+ 				if (this.has_own_rule(el, "color")) checks.push("color");
+ 				for (const prop of checks){
+ 					const v = ecs[prop];
+-					const parsed = this.parse_color(v);
++					const parsed = this.parse_color(v);   // a real rendered colour, already resolved — never light-dark() text
+ 					if (!parsed || parsed.a < 0.01) continue;
+-					if (!known.has(v) && !this.color_close_to_known(parsed, known)){
++					if (!known.has(`${parsed.r},${parsed.g},${parsed.b}`) && !this.color_close_to_known(parsed, known)){
+ 						this.add("raw-color", 6, "P1", el, `${prop} (${v}) matches no --l42- colour token in scope`, v);
+ 					}
+ 				}
+@@ -572,14 +584,62 @@ class LintChecks {
+ 		}
+ 	}
+ 
++	// knownSet: "r,g,b" keys (see raw_color's known_at) — already-resolved colours, never light-dark() text.
+ 	color_close_to_known(parsed, knownSet){
+ 		for (const k of knownSet){
+-			const kc = this.parse_color(k);
++			const [r, g, b] = k.split(",").map(Number), kc = { r, g, b };
+ 			if (kc && Math.abs(kc.r - parsed.r) < 2 && Math.abs(kc.g - parsed.g) < 2 && Math.abs(kc.b - parsed.b) < 2) return true;
+ 		}
+ 		return false;
+ 	}
+ 
++	// Every .l42 that is not itself inside another .l42 (one page.jsonl content line's L42.scope() is a sibling
++	// of the next, never nested in practice — checked live on /system/ and /results/css-theme/, 2026-12-01 — but
++	// nesting is structurally possible: a "scope" node can be authored as a child of another). Walking only the
++	// outermost one still reaches every nested box via querySelectorAll, without examining — and so without
++	// possibly reporting — the same box twice at two different depths (once per enclosing scope).
++	outer_l42_scopes(){
++		return [...this.root.querySelectorAll(".l42")].filter(el => !el.parentElement?.closest(".l42"));
++	}
++
++	// Frozen (phase 1, 2026-12-01): the scale is container-driven now (l42.css); a data-scale attribute is
++	// leftover from the old mobile/default/desktop modes and does nothing any more. Scoped to .l42 (like
++	// raw_color/raw_space below) so a page's OWN scoped demo of what data-scale used to look like — not a
++	// real kit box — doesn't trip it (design.localhost/results/css-theme/'s proof is explicitly "not the
++	// system's": no .l42 class at all; its .app carries no .l42 either, checked live).
++	data_scale(){
++		for (const scopeEl of this.outer_l42_scopes()){
++			for (const el of scopeEl.querySelectorAll("[data-scale]")){
++				this.add("data-scale", null, "P0", el, `data-scale="${el.getAttribute("data-scale")}" is frozen: the scale is container-driven now, not a mode attribute`, el.getAttribute("data-scale"));
++			}
++		}
++	}
++
++	/* Law 11 (nest by darkening): at most 3 darken layers stacked on one opaque surface. Count the near-black,
++	 * translucent (a < 1) ancestors — including the element itself — from the box up to the first OPAQUE
++	 * background; past 3, the edge between layers has faded enough that it stops reading as a real nest.
++	 * Scoped to .l42 for the same reason as data_scale() above: the css-theme proposal's own live proof
++	 * deliberately nests its scoped demo CSS 4-5 deep to SHOW why the cap exists — not a real kit box. */
++	darken_depth(){
++		for (const scopeEl of this.outer_l42_scopes()) for (const el of scopeEl.querySelectorAll("*")){
++			const own = this.parse_color(getComputedStyle(el).backgroundColor);
++			if (!this.is_darken(own)) continue;   // only a box that IS a darken layer can be the deepest one to report from
++			let depth = 0, node = el;
++			while (node && node !== scopeEl.parentElement){
++				const c = this.parse_color(getComputedStyle(node).backgroundColor);
++				if (c && c.a > 0.01){
++					if (c.a >= 0.999) break;   // the opaque floor: stop, it's not a darken layer itself
++					if (this.is_darken(c)) depth++;
++				}
++				node = node.parentElement;
++			}
++			if (depth > 3) this.add("darken-depth", 11, "P0", el, `${depth} darken layers stacked on one opaque surface (at most 3)`, depth);
++		}
++	}
++
++	// A near-black translucent fill (--l42-darken's own shape: #0000000d / #00000033), not just any translucent colour.
++	is_darken(c){ return !!c && c.a > 0 && c.a < 0.999 && c.r < 10 && c.g < 10 && c.b < 10; }
++
+ 	raw_space(){
+ 		const scopes = this.root.querySelectorAll(".l42");
+ 		for (const scopeEl of scopes){
+diff --git a/public/framework/lew42/lint/fixture.html b/public/framework/lew42/lint/fixture.html
+index 99cf802c15..b7efed034d 100644
+--- a/public/framework/lew42/lint/fixture.html
++++ b/public/framework/lew42/lint/fixture.html
+@@ -82,6 +82,10 @@
+ 	.good-input { width: 100px; }
+ 	.bad-fixed-height { height: 50px; }
+ 	.good-fixed-height { }
++
++	/* phase 1 (2026-12-01): data-scale is frozen, and darken nests at most 3 deep on one opaque floor (law 11). */
++	.bg-opaque { background: #fff; }
++	.bg-darken { background: rgba(0, 0, 0, 0.05); padding: 4px; }
+ </style></head>
+ <body>
+ 	<div class="scope l42">
+@@ -171,5 +175,11 @@
+ 		<p class="good-line-ch">This paragraph is held to sixty five ch, the law's own unit, so however long the sentence runs it wraps before it reaches sixty six characters on any line it draws on the page.</p>
+ 		<p class="good-line-code">{"content":{"add":{"id":"hero","type":"part-view","class":"/framework/lew42/L42Part.js","data":{"node":{"is":"section","title":"A line of code is long on purpose and wraps, never read as prose"}}}}}</p>
+ 		<span class="good-line-ellipsis">This one single unbroken line of text is written long enough on purpose that it would run far past the column cap, but its box clips it with an ellipsis so only about two hundred pixels are ever shown.</span>
++
++		<div data-scale="mobile" class="bad-data-scale">a frozen attribute</div>
++		<div class="good-data-scale">no data-scale</div>
++
++		<div class="bg-opaque"><div class="bg-darken"><div class="bg-darken"><div class="good-darken-depth bg-darken">3 deep: the floor</div></div></div></div>
++		<div class="bg-opaque"><div class="bg-darken"><div class="bg-darken"><div class="bg-darken"><div class="bad-darken-depth bg-darken">4 deep: one too many</div></div></div></div></div>
+ 	</div>
+ </body></html>
+diff --git a/public/framework/lew42/lint/lint.mjs b/public/framework/lew42/lint/lint.mjs
+index cbbdec68ca..d514168b0c 100644
+--- a/public/framework/lew42/lint/lint.mjs
++++ b/public/framework/lew42/lint/lint.mjs
+@@ -1,7 +1,9 @@
+ #!/usr/bin/env node
+ /* lint.mjs — the layout-law CLI.
+- *   node public/framework/lew42/lint/lint.mjs <url> [--widths 500,1920] [--modes light] [--out dir] [--framework dir] [--json]
++ *   node public/framework/lew42/lint/lint.mjs <url> [--widths 500,1920] [--modes light] [--out dir] [--framework dir] [--site dir] [--json]
+  * Prints one line per width x mode, then the P0 findings. Exit 1 when any P0.
++ * --site <dir>: route any same-origin path to <dir>/<path> when that file exists (a worktree's whole public/,
++ * so a design-site page can lint against another repo's checkout), falling through to the network otherwise.
+  */
+ import path from "node:path";
+ import { fileURLToPath, pathToFileURL } from "node:url";
+@@ -11,16 +13,17 @@ const { default: L42Lint } = await import(pathToFileURL(path.join(HERE, "L42Lint
+ 
+ const args = process.argv.slice(2);
+ const url = args.find(a => !a.startsWith("--"));
+-if (!url){ console.error("usage: node lint.mjs <url> [--widths 500,1920] [--modes light] [--out dir] [--framework dir] [--json]"); process.exit(2); }
++if (!url){ console.error("usage: node lint.mjs <url> [--widths 500,1920] [--modes light] [--out dir] [--framework dir] [--site dir] [--json]"); process.exit(2); }
+ 
+ const flag = name => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : null; };
+ const widths = flag("widths")?.split(",").map(Number);
+ const modes = flag("modes")?.split(",");
+ const out = flag("out") ?? path.join(HERE, "..", "..", "ai", "local", "lint-out");
+ const framework = flag("framework");
++const site = flag("site");
+ const asJson = args.includes("--json");
+ 
+-const results = await L42Lint.run(url, { widths, modes, out, framework });
++const results = await L42Lint.run(url, { widths, modes, out, framework, site });
+ 
+ if (asJson){
+ 	console.log(JSON.stringify(results, null, 2));
+diff --git a/public/framework/lew42/readme.md b/public/framework/lew42/readme.md
+index 740ae7d166..f6d24e258f 100644
+--- a/public/framework/lew42/readme.md
++++ b/public/framework/lew42/readme.md
+@@ -10,7 +10,7 @@ From code:
+ ```js
+ import L42 from "/framework/lew42/L42.js";
+ 
+-L42.scope({ scale: "auto" }, () => {                 // the token root; paints nothing
++L42.scope(() => {                 // the token root; paints nothing
+ 	L42.card({ title: "Sign up", buttons: ["Cancel", { label: "Join", role: "primary" }] }, () => {
+ 		L42.field({ label: "Email", placeholder: "you@site.com", icon: "mail" });
+ 	});
+@@ -27,7 +27,7 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
+ 
+ ## Modes (as in Figma)
+ 
+-- **Scale**: `scale: "mobile" | "default" | "desktop" | "auto" | "fit"` on any node. One base size, `--l42-s`: 14px Mobile, 16px Default, 20px Desktop; every pad, gap, size and type size is a multiple of it. `auto` follows the window (under 760 Mobile, from 1500 Desktop); `fit` follows the box's own width (under 700 Mobile, under 1500 Default), the Figma kit's own rule: the mode goes on the column. Columns (`cols`) fit each child automatically.
++- **Scale**: not a prop any more (phase 1, 2026-12-01). Body text, `--l42-s`, follows the SCREEN — the same ramp as `framework.css`'s own body font-size (14px to ~590px, 16px at 1920, 18px from ~2490px; the mastermind's call, from the padding page's decision 6: a reader's type size is a property of their screen, not whatever box holds it). `--l42-pad` and `--l42-gap` stay container-driven (`cqi`): a box's pad grows with the width of the nearest `section`, `sidebar`, `screen` frame or `board` frame AROUND it (never its own: a box can't query itself), so a box in a narrow one still gets a narrow pad on a wide screen. A **cols column** (a card, or anything else dropped straight into `cols`) is the one exception: it's a container for whatever it holds, but a box can't query its own size, so it reads the `--l42-s` screen ramp for its own pad/gap instead (home-doors-fix, 2026-12-01) — only its OWN padding; a card's children still size off the card's real width. Every other size and type size is a multiple of `--l42-s` (`l42.css`, the scale block at the top).
+ - **Color Mode**: `mode: "light" | "dark"` on any node flips everything inside. Components never set it themselves.
+ - **Row share**: `basis: 1200` (px) or `"36em"` on any node gives it that share of a row, shrinking when the row is narrower. A stage takes a `ratio`; a fixed height is only for a Screen or a Left/Right (a board frame's `height`).
+ - **Tokens** are CSS custom properties named as in Figma with an `--l42-` prefix (`--l42-pad`, `--l42-card-fill`, `--l42-size-1-5`). The prefix is needed: the framework already declares `--pad`, `--gap`, `--text` on its own elements.
+@@ -42,6 +42,20 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
+ 
+ Web-only tokens (`--l42-on-prime`, `--l42-placeholder`, `--l42-h4`) are hand-written below the block. The class: design repo `public/system/tokens/TokenSync.js`.
+ 
++## Class ladder
++
++Before you write a CSS rule, climb this ladder. Stop at the first step that works.
++
++1. **Use an approved layout or recipe as it is.** The `/system/` recipes and the kit components (`L42Section`, `L42Cols`, `L42Card`, `L42Stack`...) already handle padding, gaps, widths and modes.
++2. **Otherwise, compose.** Put generic layout pieces together and set their switches. A switch is an attribute with on/off or a few values, written on the component: `data-gap="0|pad"`, `data-n="2|3|4"` (columns), `data-wrap`, `data-stretch`, `data-mode="dark"`. A switch is never one class per CSS property (no `.mt-4`, no `.flex-wrap`): if a switch you need is missing, add it to the component, for every use.
++3. **Only then, a new class.**
++   - **Two or more places use it:** shared CSS, in the kit (or the module that owns it), named with that module's prefix, reading tokens only.
++   - **One place:** a tiny rule in that page's own CSS file, behind the page's own class (`.page-models .x`).
++
++**Where page- or section-specific CSS is fine:** in the page's own folder, scoped under the page's class, for things only that page has (a 3D viewer's canvas, a one-off diagram). Never in `styles.css` or a root rule. Never a raw colour or size: tokens only, so a mode or theme change still reaches it. A one-off section style is fine as a page-scoped rule too (selector starts with the page's own class, reads only framework/kit tokens, no raw colours or px spacing). An inline style is only for a value computed from data (a measured width, a colour from a record); it becomes a shared class the moment a second page or section needs it — the duplicate lint catches the copy.
++
++**No new token, colour, surface class or `data-scale` outside the kit.**
++
+ ## Components (one class per file; the comment at the top of each file lists its props)
+ 
+ | Group | `is` | Class |
+@@ -63,7 +77,7 @@ Web-only tokens (`--l42-on-prime`, `--l42-placeholder`, `--l42-h4`) are hand-wri
+ - A `button` with `trail` reads label-left / icon-right (`justify-content: space-between`) once it is wider than its content: `full`, or inside a `buttons` row. Icon-only and leading-icon buttons stay centred.
+ - Props live on `this.o`, never on the view: `View` already owns `text`, `href`, `toggle`, `show`. A prop named after a View method would silently replace it.
+ - `L42View.classify()` adds only the component's own class (`l42-card`). View's default would also add `l42` from the base class name, which is the token root, and reset every nested scale and mode.
+-- A token that refers to another (`--l42-pad: var(--l42-size-4)`) is declared in the same rule as what it refers to, in each scale rule: a custom property resolves `var()` where it is declared. The generator keeps it that way.
++- A token that refers to another (`--l42-h1: calc(var(--l42-s) * 3)`) is declared on every box the scale can differ at (`:where(.l42, .l42 *)`, not just `.l42`): a custom property resolves `var()` where it is declared, so writing it once at the root would freeze it to the root's own container width. Colour tokens don't have this problem — `light-dark()` resolves lazily, at whatever box reads the property.
+ - A `page.jsonl` part's `id` must not be a name the page's list already has (`settings`, `pages`): the line is refused with only a console warning and the part never draws (the settings recipe and the /system/ nav cards, 2026-12-01). `l42-lint` lists that warning as a `console` P1.
+ - No fixed heights except a Screen or a Left/Right (the owner, Dec 1): images take a `ratio`, text fills its column, button rows wrap.
+ - Controls carry `l42-ctl`, whose doubled class beats the framework's control grammar (`framework.css`, `@layer theme`).
+diff --git a/public/framework/styles/doc/sizing.md b/public/framework/styles/doc/sizing.md
+new file mode 100644
+index 0000000000..c72f3b50da
+--- /dev/null
++++ b/public/framework/styles/doc/sizing.md
+@@ -0,0 +1,102 @@
++# Padding: one token
++
++The framework's answer to padding, size and the type ramp — the source of truth behind
++[design.localhost/layout/padding/](http://design.localhost/layout/padding/), which shows all of
++this live, measured off the real token.
++
++## The one token
++
++Every padded box (section, card, panel) uses one pad token: at least 16px, 4% of its nearest
++container's width, at most 64px.
++
++```css
++--l42-pad: clamp(var(--l42-pad-min, 1rem), 4cqi, var(--l42-pad-max, 4rem));
++```
++
++Today (phase 1, landed 2026-12-01): `public/framework/lew42/l42.css`, the hand-written scale
++block. Figma's three Scale modes (mobile/default/desktop) are gone from the web entirely — every
++`.l42-section`, `.l42-cols` column, `.l42-sidebar` and `.l42-screen-frame` is a size container
++(`container-type: inline-size`) instead, so a box's pad follows the width of the section or column it sits in (never its own width: a box can't query itself).
++
++A `.l42-cols` column is the one case where "the column it sits in" IS itself (a card dropped
++straight into `cols` is both the container and the thing that needs a pad) — there's no narrower
++ancestor to read, so it falls back to the far-away page width instead, clamping to the 4rem max
++regardless of its real column width (home-doors-fix, 2026-12-01: the home page's cards all read
++64px). A `.l42-cols > *` now reads the `--l42-s` screen ramp for its own pad/gap instead of `cqi`
++(`l42.css`, right after the container-type rule) — only its own padding; its children still read
++its real width correctly, since it's still a legitimate container for whatever it holds.
++
++Next phase (1b): lifted into `framework.css` unchanged, as `--pad`; `--l42-pad` becomes
++`var(--pad)`.
++
++A theme nudges only the two limits, never the formula: `--l42-pad-min` and `--l42-pad-max` are
++the var() fallbacks above, so setting just one of them on a scope leaves the clamp's shape
++untouched.
++
++## Variants: none yet
++
++A wide section is already roomy, because it is wide — there is no "roomy" variant. One candidate,
++`tight` (half the pad, for dense rows: table cells, list rows, toolbars), is a name worth keeping
++in mind, not a class to build before something earns it.
++
++## The Figma size steps stay in components
++
++The Figma ½/1/2/3/4 size steps are not a choice on the web. They stay only inside components (an
++icon's gap to its label, a label above a field, heading ratios), mapped later to the framework's
++four gap rungs (`--gap-*`, `framework.css` after its `--gap`/`--flow` block). A page never picks
++one.
++
++## Units: rem, cqi, em
++
++- **`rem`** for the minimum and maximum: stable — it follows the reader's browser setting and
++  zoom, and ignores a box's local font-size.
++- **`cqi`** for the slope: the box's own container, never the viewport and never the box's own
++  font.
++- **`em`** only for what must grow with its own text: an icon, a button's inner padding, a
++  heading's margin.
++
++## The type ramp
++
++The body font-size, in `framework.css`:
++
++```css
++font-size: clamp(0.875rem, max(0.82rem + 0.15vw, 0.58rem + 0.35vw), 1.125rem);
++```
++
++`html` stays at the browser's 16px, so `1rem` is always 16px; the responsive size is on `body`
++only. Measured (same-origin iframe per width, the real rule — not a re-typed formula): 14px up to
++about 590px wide, rising on the shallow line to 16px at 1920, then faster on the steep line to
++18px at about 2490px, flat at 18px beyond.
++
++**Open:** the kit has a second type ramp today, `--l42-s` (from `cqi`, phase 1's scale block).
++One ramp has to win in the next phase. Recommendation: body text stays on the screen ramp above
++(one reading size per screen, whether in a sidebar card or the main column); headings get a `cqi`
++clamp so a big title shrinks in a narrow card. Alternative: everything on `cqi` — text in narrow
++columns shrinks too.
++
++## Section-specific styles
++
++A one-off section style is fine as a page-scoped rule: its selector starts with the page's own
++class, it reads only tokens, no raw colours or px spacing. An inline style is only for a value
++computed from data. It becomes a shared class once a second page or section needs it — the
++duplicate lint catches the copy.
++
++## Pitfalls
++
++- A `font-size` set on a container rescales every `em` inside it — an `em`-based child isn't
++  "relative to itself", it's relative to whatever the nearest ancestor's font-size is doing.
++- A box can't query its own size: its own `cqi` reads the container **above** it, not itself. A
++  section that also pads itself shrinks its own content box, so a child inside it reads a
++  slightly smaller cqi base than the section's own outer width (measured on the live page: a
++  1000px section with its own 64px padding gives its children a 872px content box, so 4% reads
++  35px, not 40).
++- `cqi` with no declared container reads the viewport — silently; nothing errors, the number is
++  just wrong for the box wearing it.
++- `container-type` traps a `position: fixed` child: it starts behaving like `absolute`, pinned to
++  the container instead of the viewport.
++
++## Measured, live
++
++[design.localhost/layout/padding/](http://design.localhost/layout/padding/) shows the real
++token on a real `L42Card`/`L42Section` at five container widths (300/500/1000/1920/3440px),
++nested, with the formula and the type-ramp table — never a copy of the formula.
+diff --git a/public/framework/styles/readme.md b/public/framework/styles/readme.md
+index a67b68d4a0..640fff8b83 100644
+--- a/public/framework/styles/readme.md
++++ b/public/framework/styles/readme.md
+@@ -5,6 +5,7 @@
+ ## Index
+ 
+ - [colour schemes](./doc/colour-schemes.md) — one simple default (white, light, dark ground stack freely); prime is a checked callout
++- [sizing](./doc/sizing.md) — the one pad token (`clamp`, container-query), the type ramp, and the pitfalls; live at [design.localhost/layout/padding/](http://design.localhost/layout/padding/)
+ 
+ - [system](./system/) — the design system: the seven spacing lengths, painted live
+ - [elements](./elements/) — every element `framework.css` styles, for plain-HTML writers

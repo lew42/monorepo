@@ -2,7 +2,9 @@
 
 Budget: $4. Load the `minion` skill first. **Investigate only. Change no CSS anywhere.**
 
-Why: the owner asks why the kit (`public/framework/lew42/l42.css`, about 545 lines, about 49 `.l42-*` classes) carries hundreds of lines when `public/framework/framework.css` and `public/framework/core/Page/Page.css` may already provide the same thing (`.card .pad .bleed .surface .cols .measure`, the gap and size scale, the utilities). The proposal this feeds is `design.localhost/results/css-theme/`. Its context is in `../review/review.md` and `../inv-*` beside this file. Read those only if you need to.
+Why: the owner asks why `public/framework/lew42/l42.css` (about 545 lines, about 49 `.l42-*` classes) is so long, when `public/framework/framework.css` and `public/framework/core/Page/Page.css` may already do the same (`.card .pad .bleed .surface .cols .measure`, the gap and size scale, the utilities).
+
+This feeds the proposal `design.localhost/results/css-theme/`. Context, only if you need it: `../review/review.md` and `../inv-*`.
 
 ## Do
 

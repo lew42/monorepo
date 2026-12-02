@@ -1,0 +1,246 @@
+diff --git a/public/framework/core/Page/Page.css b/public/framework/core/Page/Page.css
+index 60a7d7766c..575fe1f335 100644
+--- a/public/framework/core/Page/Page.css
++++ b/public/framework/core/Page/Page.css
+@@ -192,6 +192,55 @@
+ 	.page > .wide  { grid-column: wide; }
+ 	.page > .bleed { grid-column: bleed; margin-inline: calc(var(--gutter-x) * -1); }
+ 
++	/* ════ FLUSH — the page root pads nothing; sections own their own ════════
++	   Opt-in: `.app.flush` (the design site wears it; the monorepo does not yet,
++	   phase 6). `.pages` and `.page` pad 0, and each DIRECT CHILD of `.page` is
++	   a full-width section that pads itself by `--pad` (framework.css). Why each
++	   choice: `styles/doc/decisions.md`, 2026-12-01.
++	   ⚠ `grid-column: bleed` reuses the named lines `.page > .bleed` spans above.
++	   ⚠ The content is capped by PADDING, not `max-width` + auto margins, so a
++	     section's own fill still paints edge to edge around a 1600px band.
++	     `max-width: none` stops older page CSS (read.css's `--measure`) from
++	     capping a box narrower than its own padding, which squeezes its content
++	     to nothing.
++	   ⚠ The first section carries the top inset, the last the bottom one; the
++	     ones between keep their own flow rhythm. The `.default` sheet pads 0 too. */
++	.app.flush .pages:not(:has(> .page.active-page, > .page.active-ancestor)) > .default:not(.columns) {
++		padding: 0;
++	}
++	.app.flush .page { padding: 0; }
++	.app.flush .page > * {
++		grid-column: bleed;
++		padding-inline: max(var(--pad), calc((100% - 1600px) / 2));
++		max-width: none;
++	}
++	/* Running text at any depth stops at 65ch, the `line-length` lint law's own
++	   number. Unclassed lists only: a classed `ul` is layout (a nav, a grid). */
++	.app.flush .page :is(p, blockquote, ul:not([class]), ol:not([class])):not(.wide) {
++		max-width: 65ch;
++	}
++	/* Prose that is itself a direct `.page` child (`core/Page/read/` flattens a
++	   markdown file that way) starts at the same `--start` as a heading beside
++	   it, so the page has one left edge, and reaches 65ch through its END
++	   padding instead of `max-width`.
++	   ⚠ Same specificity as the rule above: this one must come second. */
++	.app.flush .page > :is(p, blockquote, ul:not([class]), ol:not([class])):not(.wide) {
++		--start: max(var(--pad), calc((100% - 1600px) / 2));
++		padding-inline: var(--start) max(var(--start), calc(100% - var(--start) - 65ch));
++		max-width: none;
++	}
++	.app.flush .page > *:first-child { padding-block-start: var(--pad); }
++	/* ⚠ Not a bare `:last-child`: Page.class.js appends three utility chips
++	   (`.page-ai-cost`, `.page-open`, `.page-inbox-chip`) after the content,
++	   hidden while empty, so the bottom inset goes to the last REAL child. */
++	.app.flush .page > *:not(.page-ai-cost, .page-open, .page-inbox-chip):not(:has(~ *:not(.page-ai-cost, .page-open, .page-inbox-chip))) {
++		padding-block-end: var(--pad);
++	}
++	.app.flush .page > .bleed { margin-inline: 0; }   /* nothing to spend back — the page pays no inset to begin with */
++	/* Content rows (`.page-content-rows`, below) drop their 40em cap too: the
++	   65ch rule keeps text readable, and a table or grid gets the full band. */
++	.app.flush .page-content-rows { max-width: none; }
++
+ 	/* The theme sets every `h1` to a flat `3em` (`lew42.css`). A TITLE THAT IS ONE
+ 	   LONG WORD has no space to wrap on, so at a phone width that word can be wider
+ 	   than the column — framework.css's base-layer `overflow-wrap: break-word` then
+diff --git a/public/framework/core/Page/readme.md b/public/framework/core/Page/readme.md
+index 7cd4acef38..06876003c4 100644
+--- a/public/framework/core/Page/readme.md
++++ b/public/framework/core/Page/readme.md
+@@ -63,6 +63,8 @@ Opening a page is the same road from offset 0. Off localhost there is no socket:
+ 
+ A page's side inset is `--gutter-x: clamp(1em, 4%, 5em)` (`Page.css`; `ext/Doc/Doc.css` restates it, keep the two equal): about 15px at 390 and unchanged from ~700px up. The floor was `2em` until 2026-10-24, when the phone inset was halved at the source rather than with a per-page word.
+ 
++**`.app.flush`** (opt-in, `Page.css`, phase 3 of css-theme-phases, 2026-12-01): `.pages`/`.page` give up that inset entirely, and every direct child of `.page` becomes its own full-width section, padding itself by `--pad` with its content capped at 1600px. Running text (`p`, `blockquote`, unclassed lists) stays at 65ch; `.page-content-rows` loses its 40em cap, so a table or grid in a row gets the full width. The design site wears it; the monorepo does not yet (phase 6). [`styles/doc/sizing.md`](/framework/styles/doc/sizing.md).
++
+ ## Which class
+ 
+ A **List** when something is ordered and watched; an **Item** when it is a thing (an icon, a title, saved); a **Page** when it has a url.
+diff --git a/public/framework/lew42/lint/L42Lint.test.mjs b/public/framework/lew42/lint/L42Lint.test.mjs
+index 681018917f..95482ea324 100644
+--- a/public/framework/lew42/lint/L42Lint.test.mjs
++++ b/public/framework/lew42/lint/L42Lint.test.mjs
+@@ -52,6 +52,8 @@ const pairs = [
+ 	{ check: "bg-no-pad", bad: "bad-flush-edge", good: "good-flush-edge" },    // a same-fill box shows no edge
+ 	{ check: "text-edge", bad: "bad-chip", good: "good-chip" },                // a wrapped code chip: sides only, the control floor
+ 	{ check: "bg-no-pad", bad: "bad-bg-no-pad", good: "good-scroller" },       // a side scrolled out of view is not an edge
++	{ check: "fixed-width-text", bad: "bad-narrow-text", good: "good-table-cell" }, // a table cell is its column's share, not a narrow box
++	{ check: "bg-no-pad", bad: "bad-vscroll", good: "good-vscroll" },         // ...nor is a vertical scroller's bottom with more below
+ 	{ check: "overflow", bad: "bad-overflow", good: "good-input" },            // a text field scrolls its own value
+ 	{ check: "contrast", bad: "bad-contrast", good: "good-logo" },             // a logo mark has no contrast minimum
+ 	{ check: "raw-color", bad: "bad-raw-color", good: "good-mode-color" },     // tokens resolve at the nearest mode box
+diff --git a/public/framework/lew42/lint/LintChecks.js b/public/framework/lew42/lint/LintChecks.js
+index 9612d8fcd3..6c28e7767f 100644
+--- a/public/framework/lew42/lint/LintChecks.js
++++ b/public/framework/lew42/lint/LintChecks.js
+@@ -245,6 +245,19 @@ class LintChecks {
+ 		return z || 1;
+ 	}
+ 
++	// The vertical sides ("top", "bottom") past which a scroller from `el` up to `stop` hides more content.
++	scrolled_out(el, stop){
++		const cut = new Set();
++		for (let n = el; n; n = n.parentElement){
++			if (/auto|scroll/.test(getComputedStyle(n).overflowY)){
++				if (n.scrollTop > 0) cut.add("top");
++				if (n.scrollTop + n.clientHeight < n.scrollHeight - 1) cut.add("bottom");
++			}
++			if (n === stop) break;
++		}
++		return cut;
++	}
++
+ 	/* ---- checks ---- */
+ 
+ 	text_edge_and_bg_no_pad(){
+@@ -266,7 +279,11 @@ class LintChecks {
+ 			// its sides can crowd text. A side that a horizontal scroller has scrolled out of view is not an edge.
+ 			const sides = cs.display === "inline" ? ["left", "right"] : ["left", "right", "top", "bottom"];
+ 			const scrolls = (cs.overflowX === "auto" || cs.overflowX === "scroll") && ancestor.scrollWidth > ancestor.clientWidth + 1;
+-			const checked = scrolls ? sides.filter(s => s === "top" || s === "bottom") : sides;
++			// Same for top and bottom: a vertical scroller between the text and its painted box (the box itself
++			// included) that has more content past a side has scrolled that side's text, not padded it badly:
++			// `.app`'s bottom under a `.pages` taller than the window (lint caps it at 16000px; 2026-12-02).
++			const cut = this.scrolled_out(el, ancestor);
++			const checked = (scrolls ? sides.filter(s => s === "top" || s === "bottom") : sides).filter(s => !cut.has(s));
+ 			const pad = { top: parseFloat(cs.paddingTop), right: parseFloat(cs.paddingRight), bottom: parseFloat(cs.paddingBottom), left: parseFloat(cs.paddingLeft) };
+ 			// A board preview (.l42-board-cols) shows a component shrunk with CSS `zoom` (L42Board.js,
+ 			// --l42-z): getComputedStyle still reports the UNZOOMED padding (e.g. 20px), but
+@@ -450,6 +467,7 @@ class LintChecks {
+ 			if (!parent || !w) continue;
+ 			const pw = parent.getBoundingClientRect().width;
+ 			if (this.hugs_its_text(el, cs)) continue;
++			if (cs.display === "table-cell") continue;   // a cell's width is its column's share of the table, never narrower than its row by mistake
+ 			if (pw >= w * 2 && cs.display !== "inline" && cs.maxWidth === "none" && !cs.width.includes("%")){
+ 				// heuristic only: a text box far narrower than a much wider parent, with no max-width rule to explain it
+ 				if (w < 600 && pw > 900) this.add("fixed-width-text", 8, "P1", el, `text box (${Math.round(w)}px) is far narrower than its parent (${Math.round(pw)}px) with no max-width`, Math.round(w));
+diff --git a/public/framework/lew42/lint/fixture.html b/public/framework/lew42/lint/fixture.html
+index b7efed034d..1229b16b16 100644
+--- a/public/framework/lew42/lint/fixture.html
++++ b/public/framework/lew42/lint/fixture.html
+@@ -79,6 +79,12 @@
+ 	.good-chip { background: #ddd; padding: 0 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+ 	.good-scroller { display: flex; overflow-x: auto; width: 200px; background: #333; color: #fff; padding: 0; font: 16px/1.4 monospace; }
+ 	.good-scroller > span { flex: none; padding: 12px 16px; }
++	/* text at a vertical scroller's bottom with more content below: scrolled, not crowded (2026-12-02); the bad twin is the same box with nothing to scroll */
++	.bad-vscroll, .good-vscroll { width: 200px; background: #333; color: #fff; padding: 12px 12px 0; font: 16px/1.4 monospace; }
++	.good-vscroll { height: 60px; overflow-y: auto; }
++	/* a text box far narrower than its wide parent fires; a table cell in a wide table does not (2026-12-02) */
++	.wide-960 { width: 960px; }
++	.bad-narrow-text { width: 300px; }
+ 	.good-input { width: 100px; }
+ 	.bad-fixed-height { height: 50px; }
+ 	.good-fixed-height { }
+@@ -156,6 +162,10 @@
+ 		<div class="chip-col">see <code class="good-chip">--l42-size-0-75</code> wrap</div>
+ 
+ 		<div class="good-scroller"><span style="width: 128px">a</span><span>ab</span></div>
++		<div class="wide-960"><div class="bad-narrow-text">a narrow box of text</div></div>
++		<table class="wide-960"><tr><td class="good-table-cell">a cell</td><td>another cell</td><td>a third</td></tr></table>
++		<div class="bad-vscroll">one<br>two</div>
++		<div class="good-vscroll">one<br>two<br>three<br>four</div>
+ 
+ 		<input class="good-input" value="a value far longer than its hundred pixel field, which scrolls it">
+ 
+diff --git a/public/framework/lew42/lint/readme.md b/public/framework/lew42/lint/readme.md
+index 5fcfc0b350..6aaa559644 100644
+--- a/public/framework/lew42/lint/readme.md
++++ b/public/framework/lew42/lint/readme.md
+@@ -35,14 +35,14 @@ Each finding's `law` is its number in the [layout law](../../../../../design/doc
+ | check | law | level | what it flags |
+ |---|---|---|---|
+ | `text-edge` | 1 | P0 | text sits within 8px (half `--l42-s` where set) of a painted ancestor's visible edge, where that side is padded enough that it isn't `bg-no-pad` instead. A control, an inline `code`/`kbd` chip or an image overlay needs only 4px (passes outright with ≥4px padding on every side). Exempt: text centred in its ancestor (an avatar's initials, a badge's number) |
+-| `bg-no-pad` | 1 | P0 | a painted box holding text has (near) zero padding on the side the text is close to — folds into `text-edge` where both would fire |
++| `bg-no-pad` | 1 | P0 | a painted box holding text has (near) zero padding on the side the text is close to — folds into `text-edge` where both would fire. Exempt: a side a scroller has scrolled text past (a sideways row, or `.app`'s bottom when `.pages` is taller than the 16000px shot) |
+ | `pad-no-bg` | 2 | P1 | an unpainted box has its own padding inside a painted, padded parent (an invisible wrapper); native controls and field wrappers are exempt — their own padding is normal |
+ | `double-pad` | 2 | P0 | a painted, padded box's first child (spanning its parent's content width, whether or not it has siblings) is another painted, padded box with the same background — doubled padding |
+ | `overflow` | 3 | P0 | the page scrolls sideways, an element's own content spills past its box (not a text field, which scrolls its own value), or it sticks out past its parent's right edge |
+ | `clip` | 3 | P0/P1 | text or a control cut off by an `overflow: hidden` or `overflow: clip` ancestor on any side, the top and left too (P0), or an ellipsis actually truncating (P1) |
+ | `word-break` | 3 | P0 | a word or a number split across two lines because its column is narrower than it ("publis / h", "$48,2 / 00"). Natural words and numbers only: code, a url, a path or a handle may break anywhere, and a hyphen is a real hyphenation |
+ | `console` | — | P0/P1 | the page's own console, collected by `L42Lint.mjs`, not `LintChecks`: an uncaught error is P0; a console error or warning is P1 (a part refused by its list, such as the reserved id `settings`, draws nothing and only warns) |
+-| `fixed-width-text` | 7 | P1 | a text element with a fixed inline px width, or one much narrower than a much wider parent with nothing to explain it. Exempt: a box that is exactly its one line of text plus its own padding (it got its width from the text), and a small square holding one centred line (an avatar's initials) |
++| `fixed-width-text` | 7 | P1 | a text element with a fixed inline px width, or one much narrower than a much wider parent with nothing to explain it. Exempt: a box that is exactly its one line of text plus its own padding (it got its width from the text), a small square holding one centred line (an avatar's initials), and a table cell (its width is its column's share) |
+ | `line-length` | 7 | P1 | a text line wider than 66 `ch` (canvas-measured with the width of "0", the unit `max-width: 65ch` is written in), over the law's 65ch cap. A line its box clips (nowrap + `overflow:hidden`, an ellipsis) counts only as wide as the box shows |
+ | `contrast` | 6 | P0 | text vs. its effective (alpha-composited) background below 4.5:1 (3:1 for ≥24px or ≥18.66px bold); skipped over an image and inside `[data-logo]` (a logo mark: WCAG 1.4.3 sets no minimum for logotypes; `L42NavBar` marks its brand icon) |
+ | `same-on-same` | 6 | P1 | a painted, padded, borderless box whose background matches the background behind it |
+diff --git a/public/framework/styles/doc/decisions.md b/public/framework/styles/doc/decisions.md
+index a86a6b3d70..dade26528d 100644
+--- a/public/framework/styles/doc/decisions.md
++++ b/public/framework/styles/doc/decisions.md
+@@ -398,3 +398,29 @@ the floor: page grey, card white. A themed app is unchanged, because `.theme-lew
+ background later in the cascade (monorepo `/framework/` and `/framework/core/Page/` lint the same).
+ Alternative: keep `--surface` and let each site paint its own floor. Rejected because the owner wants
+ "the framework to look good with no theme", and this was phase 3's "grey base" anyway.
++
++## 2026-12-01 — the page root pads nothing; sections own their own (phase 3)
++
++The owner's rule, a hard requirement: the page root pads nothing. Before this, a page's inset
++came from `.page`'s own padding plus its 40em `main` track (`Page.css:170-193`), so every
++child was held to 40em unless it claimed `.wide` — behind five site-audit width problems
++(a 640px header row, the `/system/` panel nesting, a 640px tokens table, a stacked `/read/`
++header, a 520px column on `/results/css-theme/`). `.app.flush` (opt-in) gives `.pages`/`.page`
++up their inset; every direct child of `.page` is a section instead, paying `--pad` inline
++itself and capping its own content at 1600px by padding, not `max-width`, so its fill still
++runs edge to edge. Running text stops further in, at 65ch, the sitewide `line-length` lint
++check's own cap (the brief said about 70; 70ch read 66–69 characters, over the law). The design site wears it now; the monorepo does
++not (phase 6, after a census of 130+ pages built on the padded track).
++**Alternative, rejected:** make it the framework default today — breaks every monorepo page's
++inset at once, and the per-page census for 130 pages costs more than this phase; wins once the
++design site has proven the rule. **Alternative, rejected:** a per-page word (`.page.flush`)
++instead of a per-app one — finer control, but the rule is site-wide and every design page
++would need to repeat it.
++
++Three bugs found while linting it, all the same shape: a `padding` shorthand (or `padding-block: 0`)
++in `@layer site` (the design site's `styles.css`) zeroed padding flush gives a direct `.page` child,
++because `@layer site` outranks `@layer theme` whatever the specificity. A site stylesheet sets a
++section's background, never its padding. And `core/Page/read/`'s own `max-width: var(--measure)`
++fought the section padding at 3440 (words broke letter by letter); flush now sets `max-width: none`
++on every section and caps direct prose through its end padding instead. Full brief, the before/after lint counts and shots:
++[`ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-3/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-3/).
+diff --git a/public/framework/styles/doc/sizing.md b/public/framework/styles/doc/sizing.md
+index cd8b4e9c3f..47f0da2079 100644
+--- a/public/framework/styles/doc/sizing.md
++++ b/public/framework/styles/doc/sizing.md
+@@ -56,6 +56,27 @@ can be any width, not consistently as wide as an `.l42-cols`/`.cols` column.
+ UNCHANGED — the brief scoped the drop to pad, and `--l42-gap` itself isn't merging into `--gap`
+ this phase (below), so its own knobs stay even though nothing sets them either, yet.
+ 
++## The page root: `flush`
++
++Landed (phase 3, 2026-12-01): `core/Page/Page.css`, `.app.flush`. Opt-in, because the
++monorepo's 130+ pages are built on the padded 40em `main` track below and switching them is
++its own phase (6). Under `flush`, `.pages`/`.page` give up their own inset — every direct
++child of `.page` becomes a full-width SECTION instead, and pays `--pad` inline itself, the
++same token every other padded box on the site already reads. A section's content still stops
++at a measure, but by **padding**, not `max-width` + auto margins: `padding-inline:
++max(var(--pad), (100% - 1600px) / 2)` keeps the section's own fill (a background, a photo, a
++dark band) running edge to edge, and only pushes its content in once the box is wider than
++1600px plus two pads — capping the box itself would leave grey showing around an island on a
++wide screen. Running text (`p`, `blockquote`, unclassed lists) narrows further still, to
++65ch, the cap the sitewide `line-length` lint check enforces: a 1600px band is too wide a line
++to read. A page's content rows (`.page-content-rows`) lose their 40em cap, so a table or a grid
++in a row gets the full band. A direct `.page` child that is itself prose (`core/Page/read/`
++flattens a markdown file onto `.page`) starts at the same left edge as a heading beside it and
++reaches 65ch through its end padding. The first section carries the page's top inset and the
++last its bottom one; a section in between relies on its own flow/margin for
++rhythm. The design site wears `flush`; the monorepo does not yet.
++[`core/Page/readme.md`](/framework/core/Page/readme.md).
++
+ ## Variants: none yet
+ 
+ A wide section is already roomy, because it is wide — there is no "roomy" variant. One candidate,
