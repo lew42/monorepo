@@ -50,3 +50,4 @@
 {"log":{"at":"2026-12-01T20:00:17-06:00","msg":"task-loop status ask 2: minion-recipes-fold was stopped on purpose; not woken","ask":2}}
 {"log":{"at":"2026-12-01T20:05:17-06:00","msg":"task-loop status ask 3: minion-recipes-fold was stopped on purpose; not woken","ask":3}}
 {"log":{"at":"2026-12-01T20:10:17-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"log":{"at":"2026-12-01T21:10:17-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":2}}
