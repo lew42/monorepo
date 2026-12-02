@@ -63,6 +63,8 @@ Opening a page is the same road from offset 0. Off localhost there is no socket:
 
 A page's side inset is `--gutter-x: clamp(1em, 4%, 5em)` (`Page.css`; `ext/Doc/Doc.css` restates it, keep the two equal): about 15px at 390 and unchanged from ~700px up. The floor was `2em` until 2026-10-24, when the phone inset was halved at the source rather than with a per-page word.
 
+**`.app.flush`** (not the flush link style or flush column in `doc/`; opt-in, `Page.css`, phase 3 of css-theme-phases, 2026-12-01): `.pages`/`.page` give up that inset entirely, and every direct child of `.page` becomes its own full-width section, padding itself by `--pad` with its content capped at 1600px. Running text (`p`, `blockquote`, unclassed lists) stays at 65ch; `.page-content-rows` loses its 40em cap, so a table or grid in a row gets the full width. The design site wears it; the monorepo does not yet (phase 6). [`styles/doc/sizing.md`](/framework/styles/doc/sizing.md).
+
 ## Which class
 
 A **List** when something is ordered and watched; an **Item** when it is a thing (an icon, a title, saved); a **Page** when it has a url.

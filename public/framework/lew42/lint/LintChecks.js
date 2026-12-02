@@ -245,6 +245,19 @@ class LintChecks {
 		return z || 1;
 	}
 
+	// The vertical sides ("top", "bottom") past which a scroller from `el` up to `stop` hides more content.
+	scrolled_out(el, stop){
+		const cut = new Set();
+		for (let n = el; n; n = n.parentElement){
+			if (/auto|scroll/.test(getComputedStyle(n).overflowY)){
+				if (n.scrollTop > 0) cut.add("top");
+				if (n.scrollTop + n.clientHeight < n.scrollHeight - 1) cut.add("bottom");
+			}
+			if (n === stop) break;
+		}
+		return cut;
+	}
+
 	/* ---- checks ---- */
 
 	text_edge_and_bg_no_pad(){
@@ -266,7 +279,11 @@ class LintChecks {
 			// its sides can crowd text. A side that a horizontal scroller has scrolled out of view is not an edge.
 			const sides = cs.display === "inline" ? ["left", "right"] : ["left", "right", "top", "bottom"];
 			const scrolls = (cs.overflowX === "auto" || cs.overflowX === "scroll") && ancestor.scrollWidth > ancestor.clientWidth + 1;
-			const checked = scrolls ? sides.filter(s => s === "top" || s === "bottom") : sides;
+			// Same for top and bottom: a vertical scroller between the text and its painted box (the box itself
+			// included) that has more content past a side has scrolled that side's text, not padded it badly:
+			// `.app`'s bottom under a `.pages` taller than the window (lint caps it at 16000px; 2026-12-02).
+			const cut = this.scrolled_out(el, ancestor);
+			const checked = (scrolls ? sides.filter(s => s === "top" || s === "bottom") : sides).filter(s => !cut.has(s));
 			const pad = { top: parseFloat(cs.paddingTop), right: parseFloat(cs.paddingRight), bottom: parseFloat(cs.paddingBottom), left: parseFloat(cs.paddingLeft) };
 			// A board preview (.l42-board-cols) shows a component shrunk with CSS `zoom` (L42Board.js,
 			// --l42-z): getComputedStyle still reports the UNZOOMED padding (e.g. 20px), but
@@ -450,6 +467,7 @@ class LintChecks {
 			if (!parent || !w) continue;
 			const pw = parent.getBoundingClientRect().width;
 			if (this.hugs_its_text(el, cs)) continue;
+			if (cs.display === "table-cell") continue;   // a cell's width is its column's share of the table, never narrower than its row by mistake
 			if (pw >= w * 2 && cs.display !== "inline" && cs.maxWidth === "none" && !cs.width.includes("%")){
 				// heuristic only: a text box far narrower than a much wider parent, with no max-width rule to explain it
 				if (w < 600 && pw > 900) this.add("fixed-width-text", 8, "P1", el, `text box (${Math.round(w)}px) is far narrower than its parent (${Math.round(pw)}px) with no max-width`, Math.round(w));

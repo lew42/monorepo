@@ -398,3 +398,29 @@ the floor: page grey, card white. A themed app is unchanged, because `.theme-lew
 background later in the cascade (monorepo `/framework/` and `/framework/core/Page/` lint the same).
 Alternative: keep `--surface` and let each site paint its own floor. Rejected because the owner wants
 "the framework to look good with no theme", and this was phase 3's "grey base" anyway.
+
+## 2026-12-01 — the page root pads nothing; sections own their own (phase 3)
+
+The owner's rule, a hard requirement: the page root pads nothing. Before this, a page's inset
+came from `.page`'s own padding plus its 40em `main` track (`Page.css:170-193`), so every
+child was held to 40em unless it claimed `.wide` — behind five site-audit width problems
+(a 640px header row, the `/system/` panel nesting, a 640px tokens table, a stacked `/read/`
+header, a 520px column on `/results/css-theme/`). `.app.flush` (opt-in) gives `.pages`/`.page`
+up their inset; every direct child of `.page` is a section instead, paying `--pad` inline
+itself and capping its own content at 1600px by padding, not `max-width`, so its fill still
+runs edge to edge. Running text stops further in, at 65ch, the sitewide `line-length` lint
+check's own cap (the brief said about 70; 70ch read 66–69 characters, over the law). The design site wears it now; the monorepo does
+not (phase 6, after a census of 130+ pages built on the padded track).
+**Alternative, rejected:** make it the framework default today — breaks every monorepo page's
+inset at once, and the per-page census for 130 pages costs more than this phase; wins once the
+design site has proven the rule. **Alternative, rejected:** a per-page word (`.page.flush`)
+instead of a per-app one — finer control, but the rule is site-wide and every design page
+would need to repeat it.
+
+Three bugs found while linting it, all the same shape: a `padding` shorthand (or `padding-block: 0`)
+in `@layer site` (the design site's `styles.css`) zeroed padding flush gives a direct `.page` child,
+because `@layer site` outranks `@layer theme` whatever the specificity. A site stylesheet sets a
+section's background, never its padding. And `core/Page/read/`'s own `max-width: var(--measure)`
+fought the section padding at 3440 (words broke letter by letter); flush now sets `max-width: none`
+on every section and caps direct prose through its end padding instead. Full brief, the before/after lint counts and shots:
+[`ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-3/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-3/).

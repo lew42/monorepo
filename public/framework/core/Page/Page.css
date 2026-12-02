@@ -192,6 +192,55 @@
 	.page > .wide  { grid-column: wide; }
 	.page > .bleed { grid-column: bleed; margin-inline: calc(var(--gutter-x) * -1); }
 
+	/* ════ FLUSH — the page root pads nothing; sections own their own ════════
+	   Opt-in: `.app.flush` (the design site wears it; the monorepo does not yet,
+	   phase 6). `.pages` and `.page` pad 0, and each DIRECT CHILD of `.page` is
+	   a full-width section that pads itself by `--pad` (framework.css). Why each
+	   choice: `styles/doc/decisions.md`, 2026-12-01.
+	   ⚠ `grid-column: bleed` reuses the named lines `.page > .bleed` spans above.
+	   ⚠ The content is capped by PADDING, not `max-width` + auto margins, so a
+	     section's own fill still paints edge to edge around a 1600px band.
+	     `max-width: none` stops older page CSS (read.css's `--measure`) from
+	     capping a box narrower than its own padding, which squeezes its content
+	     to nothing.
+	   ⚠ The first section carries the top inset, the last the bottom one; the
+	     ones between keep their own flow rhythm. The `.default` sheet pads 0 too. */
+	.app.flush .pages:not(:has(> .page.active-page, > .page.active-ancestor)) > .default:not(.columns) {
+		padding: 0;
+	}
+	.app.flush .page { padding: 0; }
+	.app.flush .page > * {
+		grid-column: bleed;
+		padding-inline: max(var(--pad), calc((100% - 1600px) / 2));
+		max-width: none;
+	}
+	/* Running text at any depth stops at 65ch, the `line-length` lint law's own
+	   number. Unclassed lists only: a classed `ul` is layout (a nav, a grid). */
+	.app.flush .page :is(p, blockquote, ul:not([class]), ol:not([class])):not(.wide) {
+		max-width: 65ch;
+	}
+	/* Prose that is itself a direct `.page` child (`core/Page/read/` flattens a
+	   markdown file that way) starts at the same `--start` as a heading beside
+	   it, so the page has one left edge, and reaches 65ch through its END
+	   padding instead of `max-width`.
+	   ⚠ Same specificity as the rule above: this one must come second. */
+	.app.flush .page > :is(p, blockquote, ul:not([class]), ol:not([class])):not(.wide) {
+		--start: max(var(--pad), calc((100% - 1600px) / 2));
+		padding-inline: var(--start) max(var(--start), calc(100% - var(--start) - 65ch));
+		max-width: none;
+	}
+	.app.flush .page > *:first-child { padding-block-start: var(--pad); }
+	/* ⚠ Not a bare `:last-child`: Page.class.js appends three utility chips
+	   (`.page-ai-cost`, `.page-open`, `.page-inbox-chip`) after the content,
+	   hidden while empty, so the bottom inset goes to the last REAL child. */
+	.app.flush .page > *:not(.page-ai-cost, .page-open, .page-inbox-chip):not(:has(~ *:not(.page-ai-cost, .page-open, .page-inbox-chip))) {
+		padding-block-end: var(--pad);
+	}
+	.app.flush .page > .bleed { margin-inline: 0; }   /* nothing to spend back — the page pays no inset to begin with */
+	/* Content rows (`.page-content-rows`, below) drop their 40em cap too: the
+	   65ch rule keeps text readable, and a table or grid gets the full band. */
+	.app.flush .page-content-rows { max-width: none; }
+
 	/* The theme sets every `h1` to a flat `3em` (`lew42.css`). A TITLE THAT IS ONE
 	   LONG WORD has no space to wrap on, so at a phone width that word can be wider
 	   than the column — framework.css's base-layer `overflow-wrap: break-word` then
