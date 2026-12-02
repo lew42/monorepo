@@ -200,7 +200,8 @@ export default class DatedFiles extends Dated {
 	 *  Doc: public/framework/ai/sessions/doc/one-folder.md. */
 	session_dir(id, day = new Date()){
 		const t = typeof day === "string" ? new Date(day + "T12:00:00") : day;
-		return this.session_folders().home(id, this.day_dir(t));
+		const folders = this.session_folders();
+		return folders.record_of(id) ?? folders.home(id, this.day_dir(t));   // record_of: a spawned agent's folder is nested in its parent's, which of() never finds (a second session-<id8> folder was made beside it)
 	}
 	/** The finder of this collection's store. */
 	session_folders(){ return SessionFolders.at(DatedFiles.abs(this.root)); }

@@ -27,44 +27,48 @@ The file a fresh assistant, mastermind or minion reads before anything else. Kee
 **What fell through, computed daily:** [doc/follow-up.md](doc/follow-up.md) (TaskLoop runs it each day and posts the count to the Inbox).
 
 <!-- NOW:start (written by Server/HandoverNow.mjs; do not edit by hand) -->
-## NOW (computed 2026-12-01 00:09 UTC, last 24 h)
+## NOW (computed 2026-12-02 00:00 UTC, last 24 h)
 
-**Pace:** Week: 25% used · 70% gone · 36% of pace (room to spend, 2 days 2 hours left)
+**Pace:** Week: 54% used · 84% gone · 64% of pace (room to spend, 1 day 2 hours left)
 
 **Connector:** servex.lew42.com/mcp/remote/… (changed 2026-10-20 22:42 UTC)
 
-**Landed (12):**
-- [Material 3: Figma page built and report written](/framework/ai/sessions/2026/11/30/session-8f9573b1/minion-ods-material/) (minion-ods-material)
-- [Your brief: public/framework/ai/sessions/2026/11/30/spawned/mastermind-finish-cutouts-scale/scale-brief.md — r](/framework/ai/sessions/2026/11/30/session-c94ad83b/mastermind-scale-finish/) (mastermind-scale-finish)
-- [Restarting two Lew42 v3 Figma pages that stopped part-way (cloud agents were killed when Mike switched to voic](/framework/ai/sessions/2026/11/30/spawned/mastermind-icons-photo3d/) (mastermind-icons-photo3d)
-- [Restarting Sofia work that was never finished. File: Lew42 v3, `JYGQX0WaBO4HcGMZTkL2rx`.](/framework/ai/sessions/2026/11/30/spawned/mastermind-sofia-props/) (mastermind-sofia-props)
-- [Job from Mike (voice, Nov 30, 2026, via the cloud chat "Design (Figma + FAL)"). Don't stop to ask; decide and ](/framework/ai/sessions/2026/11/30/spawned/mastermind-design-site/) (mastermind-design-site)
-- [Job from Mike (via the cloud chat "Design (Figma + FAL)", voice, Nov 30, 2026). Don't stop to ask; decide and ](/framework/ai/sessions/2026/11/30/spawned/mastermind-mpfb-sofia/) (mastermind-mpfb-sofia)
-- [Job from Mike (voice, via the cloud chat "Design (Figma + FAL)", Nov 30, 2026). Research and recommend only; c](/framework/ai/sessions/2026/11/30/spawned/mastermind-framework-shape/) (mastermind-framework-shape)
-- [Load the minion skill first. Budget: $1. Read-only: edit nothing except one file you write: public/framework/a](/framework/ai/sessions/2026/11/30/session-4849b1ec/minion-minion-framework-notes/) (minion-minion-framework-notes)
-- [Job from Mike (via the cloud chat "Design (Figma + FAL)", Nov 30, 2026). You run on his PC so the work survive](/framework/ai/sessions/2026/11/30/spawned/mastermind-avatar-system/) (mastermind-avatar-system)
-- [Job from Mike (via the cloud chat "Design (Figma + FAL)", Nov 30, 2026). You run on his PC so the work survive](/framework/ai/sessions/2026/11/30/spawned/mastermind-model-set/) (mastermind-model-set)
-- [Job from Mike (via the cloud chat "Design (Figma + FAL)", Nov 30, 2026). You run on his PC. Don't stop to ask;](/framework/ai/sessions/2026/11/30/spawned/mastermind-scenes-fix/) (mastermind-scenes-fix)
-- [Job from Mike (via the cloud chat "Design (Figma + FAL)", Nov 30, 2026): create a new **design repo** next to ](/framework/ai/sessions/2026/11/30/spawned/mastermind-design-repo/) (mastermind-design-repo)
+**Landed (31):**
+- [Load the minion skill and the page skill first. Budget: $6. Parent: mastermind-design.](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-home-system/) (minion-minion-home-system)
+- [Feedback inbox (obvious): i-mx5atvi8dhn. Problem: One-folder rule broken by code. `TaskDirs.mjs --new <slug> -](/framework/ai/sessions/2026/12/01/spawned/mastermind-ai/) (mastermind-ai)
+- [Load the minion skill and the page skill first. Budget: $6. Parent: mastermind-design.](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-model-explorer/) (minion-minion-model-explorer)
+- [Your brief is at public/framework/ai/sessions/2026/12/01/spawned/mastermind-css-theme/xref/requirements.md. Lo](/framework/ai/sessions/2026/12/01/session-d4300f68/minion-minion-css-xref/) (minion-minion-css-xref)
+- [You are a mastermind for the CSS and theme architecture. INVESTIGATE AND PROPOSE ONLY. Change no CSS yet. Mich](/framework/ai/sessions/2026/12/01/spawned/mastermind-css-theme/) (mastermind-css-theme)
+- [Load the minion skill first. Budget: $4. Parent: mastermind-design.](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-models-parity/) (minion-minion-models-parity)
+- [inv-kit](/framework/ai/sessions/2026/12/01/spawned/mastermind-css-theme/inv-kit/) (minion-css-inv-kit)
+- [inv-framework](/framework/ai/sessions/2026/12/01/spawned/mastermind-css-theme/inv-framework/) (minion-css-inv-framework)
+- [Load the minion skill first. Budget: $3. Time-box: 45 minutes. Parent: mastermind-design. Read-only except you](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-mistake-audit/) (minion-minion-mistake-audit)
+- [Load the minion skill first. Budget: $2. Parent: mastermind-design.](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-reader/) (minion-minion-reader)
+- [Load the minion skill first, and the page skill. Budget: $4. Parent: mastermind-design.](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-home-page/) (minion-minion-home-page)
+- [Load the minion skill first. Budget: $4. Parent: mastermind-design.](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-masonry-components/) (minion-minion-masonry-components)
+- …and 19 more (the [task list](/framework/ai/tasks/))
 
-**Open, touched in the window (6):**
-- [Restarting work that stopped part-way (the cloud agents were killed when Mike switched to voice). Mike: "we do](/framework/ai/sessions/2026/11/30/spawned/mastermind-ods-pages/) (mastermind-ods-pages)
-- [Your brief: public/framework/ai/sessions/2026/11/30/spawned/mastermind-finish-cutouts-scale/scale-brief.md. Re](/framework/ai/sessions/2026/11/30/session-c94ad83b/minion-minion-scale-finish/) (minion-minion-scale-finish)
-- [Your brief: public/framework/ai/sessions/2026/11/30/spawned/mastermind-finish-cutouts-scale/cutouts-brief.md —](/framework/ai/sessions/2026/11/30/session-c94ad83b/mastermind-cutouts-finish/) (mastermind-cutouts-finish)
-- [Restarting two Lew42 v3 Figma pages that stopped part-way (cloud agents were killed when Mike switched to voic](/framework/ai/sessions/2026/11/30/spawned/mastermind-finish-cutouts-scale/) (mastermind-finish-cutouts-scale)
-- [Job from Mike (voice, Nov 30, 2026): a reusable texture kit. Don't stop to ask.](/framework/ai/sessions/2026/11/30/spawned/mastermind-textures/) (mastermind-textures)
-- [Two jobs from Mike (owner).](/framework/ai/sessions/2026/11/30/spawned/mastermind-memory-zombies/) (mastermind-memory-zombies)
+**Open, touched in the window (9):**
+- [You are the mastermind for the Lu42 design repo. Michael talks to you through a cloud voice relay, so stay res](/framework/ai/sessions/2026/12/01/spawned/mastermind-design/) (mastermind-design)
+- [Load the `minion` skill first. Budget: $2 of Fal (hard cap; check with estimate_cost before submitting) plus y](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-sofia-concepts/) (minion-sofia-concepts)
+- [Load the `minion` skill first. Budget: $5. Repo: C:/Code/lew42/design (design.localhost). Read CLAUDE.md, docs](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-fold-twins/) (minion-fold-twins)
+- [css-theme-phases](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/) (minion-css-padding-page)
+- [Load the `minion` skill first. Budget: $5. Repo: C:/Code/lew42/design (design.localhost). Read CLAUDE.md, docs](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-three-pages/) (minion-three-pages)
+- [Your brief is at C:/Code/lew42/monorepo/public/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-pha](/framework/ai/sessions/2026/12/01/session-d4300f68/minion-css-phase-1/) (minion-css-phase-1)
+- [Load the `minion` skill first. Budget: $5. Repo: C:/Code/lew42/design (design.localhost). Read CLAUDE.md, docs](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-three-pages-2/) (minion-three-pages-2)
+- [Load the minion skill first. Budget: $3. Parent: mastermind-design.](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-page-system/) (minion-minion-page-system)
+- [review](/framework/ai/sessions/2026/12/01/spawned/mastermind-css-theme/review/) (reviewer-css-proposal-review)
 
 **Latest commits on this branch:**
 ```
-d039743830 scale-finish: Scale page checked and void fix, report
-cfc0be4fc4 icons-photo3d: post-restart screenshots, both pages intact
-6f6b0528e9 icons-photo3d: close line
-2e838e4132 icons-photo3d: Hi-res Icons and Photo → 3D Figma pages, briefs, shots, background-test numbers
-23e1ad8c74 mpfb-sofia: soft look task log and card
-ae9f7d3d7f todo: Servex project rescan without a restart (design.localhost)
-5ecd2a47ac git-guard: judge the repo a command cd's into, so git pull in the design repo is not blocked as the main checkout
-827830c424 mpfb-sofia: card reply and close line
+898fe6b9c2 servex: log sweep (21 files)
+6f1bc62025 servex: log sweep (26 files)
+f96816616c L42 table: display table at 1500px and up so rows fill a wide card (a 500px table in a 1500px card); narrower keeps the scrolling block
+d4b091fedb css-theme-phases: the padding page brief (one pad token, framework first)
+e3edadeaa4 L42Cols gap 0: size tracks without the absent gaps, so n columns fill the row (a 570px n:6 row made 7 tracks, one empty)
+961159a087 mastermind-mpfb-sofia: log round 10 landing
+c6aa73f76c DatedFiles.session_dir: find a nested spawned session's folder (record_of) so TaskDirs --new and task homes stop making a second session-<id8> folder
+f515e10889 mastermind-mpfb-sofia: Sofia round 10 card (body sliders, poses, shirt chest fix) and session log
 ```
 
 The dated sections below are written by hand and go stale; this block does not.
