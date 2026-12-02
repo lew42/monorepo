@@ -437,9 +437,11 @@ Every one keeps its OLD literal as the `var()` fallback, so a box with no `.l42`
 gets the pre-bridge colour instead of silently breaking (see the long comment at `framework.css`'s
 bridge rule for why this matters more than it sounds). `/app.js` now loads `l42.css` and puts the
 `l42` class where `theme-lew42` was, on `.app`; `styles/layers/theme/lew42/` (the old theme:
-Montserrat, its own hex, `app.font()` calls) is deleted. `app.js` keeps `this.font("Material
-Icons")` on its own — that was never a theme concern, `icon()`/`.material-icons` need it
-everywhere, and dropping it with the theme would have broken every icon on the site.
+Montserrat, its own hex, `app.font()` calls) is deleted. `app.js` keeps loading both fonts itself:
+Material Icons was never a theme concern (`icon()`/`.material-icons` need it everywhere, and
+dropping it with the theme would have broken every icon on the site), and Montserrat — the kit
+*names* it (`l42.css:125`) but doesn't load it; a kit page fetches it itself
+(`lew42/L42Scope.js`), and this app is the one place that now has to, since nothing else does.
 
 **Two real bugs the deletion exposed, not introduced** (both pre-existing, both invisible only
 because an old-theme value happened to coincide with a hardcoded one elsewhere):

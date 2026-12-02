@@ -49,11 +49,13 @@ const app = window.app = new App({
 		});
 	},
 
-	/* The old theme's `lew42(this)` loaded two fonts: Montserrat (deleted with the
-	 * theme, css-theme-phase-4) and Material Icons, which `icon()`/`.material-icons`
-	 * (framework.css) need everywhere on this site — that one survives on its own,
-	 * not tied to a theme. See core/App/Font.js. */
-	config(){ this.font("Material Icons"); },
+	/* The old theme's `lew42(this)` loaded two fonts, both still needed with the
+	 * theme itself gone (css-theme-phase-4): the kit NAMES Montserrat (`l42.css:125`)
+	 * but never loads it — a kit page fetches it itself (`lew42/L42Scope.js`,
+	 * `Font.load("Montserrat")`), and this app is the one place that has to, now
+	 * that nothing else does. Material Icons is unrelated to any theme — `icon()`/
+	 * `.material-icons` (framework.css) need it everywhere. See core/App/Font.js. */
+	config(){ this.font("Montserrat"); this.font("Material Icons"); },
 
 	render(){
 		this.$body = View.body();
