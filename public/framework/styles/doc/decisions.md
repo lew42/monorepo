@@ -354,3 +354,15 @@ ten of the multipliers the site actually wrote) would move by more than 15% if t
 shrank to two. Two rungs wins on exactly one occasion: a brand-new site with no existing
 spacing to retrofit, where there is nothing yet to be within 15% of. Full fit table:
 [`doc/census.md`](/framework/styles/system/doc/census.md).
+
+## 2026-12-01 — one pad token, lifted from the kit into the framework (phase 1b)
+
+`--pad` and `--pad-card` were two formulas (a viewport-relative % with a 1em/4em floor/ceiling,
+and a card-local % with a 1rem/2em floor/ceiling) standing in for one idea: the kit's
+`--l42-pad` (`clamp(1rem, 4cqi, 4rem)`, decided on `design.localhost/layout/padding/`) already
+reads as both at once — 16px floor, 4% of the nearest size container's width, 64px ceiling —
+once the box wearing it is a declared `container-type: inline-size`. `--pad` now is that
+formula; `--pad-card` is a plain alias of `--pad`, kept only so nothing that still names it
+breaks. Reason: one token instead of three (`--pad`, `--pad-card`, `--l42-pad`) means one
+formula to tune and one page (`styles/doc/sizing.md`) that is actually the whole story.
+Full brief and before/after measurements: [`ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-1b/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-1b/).

@@ -69,12 +69,14 @@
 	 * the owner's call (padding decision 6): a reader's type size is a property of their screen, not of
 	 * whatever box happens to hold it. Padding and gap stay container-driven (cqi, 1% of THAT box's own width):
 	 * every .l42-section, .l42-cols column, .l42-sidebar, .l42-screen-frame and .l42-board-body is a size
-	 * container, so a narrow one still gets a narrow pad even on a wide screen. Kept self-contained here, at the
-	 * top, so phase 1b can lift it into framework.css unchanged (the kit's tokens would then read the
-	 * framework's --pad/--gap/--l42-s instead of their own clamp()). */
+	 * container, so a narrow one still gets a narrow pad even on a wide screen. `--l42-pad`'s formula is lifted
+	 * into framework.css unchanged, as `--pad` (phase 1b, 2026-12-01) — `--l42-pad` here is now just its alias. */
 	:where(.l42, .l42 *) {
 		--l42-s: clamp(var(--l42-s-min, .875rem), max(.82rem + .15vw, .58rem + .35vw), var(--l42-s-max, 1.125rem));
-		--l42-pad: clamp(var(--l42-pad-min, 1rem), 4cqi, var(--l42-pad-max, 4rem));
+		/* `--l42-pad` is now a plain alias of the framework's `--pad` (one-pad-token, phase 1b,
+		   2026-12-01, styles/doc/decisions.md) — the formula that used to live here is `--pad`'s
+		   now. `--l42-pad-min`/`-max` are gone with it: nothing on the site ever set them. */
+		--l42-pad: var(--pad);
 		--l42-gap: clamp(var(--l42-gap-min, 1rem), 2.5cqi, var(--l42-gap-max, 3.75rem));
 		--l42-size-0-5: calc(var(--l42-s) * .5);
 		--l42-size-0-75: calc(var(--l42-s) * .75);
@@ -103,9 +105,11 @@
 	.l42 .l42-section, .l42 .l42-cols > *, .l42 .l42-sidebar, .l42 .l42-screen-frame, .l42 .l42-board-body { container-type: inline-size; }
 
 	/* The one exception to the cqi pad: a cols column is a container for what it holds, but it can't query its own
-	 * width (its own cqi reads the next container up, often the whole page). So its OWN pad and gap follow the
-	 * screen ramp (40px at 1920); everything inside it still pads by the column's real width. */
-	.l42 .l42-cols > * { --l42-pad: calc(var(--l42-s) * 2.5); --l42-gap: var(--l42-size-2); }
+	 * width (its own cqi reads the next container up, often the whole page). So its OWN pad follows the screen
+	 * ramp instead (40px at 1920) — the same exception `framework.css`'s own `.cols > *` now carries, written on
+	 * `--pad` directly (not `--l42-pad`, which is just its alias) so the one fix covers both. Gap keeps its own,
+	 * separate exception: everything inside the column still pads by the column's real width. */
+	.l42 .l42-cols > * { --pad: calc(var(--l42-s) * 2.5); --l42-gap: var(--l42-size-2); }
 
 	/* ── Hand-written tokens: not Figma variables (yet) ─────────────────────── */
 	:where(.l42, .l42 [data-mode]) {
