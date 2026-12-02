@@ -295,7 +295,14 @@
         --light:   light-dark(color-mix(in srgb, var(--dark) 8%, #fff), color-mix(in srgb, #fff 6%, #17161a));
         --subtle:  var(--l42-muted, light-dark(rgba(0,0,0,0.55), rgba(255,255,255,0.55)));   /* 2nd text; 60% is a Figma follow-up, see css-theme-phase-4's report */
         --ink:     var(--l42-text, light-dark(#1a1a1a, #e8e8ea));           /* body text */
-        --surface: var(--l42-card-fill, light-dark(#fff, #17161a));        /* content background */
+        /* `--surface` reads the kit's card-fill in light only. In dark, the kit's card-fill is
+           its 20% black `--l42-darken`, drawn for the design site's warm mid-dark floor; on
+           this site's near-black `--base` it is invisible, so cards lost their edge (phase-4
+           review). Dark mixes 5% white (the kit's `--l42-lighten` step) into `--base`: a card
+           stays one step lighter than the page, as before. ⚠ Opaque on purpose: components
+           also use `--surface` as TEXT on an `--ink` fill (ui/avatar, ui/badge), and a
+           translucent value made that text vanish (1.00:1). */
+        --surface: light-dark(var(--l42-card-fill, #fff), color-mix(in srgb, #fff 5%, var(--base)));  /* content background */
         --line:    var(--l42-panel-border, light-dark(rgba(0,0,0,0.15), rgba(255,255,255,0.15)));   /* borders, rules */
         --wash:    var(--l42-darken, light-dark(rgba(0,0,0,0.08), rgba(255,255,255,0.08)));         /* code, th, hover fill */
         /* `--sidebar-bg`/`--sidebar-ink` had no definition anywhere in this file — they
