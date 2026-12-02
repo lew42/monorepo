@@ -2,6 +2,8 @@
 
 Split out of `readme.md`.
 
+> **2026-12-02:** the `theme-lew42` theme this record keeps naming is deleted (css-theme phase 4). The site now paints with the kit, [`lew42/l42.css`](/framework/lew42/l42.css): `.app` carries the `l42` class, and `framework.css`'s old colour names read its `--l42-*` tokens. The sections below record how the base theme got here; read `theme-lew42` in them as history. Current decisions: [decisions.md](decisions.md).
+
 ## 12. `@layer theme` is the base theme
 
 Recorded here because it changes how the whole file reads; the full theming
