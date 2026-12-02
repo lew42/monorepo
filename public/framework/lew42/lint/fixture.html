@@ -82,6 +82,10 @@
 	.good-input { width: 100px; }
 	.bad-fixed-height { height: 50px; }
 	.good-fixed-height { }
+
+	/* phase 1 (2026-12-01): data-scale is frozen, and darken nests at most 3 deep on one opaque floor (law 11). */
+	.bg-opaque { background: #fff; }
+	.bg-darken { background: rgba(0, 0, 0, 0.05); padding: 4px; }
 </style></head>
 <body>
 	<div class="scope l42">
@@ -171,5 +175,11 @@
 		<p class="good-line-ch">This paragraph is held to sixty five ch, the law's own unit, so however long the sentence runs it wraps before it reaches sixty six characters on any line it draws on the page.</p>
 		<p class="good-line-code">{"content":{"add":{"id":"hero","type":"part-view","class":"/framework/lew42/L42Part.js","data":{"node":{"is":"section","title":"A line of code is long on purpose and wraps, never read as prose"}}}}}</p>
 		<span class="good-line-ellipsis">This one single unbroken line of text is written long enough on purpose that it would run far past the column cap, but its box clips it with an ellipsis so only about two hundred pixels are ever shown.</span>
+
+		<div data-scale="mobile" class="bad-data-scale">a frozen attribute</div>
+		<div class="good-data-scale">no data-scale</div>
+
+		<div class="bg-opaque"><div class="bg-darken"><div class="bg-darken"><div class="good-darken-depth bg-darken">3 deep: the floor</div></div></div></div>
+		<div class="bg-opaque"><div class="bg-darken"><div class="bg-darken"><div class="bg-darken"><div class="bad-darken-depth bg-darken">4 deep: one too many</div></div></div></div></div>
 	</div>
 </body></html>

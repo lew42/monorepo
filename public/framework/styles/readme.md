@@ -5,6 +5,7 @@
 ## Index
 
 - [colour schemes](./doc/colour-schemes.md) — one simple default (white, light, dark ground stack freely); prime is a checked callout
+- [sizing](./doc/sizing.md) — the one pad token (`clamp`, container-query), the type ramp, and the pitfalls; live at [design.localhost/layout/padding/](http://design.localhost/layout/padding/)
 
 - [system](./system/) — the design system: the seven spacing lengths, painted live
 - [elements](./elements/) — every element `framework.css` styles, for plain-HTML writers

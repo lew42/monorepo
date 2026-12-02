@@ -37,6 +37,8 @@ class LintChecks {
 		this.raw_color();
 		this.raw_space();
 		this.fixed_height();
+		this.data_scale();
+		this.darken_depth();
 		return this.dedupe();
 	}
 
@@ -74,9 +76,14 @@ class LintChecks {
 		return cls ? `${el.tagName.toLowerCase()}.${cls}` : el.tagName.toLowerCase();
 	}
 
-	parse_color(str){
+	// scheme: "light" | "dark" — which light-dark() branch to read. An unregistered custom property never
+	// resolves light-dark() itself (var() substitutes, the function doesn't), so a raw getComputedStyle read
+	// of a kit colour token is still literally "light-dark(a, b)" text; this picks the branch by hand.
+	parse_color(str, scheme = "light"){
 		if (!str) return null;
 		str = str.trim();
+		const light_dark = str.match(/^light-dark\(\s*([^,]+?)\s*,\s*([\s\S]+?)\s*\)$/);
+		if (light_dark) return this.parse_color(scheme === "dark" ? light_dark[2] : light_dark[1], scheme);
 		const rgb = str.match(/rgba?\(([^)]+)\)/);
 		if (rgb){
 			const parts = rgb[1].split(/[,\s/]+/).filter(Boolean).map(s => parseFloat(s));
@@ -540,13 +547,18 @@ class LintChecks {
 		}
 		// The colour tokens resolve where they are SET: a light section inside a dark scope reads light tokens, and a
 		// prime card pins its own (l42.css), so resolve them at the nearest [data-mode] or [data-prime] box (or the scope).
+		// Every token is light-dark(light, dark) (phase 1): an unregistered custom property never evaluates that
+		// function itself (getComputedStyle still returns the literal text, var()s substituted), so the branch is
+		// picked here, by the root's own computed color-scheme, and stored as a plain "r,g,b" key — a raw string
+		// compare against the element's real (already-resolved) rendered colour would never match the light-dark text.
 		const cache = new Map();
 		const known_at = (root) => {
 			if (cache.has(root)) return cache.get(root);
-			const cs = getComputedStyle(root), known = new Set();
+			const cs = getComputedStyle(root), scheme = cs.colorScheme === "dark" ? "dark" : "light", known = new Set();
 			for (const name of names){
 				const v = cs.getPropertyValue(name).trim();
-				if (v && this.parse_color(v)) known.add(v);   // every --l42- custom property whose resolved value IS a colour, not a name guess
+				const parsed = v && this.parse_color(v, scheme);   // every --l42- custom property whose resolved value IS a colour, not a name guess
+				if (parsed) known.add(`${parsed.r},${parsed.g},${parsed.b}`);
 			}
 			cache.set(root, known);
 			return known;
@@ -565,9 +577,9 @@ class LintChecks {
 				if (this.has_own_rule(el, "color")) checks.push("color");
 				for (const prop of checks){
 					const v = ecs[prop];
-					const parsed = this.parse_color(v);
+					const parsed = this.parse_color(v);   // a real rendered colour, already resolved — never light-dark() text
 					if (!parsed || parsed.a < 0.01) continue;
-					if (!known.has(v) && !this.color_close_to_known(parsed, known)){
+					if (!known.has(`${parsed.r},${parsed.g},${parsed.b}`) && !this.color_close_to_known(parsed, known)){
 						this.add("raw-color", 6, "P1", el, `${prop} (${v}) matches no --l42- colour token in scope`, v);
 					}
 				}
@@ -575,13 +587,61 @@ class LintChecks {
 		}
 	}
 
+	// knownSet: "r,g,b" keys (see raw_color's known_at) — already-resolved colours, never light-dark() text.
 	color_close_to_known(parsed, knownSet){
 		for (const k of knownSet){
-			const kc = this.parse_color(k);
+			const [r, g, b] = k.split(",").map(Number), kc = { r, g, b };
 			if (kc && Math.abs(kc.r - parsed.r) < 2 && Math.abs(kc.g - parsed.g) < 2 && Math.abs(kc.b - parsed.b) < 2) return true;
 		}
 		return false;
 	}
+
+	// Every .l42 that is not itself inside another .l42 (one page.jsonl content line's L42.scope() is a sibling
+	// of the next, never nested in practice — checked live on /system/ and /results/css-theme/, 2026-12-01 — but
+	// nesting is structurally possible: a "scope" node can be authored as a child of another). Walking only the
+	// outermost one still reaches every nested box via querySelectorAll, without examining — and so without
+	// possibly reporting — the same box twice at two different depths (once per enclosing scope).
+	outer_l42_scopes(){
+		return [...this.root.querySelectorAll(".l42")].filter(el => !el.parentElement?.closest(".l42"));
+	}
+
+	// Frozen (phase 1, 2026-12-01): the scale is container-driven now (l42.css); a data-scale attribute is
+	// leftover from the old mobile/default/desktop modes and does nothing any more. Scoped to .l42 (like
+	// raw_color/raw_space below) so a page's OWN scoped demo of what data-scale used to look like — not a
+	// real kit box — doesn't trip it (design.localhost/results/css-theme/'s proof is explicitly "not the
+	// system's": no .l42 class at all; its .app carries no .l42 either, checked live).
+	data_scale(){
+		for (const scopeEl of this.outer_l42_scopes()){
+			for (const el of scopeEl.querySelectorAll("[data-scale]")){
+				this.add("data-scale", null, "P0", el, `data-scale="${el.getAttribute("data-scale")}" is frozen: the scale is container-driven now, not a mode attribute`, el.getAttribute("data-scale"));
+			}
+		}
+	}
+
+	/* Law 11 (nest by darkening): at most 3 darken layers stacked on one opaque surface. Count the near-black,
+	 * translucent (a < 1) ancestors — including the element itself — from the box up to the first OPAQUE
+	 * background; past 3, the edge between layers has faded enough that it stops reading as a real nest.
+	 * Scoped to .l42 for the same reason as data_scale() above: the css-theme proposal's own live proof
+	 * deliberately nests its scoped demo CSS 4-5 deep to SHOW why the cap exists — not a real kit box. */
+	darken_depth(){
+		for (const scopeEl of this.outer_l42_scopes()) for (const el of scopeEl.querySelectorAll("*")){
+			const own = this.parse_color(getComputedStyle(el).backgroundColor);
+			if (!this.is_darken(own)) continue;   // only a box that IS a darken layer can be the deepest one to report from
+			let depth = 0, node = el;
+			while (node && node !== scopeEl.parentElement){
+				const c = this.parse_color(getComputedStyle(node).backgroundColor);
+				if (c && c.a > 0.01){
+					if (c.a >= 0.999) break;   // the opaque floor: stop, it's not a darken layer itself
+					if (this.is_darken(c)) depth++;
+				}
+				node = node.parentElement;
+			}
+			if (depth > 3) this.add("darken-depth", 11, "P0", el, `${depth} darken layers stacked on one opaque surface (at most 3)`, depth);
+		}
+	}
+
+	// A near-black translucent fill (--l42-darken's own shape: #0000000d / #00000033), not just any translucent colour.
+	is_darken(c){ return !!c && c.a > 0 && c.a < 0.999 && c.r < 10 && c.g < 10 && c.b < 10; }
 
 	raw_space(){
 		const scopes = this.root.querySelectorAll(".l42");

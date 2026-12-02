@@ -10,7 +10,7 @@ From code:
 ```js
 import L42 from "/framework/lew42/L42.js";
 
-L42.scope({ scale: "auto" }, () => {                 // the token root; paints nothing
+L42.scope(() => {                 // the token root; paints nothing
 	L42.card({ title: "Sign up", buttons: ["Cancel", { label: "Join", role: "primary" }] }, () => {
 		L42.field({ label: "Email", placeholder: "you@site.com", icon: "mail" });
 	});
@@ -27,7 +27,7 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
 
 ## Modes (as in Figma)
 
-- **Scale**: `scale: "mobile" | "default" | "desktop" | "auto" | "fit"` on any node. One base size, `--l42-s`: 14px Mobile, 16px Default, 20px Desktop; every pad, gap, size and type size is a multiple of it. `auto` follows the window (under 760 Mobile, from 1500 Desktop); `fit` follows the box's own width (under 700 Mobile, under 1500 Default), the Figma kit's own rule: the mode goes on the column. Columns (`cols`) fit each child automatically.
+- **Scale**: not a prop any more (phase 1, 2026-12-01). Body text, `--l42-s`, follows the SCREEN — the same ramp as `framework.css`'s own body font-size (14px to ~590px, 16px at 1920, 18px from ~2490px; the mastermind's call, from the padding page's decision 6: a reader's type size is a property of their screen, not whatever box holds it). `--l42-pad` and `--l42-gap` stay container-driven (`cqi`): a box's pad grows with the width of the nearest `section`, `sidebar`, `screen` frame or `board` frame AROUND it (never its own: a box can't query itself), so a box in a narrow one still gets a narrow pad on a wide screen. A **cols column** (a card, or anything else dropped straight into `cols`) is the one exception: it's a container for whatever it holds, but a box can't query its own size, so it reads the `--l42-s` screen ramp for its own pad/gap instead (home-doors-fix, 2026-12-01) — only its OWN padding; a card's children still size off the card's real width. Every other size and type size is a multiple of `--l42-s` (`l42.css`, the scale block at the top).
 - **Color Mode**: `mode: "light" | "dark"` on any node flips everything inside. Components never set it themselves.
 - **Row share**: `basis: 1200` (px) or `"36em"` on any node gives it that share of a row, shrinking when the row is narrower. A stage takes a `ratio`; a fixed height is only for a Screen or a Left/Right (a board frame's `height`).
 - **Tokens** are CSS custom properties named as in Figma with an `--l42-` prefix (`--l42-pad`, `--l42-card-fill`, `--l42-size-1-5`). The prefix is needed: the framework already declares `--pad`, `--gap`, `--text` on its own elements.
@@ -42,6 +42,20 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
 
 Web-only tokens (`--l42-on-prime`, `--l42-placeholder`, `--l42-h4`) are hand-written below the block. The class: design repo `public/system/tokens/TokenSync.js`.
 
+## Class ladder
+
+Before you write a CSS rule, climb this ladder. Stop at the first step that works.
+
+1. **Use an approved layout or recipe as it is.** The `/system/` recipes and the kit components (`L42Section`, `L42Cols`, `L42Card`, `L42Stack`...) already handle padding, gaps, widths and modes.
+2. **Otherwise, compose.** Put generic layout pieces together and set their switches. A switch is an attribute with on/off or a few values, written on the component: `data-gap="0|pad"`, `data-n="2|3|4"` (columns), `data-wrap`, `data-stretch`, `data-mode="dark"`. A switch is never one class per CSS property (no `.mt-4`, no `.flex-wrap`): if a switch you need is missing, add it to the component, for every use.
+3. **Only then, a new class.**
+   - **Two or more places use it:** shared CSS, in the kit (or the module that owns it), named with that module's prefix, reading tokens only.
+   - **One place:** a tiny rule in that page's own CSS file, behind the page's own class (`.page-models .x`).
+
+**Where page- or section-specific CSS is fine:** in the page's own folder, scoped under the page's class, for things only that page has (a 3D viewer's canvas, a one-off diagram). Never in `styles.css` or a root rule. Never a raw colour or size: tokens only, so a mode or theme change still reaches it. A one-off section style is fine as a page-scoped rule too (selector starts with the page's own class, reads only framework/kit tokens, no raw colours or px spacing). An inline style is only for a value computed from data (a measured width, a colour from a record); it becomes a shared class the moment a second page or section needs it — the duplicate lint catches the copy.
+
+**No new token, colour, surface class or `data-scale` outside the kit.**
+
 ## Components (one class per file; the comment at the top of each file lists its props)
 
 | Group | `is` | Class |
@@ -54,7 +68,7 @@ Web-only tokens (`--l42-on-prime`, `--l42-placeholder`, `--l42-h4`) are hand-wri
 | Media and text | `image` (placeholder or grayscale photo, by ratio, cropped around its centre; `fill` fills its cell, and with a `ratio` keeps that ratio when nothing stretches it (two columns stacked on a phone); `cutout` a figure in a safe zone inside the pad, `cutout: "head"` + `crop` a bust, see [/system/cutouts/](http://design.localhost/system/cutouts/); `open: true` wraps it in a real link to its own `src` (opt-in — a caller with its own click handler, such as the `/models/` rail, leaves it off)), `avatar`, `stat` (a label then its value, or `icon` instead of `value` for a feature tile: icon, bold label, muted `sub`; `flip: true` is Index 1's own variant, the value above the label), `pill` (a small rounded tag: `prime`, `outline`), `text` (`as: "code"` for a code block; `md: true` reads inline `**bold**`, `` `code` `` and `[links](url)` as DOM nodes, never HTML), `table` (`columns`, `rows`; a column's `align: "end"` for numbers; a cell may be a node, such as a pill) | `L42Image`, `L42Avatar`, `L42Stat`, `L42Pill`, `L42Text`, `L42Table` |
 | Demo | `screen` (a frame at 500, 1000 or 1920 that zooms down to fit), `board` (Figma's bird's-eye view: 1920 frames at true layout, the whole board zoomed to the window, one across up to 2600px, two from 2600, three from 4100; each frame labelled with Open in Figma, on section-fill as Figma's page; a frame can take `height` (a fixed Screen, 1080) and `scroll` (clips and scrolls at the fold)) | `L42Screen`, `L42Board` |
 
-`L42View` is the base (props on `this.o`, `build()` for JSON, `fit()`); `L42.js` imports them all; `L42Part.js` is the `part-view` entry for `page.jsonl`.
+`L42View` is the base (props on `this.o`, `build()` for JSON); `L42.js` imports them all; `L42Part.js` is the `part-view` entry for `page.jsonl`.
 
 ## Watch out
 
@@ -63,7 +77,7 @@ Web-only tokens (`--l42-on-prime`, `--l42-placeholder`, `--l42-h4`) are hand-wri
 - A `button` with `trail` reads label-left / icon-right (`justify-content: space-between`) once it is wider than its content: `full`, or inside a `buttons` row. Icon-only and leading-icon buttons stay centred.
 - Props live on `this.o`, never on the view: `View` already owns `text`, `href`, `toggle`, `show`. A prop named after a View method would silently replace it.
 - `L42View.classify()` adds only the component's own class (`l42-card`). View's default would also add `l42` from the base class name, which is the token root, and reset every nested scale and mode.
-- A token that refers to another (`--l42-pad: var(--l42-size-4)`) is declared in the same rule as what it refers to, in each scale rule: a custom property resolves `var()` where it is declared. The generator keeps it that way.
+- A token that refers to another (`--l42-h1: calc(var(--l42-s) * 3)`) is declared on every box the scale can differ at (`:where(.l42, .l42 *)`, not just `.l42`): a custom property resolves `var()` where it is declared, so writing it once at the root would freeze it to the root's own container width. Colour tokens don't have this problem — `light-dark()` resolves lazily, at whatever box reads the property.
 - A `page.jsonl` part's `id` must not be a name the page's list already has (`settings`, `pages`): the line is refused with only a console warning and the part never draws (the settings recipe and the /system/ nav cards, 2026-12-01). `l42-lint` lists that warning as a `console` P1.
 - No fixed heights except a Screen or a Left/Right (the owner, Dec 1): images take a `ratio`, text fills its column, button rows wrap.
 - Controls carry `l42-ctl`, whose doubled class beats the framework's control grammar (`framework.css`, `@layer theme`).

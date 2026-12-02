@@ -1,7 +1,9 @@
 import L42View from "./L42View.js";
 
 /* Columns: { is: "cols", n: 3, children }. n columns when they fit, stacking when a column would go under `floor` (16em).
- * Each column picks its own Scale mode from its width (scale "fit", see L42View.fit) unless it set one, or `fit: false`.
+ * Each column is its own size container (l42.css), so it picks its own scale from its own real width on its own —
+ * no `fit` prop needed any more (phase 1, 2026-12-01: the old `scale: "fit"` ResizeObserver, L42View.fit, is gone;
+ * a page that still passes `fit: false` is harmless, since there's nothing left to turn off).
  * `masonry: true` places each child into whichever column is currently shortest (measured, not estimated), so
  * children of uneven height never leave a column short at the bottom — use it for a card group whose children
  * vary in height. Re-run whenever the column count itself changes (a resize crossing a `floor` breakpoint), since
@@ -14,7 +16,6 @@ export default class L42Cols extends L42View {
 		this.flag("stretch");
 		this.flag("masonry");
 		this.kids();
-		if (this.o.fit !== false) [...this.el.children].forEach(c => c.dataset.scale || L42View.fit(c));
 		if (this.o.masonry) L42Cols.pack(this.el, this.o.n ?? 2);
 	}
 

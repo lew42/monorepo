@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /* lint.mjs — the layout-law CLI.
- *   node public/framework/lew42/lint/lint.mjs <url> [--widths 500,1920] [--modes light] [--out dir] [--framework dir] [--json]
+ *   node public/framework/lew42/lint/lint.mjs <url> [--widths 500,1920] [--modes light] [--out dir] [--framework dir] [--site dir] [--json]
  * Prints one line per width x mode, then the P0 findings. Exit 1 when any P0.
+ * --site <dir>: route any same-origin path to <dir>/<path> when that file exists (a worktree's whole public/,
+ * so a design-site page can lint against another repo's checkout), falling through to the network otherwise.
  */
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -11,16 +13,17 @@ const { default: L42Lint } = await import(pathToFileURL(path.join(HERE, "L42Lint
 
 const args = process.argv.slice(2);
 const url = args.find(a => !a.startsWith("--"));
-if (!url){ console.error("usage: node lint.mjs <url> [--widths 500,1920] [--modes light] [--out dir] [--framework dir] [--json]"); process.exit(2); }
+if (!url){ console.error("usage: node lint.mjs <url> [--widths 500,1920] [--modes light] [--out dir] [--framework dir] [--site dir] [--json]"); process.exit(2); }
 
 const flag = name => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : null; };
 const widths = flag("widths")?.split(",").map(Number);
 const modes = flag("modes")?.split(",");
 const out = flag("out") ?? path.join(HERE, "..", "..", "ai", "local", "lint-out");
 const framework = flag("framework");
+const site = flag("site");
 const asJson = args.includes("--json");
 
-const results = await L42Lint.run(url, { widths, modes, out, framework });
+const results = await L42Lint.run(url, { widths, modes, out, framework, site });
 
 if (asJson){
 	console.log(JSON.stringify(results, null, 2));

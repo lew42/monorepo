@@ -6,9 +6,10 @@ View.stylesheet(import.meta, "l42.css");
  *   new L42Card({ title: "Hi", buttons: ["Cancel", { label: "Save", role: "primary" }] }, () => { … any children … })
  *   L42View.build({ is: "card", title: "Hi", children: ["Some text.", { is: "button", label: "Go" }] })   // from JSON (page.jsonl)
  * Props live on `this.o`, never on the view itself: View already owns `text`, `href`, `toggle`, `show`… (core/View/View.js).
- * Every component takes `scale` (mobile | default | desktop | auto) and `mode` (light | dark), as Figma's modes do,
- * plus `class`, `basis` (its share of a row: `basis: 1200` or `"36em"`), and `padPx`/`gapPx` (a one-off --l42-pad/
- * --l42-gap override, px or any length, for a spec that doesn't land on a Scale step). */
+ * Every component takes `mode` (light | dark | primary), as Figma's modes do, plus `class`, `basis` (its share of a
+ * row: `basis: 1200` or `"36em"`), and `padPx`/`gapPx` (a one-off --l42-pad/--l42-gap override, px or any length).
+ * The size scale is no longer a prop (phase 1, 2026-12-01): every `.l42-section` and `.l42-cols` column is a size
+ * container, and `--l42-s` etc. follow that box's own width in `cqi`, not a `scale` option — see l42.css. */
 export default class L42View extends View {
 
 	assign(o = {}, fill){
@@ -27,16 +28,14 @@ export default class L42View extends View {
 
 	prerender(){
 		super.prerender();
-		const { scale, mode } = this.o;
-		if (scale === "fit") L42View.fit(this.el);
-		else if (scale) this.attr("data-scale", scale);
+		const { mode } = this.o;
 		if (mode) this.attr("data-mode", mode);
 		if (this.o.class) this.ac(this.o.class);
 		// basis: a fixed share of a row (px or any length), shrinking when the row is narrower. Never a fixed height.
 		if (this.o.basis != null) this.style("flex", `0 1 ${typeof this.o.basis === "number" ? this.o.basis + "px" : this.o.basis}`).style("max-width", "100%");
 		// padPx/gapPx: a one-off override of a box's own --l42-pad/--l42-gap (px or any length), for a nested demo
-		// whose own spec doesn't land on a Scale step (Figma's "nest by darkening" cards halve their pad each
-		// level in). Leaves `scale` and the plain `gap: "text" | "0"` flag alone — this is for the rest.
+		// whose own spec doesn't land on the scale's own steps (Figma's "nest by darkening" cards halve their pad
+		// each level in). Leaves the plain `gap: "text" | "0"` flag alone — this is for the rest.
 		if (this.o.padPx != null) this.style("--l42-pad", typeof this.o.padPx === "number" ? this.o.padPx + "px" : this.o.padPx);
 		if (this.o.gapPx != null) this.style("--l42-gap", typeof this.o.gapPx === "number" ? this.o.gapPx + "px" : this.o.gapPx);
 	}
@@ -51,18 +50,6 @@ export default class L42View extends View {
 
 	// Sets a data attribute when the prop is truthy: this.flag("side") → data-side.
 	flag(name, on = this.o[name]){ if (on) this.attr(`data-${name}`, on === true ? "" : String(on)); return this; }
-
-	/* scale: "fit" — the box picks its Scale mode from its OWN width, as the Figma kit's rule says ("the mode goes on the column
-	 * and follows its real width"): under 700px Mobile, under 1500px Default, else Desktop. One shared ResizeObserver.
-	 * offsetWidth, not the observer's rect: inside a zoomed L42Screen it is the frame's own (unzoomed) width. */
-	static fit(el){
-		L42View.fitter ??= new ResizeObserver(entries => entries.forEach(({ target }) => {
-			const w = target.offsetWidth, s = w < 700 ? "mobile" : w < 1500 ? "default" : "desktop";
-			if (w && target.dataset.scale !== s) target.dataset.scale = s;
-		}));
-		if (!el.dataset.scale) el.dataset.scale = "default";
-		L42View.fitter.observe(el);
-	}
 
 	// ── Building from JSON ──
 	static types = {};

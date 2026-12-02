@@ -24,8 +24,8 @@ Folders must be top-level frames with plain names: the Assets panel and the swap
 
 ## How it maps to the web
 
-- **Section** = a `<section>` with padding, a background and `data-scale` (the page size).
-- **Container** = a columns class with `gap` and its own `data-scale` (the card size). This is [mode-split.md](./mode-split.md) option A: the padding frame takes the page size, the columns frame takes the card size.
+- **Section** = a `<section>` with padding and a background. It is a size container, so everything inside it pads by its width (the page size).
+- **Container** = a columns class with `gap`; each column is a size container, so a card follows its column (the card size). Figma's Scale modes have no web equivalent since 2026-12-01: container units replace them ([styles/doc/sizing.md](../../../styles/doc/sizing.md)). This is [mode-split.md](./mode-split.md) option A: the padding frame takes the page size, the columns frame takes the card size.
 - **Card** = the existing Card master (`16:364`), set to Auto so it follows its Container.
 - **Content** = what the Card holds; swapping it is changing the markup inside the card.
 

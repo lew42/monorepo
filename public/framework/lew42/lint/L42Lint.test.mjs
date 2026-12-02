@@ -62,6 +62,9 @@ const pairs = [
 	{ check: "word-break", bad: "bad-word-break", good: "good-word-url" },     // a url may break anywhere
 	{ check: "word-break", bad: "bad-number-break", good: "good-word-break" }, // a number split across lines is as broken as a word
 	{ check: "text-edge", bad: "bad-text-edge", good: "good-closed-details" }, // text in a closed <details> keeps its boxes in Chrome, but nobody sees it
+	// phase 1 (2026-12-01): data-scale is frozen, darken nests at most 3 deep on one opaque floor (law 11)
+	{ check: "data-scale", bad: "bad-data-scale", good: "good-data-scale" },
+	{ check: "darken-depth", bad: "bad-darken-depth", good: "good-darken-depth" },
 ];
 
 for (const p of pairs){
@@ -70,4 +73,29 @@ for (const p of pairs){
 }
 
 t.ok(findings.length > 0, "the fixture produced findings");
+
+// --site: a tiny local server stands in for a real page; one path is swapped from disk, one isn't.
+const http = await import("node:http");
+const site_dir = path.join(HERE, "site-fixture");
+fs.mkdirSync(site_dir, { recursive: true });
+fs.writeFileSync(path.join(site_dir, "swapped.txt"), "FROM_DISK");
+const server = http.createServer((req, res) => {
+	if (req.url === "/swapped.txt" || req.url === "/network-only.txt") { res.end("FROM_NETWORK"); return; }
+	res.setHeader("content-type", "text/html");
+	res.end(`<!doctype html><html><body><script>
+		Promise.all([fetch("/swapped.txt").then(r => r.text()), fetch("/network-only.txt").then(r => r.text())])
+			.then(([a, b]) => console.warn("site-fixture:" + a + "," + b));
+	</script></body></html>`);
+});
+await new Promise(r => server.listen(0, r));
+const port = server.address().port;
+const { default: L42Lint } = await import(pathToFileURL(path.join(HERE, "L42Lint.mjs")).href);
+const site_results = await L42Lint.run(`http://127.0.0.1:${port}/`, { widths: [500], modes: ["light"], site: site_dir });
+server.close();
+await Browser.close();
+const site_findings = site_results[0].findings;
+t.ok(site_findings.some(f => f.msg.includes("site-fixture:FROM_DISK,FROM_NETWORK")),
+	"--site swaps a path the dir has (swapped.txt) and falls through to the network for one it doesn't (network-only.txt)");
+fs.rmSync(site_dir, { recursive: true, force: true });
+
 t.done();
