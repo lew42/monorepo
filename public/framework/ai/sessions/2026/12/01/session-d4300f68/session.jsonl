@@ -38,3 +38,5 @@
 {"log":{"at":"2026-12-01T23:40:19-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
 {"log":{"at":"2026-12-01T23:50:18-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
 {"log":{"at":"2026-12-01T23:55:18-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"log":{"at":"2026-12-02T00:55:21-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":2}}
+{"commit":{"hash":"cbd2617c3096301839164d73f7fb1b4e9868f2bf","what":"core/Page: trim the flush comments to the why; the history lives in styles/doc/decisions.md","files":["public/framework/core/Page/Page.css"],"branch":"worktree/qf-1","worktree":"C:/Code/lew42/worktrees/qf-1"},"by":"git-hook","ts":"2026-12-02T07:24:21.385Z"}

@@ -50,3 +50,10 @@
 {"read_upto":49,"at":"2026-12-02T00:45:20-06:00","by":"servex-task-loop"}
 {"at":"2026-12-02T00:46:17-06:00","from":"minion-minion-css-phase-3","kind":"done","text":"Running the final verification pass now with both fixes (65ch cap matching the sitewide line-length law, and `max-width: none` to stop a pre-flush page override from fighting the padding formula). Will check results when it completes."}
 {"read_upto":51,"at":"2026-12-02T00:50:20-06:00","by":"servex-task-loop"}
+{"at":"2026-12-02T00:57:05-06:00","from":"minion-minion-css-phase-3","kind":"done","text":"Edge alignment confirmed by eye on both widths. Running the final comprehensive lint pass across all 12 design pages now; will commit and write the report once it's green."}
+{"read_upto":53,"at":"2026-12-02T01:00:20-06:00","by":"servex-task-loop"}
+{"at":"2026-12-02T01:05:54-06:00","from":"minion-minion-css-phase-3","kind":"done","text":"Found and fixed a third instance of the same `@layer site`-beats-`@layer theme` bug (this one zeroing block padding instead of inline). Running the final confirmation pass across all 12 pages now."}
+{"at":"2026-12-02T01:07:25-06:00","from":"minion-minion-css-phase-3","kind":"done","text":"Waiting for `final3` to complete before landing."}
+{"read_upto":56,"at":"2026-12-02T01:10:20-06:00","by":"servex-task-loop"}
+{"at":"2026-12-02T01:12:25-06:00","from":"minion-minion-css-phase-3","kind":"done","text":"final3 still shows one P0: `/results/css-theme/` at **3440** (light + dark) — `Law 2: bg-no-pad`, selector `div.app.flush`, \"painted box has no bottom padding and text sits 7px from its bottom edge.\" It's the last-real-child rule in `Page.css`:\n\n```css\n.app.flush .page > *:not(.page-ai-cost, .page-open, .page-inbox-chip):not(:has(~ *:not(.page-ai-cost, .page-open, .page-inbox-chip))) {\n\tpadding-block-end: var(--pad);\n}\n```\n\nNot attempting a further fix per your instruction — logged in the task and stopping here."}
+{"read_upto":58,"at":"2026-12-02T01:15:20-06:00","by":"servex-task-loop"}
