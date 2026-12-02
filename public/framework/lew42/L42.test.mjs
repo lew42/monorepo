@@ -11,6 +11,14 @@ await page.goto(base + "/framework/lew42/l42.css");   // any url on the origin, 
 
 const got = await page.evaluate(async () => {
 	const { default: L42 } = await import("/framework/lew42/L42.js");
+	// A real page always carries framework.css too (base theme's `a * { cursor: pointer }`, a UA-gap fix) — load it
+	// here as well, or a cursor rule that only beats framework.css in isolation passes the test and fails the site.
+	await new Promise(res => {
+		const link = document.createElement("link");
+		link.rel = "stylesheet"; link.href = "/framework/framework.css";
+		link.onload = link.onerror = res;
+		document.head.append(link);
+	});
 	const box = document.createElement("div");
 	box.className = "l42";
 	document.body.append(box);
