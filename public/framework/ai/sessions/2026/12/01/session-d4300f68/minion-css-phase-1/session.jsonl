@@ -1744,3 +1744,67 @@
 {"pid_exit":33580,"ended":"2026-12-01T18:38:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":32544,"ended":"2026-12-01T18:38:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"finish":{"at":"2026-12-01T18:40:00-06:00","outcome":"Phase 1 landed: colour tokens as one light-dark() block, --l42-s on the screen ramp (owner's review fix), --l42-pad/--l42-gap on cqi, data-scale/darken-depth lint rules, L42Board/L42Cols/L42.test.mjs fixed alongside. Final lint across all 6 required pages: P0 0 everywhere except /results/css-theme/ at 500px (1 pre-existing, unrelated finding, confirmed with the old l42.css too). Full detail, proof and left-open items: report.md."},"by":"append.mjs","ts":"2026-12-02T00:40:00.679Z"}
+{"commit":{"hash":"e7a6580d2b0bbff3e4abd49ee98e4e4bac67af52","what":"minion-css-phase-1: land phase 1 (kit modes, container-unit scale, screen-ramp fix)","files":["public/framework/ai/sessions/2026/12/01/session-d4300f68/minion-css-phase-1/report.md","public/framework/ai/sessions/2026/12/01/session-d4300f68/minion-css-phase-1/session.jsonl"],"branch":"compliance/dev","worktree":"C:/Code/lew42/monorepo"},"by":"git-hook","ts":"2026-12-02T00:40:12.510Z"}
+{"log":{"at":"2026-12-01T18:40:19-06:00","heartbeat":"skipped","msg":"heartbeat: skipped, landed"}}
+{"log":{"at":"2026-12-01T18:40:40-06:00","msg":"FYI from servex (task complete, so the agent was not woken): Servex: $45.80 spent, $45.80 since your last result (a commit, a step done, a page line, a minion with a brief). Budgets are estimates, so keep going if it is working, and produce a result soon. The hard stop is $150.00."},"by":"servex-close-loop"}
+{"log":{"at":"2026-12-01T18:40:41-06:00","msg":"alert: context 73% (732,992 of 1,000,000 tokens): minion-css-phase-1. Wind down: finish, compact (send it the compact nudge) or give the next phase to a fresh agent."}}
+{"pid_exit":8484,"ended":"2026-12-01T18:42:03-06:00","code":null,"signal":"SIGKILL","by":"servex"}
+{"pid_exit":35108,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":28684,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":20740,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":45628,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":20068,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":2808,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":36948,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":17136,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":50272,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":37208,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":25040,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":13204,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":50448,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":42952,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":15564,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":38740,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":40576,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":40468,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":11976,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":27620,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":20084,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":50520,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":29552,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":42992,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":30748,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":40156,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":48092,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":41848,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":13272,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":33676,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":48396,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":36432,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":47132,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":32700,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":43976,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":48996,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":624,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":38488,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":51184,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":22292,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":34060,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":11356,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":44080,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":38996,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":23984,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":38020,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":48296,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":41868,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":39628,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":46336,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":51552,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":36816,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":34252,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":41192,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":41436,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":35508,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":40504,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":30832,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":36768,"ended":"2026-12-01T18:42:36-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}

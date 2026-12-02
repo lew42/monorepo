@@ -6,3 +6,4 @@
 {"log":{"at":"2026-12-01T17:40:14-06:00","msg":"task-loop status ask 2: minion-three-pages was stopped on purpose; not woken","ask":2}}
 {"log":{"at":"2026-12-01T17:45:14-06:00","msg":"task-loop status ask 3: minion-three-pages was stopped on purpose; not woken","ask":3}}
 {"log":{"at":"2026-12-01T17:50:14-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"log":{"at":"2026-12-01T18:50:14-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":2}}
