@@ -10,7 +10,7 @@ fallback so a box with no `.l42` ancestor still gets a sane colour instead of br
 |---|---|---|
 | `--ink` | `--l42-text` | body text |
 | `--subtle` | `--l42-muted` | second text |
-| `--surface` | `--l42-card-fill` | card/content background |
+| `--surface` | `--l42-card-fill` in light; in dark an opaque 5%-white mix over `--base` (see "Mastermind review" below: the kit's dark card-fill vanished on this site's floor) | card/content background |
 | `--line` | `--l42-panel-border` | borders, rules |
 | `--wash` | `--l42-darken` *(not `--l42-base` — doesn't exist; this is the kit's actual hover/code-fill role)* | code, th, hover fill |
 | `--prime` | `--l42-prime` | accent (fill/mark) |
