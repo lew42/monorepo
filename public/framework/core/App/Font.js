@@ -40,6 +40,12 @@ Font.fonts = {
 		url: "https://fonts.gstatic.com/s/materialicons/v145/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2",
 		options: { style: "normal", weight: "400" },
 	},
+
+	"JetBrains Mono": {
+		name: "JetBrains Mono",
+		url: "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbV2o-flEEny0FZhsfKu5WU4xD7OwE.woff2",
+		options: { weight: "100 800" },   // one VARIABLE file, not a lie
+	},
 };
 
 Font.loading = {};   // name → promise

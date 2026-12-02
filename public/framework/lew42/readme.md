@@ -72,6 +72,7 @@ Before you write a CSS rule, climb this ladder. Stop at the first step that work
 
 ## Watch out
 
+- **The kit loads its own fonts** (2026-12-01, phase 2 of css-theme-phases): `l42.css` names Montserrat, Material Icons (`L42View.icon()`, used by several components) and JetBrains Mono (code text), but a page that skips the `lew42` theme's `app.font()` calls got none of them. `L42Scope.prerender()` now calls `Font.load("Montserrat")` and `Font.load("Material Icons")` (`core/App/Font.js`; `Font.load` is memoized by name, so a scope made on every page costs one fetch per font, ever); `l42.css`'s code rule stays on JetBrains Mono, which `Font.fonts` now also knows how to fetch. A page built straight from the kit, with no theme, now gets the fonts the kit itself names.
 - `--l42-placeholder` (light `#e3e3e3`, dark `#ffffff1f`) is what `L42Image` shows with no `src`. Figma has no matching variable yet — this is a proposed token, added on the web side so an empty image is visible in both modes instead of nearly vanishing.
 - No dead buttons: every action icon must do something. `+` only where it obviously adds a row; a generic overflow menu is `menu` (hamburger) — never `more_horiz` (⋯), which opens nothing in this build.
 - A `button` with `trail` reads label-left / icon-right (`justify-content: space-between`) once it is wider than its content: `full`, or inside a `buttons` row. Icon-only and leading-icon buttons stay centred.

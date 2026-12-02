@@ -8,6 +8,7 @@ div.c("app theme-lew42", …);             // body-level themes the site; `div.t
 ```
 
 ## Watch out
+- **The design site no longer wears this theme** (2026-12-01, phase 2 of css-theme-phases): `design.localhost`'s `app.js` dropped the `lew42` import, the `config(){ lew42(this); }` call and the `theme-lew42` class, so its `/system/`, `/models/`, `/three/` and other pages now render with the framework's own defaults plus the kit (`lew42/l42.css`, which loads its own fonts: [`lew42/readme.md`](../../../../lew42/readme.md)). The monorepo still wears this theme — nothing here changed for it.
 - `.theme-lew42` on `.app` itself loses to `@layer site` (`/styles.css`) — flipping the site was one class **plus** deleting the superseded token block; the only symptom is a code box in the wrong palette. [doc/decisions.md](./doc/decisions.md)
 - No selector here names a component; when one wants to, that component is missing a token and the fix goes there. [doc/port.md](./doc/port.md)
 - The dark column is derived, not designed — overwrite it; `--bg` and `--code-ink` stay dark in both modes on purpose. [doc/decisions.md](./doc/decisions.md)
