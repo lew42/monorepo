@@ -2,7 +2,7 @@ import L42View from "./L42View.js";
 import { div, span, el } from "../core/View/View.js";
 
 /* Board: Figma's bird's-eye view of a page of 1920 designs. { is: "board", file, width: 1920, gap: 60, frames: [{ name, figma, node }] }.
- * Each frame is laid out at its true design width (1920 at Desktop scale), never reflowed, and the whole board is zoomed
+ * Each frame is laid out at its true design width (1920 by default), never reflowed, and the whole board is zoomed
  * (CSS zoom) to fit the window: one frame across up to ~2600px of window (1920 fills it, 1440 shows it at 75%), two side
  * by side from 2600 (3440), three from 4100. A narrow window zooms further (1000 shows it at half size) rather than reflowing:
  * a 1920 design squeezed to 1000 breaks (its masonry and app shell were drawn for 1920), and the twin must never show a broken layout.
@@ -33,7 +33,6 @@ export default class L42Board extends L42View {
 			const total = n * w + (n - 1) * gap;
 			this.style("--l42-frame-w", `${w}px`).style("--l42-board-gap", `${gap}px`).style("--l42-z", String(avail / total));
 			cols.attr("data-cols", String(n)).style("column-count", String(n)).style("width", `${total}px`).style("zoom", String(avail / total));
-			cols.el.querySelectorAll(":scope > .l42-board-frame > .l42-board-body").forEach(b => b.dataset.scale = w >= 1500 ? "desktop" : "default");
 		};
 		if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe(this.el);
 		requestAnimationFrame(fit);
