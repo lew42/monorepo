@@ -553,3 +553,4 @@
 {"log":{"at":"2026-12-01T21:50:17-06:00","msg":"task-loop status ask 2: minion-css-padding-page was stopped on purpose; not woken","ask":2}}
 {"log":{"at":"2026-12-01T21:55:17-06:00","msg":"task-loop status ask 3: minion-css-padding-page was stopped on purpose; not woken","ask":3}}
 {"log":{"at":"2026-12-01T22:00:17-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"log":{"at":"2026-12-01T23:00:17-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":2}}
