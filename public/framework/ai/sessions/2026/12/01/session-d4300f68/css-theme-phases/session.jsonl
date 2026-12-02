@@ -570,3 +570,5 @@
 {"log":{"at":"2026-12-02T01:50:21-06:00","msg":"task-loop status ask 2: minion-css-padding-page was stopped on purpose; not woken","ask":2}}
 {"log":{"at":"2026-12-02T01:55:21-06:00","msg":"task-loop status ask 3: minion-css-padding-page was stopped on purpose; not woken","ask":3}}
 {"log":{"at":"2026-12-02T02:00:21-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"stop":{"at":"2026-12-02T03:00:41-06:00","why":"dropped: owner minion-css-padding-page is stopped"}}
+{"at":"2026-12-02T09:01:04.351Z","tasks":{"add":{"type":"Task","id":"open-items","title":"Review what stayed open: task","requested_at":"2026-12-02T09:01:04.351Z"}},"open-items":{"wait":{"on":"owner","what":"closed at 86% with 1 open: Link colour token: reach 4.5:1 on the grey floor (light mode) (link-colour-token-reach-4-5-1-on-the-gre, idle)","at":"2026-12-02T09:01:04.351Z"}}}

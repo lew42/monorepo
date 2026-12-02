@@ -52,3 +52,9 @@
 {"log":{"at":"2026-12-02T01:50:21-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
 {"log":{"at":"2026-12-02T01:55:21-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
 {"log":{"at":"2026-12-02T02:00:21-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"log":{"at":"2026-12-02T03:00:41-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":2}}
+{"commit":{"hash":"038fa36883c567bd532fd8c30188f17dc8a10630","what":"styles: .app paints --base, not --wash — dark mode showed the light root through the kit's 5% overlay","files":["public/styles.css"],"branch":"worktree/qf-1","worktree":"C:/Code/lew42/worktrees/qf-1"},"by":"git-hook","ts":"2026-12-02T09:03:18.630Z"}
+{"commit":{"hash":"d60aa0bc07e748df10ea78e99fecaa33496ce283","what":"docs: the theme-behaviour note and the themes study say the old theme is gone","files":["public/framework/doc/theme-behaviour.md","public/framework/styles/system/studies/themes/page.js"],"branch":"worktree/qf-1","worktree":"C:/Code/lew42/worktrees/qf-1"},"by":"git-hook","ts":"2026-12-02T09:03:32.142Z"}
+{"commit":{"hash":"d7c19f4cdb6cf16ace76641b3870d0c095ecc2c7","what":"lint: dark runs also emulate prefers-color-scheme: dark","files":["public/framework/lew42/lint/L42Lint.mjs","public/framework/lew42/lint/readme.md"],"branch":"worktree/qf-1","worktree":"C:/Code/lew42/worktrees/qf-1"},"by":"git-hook","ts":"2026-12-02T09:08:22.456Z"}
+{"log":{"at":"2026-12-02T03:15:21-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-02T03:20:21-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
