@@ -25,6 +25,10 @@
 		   reserves the sum of the two (framework.css). */
 		inset-inline-end: var(--devbar, 0px);
 		inline-size: min(var(--drawer, 19rem), 100%);
+		/* A size container, so `--pad`/`--gap` inside (`cqi`) read the drawer's ~300px, not
+		   the window: without it the AI tab's `.card.pad` got 64px of padding at 1920
+		   (one-pad-token, 2026-12-01). */
+		container-type: inline-size;
 		gap: calc(var(--gap) * 0.8);   /* was gap 0.8em - 2026-09-05 ramps */
 		/* `--drawer-pad`, not a bare number: the AI tab's footer (below, "THE FOOTER, FLUSH
 		   TO THE DRAWER'S OWN EDGES") cancels the INLINE half of this with a negative
