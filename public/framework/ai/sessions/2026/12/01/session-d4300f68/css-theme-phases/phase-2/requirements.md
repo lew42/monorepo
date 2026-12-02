@@ -24,8 +24,8 @@ Take both off. What the site still needs comes from the framework (`framework.cs
 ## Where
 
 - Monorepo worktree: `C:/Code/lew42/worktrees/qf-3` (branch `worktree/qf-3`). Kit and framework edits go here.
-- Design worktree: `C:/Code/lew42/worktrees/design-css-phase-2` (branch `task/css-phase-2` of the design repo). `app.js` goes here.
-- Lint the pair together: `node C:/Code/lew42/worktrees/qf-3/public/framework/lew42/lint/lint.mjs http://design.localhost<path> --widths 500,1000,1920,3440 --modes light,dark --framework C:/Code/lew42/worktrees/qf-3/public/framework --site C:/Code/lew42/worktrees/design-css-phase-2/public`. Shots land in `qf-3/public/framework/ai/local/lint-out/`; copy the ones you judge into this folder's `shots/`.
+- Design worktree: `C:/Code/lew42/design-worktrees/css-phase-2` (moved from `worktrees/design-css-phase-2` at 22:45: Servex's residue sweep moves any non-monorepo folder under `worktrees/` aside) (branch `task/css-phase-2` of the design repo). `app.js` goes here.
+- Lint the pair together: `node C:/Code/lew42/worktrees/qf-3/public/framework/lew42/lint/lint.mjs http://design.localhost<path> --widths 500,1000,1920,3440 --modes light,dark --framework C:/Code/lew42/worktrees/qf-3/public/framework --site C:/Code/lew42/design-worktrees/css-phase-2/public`. Shots land in `qf-3/public/framework/ai/local/lint-out/`; copy the ones you judge into this folder's `shots/`.
 
 ## Check
 
