@@ -342,7 +342,10 @@ class LintChecks {
 			if (!field && el.scrollWidth > el.clientWidth + 1 && cs.overflow !== "hidden" && cs.overflowX !== "hidden"){
 				this.add("overflow", 4, "P0", el, `content (${el.scrollWidth}px) spills past its own box (${el.clientWidth}px)`, el.scrollWidth - el.clientWidth);
 			}
-			const parent = el.parentElement;
+			// A display:contents parent (L42Image's `open` link) has no box of its own (0×0 at the origin), so measure
+			// against the nearest ancestor that does.
+			let parent = el.parentElement;
+			while (parent && getComputedStyle(parent).display === "contents") parent = parent.parentElement;
 			if (!parent) continue;
 			const pcs = getComputedStyle(parent);
 			if (pcs.overflowX === "auto" || pcs.overflowX === "scroll") continue;
