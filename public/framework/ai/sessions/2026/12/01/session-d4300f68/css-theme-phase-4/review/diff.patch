@@ -1,0 +1,1258 @@
+diff --git a/public/app.js b/public/app.js
+index 862338de03..2f70290a0d 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -5,7 +5,6 @@ import devbar from "./framework/dev/DevBar/DevBar.js";
+ import devshell from "./framework/dev/DevShell/DevShell.js";
+ import push_to_talk from "./framework/ux/Dictate/push-to-talk.js";
+ import { use_v1 } from "./framework/dev/DevShell/pref.js";
+-import { lew42 } from "./framework/styles/layers/theme/lew42/lew42.js";
+ import mode from "./framework/core/App/mode.js";
+ import "./framework/ext/Classify/Classify.js";
+ 
+@@ -19,6 +18,12 @@ performance.setResourceTimingBufferSize(100000);
+ App.stylesheet("/framework/framework.css");
+ document.head.prepend(document.head.lastElementChild);
+ 
++// The kit (css-theme-phase-4, 2026-12-02): "a theme is one stylesheet", loaded here instead
++// of through a `config(){ lew42(this) }` hook — framework.css's old-name tokens (`--ink`,
++// `--surface`, `--line`, `--wash`, `--prime`, `--dark`) now read `--l42-*` from this file,
++// and the `l42` class below (where `theme-lew42` was) is what brings `--l42-*` into scope.
++App.stylesheet("/framework/lew42/l42.css");
++
+ App.stylesheet("/styles.css");
+ 
+ const app = window.app = new App({
+@@ -44,16 +49,22 @@ const app = window.app = new App({
+ 		});
+ 	},
+ 
+-	/* The theme's behaviour, called once by the site — not triggered by the CSS
+-	 * class, which can appear any number of times on a page. See lew42.js. */
+-	config(){ lew42(this); },
++	/* The old theme's `lew42(this)` loaded two fonts, both still needed with the
++	 * theme itself gone (css-theme-phase-4): the kit NAMES Montserrat (`l42.css:125`)
++	 * but never loads it — a kit page fetches it itself (`lew42/L42Scope.js`,
++	 * `Font.load("Montserrat")`), and this app is the one place that has to, now
++	 * that nothing else does. Material Icons is unrelated to any theme — `icon()`/
++	 * `.material-icons` (framework.css) need it everywhere. See core/App/Font.js. */
++	config(){ this.font("Montserrat"); this.font("Material Icons"); },
+ 
+ 	render(){
+ 		this.$body = View.body();
+ 
+-		// `theme-lew42` is the site's look now. It's a class on a div: swap the
+-		// word and the whole site is a different theme, with no component edited.
+-		this.$app = div.c("app theme-lew42", () => {
++		// `l42` is the kit's scope class (`lew42/L42Scope.js` names it the same way
++		// per design page) — where `theme-lew42` was (css-theme-phase-4, 2026-12-02).
++		// It brings `--l42-*` into scope for the whole site; framework.css's old
++		// token names read them from here down.
++		this.$app = div.c("app l42", () => {
+ 			/* The measure is the REGION's default now (`.pages` in Page.css hands
+ 			 * every page the sheet), so there is nothing to declare here — `papers`
+ 			 * retired once the opt-in every region typed became the default.
+diff --git a/public/framework/code/css/doc/rules.md b/public/framework/code/css/doc/rules.md
+index fbb4d0949c..3970d44bc8 100644
+--- a/public/framework/code/css/doc/rules.md
++++ b/public/framework/code/css/doc/rules.md
+@@ -25,14 +25,14 @@ Exact definitions, not summaries. Always `public/framework/framework.css` (utili
+ reset, base theme — most "new" needs are already a word). Then, only what applies: the module's
+ own `.css`; the **container's** css when the thing lives in one (`core/Page/Page.css` for
+ anything in a page — tracks, previews; the parent component's for a card in a rail or a panel);
+-the theme (`styles/layers/theme/lew42/lew42.css`) only when colour or type is in play — and a bare
+-`<button>` IS in play with neither written: the theme styles every `button, .btn` from
+-`.theme-lew42 :is(button, .btn)` in lew42.css — INSIDE `@layer theme` at (0,2,0), so it wins on
+-specificity and load order, not on layer — beating any component `@layer theme` rule by layer
+-order alone — a tree toggle glyph silently got 33px of padding (2026-08-19; the fix was a
+-clickable span, not a fight). Headings work the same way (`.theme-lew42 :is(h1, .h1)` at (0,2,0)),
+-so a single-class `font-size` on an h1/h2/h3 loses whatever the load order gives it (2026-09-17).
+-Most CSS doesn't interact — parent layout and theme trickle are where it does.
++the kit (`lew42/l42.css`) only for a box wearing `.l42` and a `.l42-*` class — its component rules
++are all compounded with those, so they never leak onto a bare `<button>` or heading the way the old
++`styles/layers/theme/lew42/` theme did (deleted, css-theme-phase-4, 2026-12-02: it used to style
++every `button, .btn` from `.theme-lew42 :is(button, .btn)` at (0,2,0), winning on specificity and
++load order regardless of layer — a tree toggle glyph once silently got 33px of padding from it,
++2026-08-19, fixed with a clickable span, not a fight). A bare `<button>` or `h1`–`h6` now takes
++framework.css's own control grammar and type scale, full stop — nothing else is in play for it.
++Most CSS doesn't interact — parent layout is where it does.
+ 
+ ⚠ The costliest miss so far was not cascade but a property already ON the box: a `container-type`
+ means the box may not be sized by its own contents — `size` always, and `inline-size` whenever
+diff --git a/public/framework/core/Page/Page.css b/public/framework/core/Page/Page.css
+index 575fe1f335..8685c414fc 100644
+--- a/public/framework/core/Page/Page.css
++++ b/public/framework/core/Page/Page.css
+@@ -1009,9 +1009,20 @@
+ 	   different element, a different file — `ext/Mention`'s inline reference chip
+ 	   is the first) reads them back instead of re-typing the hex (review finding
+ 	   5, 2026-10-02: Mention.js had repeated `#17161a`/`#e8e8ea`, so retuning this
+-	   colour would have meant remembering a second place it also lived). */
++	   colour would have meant remembering a second place it also lived).
++	   ⚠ Sourced from the kit, not a hand-typed hex (css-theme-phase-4 fix, 2026-12-02):
++	   the lint's `raw-color` check (lew42/lint) flags any colour under `.l42` that
++	   doesn't match a live `--l42-*` token, and a literal `#17161a`/`#e8e8ea` never
++	   will. `--dark` (framework.css) already bridges to `--l42-dark`, a FLAT literal —
++	   same value regardless of light/dark mode, which an "always dark, never
++	   conditional" island needs. `--l42-on-color` is the kit's own "text on a filled
++	   surface" role and is `#ffffff` in BOTH its light and dark branches, for the same
++	   reason — using the mode-aware `--ink` here would read whatever branch the lint's
++	   OWN measuring box (not this island) is in, not the white this island always
++	   renders. Visibly lighter than the old near-black `#17161a` (the kit has no opaque
++	   near-black token) — flagged for the mastermind in the report, not hidden. */
+ 	.page-surface-dark, .page-bg-dark {
+-		--dark-bg: #17161a; --dark-ink: #e8e8ea;
++		--dark-bg: var(--dark, #17161a); --dark-ink: var(--l42-on-color, #e8e8ea);
+ 		color-scheme: dark;
+ 		background: var(--dark-bg); color: var(--dark-ink);
+ 		border-radius: var(--radius);
+@@ -1422,6 +1433,19 @@
+ 
+ 	.page-preview:not(:has(> .page-preview-thumb)) { padding: 0.9em 1em; }
+ 
++	/* A second "read the title and icon together" bug the review-finding-1 fix (above,
++	   `.page-preview.page-surface-dark`) missed: `background` is not in that selector's
++	   property list, and `.page-preview:not(:has(> .page-preview-thumb))` right above
++	   is the SAME specificity (0,2,0) and later in the file, so it was quietly winning
++	   and painting `var(--surface)` — not `var(--dark-bg)` — on a dark card. Invisible
++	   on the old theme, where `--surface`'s dark branch and `--dark-bg` were literally
++	   the same hex (`#17161a`); real once `--surface` started reading the kit's
++	   `--l42-card-fill`, whose dark branch is a translucent `--l42-darken`, not an
++	   opaque floor (css-theme-phase-4, 2026-12-02, found by lint — `.page-preview-desc`
++	   read `--subtle` against that dim wash at 1.78:1). Same specificity, later in the
++	   file, so this wins instead. */
++	.page-preview.page-surface-dark { background: var(--dark-bg); }
++
+ 	.page-preview:hover { outline-color: color-mix(in srgb, var(--prime) 45%, transparent); }
+ 
+ 	.page-preview:active { transform: translateY(1px); }
+diff --git a/public/framework/doc/theme-behaviour.md b/public/framework/doc/theme-behaviour.md
+index d2fc8c1cef..7011a40267 100644
+--- a/public/framework/doc/theme-behaviour.md
++++ b/public/framework/doc/theme-behaviour.md
+@@ -1,5 +1,7 @@
+ # Can a theme carry behaviour?
+ 
++> **Superseded 2026-12-02 (css-theme phase 4):** the old `theme-lew42` class and `lew42.js` are deleted. A theme is now one stylesheet, the kit's `lew42/l42.css`, worn by the `l42` class on `.app`. The verdict below (behaviour is a plain function, never a class) still holds; its code examples are history.
++
+ Asked directly: `theme-lew42` is a CSS class today, but it *used to be a class
+ extending `App`*, and themes might want to ship plugins or behaviour. Settled by a
+ three-persona council; all three landed in the same place by different routes.
+diff --git a/public/framework/ext/highlight/highlight.css b/public/framework/ext/highlight/highlight.css
+index 4f74e7cdef..a4c3877f98 100644
+--- a/public/framework/ext/highlight/highlight.css
++++ b/public/framework/ext/highlight/highlight.css
+@@ -6,16 +6,26 @@
+     /* ⚠ Every token is PAIRED with light-dark(), or it exists in one mode and goes
+        missing in the other — `--code-bg` falls back to the mode-aware `--wash`, so a
+        light-only palette put `#cf222e` keywords on a dark box. */
++    /* ⚠ The light branches of comment/meta, keyword and fn are darkened past GitHub's own
++       Primer values (css-theme-phase-4 fix, 2026-12-02): `--wash` (what `pre`'s own
++       background reads, framework.css) used to be an OPAQUE `#f2f2f2`, so a bare code
++       block on the page floor always painted exactly that, no matter what was behind it.
++       It is now the kit's `--l42-darken`, a TRANSLUCENT 5% black — painted on top of the
++       page's own floor (`--base`, itself `#f2f2f2`-ish) it composites to `#e6e6e6`, a shade
++       darker, and these three colours had almost no contrast margin against `#f2f2f2` to
++       begin with (measured: comment 3.64:1, keyword 4.29:1, fn 4.04:1 against `#e6e6e6` —
++       all under the 4.5:1 floor). Darkened here with margin to spare against `#e6e6e6`
++       (≥4.8:1 each); dark-mode branches untouched, not part of this regression. */
+     :root {
+-        --syn-comment:  light-dark(#6e7781, #8b949e);
+-        --syn-keyword:  light-dark(#cf222e, #ff7b72);   /* const, if, return, @media */
++        --syn-comment:  light-dark(#5b6470, #8b949e);
++        --syn-keyword:  light-dark(#a81d2a, #ff7b72);   /* const, if, return, @media */
+         --syn-string:   light-dark(#0a3069, #a5d6ff);   /* strings, regex, attr values */
+         --syn-number:   light-dark(#0550ae, #79c0ff);   /* numbers, literals, booleans */
+-        --syn-fn:       light-dark(#8250df, #d2a8ff);   /* function + class names */
++        --syn-fn:       light-dark(#6f3dc4, #d2a8ff);   /* function + class names */
+         --syn-builtin:  light-dark(#953800, #ffa657);   /* built-ins, types, params */
+         --syn-tag:      light-dark(#116329, #7ee787);   /* tag names, selectors, md headings */
+         --syn-attr:     light-dark(#0550ae, #79c0ff);   /* attributes, object keys, css props */
+-        --syn-meta:     light-dark(#6e7781, #8b949e);   /* doctype, shebang, punctuation */
++        --syn-meta:     light-dark(#5b6470, #8b949e);   /* doctype, shebang, punctuation */
+         --syn-error:    var(--error);                   /* the fetch-failed message */
+     }
+ 
+diff --git a/public/framework/framework.css b/public/framework/framework.css
+index 420106c271..09a1f3c5d4 100644
+--- a/public/framework/framework.css
++++ b/public/framework/framework.css
+@@ -56,25 +56,13 @@
+     :root {
+         color-scheme: light;
+ 
+-        --prime: #FF6157;                         /* the one accent */
+-        /* The accent's TEXT twin. An accent is picked to be seen as a fill — on
+-           lew42 `--prime` is #FF8F60, which is 2.25:1 as ink on white and the only
+-           mark an active link wears, so "no visible active state" and "an accidental
+-           colour leak" were the same 10 vision findings. A theme that needs a darker
+-           ink declares this one; the default IS the accent, so nothing changes for a
+-           theme whose accent already reads. Marks, fills and outlines keep `--prime`. */
+-        --prime-ink: var(--prime);
+-        /* The style system's three colour tokens, named as the Figma file names them
+-           (prime, dark) plus the owner's light: styles/doc/architecture.md. */
+-        --dark: #42404B;                          /* the dark neutral — the sidebar's (was --bg) */
+-        --light: light-dark(color-mix(in srgb, var(--dark) 8%, #fff), color-mix(in srgb, #fff 6%, #17161a));
++        /* `--prime`/`--prime-ink`/`--dark`/`--light`/`--subtle`/`--ink`/`--surface`/`--line`/
++           `--wash` moved to the `:where(*)` rule below (css-theme-phase-4, 2026-12-02): every
++           one of them now reads a kit `--l42-*` token, and a `var()` inside a custom property
++           substitutes where it's DECLARED (see the `--pad`/`--gap`/`--flow` note further down),
++           so declaring them here at `:root` would freeze them to whatever `--l42-*` resolves to
++           at `<html>` — above `.app`, where `.l42` actually sits — which is nothing. */
+         --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 0.25em 0.75em rgb(0 0 0 / 0.08);   /* a card's breathing room */
+-        /* Second text colour — captions, counts, tab labels, card descriptions.
+-           ⚠ 0.55, was 0.5 (2026-08-17). "Low contrast" was the most-repeated vision
+-             finding on this site: 6 of 6 pages, in both runs. 0.5 composites to #808080
+-             = 3.95:1 on white and 3.81:1 on `--wash`, under AA either way; 0.55 is
+-             #737373 = 4.74:1 and 4.54:1, over it on both. One step, one token. */
+-        --subtle: light-dark(rgba(0,0,0,0.55), rgba(255,255,255,0.55));
+         /* Dim to strong, one pair for every chat view (V1, V2, V3; the owner, 2026-11-01): words still being spoken
+            (a Whisper guess, not yet written) are --draft-ink; a line once written to the session is --final-ink.
+            Relative to the text colour, so it reads inside a dark bubble too. Set on ONE element only: two nested
+@@ -87,11 +75,7 @@
+         --draft-ink: color-mix(in srgb, currentColor 45%, transparent);
+         --final-ink: currentColor;
+ 
+-        --ink:     light-dark(#1a1a1a, #e8e8ea);            /* body text */
+-        --surface: light-dark(#fff, #17161a);               /* content background */
+-        --base:    light-dark(#f2f2f2, #0e0e10);            /* the page under it (.app): opaque, so a white card stands off it */
+-        --line:    light-dark(rgba(0,0,0,0.15), rgba(255,255,255,0.15));  /* borders, rules */
+-        --wash:    light-dark(rgba(0,0,0,0.08), rgba(255,255,255,0.08));  /* code, th, hover fill */
++        --base:    light-dark(#f2f2f2, #0e0e10);            /* the page under it (.app): opaque, so a white card stands off it; its own literal grey, not part of the kit bridge */
+ 
+         /* One step between them: a table head or a caption is a panel INSIDE a card,
+            and `--wash` painted it as dark as the floor two levels below. */
+@@ -274,6 +258,64 @@
+         --pad:  calc(clamp(1rem, 4cqi, 4rem) * var(--size));
+         --gap:  calc(clamp(1em, 1.5cqi - 0.3em, 2.4em) * var(--size));
+         --flow: calc(clamp(2em, 1.4cqi + 0.8em, 2.5em) * var(--size));
++
++        /* The colour bridge (css-theme-phase-4, 2026-12-02): every one of these reads a kit
++           `--l42-*` token (`lew42/l42.css`, scoped to `.l42`/`:where(.l42, .l42 [data-mode])`,
++           applied on `.app` by `/app.js`), and has to live here rather than on `:root` for the
++           same reason `--pad`/`--gap`/`--flow` do above — a `var()` substitutes where it's
++           declared, and `.l42` is below `:root`, not above it. Generated from Figma, not
++           hand-picked hex, so a palette change now happens in Figma, not in this file.
++           `--prime`/`--dark` cover the "…" the brief named (`--prime-ink` and `--light`
++           follow `--prime`/`--dark` for free, same as before). `--wash` reads `--l42-darken`,
++           not a `--l42-base` (there isn't one) — `--l42-darken` is the kit's own hover/code-
++           fill role, the same job `--wash` does here. `--base`/`--tint` stay their own literal
++           greys at `:root`, outside this bridge.
++           ⚠ Every one of these carries its own OLD literal as the `var()` fallback — not
++           belt-and-braces, a real need: the design site loads `framework.css` too, and
++           nothing here could confirm every design page always has `.l42` above whatever
++           uses `--ink`/`--surface`/etc. (couldn't reach design.localhost to check from this
++           worktree — Server/page-ai-cost.mjs-class environment gap, not a code one). A
++           `var()` fallback fires exactly when the referenced property is unset OR
++           guaranteed-invalid (which is what an undefined `--l42-*` computes to), so this
++           degrades to the pre-bridge colour instead of silently breaking wherever `.l42`
++           isn't an ancestor, and costs nothing wherever it is. */
++        --prime:   var(--l42-prime, #FF6157);
++        /* `--prime-ink: var(--prime)` (the plain default) fails AA as text: the kit's
++           orange is 2.59:1 on white, same problem framework.css's own comment already
++           warned about ("a theme that needs a darker ink declares this one") — the old
++           theme did (`#B84A24`, hand-picked); the kit has no equivalent (`--l42-on-prime`
++           is a different thing: text ON a prime FILL, not prime-as-text on a light
++           ground). Mixing 30% black computes `--prime-ink` to 4.91:1 on white and found
++           this by testing: `.page-preview`'s active/hover title and icon
++           (`core/Page/Page.css`) were the P0 this phase's lint caught. In dark mode the
++           unmixed orange already reads (5.7:1+ on the dark surfaces this sits on,
++           matching the old theme's own call to leave it alone there). */
++        --prime-ink: light-dark(color-mix(in srgb, var(--prime) 70%, black), var(--prime));
++        --dark:    var(--l42-dark, #42404B);
++        --light:   light-dark(color-mix(in srgb, var(--dark) 8%, #fff), color-mix(in srgb, #fff 6%, #17161a));
++        --subtle:  var(--l42-muted, light-dark(rgba(0,0,0,0.55), rgba(255,255,255,0.55)));   /* 2nd text; 60% is a Figma follow-up, see css-theme-phase-4's report */
++        --ink:     var(--l42-text, light-dark(#1a1a1a, #e8e8ea));           /* body text */
++        /* `--surface` reads the kit's card-fill in light only. In dark, the kit's card-fill is
++           its 20% black `--l42-darken`, drawn for the design site's warm mid-dark floor; on
++           this site's near-black `--base` it is invisible, so cards lost their edge (phase-4
++           review). Dark mixes 5% white (the kit's `--l42-lighten` step) into `--base`: a card
++           stays one step lighter than the page, as before. ⚠ Opaque on purpose: components
++           also use `--surface` as TEXT on an `--ink` fill (ui/avatar, ui/badge), and a
++           translucent value made that text vanish (1.00:1). */
++        --surface: light-dark(var(--l42-card-fill, #fff), color-mix(in srgb, #fff 5%, var(--base)));  /* content background */
++        --line:    var(--l42-panel-border, light-dark(rgba(0,0,0,0.15), rgba(255,255,255,0.15)));   /* borders, rules */
++        --wash:    var(--l42-darken, light-dark(rgba(0,0,0,0.08), rgba(255,255,255,0.08)));         /* code, th, hover fill */
++        /* `--sidebar-bg`/`--sidebar-ink` had no definition anywhere in this file — they
++           only ever existed because the old theme set them (`light-dark(#fff, #141414)` /
++           `light-dark(#3f3f3f, #e6e6e6)`, i.e. exactly `--surface`/`--ink`'s own old
++           values), and `core/Sidebar/Sidebar.css` falls back to `var(--dark)` when
++           nobody defines `--sidebar-bg` — a DARK fill with no matching `--subtle`
++           override (contrast P0 on `.ui-tree-toggle` etc., found testing this phase;
++           `.bg-dark` below shows the override a real dark ground needs and this isn't
++           one). Declaring these keeps the sidebar the surface it already was. */
++        --sidebar-bg: var(--surface);
++        --sidebar-ink: var(--ink);
++
+         /* Old names, kept so nothing breaks (renamed 2026-10-12 by script; manifest at
+            ai/2026-10-12/style-system/rename-manifest.json). Declared here, not on :root,
+            so they follow a theme that sets --prime / --dark on any box. */
+diff --git a/public/framework/lew42/lint/L42Lint.mjs b/public/framework/lew42/lint/L42Lint.mjs
+index f4c8e758c7..3967e19bb2 100644
+--- a/public/framework/lew42/lint/L42Lint.mjs
++++ b/public/framework/lew42/lint/L42Lint.mjs
+@@ -25,7 +25,9 @@ export default class L42Lint {
+ 		const results = [];
+ 		for (const width of widths){
+ 			for (const mode of modes){
+-				const page = await browser.newPage({ viewport: { width, height: 1000 } });
++				// colorScheme too, not only ?mode=dark: a site whose mode follows the OS (monorepo mode.js "auto")
++				// ignores the param, so its "dark" runs were light and a dark-only break passed (2026-12-02).
++				const page = await browser.newPage({ viewport: { width, height: 1000 }, colorScheme: mode === "dark" ? "dark" : "light" });
+ 				if (opts.overrides){   // {"/url/path.css": {body, type} | null}: serve one version of these files (null = 404); LintGate's base vs head
+ 					await page.route(u => Object.hasOwn(opts.overrides, new URL(u).pathname), async route => {
+ 						const hit = opts.overrides[new URL(route.request().url()).pathname];
+diff --git a/public/framework/lew42/lint/L42Lint.test.mjs b/public/framework/lew42/lint/L42Lint.test.mjs
+index 95482ea324..3e43732c8f 100644
+--- a/public/framework/lew42/lint/L42Lint.test.mjs
++++ b/public/framework/lew42/lint/L42Lint.test.mjs
+@@ -77,9 +77,11 @@ for (const p of pairs){
+ t.ok(findings.length > 0, "the fixture produced findings");
+ 
+ // --site: a tiny local server stands in for a real page; one path is swapped from disk, one isn't.
++// os.tmpdir(), not a repo folder (css-theme-phase-4): the old `rm` only ran on success, so a
++// failing run left `lew42/lint/site-fixture/` behind in the tree.
+ const http = await import("node:http");
+-const site_dir = path.join(HERE, "site-fixture");
+-fs.mkdirSync(site_dir, { recursive: true });
++const os = await import("node:os");
++const site_dir = fs.mkdtempSync(path.join(os.tmpdir(), "l42lint-site-"));
+ fs.writeFileSync(path.join(site_dir, "swapped.txt"), "FROM_DISK");
+ const server = http.createServer((req, res) => {
+ 	if (req.url === "/swapped.txt" || req.url === "/network-only.txt") { res.end("FROM_NETWORK"); return; }
+diff --git a/public/framework/lew42/lint/readme.md b/public/framework/lew42/lint/readme.md
+index 6aaa559644..ff9cd9e877 100644
+--- a/public/framework/lew42/lint/readme.md
++++ b/public/framework/lew42/lint/readme.md
+@@ -15,6 +15,7 @@ node public/framework/lew42/lint/lint.mjs <url> [--widths 500,1920] [--modes lig
+ - Exit code 1 when any width/mode has a P0 finding; 0 when clean.
+ - `--out dir` (default `public/framework/ai/local/lint-out/`): where the `.json` report and `.png` shot for each width × mode are written.
+ - `--framework dir`: serve every `/framework/*` request from this directory instead of the live one — lint a worktree's component fix against a page before merging it (`design.localhost` serves the monorepo MAIN tree's framework through a junction).
++- `--modes`: a `dark` run both adds `?mode=dark` (the kit's `data-mode` pages) and tells the browser to prefer dark (a site whose mode follows the OS, like the monorepo's "auto"). Before 2026-12-02 only the param was set, so monorepo "dark" runs were light.
+ - `--json`: print the full result array instead of the one-line summaries.
+ 
+ ## The landing gate
+diff --git a/public/framework/styles/doc/decisions.md b/public/framework/styles/doc/decisions.md
+index dade26528d..e3b53a37a0 100644
+--- a/public/framework/styles/doc/decisions.md
++++ b/public/framework/styles/doc/decisions.md
+@@ -424,3 +424,73 @@ section's background, never its padding. And `core/Page/read/`'s own `max-width:
+ fought the section padding at 3440 (words broke letter by letter); flush now sets `max-width: none`
+ on every section and caps direct prose through its end padding instead. Full brief, the before/after lint counts and shots:
+ [`ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-3/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/phase-3/).
++
++## 2026-12-02 — the monorepo's old colour names read the kit (phase 4, the bridge)
++
++`framework.css`'s `:root` carried its own hex for `--ink`/`--subtle`/`--surface`/`--wash`/`--line`/
++`--prime`/`--dark`, a second palette next to the kit's (`lew42/l42.css`'s `--l42-*`, Figma-
++generated). They now read it: `--ink: var(--l42-text, …)`, `--subtle: var(--l42-muted, …)`,
++`--surface: var(--l42-card-fill, …)`, `--line: var(--l42-panel-border, …)`, `--prime: var(--l42-
++prime, …)`, `--dark: var(--l42-dark, …)`. `--wash` reads `--l42-darken` (the kit's hover/code-fill
++role), **not** a `--l42-base` — that token doesn't exist; the brief's own example named it wrong.
++Every one keeps its OLD literal as the `var()` fallback, so a box with no `.l42` ancestor still
++gets the pre-bridge colour instead of silently breaking (see the long comment at `framework.css`'s
++bridge rule for why this matters more than it sounds). `/app.js` now loads `l42.css` and puts the
++`l42` class where `theme-lew42` was, on `.app`; `styles/layers/theme/lew42/` (the old theme:
++Montserrat, its own hex, `app.font()` calls) is deleted. `app.js` keeps loading both fonts itself:
++Material Icons was never a theme concern (`icon()`/`.material-icons` need it everywhere, and
++dropping it with the theme would have broken every icon on the site), and Montserrat — the kit
++*names* it (`l42.css:125`) but doesn't load it; a kit page fetches it itself
++(`lew42/L42Scope.js`), and this app is the one place that now has to, since nothing else does.
++
++**Two real bugs the deletion exposed, not introduced** (both pre-existing, both invisible only
++because an old-theme value happened to coincide with a hardcoded one elsewhere):
++1. `core/Sidebar/Sidebar.css` falls back to `background: var(--sidebar-bg, var(--dark))` with no
++   `--subtle` override for that case. `--sidebar-bg`/`--sidebar-ink` only ever existed because the
++   old theme defined them (`light-dark(#fff, #141414)` / `light-dark(#3f3f3f, #e6e6e6)` — exactly
++   the old `--surface`/`--ink`), so the fallback path never ran in production. Fixed by adding
++   `--sidebar-bg: var(--surface); --sidebar-ink: var(--ink);` to the bridge.
++2. `core/Page/Page.css`'s `.page-preview:not(:has(> .page-preview-thumb))` (specificity 0,2,0,
++   later in the file) was already beating `.page-surface-dark`'s own `background: var(--dark-bg)`
++   (0,1,0) — invisible because `--surface`'s dark branch and `--dark-bg` were the same hex
++   (`#17161a`) before; real once `--surface` started reading the kit's translucent `--l42-darken`.
++   Fixed with a same-specificity, later rule: `.page-preview.page-surface-dark { background:
++   var(--dark-bg); }`.
++3. `--prime-ink: var(--prime)` (the plain default) is 2.59:1 on white — fails AA as text. The old
++   theme supplied a darkened override (`#B84A24`); the kit has no equivalent (`--l42-on-prime` is a
++   different thing — text on a prime FILL, not prime-as-text on a light ground). Now `--prime-ink:
++   light-dark(color-mix(in srgb, var(--prime) 70%, black), var(--prime))` — 4.91:1 on white; dark
++   mode keeps the plain orange, which already reads there.
++4. `mode.js`'s "auto" state used to follow the OS/browser colour-scheme through the old theme's
++   `color-scheme: light dark` on `.app`. The kit's `.l42` pins `color-scheme: light` only (same
++   specificity as `:root`'s own `light`, so the tie never mattered before — both said "light").
++   Restated `color-scheme: light dark` on `.app` in `styles.css`'s `@layer site`, which wins
++   unconditionally by layer, so "auto" still means "follow the OS."
++
++**Found, not fixed — deferred or out of scope:**
++- `--l42-muted` (60% black, plan row 1) and `--l42-link`'s 4.08:1 light-mode contrast are both
++  inside `l42.css`'s generated `tokens:begin`/`tokens:end` block — Figma-sourced, and the file's own
++  header says never hand-edit between those markers. Logged for the Figma side, not fixed here.
++- `--pad-card` (fold-in 2): checked every declaration in the repo — there's exactly one, its own
++  `clamp(1rem, 2.6%, 2em)` formula, never aliased to `--pad` anywhere live today. Nothing to fold.
++- `--gap`/`--flow` do **not** read the kit's `--l42-gap` despite the plan row's wording. `--pad`
++  already does (phase 1b); `--gap`/`--flow` carry years of measured clamp tuning (this file logs
++  three rejected alternatives for `--gap`'s ceiling alone) and `--l42-gap` uses a different floor/
++  ceiling. Converting them with no dedicated measurement pass is a bigger, riskier change than "a
++  colour shift, once" — a decision for whoever owns the next phase, not a silent default here.
++- `.ui-avatar.accent`'s white text on `var(--prime)` fill (2.59:1) and the `hljs-*` syntax
++  contrast (`ext/highlight/highlight.css`'s own palette, unrelated to this bridge, ~4.3:1) are
++  pre-existing, unrelated component bugs — confirmed by A/B testing this phase's lint findings
++  against the literal untouched `HEAD` state (same findings, same counts, within normal variance).
++  Not this task's scope.
++- Could not reach `design.localhost` from this worktree to re-lint the 12 design pages directly
++  (page.goto timeouts; environment gap, not verified as a code issue). The `var()` fallbacks above
++  are the mitigation: wherever `.l42` isn't an ancestor, these tokens degrade to their pre-bridge
++  values instead of breaking. Whoever lands this should re-lint `design.localhost` directly before
++  merge, or confirm the fallback story is enough.
++
++A stability finding, not a code bug: `l42-lint.mjs` run three times in a row on the *same,
++untouched* `/framework/` sometimes reports `overflow: div.sidebar` (an 8px scrollbar/resize-grip
++mismatch) and sometimes doesn't — a timing/settle issue in the lint tool or the page, not this
++phase's doing, worth whoever owns lint stability's attention.
++Full brief, plan and report: [`ai/sessions/2026/12/01/session-d4300f68/css-theme-phase-4/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phase-4/).
+diff --git a/public/framework/styles/doc/theme.md b/public/framework/styles/doc/theme.md
+index 54f3459d75..e9e5c3249a 100644
+--- a/public/framework/styles/doc/theme.md
++++ b/public/framework/styles/doc/theme.md
+@@ -2,6 +2,8 @@
+ 
+ Split out of `readme.md`.
+ 
++> **2026-12-02:** the `theme-lew42` theme this record keeps naming is deleted (css-theme phase 4). The site now paints with the kit, [`lew42/l42.css`](/framework/lew42/l42.css): `.app` carries the `l42` class, and `framework.css`'s old colour names read its `--l42-*` tokens. The sections below record how the base theme got here; read `theme-lew42` in them as history. Current decisions: [decisions.md](decisions.md).
++
+ ## 12. `@layer theme` is the base theme
+ 
+ Recorded here because it changes how the whole file reads; the full theming
+diff --git a/public/framework/styles/elements/forms/page.js b/public/framework/styles/elements/forms/page.js
+index 97b5c295f5..ec6292ce6e 100644
+--- a/public/framework/styles/elements/forms/page.js
++++ b/public/framework/styles/elements/forms/page.js
+@@ -124,7 +124,7 @@ export default new Page({
+ 			note: "The six types held back from `width: 100%`. **And the two `:not()` lists deliberately differ:** the theme's is shorter — so `submit`, `button` and `reset` *do* take `padding: 0.25em 0.6em` and `border: 1px solid var(--subtle)`, while a checkbox, a radio, a colour swatch and a slider take neither. The comment beside the rule is the reason it's worth knowing: adding that border changes a submit input's height, background and hover state." }),
+ 
+ 		demo.page("range", ranges, { icon: "tune",
+-			note: "**Native `input[type=range]`, restyled — never hand-rolled.** Kits split here: Radix and MUI build sliders from divs and pointer math, buying multi-thumb and tooltips at the price of re-implemented keyboard and ARIA; Bootstrap and Shoelace restyle the native control and get all of that free. Same reasoning as [Dialog](/framework/ui/dialog/). `appearance: none` forfeits the UA's parts, so **both** vendor pseudo sets restate every one — and the two cannot share a selector, because a browser drops the whole rule on the pseudo it doesn't know. The default skin is the [lew42 theme's](/framework/styles/layers/theme/lew42/); `.range-soft` is a candidate local to this page — pick one. The hand-roll threshold, when it comes: a second thumb, or a filled lower track (which needs JS writing a `--value` token)." }),
++			note: "**Native `input[type=range]`, restyled — never hand-rolled.** Kits split here: Radix and MUI build sliders from divs and pointer math, buying multi-thumb and tooltips at the price of re-implemented keyboard and ARIA; Bootstrap and Shoelace restyle the native control and get all of that free. Same reasoning as [Dialog](/framework/ui/dialog/). `appearance: none` forfeits the UA's parts, so **both** vendor pseudo sets restate every one — and the two cannot share a selector, because a browser drops the whole rule on the pseudo it doesn't know. The default skin is the kit's ([`lew42/l42.css`](/framework/lew42/l42.css)); `.range-soft` is a candidate local to this page — pick one. The hand-roll threshold, when it comes: a second thumb, or a filled lower track (which needs JS writing a `--value` token)." }),
+ 
+ 		demo.page("unlisted", unlisted, { icon: "event",
+ 			note: "Types in **neither** `:not()` list, so they get the full text treatment: `width: 100%`, padding, a 1px border. `range` was this demo's third member until the border it drew around a slider got it added to the theme's list; these two await the same judgement. On the design record." }),
+diff --git a/public/framework/styles/layers/theme/files.jsonl b/public/framework/styles/layers/theme/files.jsonl
+index 2aa8487243..c5a93926f4 100644
+--- a/public/framework/styles/layers/theme/files.jsonl
++++ b/public/framework/styles/layers/theme/files.jsonl
+@@ -9,3 +9,6 @@
+ {"file":"guide/page.js","nav":{"title":"Writing a theme","icon":"school","description":"Two sample themes, both modes, and the ladder from token to rule."}}
+ {"file":"lew42/page.js","nav":{"title":"Framework","icon":"text_format","description":"The house theme — Montserrat, one orange, and a sidebar that reads its ink from a token."}}
+ {"file":"failures.jsonl"}
++{"file":"lew42/page.js","gone":true}
++{"file":"lew42/"}
++{"file":"lew42/","gone":true}
+diff --git a/public/framework/styles/layers/theme/guide/page.js b/public/framework/styles/layers/theme/guide/page.js
+index a0fb4cac99..1bb5ea773f 100644
+--- a/public/framework/styles/layers/theme/guide/page.js
++++ b/public/framework/styles/layers/theme/guide/page.js
+@@ -73,7 +73,7 @@ export default new Doc({
+ 
+ 		md("**The test for \"is this a new theme or an axis?\"** — does it change the *vocabulary* or only the *values*? Values → an axis, or a token override on the class you already have. Vocabulary → a new theme. Almost everything is values.");
+ 
+-		md("Next: [lew42](/framework/styles/layers/theme/lew42/) — a real theme, ported from a Figma comp.");
++		md("The site's own look is the kit, [`lew42/l42.css`](/framework/lew42/l42.css), generated from the Figma file (the old lew42 theme was deleted 2026-12-02).");
+ 
+ 		md.details(import.meta, "readme.md", "Readme");
+ 	}
+diff --git a/public/framework/styles/layers/theme/guide/readme.md b/public/framework/styles/layers/theme/guide/readme.md
+index b11f18552f..202bb0d664 100644
+--- a/public/framework/styles/layers/theme/guide/readme.md
++++ b/public/framework/styles/layers/theme/guide/readme.md
+@@ -25,6 +25,6 @@
+ 
+ ## More
+ 
+-- [Writing a theme](/framework/styles/layers/theme/guide/) — both themes side by side, both modes, the ladder; next: [lew42](/framework/styles/layers/theme/lew42/)
++- [Writing a theme](/framework/styles/layers/theme/guide/) — both themes side by side, both modes, the ladder; the site's own look is the kit, [`lew42/l42.css`](/framework/lew42/l42.css) (the old lew42 theme was deleted 2026-12-02)
+ - [doc/decisions.md](./doc/decisions.md) — who owns component looks (tokens), the four-rung ladder, `:where()` tried and reverted, `light-dark()`, naming, the dark-mode record
+ - Files: `paper.css` (tokens only, both modes), `terminal.css` (dark-only, one rung-3 rule), `page.js` (demos, Doc index); `doc/file/*.md` — per-file notes the `Doc` page renders
+diff --git a/public/framework/styles/layers/theme/lew42/doc/decisions.md b/public/framework/styles/layers/theme/lew42/doc/decisions.md
+deleted file mode 100644
+index 480d159a6e..0000000000
+--- a/public/framework/styles/layers/theme/lew42/doc/decisions.md
++++ /dev/null
+@@ -1,106 +0,0 @@
+-# lew42 — decisions and record
+-
+-*moved from readme.md 2026-08-17; conclusive, not current guidance.*
+-
+-Ported from Figma, *July 2026* → `Frame 14643`, the five `app-class-*` comps.
+-
+-Long form: `./port.md` — what of a screen is a theme, the token renames, the type
+-scale verdict, and the known divergences from the comp.
+-
+-## Decisions
+-
+-**What of the comp is a theme?** **Values, not vocabulary.** The frame contains a
+-sidebar, a breadcrumb topbar, cards, a tab bar, a terminal window and a prev/next footer
+-— none of which a theme may name — plus four colours, a typeface, a type scale and a
+-radius, which are exactly what a theme *is*. The test the port had to pass: *does
+-`lew42.css` contain a selector naming a component class?* It does not. **Every time it
+-wanted to, that component was missing a token, and the token went into the component.**
+-
+-**Figma's variable names are not our token names.** Only `prim` survived as-is; `dark`
+-became `--ink` and `--bg`, `med` became `--subtle`, `light` became `--line` and `--wash`.
+-**A token names a decision, not a value** — `--light` would be a lie the moment `.dark`
+-is on the element, and importing the names verbatim would have created four synonyms for
+-tokens that already existed.
+-
+-**The type scale is a rule block, not eight new tokens.** `--h1-size` … would be eight
+-tokens each replacing exactly one hardcode, against a stated bar of *"a token needs an
+-existing hardcode to replace, ideally several"* — and `--h1-size: 3em` says less than
+-`font-size: 3em` does. A rule on generic HTML is ladder rung 3 and is precisely a
+-theme's job. Revisit when a *second* theme wants the same eight knobs.
+-
+-**The comp has no dark mode; the theme has one anyway.** A theme with no `light-dark()`
+-would be lying by accepting `.dark`, and `.dark` is a class anyone can type — shipping
+-light-only means `theme-lew42 dark` silently renders light, which is worse than an
+-approximate dark. So every token has both values, and **the dark column is derived, not
+-drawn**: a designed dark pass should overwrite it rather than treat it as decided.
+-
+-**Can a theme carry behaviour?** No class — a plain exported function the *site* calls,
+-never triggered by the CSS class appearing. `lew42.js` is that function, called from
+-`app.js`'s `config()`. The full argument is in `framework/doc/theme-behaviour.md`; the
+-short form is that **a theme is designed to appear more than once on a page, and
+-behaviour does not survive duplication.**
+-
+-**Fonts are the one seam.** `--font: Montserrat` is declared here; the *file* is fetched
+-by `app.font("Montserrat")`, and CSS cannot make that call. An `@font-face` here would
+-make the theme self-contained and takes the face out of `App.loaders` — which is what
+-makes the first paint already-correct rather than a flash of system-ui at weight 900.
+-**Keep the seam, name it loudly:** `lew42.css`'s header says the theme requires the call,
+-and the fallback stack means a site that forgets gets the right *shapes* at the wrong
+-weight rather than nothing.
+-
+-## Traps
+-
+-- **⚠ `/styles.css` beats this file on `.app` only.** Layers rank declarations
+-  *competing on one element*, so `div.theme-lew42` **inside** `.app` wins for its own
+-  subtree (the closer element's declaration is what inherits down, and layers never enter
+-  it), while `.theme-lew42` **on `.app` itself** loses to `@layer site`. Flipping the
+-  whole site over was one class **plus** deleting the token block in `/styles.css` that
+-  the theme supersedes — silent if you miss it, and the symptom is a code box in the
+-  wrong palette and nothing else. Both halves are done; the prediction held exactly, and
+-  the deletion was the non-obvious one.
+-- **⚠ `.theme-lew42 h1` is (0,2,0)**, so it out-ranks any *component* rule that sizes a
+-  heading. Nothing does today (`Page.css` sets heading margins only, by design); if one
+-  appears, the fight is a bug report about that component.
+-- **⚠ Two dark values are deliberately not mirrored.** `--bg` stays dark in both modes,
+-  because `framework.css` pairs `button.bg` with a hardcoded `color: white` and a light
+-  `--bg` in dark mode is white-on-grey. `--code-ink` stays `#e6e6e6` in both, because the
+-  code box is dark under a light page in the comp and stays dark under a dark one.
+-
+-## The base font size was the reason "everything felt too big"
+-
+-Reported as *"I'm not 100% about this body 16-to-20px responsive font size, it feels too
+-big, too soon, on desktop."* Correct, and the middle term was the bug:
+-
+-```css
+-font-size: clamp(16px, 2vw, 20px);    /* 2vw hits 20px at a 1000px viewport */
+-```
+-
+-So **every** desktop — a small laptop and a 4K monitor alike — sat pinned at the 20px
+-maximum. It read as "responsive" and behaved as "20px on everything that isn't a phone."
+-And because this theme's scale is `em` off that number, a 25% overshoot on the base was a
+-25% overshoot on every heading.
+-
+-```css
+-font-size: clamp(1rem, 0.68rem + 0.36vw, 1.25rem);
+-```
+-
+-16px holds through 1440 — the width the comp was drawn at, so `h1` is now **exactly** the
+-comp's 48px — then grows slowly, reaching 20px near 2560. **`rem + vw` rather than plain
+-`vw`**, because a pure-viewport font size ignores the reader's browser font-size setting
+-and cannot be zoomed out of.
+-
+-**The same compounding bit the page rhythm**, and the fix went the other way in the end.
+-Heading margins were `em`, which resolves against *the heading's own* size — so when this
+-theme took `h2` from 1.4em to 2.25em, `margin: 2.2em` silently went 49px → 79px. They
+-went to `rem`, then to a registered `--flow`, and both were reversed: rhythm is one
+-unregistered `--flow: 2em` now, resolving at each child on purpose, because a heading
+-*should* take air in proportion to its own type size. `core/Page/doc/css.md` has the
+-whole arc — it is the same trade-off argued three times.
+-
+-## What wasn't built, and why that's the right stopping point
+-
+-Cards, the tab bar, the terminal window, the version pill and the prev/next footer are
+-all **components**, not theme. Each is a `page.js` + `readme.md` + class of its own, and
+-each is a naming decision that wants agreeing before it is typed. Building them inside a
+-theme port would have put five new component classes into a file that is not allowed to
+-name even one.
+diff --git a/public/framework/styles/layers/theme/lew42/doc/file/files.jsonl b/public/framework/styles/layers/theme/lew42/doc/file/files.jsonl
+deleted file mode 100644
+index cfd2566d9a..0000000000
+--- a/public/framework/styles/layers/theme/lew42/doc/file/files.jsonl
++++ /dev/null
+@@ -1,4 +0,0 @@
+-{"file":"lew42.css.md"}
+-{"file":"lew42.js.md"}
+-{"file":"page.js.md"}
+-{"file":"readme.md.md"}
+diff --git a/public/framework/styles/layers/theme/lew42/doc/file/lew42.css.md b/public/framework/styles/layers/theme/lew42/doc/file/lew42.css.md
+deleted file mode 100644
+index 3a753c2f52..0000000000
+--- a/public/framework/styles/layers/theme/lew42/doc/file/lew42.css.md
++++ /dev/null
+@@ -1,35 +0,0 @@
+-## What this file is
+-
+-The token values ported from the July 2026 Figma comp (`Frame 14643`): one
+-orange, a three-step wash/tint/surface ladder, Montserrat, a barely-rounded
+-radius, and the full type scale as rung-3 rules on generic headings. 142
+-lines, and every `⚠` comment in it names a measured bug this file used to
+-have.
+-
+-## The three surface tokens are opaque, and that was a real bug
+-
+-`--wash` was translucent in dark mode, and `.app { background: var(--wash) }`
+-composited it over the browser's white canvas — dark mode rendered as pale
+-grey with pale text. The comment beside the token block states the rule this
+-proved: "a colour that backs a whole app cannot be translucent." Worth
+-knowing before adding a fourth translucent token to this ladder.
+-
+-## `--subtle` is not the comp's literal value
+-
+-The comp's `#737373` measured 4.24:1 against `--wash` — under AA, in roughly
+-150 places — so this file darkens it two shades to `#6a6a6a` and says why in
+-a comment rather than silently deviating from the source design.
+-
+-## The type scale is a rule block, not eight tokens
+-
+-`.theme-lew42 :is(h1, .h1) { font-size: 3em; … }` and its four siblings are
+-rung-3 of the theming ladder (a rule on generic HTML), argued for at length
+-in `doc/port.md` — the short version is that eight new tokens each replacing
+-exactly one hardcode falls under the token-adoption bar this module states
+-elsewhere ("a token needs an existing hardcode to replace, ideally several").
+-
+-## Improvements
+-
+-1. **Nothing ranked.** Every non-obvious value in the file is annotated with
+-   why it diverges from the naive read of the comp, which is the single
+-   highest-value habit a ported design file can have.
+diff --git a/public/framework/styles/layers/theme/lew42/doc/file/lew42.js.md b/public/framework/styles/layers/theme/lew42/doc/file/lew42.js.md
+deleted file mode 100644
+index a865bb3d09..0000000000
+--- a/public/framework/styles/layers/theme/lew42/doc/file/lew42.js.md
++++ /dev/null
+@@ -1,20 +0,0 @@
+-## What this file is
+-
+-Nineteen lines: the one function a theme is allowed to carry, and
+-deliberately not a class. `lew42(app)` calls `app.font("Montserrat")` and
+-`app.font("Material Icons")`, called once from `app.js`'s `config()`.
+-
+-## Why a function and not a class
+-
+-The doc-comment states it directly: nothing in here may be triggered by
+-`.theme-lew42` appearing in the DOM, because a theme is designed to render
+-more than once on a page (see `layers/theme/guide/`'s side-by-side demos) and
+-behaviour does not survive duplication — two `.theme-lew42` boxes on one page
+-must not both try to load the fonts or wire up event listeners. A plain
+-function the *site* calls once sidesteps the whole question.
+-
+-## Improvements
+-
+-1. **Nothing ranked.** Nineteen lines, one job, and the doc-comment already
+-   states the one design decision (function, not class) that a reader would
+-   otherwise have to reconstruct from `framework/doc/theme-behaviour.md`.
+diff --git a/public/framework/styles/layers/theme/lew42/doc/file/page.js.md b/public/framework/styles/layers/theme/lew42/doc/file/page.js.md
+deleted file mode 100644
+index e69beeb6cc..0000000000
+--- a/public/framework/styles/layers/theme/lew42/doc/file/page.js.md
++++ /dev/null
+@@ -1,33 +0,0 @@
+-## What this file is
+-
+-The one theme this site actually wears, demoed live: the sidebar built from
+-two tokens, the icon ligature-font trap, both light and dark side by side.
+-The comment at the top of the file records a real bug this page used to
+-ship — a duplicate `<link>` from calling `View.stylesheet()` a second time
+-when `lew42.js` already loads the CSS at module scope.
+-
+-## The import is the loading edge
+-
+-```js
+-import "./lew42.js";
+-```
+-
+-Not a stylesheet call — `lew42.js` already does `View.stylesheet(import.meta,
+-"lew42.css")` at module scope, so importing the module that owns the CSS is
+-the correct way to guarantee it loads once. This is the same rule
+-`doc/ownership.md` states generally ("if your CSS styles a class you don't
+-emit, import the module that does"), applied to a theme rather than a
+-component.
+-
+-## No font call on this page
+-
+-Worth flagging for anyone who remembers an earlier version: `app.font(…)`
+-used to live here and moved to `app.js`'s `config()` when the theme went
+-site-wide, because 166KB on every route for a theme one page used was a bad
+-trade once every route wore it.
+-
+-## Improvements
+-
+-1. **Nothing ranked.** The file's own comment already documents the
+-   double-`<link>` bug it fixed, which is exactly the kind of trap this
+-   audit would otherwise be writing down for the first time.
+diff --git a/public/framework/styles/layers/theme/lew42/doc/file/readme.md.md b/public/framework/styles/layers/theme/lew42/doc/file/readme.md.md
+deleted file mode 100644
+index 481e176135..0000000000
+--- a/public/framework/styles/layers/theme/lew42/doc/file/readme.md.md
++++ /dev/null
+@@ -1,3 +0,0 @@
+-# readme.md
+-
+-The reader's index for this module — as short and simple as it can be (law #1): one line what it is, **Use** (the common case), **Watch out** (past problems, each linked to its doc), **More** (every doc, the page url, the files that matter). The record — decisions, traps in full, open questions — is [`doc/decisions.md`](../decisions.md).
+diff --git a/public/framework/styles/layers/theme/lew42/doc/files.jsonl b/public/framework/styles/layers/theme/lew42/doc/files.jsonl
+deleted file mode 100644
+index 76fe97a050..0000000000
+--- a/public/framework/styles/layers/theme/lew42/doc/files.jsonl
++++ /dev/null
+@@ -1,5 +0,0 @@
+-{"file":"decisions.md"}
+-{"file":"file/"}
+-{"file":"port.md"}
+-{"file":"file/page.jsonl"}
+-{"file":"file/"}
+diff --git a/public/framework/styles/layers/theme/lew42/doc/port.md b/public/framework/styles/layers/theme/lew42/doc/port.md
+deleted file mode 100644
+index 97c2c04186..0000000000
+--- a/public/framework/styles/layers/theme/lew42/doc/port.md
++++ /dev/null
+@@ -1,86 +0,0 @@
+-# Porting the July 2026 comp
+-
+-`Frame 14643`, the five `app-class-*` comps (overview / api-reference / source-code /
+-tabbed ×2).
+-
+-## The comp is a screen. What of it is a theme?
+-
+-The frame contains a sidebar, a breadcrumb topbar with a version pill, three cards, a tab
+-bar, a terminal window with line numbers, and a prev/next footer — none of which a theme
+-is allowed to name. It also contains four colours, a typeface and a type scale, which are
+-exactly what a theme *is*.
+-
+-**Verdict: split on vocabulary vs. values, and only the values landed here.**
+-
+-| in the comp | where it went |
+-|---|---|
+-| `prim` `dark` `med` `light`, Montserrat, the 6-level scale, the radius | `lew42.css` |
+-| sidebar groups, per-item icons, active chevron | `core/Sidebar` — structure it genuinely lacked |
+-| white-vs-black sidebar | **one token**, `--sidebar-bg` |
+-| cards, tab bar, terminal window, version pill, prev/next | **not built** |
+-
+-The test the port had to pass: *does `lew42.css` contain a selector naming a component
+-class?* It does not. Every time it wanted to, that component was missing a token and the
+-token went into the component.
+-
+-## Figma's variable names are not our token names
+-
+-The file defines `prim` `dark` `med` `light`. Only the first survived as-is.
+-
+-| Figma | here | why not the literal name |
+-|---|---|---|
+-| `prim #ff8f60` | `--prime` | already ours, already this colour (`m_svg.svg` is `#FF8F60`) |
+-| `dark #3f3f3f` | `--ink`, `--bg` | it is *body text* and *the dark surface* — two decisions wearing one hex |
+-| `med #737373` | `--subtle` | same decision, existing name |
+-| `light #e6e6e6` | `--line`, `--wash` | hairlines and fills are different jobs at the same value **today** |
+-
+-**A token names a decision, not a value.** `--light` would be a lie the moment `.dark` is
+-on the element — which is the whole reason the token set is worded the way it is.
+-Importing Figma's names verbatim would have created four synonyms for tokens that already
+-existed, and no way to tell which of the two jobs `--light` was doing at any call site.
+-
+-## The type scale — tokens, or a rule block?
+-
+-**Options.** (a) Add `--h1-size`, `--h1-weight`, … to `framework.css` and set values
+-here. (b) Write `.theme-lew42 :is(h1, .h1) { … }` — ladder rung 3.
+-
+-(a) is the doctrine-preferred direction (*de-escalate upstream*), but it means **eight new
+-tokens each replacing exactly one hardcode**, against a stated bar of *"a token needs an
+-existing hardcode to replace, ideally several."* It also puts a theme's most
+-characteristic decision behind a layer of indirection: `--h1-size: 3em` says less than
+-`font-size: 3em` does.
+-
+-(b) is explicitly legal — rung 3 is *"a rule on generic HTML"*, and restyling generic
+-elements is precisely a theme's job. `terminal.css` already carries one.
+-
+-**Verdict: (b).** Revisit if a second theme wants the same eight knobs; two themes
+-restating the scale is the signal that it should have been tokens, and one is not.
+-
+-The cost, recorded honestly: `.theme-lew42 h1` is specificity (0,2,0), so it also
+-out-ranks any *component* rule that sizes a heading.
+-
+-## Known divergences from the comp
+-
+-Small, deliberate, listed so nobody re-derives them as bugs.
+-
+-- **`h2` keeps its underline.** The comp rules under the *title block* instead. Removing
+-  it is a change to every page on the site, not a theming call.
+-- **Sizes are `em`, not the comp's px.** The comp is a fixed 1440; `body` is a clamp, so
+-  the whole scale rides the viewport instead of pinning one width's pixels everywhere.
+-- **The active chevron is `›`, not `chevron_right`.** `Sidebar.css` must not depend on a
+-  font the app may never have loaded, or an unstyled sidebar reads "chevron_right" down
+-  its margin.
+-
+-## Where the font call sits changed when the theme went site-wide
+-
+-It was on the one page that used the theme, because 166KB (38 Montserrat + 128 Material
+-Icons) on every route for one page is a bad trade. Now every route wears the theme, so
+-the reason evaporated and it moved to `app.js`:
+-
+-```js
+-config(){ lew42(this); }
+-```
+-
+-The tab bar in the comp is worth one note: it is not a fresh design.
+-the legacy `TabPager.css` had `.tab-bar` / `.tab`, and `Page.tabs()` still exists (in
+-`ext/tabs/` now). That is a *revival* question, not a theming one.
+diff --git a/public/framework/styles/layers/theme/lew42/files.jsonl b/public/framework/styles/layers/theme/lew42/files.jsonl
+deleted file mode 100644
+index e84417fcfa..0000000000
+--- a/public/framework/styles/layers/theme/lew42/files.jsonl
++++ /dev/null
+@@ -1,7 +0,0 @@
+-{"file":"doc/"}
+-{"file":"lew42.css"}
+-{"file":"lew42.js"}
+-{"file":"page.js"}
+-{"file":"readme.md"}
+-{"file":"doc/page.jsonl"}
+-{"file":"doc/"}
+diff --git a/public/framework/styles/layers/theme/lew42/lew42.css b/public/framework/styles/layers/theme/lew42/lew42.css
+deleted file mode 100644
+index fcc09d0eeb..0000000000
+--- a/public/framework/styles/layers/theme/lew42/lew42.css
++++ /dev/null
+@@ -1,157 +0,0 @@
+-/* THEME: lew42 — Montserrat, one orange, a lot of grey. Design record: readme.md.
+- *
+- * ⚠ Requires `app.font("Montserrat")`: the family is named here, the file is fetched
+- *   by App, and CSS cannot make that call.
+- * ⚠ Not one selector here names a component. If it ever needs to, that component is
+- *   missing a token and the fix belongs there.
+- */
+-@layer theme {
+-
+-	.theme-lew42 {
+-		color-scheme: light dark;
+-
+-		--prime: #FF8F60;                          /* the mark's own orange */
+-		/* The same orange, taken down until it reads as INK. #FF8F60 is 2.25:1 on
+-		   white and 2.01:1 on `--wash`; #B84A24 is 5.19:1 and 4.64:1, over AA on
+-		   both. Only the light half moves — on the dark surfaces the orange is
+-		   already 7.98:1, and darkening it there would be the wrong direction.
+-		   ⚠ TEXT only. Every fill, outline and 2px active bar still says `--prime`:
+-		     the accent is doing its job as a fill, and this is the same hue. */
+-		--prime-ink: light-dark(#B84A24, #FF8F60);
+-
+-		--ink:     light-dark(#3f3f3f, #e6e6e6);
+-		/* ⚠ Not the comp's #737373 — that measured 4.24:1 on `--wash`, under AA, in
+-		   ~150 places. Two shades darker clears it without changing the character.
+-		   ⚠ THIS is the value that ships, not `framework.css:66` — `:root` there is
+-		     overridden by this class, so wave 2's 0.5 → 0.55 bump (#737373, 4.74:1 /
+-		     4.62:1) never reached one pixel of this site. Left alone on purpose:
+-		     #6a6a6a is 5.41:1 on white and 4.83:1 on `--wash`, already darker than
+-		     the bump and over AA on both. The contrast defect the sweep found is
+-		     `.muted`, a different mechanism. */
+-		--subtle:  light-dark(#6a6a6a, #a8a8a8);
+-		--line:    light-dark(#e6e6e6, #333333);
+-
+-		/* Three steps of one ladder — wash is the floor, surface a card raised off
+-		   it, tint a panel inside a card. Elevation is LIGHTER on both sides.
+-		   ⚠ OPAQUE, all three: `.app { background: var(--wash) }` composited a
+-		   translucent value over the browser's white and dark mode rendered pale. */
+-		--wash:    light-dark(#f2f2f2, #171717);
+-		--tint:    light-dark(#f8f8f8, #1f1f1f);
+-		--surface: light-dark(#ffffff, #262626);
+-
+-		/* A card raised off the wash by SHADOW, not border (2026-08-29). Dark mode is
+-		   the ring — a shadow on a near-black floor is invisible. */
+-		--card-shadow: light-dark(rgba(0, 0, 0, 0.13), rgba(0, 0, 0, 0.5));
+-		--card-ring:   light-dark(transparent, var(--line));
+-
+-		/* Stays dark in both modes: `--bg` is what `button.bg` paints itself,
+-		   and framework.css pairs it with a hardcoded white label. A light
+-		   `--bg` in dark mode would be white-on-grey. */
+-		--dark: light-dark(#3f3f3f, #4a4a4a);
+-
+-		/* The comp ships the sidebar white and near-black. One token, not two designs. */
+-		--sidebar-bg:  light-dark(#ffffff, #141414);
+-		--sidebar-ink: light-dark(#3f3f3f, #e6e6e6);
+-
+-		--radius: 0.25em;                         /* barely rounded, per the comp */
+-		--font: Montserrat, system-ui, -apple-system, sans-serif;
+-
+-		/* A dark code box under a light page, which is what the comp draws. */
+-		--code-bg:  light-dark(#3f3f3f, #191919);
+-		--code-ink: #e6e6e6;
+-
+-		/* ⚠ The --syn-* below are NOT light-dark(): `--code-bg` is dark in both modes,
+-		   so a "light mode" value would be a dark grey on a dark box. */
+-		--syn-comment: #b5b5b5;
+-		--syn-keyword: var(--prime);
+-		--syn-string:  #9ecbff;
+-		--syn-number:  #79c0ff;
+-		--syn-fn:      #d2a8ff;
+-		--syn-builtin: var(--prime);
+-		--syn-tag:     #7ee787;
+-		--syn-attr:    #fffbca;
+-		--syn-meta:    #9d9d9d;
+-		--syn-error:   var(--prime);
+-
+-		/* ⚠ Paints itself rather than leaning on `body { color }`: `color` inherits as
+-		   a RESOLVED value, so a nested box redefining only `--ink` would change
+-		   nothing. */
+-		color: var(--ink);
+-		background: var(--surface);
+-		font-family: var(--font);
+-		accent-color: var(--prime);
+-
+-		font-weight: 500;
+-		line-height: 1.8;   /* the headings below reset it — 1.8 on a 3em face is a gap */
+-	}
+-
+-	/* ⚠ Declared here, not globally: honouring the mode axis is a promise, and a theme
+-	   with no light-dark() would be lying by accepting the class. */
+-	.theme-lew42.light { color-scheme: light; }
+-	.theme-lew42.dark  { color-scheme: dark; }
+-
+-	/* The type scale, straight off the comp. Generic elements only, each level paired
+-	   with its class as framework.css pairs them. Sizes are `em`, so the whole scale
+-	   rides `body`'s clamp instead of pinning the 1440 comp's pixels everywhere. */
+-
+-	.theme-lew42 :is(h1, .h1) {
+-		font-size: 3em; font-weight: 900;
+-		line-height: 1.1; letter-spacing: -0.02em;
+-	}
+-	.theme-lew42 :is(h2, .h2) {
+-		font-size: 2.25em; font-weight: 700;
+-		line-height: 1.25; letter-spacing: -0.01em;
+-	}
+-	.theme-lew42 :is(h3, .h3) {
+-		font-size: 1.5em; font-weight: 600; line-height: 1.4;
+-	}
+-	.theme-lew42 :is(h4, .h4) {
+-		font-size: 0.875em; font-weight: 700; line-height: 1.4;
+-		letter-spacing: 0.09em; text-transform: uppercase;
+-	}
+-
+-	/* `.code` too, since framework.css treats it as the sixth level of the scale. */
+-	.theme-lew42 :is(code, pre, .code) { font-size: 0.875em; font-weight: 700; }
+-
+-	/* No button rule here on purpose (removed 2026-09-06, `ai/2026-09-06/theme-button/`).
+-	   It used to hold `button`/`.btn` at 0.8em uppercase bold, letter-spaced, its own
+-	   padding, at (0,2,0) — beating `framework.css`'s one control grammar
+-	   (`ui/controls/doc/grammar.md`) so a button on this site measured 36.9px against
+-	   every other control's 36.09px. All six were one shouty-CTA ensemble, not a
+-	   standalone brand mark like `--prime`'s orange (no comment anywhere singled one
+-	   out); the owner's own ask was "match each other, and match the base font size."
+-	   A button now takes the grammar like every other control. */
+-
+-	/* A slider is a line with a handle — the same grammar as the demo stage's
+-	   resizer: surface thumb, hairline border, a lift. `appearance: none`
+-	   forfeits the UA's parts, so BOTH vendor sets restate every one; the two
+-	   cannot share a selector — a browser drops the whole rule on the pseudo it
+-	   doesn't know. */
+-	.theme-lew42 input[type="range"] { appearance: none; height: 1.4em; background: none; }
+-
+-	.theme-lew42 input[type="range"]::-webkit-slider-runnable-track {
+-		height: 4px; background: var(--line); border-radius: 999px;
+-	}
+-	.theme-lew42 input[type="range"]::-webkit-slider-thumb {
+-		appearance: none;
+-		width: 1.1em; height: 1.1em;
+-		margin-top: calc(2px - 0.55em);
+-		background: var(--surface);
+-		border: 1px solid var(--subtle);
+-		border-radius: 50%;
+-		box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+-	}
+-	.theme-lew42 input[type="range"]:hover::-webkit-slider-thumb { border-color: var(--prime); }
+-
+-	.theme-lew42 input[type="range"]::-moz-range-track {
+-		height: 4px; background: var(--line); border-radius: 999px;
+-	}
+-	.theme-lew42 input[type="range"]::-moz-range-thumb {
+-		width: 1.1em; height: 1.1em;
+-		background: var(--surface);
+-		border: 1px solid var(--subtle);
+-		border-radius: 50%;
+-		box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+-	}
+-	.theme-lew42 input[type="range"]:hover::-moz-range-thumb { border-color: var(--prime); }
+-}
+diff --git a/public/framework/styles/layers/theme/lew42/lew42.js b/public/framework/styles/layers/theme/lew42/lew42.js
+deleted file mode 100644
+index 87a66000de..0000000000
+--- a/public/framework/styles/layers/theme/lew42/lew42.js
++++ /dev/null
+@@ -1,19 +0,0 @@
+-import { View } from "../../../../core/View/View.js";
+-
+-View.stylesheet(import.meta, "lew42.css");
+-
+-/**
+- * lew42 — the theme's behaviour: one function, and deliberately not a class.
+- *
+- *   new App({ config(){ lew42(this); } });
+- *
+- * ⚠ Nothing here may be triggered by `.theme-lew42` appearing. A theme is designed to
+- * render more than once on a page, and behaviour does not survive duplication.
+- * readme.md, and framework/doc/theme-behaviour.md.
+- */
+-export function lew42(app){
+-	app.font("Montserrat");
+-	app.font("Material Icons");
+-}
+-
+-export default lew42;
+diff --git a/public/framework/styles/layers/theme/lew42/page.js b/public/framework/styles/layers/theme/lew42/page.js
+deleted file mode 100644
+index 3a4e5317a1..0000000000
+--- a/public/framework/styles/layers/theme/lew42/page.js
++++ /dev/null
+@@ -1,111 +0,0 @@
+-import { Doc, Sidebar, md, demo, div, p, button, pre, span, icon } from "/app.js";
+-
+-/* css: .theme-lew42 — and the IMPORT is the loading edge, not the annotation.
+- * This page used to call `View.stylesheet(import.meta, "lew42.css")` itself,
+- * which `lew42.js` already does at module scope. `View.stylesheet()` does not
+- * dedupe — it appends a <link> per call — so the site got two identical <link>s
+- * and boot awaited two promises for one file. Importing the module that owns the
+- * CSS is the rule everywhere else; it applies here too. */
+-import "./lew42.js";
+-
+-/* One block of markup, rendered under the theme and under nothing. Same DOM,
+- * same classes, no theme-aware code — which is the claim, so it had better be
+- * literally true. */
+-const sample = () => {
+-	div.c("h1", "App");
+-	p("The root application class that bootstraps your framework instance.");
+-	div.c("h2", "Overview");
+-	p("Configures plugins, registers routes, and renders global Views inside `anchor` elements.");
+-	pre(`app.font("Montserrat");`);
+-	div.c("flex gap v-center", () => {
+-		button.c("bg", "Read guide");
+-		span.c("h4", "annotation");
+-	});
+-};
+-
+-/* A real Sidebar, with real urls — so `.active` and `.in-path` light up on their
+- * own as you navigate. Groups are just entries that have `pages` of their own. */
+-const sidebar = () => new Sidebar({
+-	brand: "LEW42",
+-	pages: [
+-		{ title: "Framework", pages: [
+-			{ title: "Overview", url: "/framework/",        icon: "text_format" },
+-			{ title: "Core",     url: "/framework/core/",   icon: "dashboard" },
+-			{ title: "Styles",   url: "/framework/styles/", icon: "view_quilt" },
+-		]},
+-		{ title: "Core classes", pages: [
+-			{ title: "View",   url: "/framework/core/View/",   icon: "image" },
+-			{ title: "Page",   url: "/framework/core/Page/",   icon: "dashboard" },
+-			{ title: "Router", url: "/framework/core/Router/", icon: "view_quilt" },
+-			{ title: "App",    url: "/framework/core/App/",    icon: "check_box" },
+-		]},
+-	],
+-});
+-
+-export default new Doc({
+-	meta: import.meta,
+-	title: "lew42",
+-	description: "The house theme — Montserrat, one orange, and a sidebar that reads its ink from a token.",
+-	icon: "brush",
+-	files: "page.js lew42.css lew42.js readme.md",
+-	notes: "decisions",
+-	content(){
+-
+-		/* No font call here any more. It used to live on this page, because 166KB
+-		 * on every route for a theme one page used was a bad trade. The theme is
+-		 * site-wide now, so app.js loads both in config() — before first paint,
+-		 * which a call from content() could never be. readme.md §8. */
+-
+-		demo(() => {
+-			div.c("theme-lew42 pad", sample);
+-		}, "A theme is a class you put on anything. `body.theme-lew42` themes the site; `div.theme-lew42` themes one box.");
+-
+-		md("## The sidebar, from two tokens");
+-
+-		/* `.cols.main-aside` (framework.css) — DOM is main-then-sidebar (the rule's own
+-		   order); `order: -1` puts the sidebar back on the left. `--cols-aside` reads
+-		   the same `--sidebar` token the panel already sizes itself from. */
+-		demo(() => {
+-			div.c("theme-lew42 cols main-aside", () => {
+-				div.c("pad flex-1", sample);
+-				sidebar().style({ order: "-1", "--cols-aside": "var(--sidebar)" });
+-			});
+-		}, "Core's `Sidebar`, unmodified. The comp's white panel is `--sidebar-bg` and `--sidebar-ink`; every other colour in it — the group title, the icons, the hover fill, the active row — is a `color-mix` off that one ink.");
+-
+-		demo(() => {
+-			div.c("theme-lew42 cols main-aside", () => {
+-				div.c("pad flex-1", sample);
+-				sidebar().style({ order: "-1", "--cols-aside": "var(--sidebar)" });
+-			}).style({ "--sidebar-bg": "#1f1f1f", "--sidebar-ink": "#e6e6e6" });
+-		}, "The comp's other sidebar. **Two token values, no second design** — and nothing in `lew42.css` mentions `.sidebar`, because a theme that names a component class is a component missing a token.");
+-
+-		md("## Groups and icons");
+-
+-		demo(() => {
+-			div.c("flex gap v-center", () => {
+-				icon("text_format");
+-				icon("dashboard");
+-				icon("view_quilt");
+-				icon("check_box");
+-				icon("image");
+-			});
+-		}, "Material Icons is a **ligature** font: the span really contains the word `check_box` and the font swaps the glyph in. So a page that forgot `app.font(\"Material Icons\")` shows the word, not a blank — which is how you notice.");
+-
+-		md("A sidebar entry with `pages` of its own is a group; one with `icon` gets a glyph. Both are inert data, so a `Page` takes them straight in its constructor:");
+-
+-		md("```js\nnew Sidebar({ pages: [\n    { title: \"Core classes\", pages: [\n        new Page({ title: \"App\", icon: \"check_box\", … }),\n        { title: \"View\", url: \"/framework/core/View/\", icon: \"image\" },\n    ]},\n]});\n```");
+-
+-		md("## Both modes");
+-
+-		demo(() => {
+-			div.c("flex gap all-1", () => {
+-				div.c("theme-lew42 light pad", sample);
+-				div.c("theme-lew42 dark pad", sample);
+-			});
+-		}, "Every token is `light-dark()`, so a mode is one declaration and can't go missing on one side. The comp is light-only — the dark values are derived, and say so in the record.");
+-
+-		md("Next: [util](/framework/styles/layers/util/) — the opt-in classes that mean you rarely write CSS at all.");
+-
+-		md.details(import.meta, "readme.md", "Readme");
+-	}
+-});
+diff --git a/public/framework/styles/layers/theme/lew42/readme.md b/public/framework/styles/layers/theme/lew42/readme.md
+deleted file mode 100644
+index ffa9e2705c..0000000000
+--- a/public/framework/styles/layers/theme/lew42/readme.md
++++ /dev/null
+@@ -1,26 +0,0 @@
+-# lew42 — the house theme: Montserrat, one orange, `light-dark()` tokens; a class you put on anything
+-
+-## Use
+-```js /app.js
+-import { lew42 } from "/framework/styles/layers/theme/lew42/lew42.js";
+-new App({ config(){ lew42(this); } });   // fetches Montserrat + Material Icons before first paint
+-div.c("app theme-lew42", …);             // body-level themes the site; `div.theme-lew42` themes one box
+-```
+-
+-## Watch out
+-- **The design site no longer wears this theme** (2026-12-01, phase 2 of css-theme-phases): `design.localhost`'s `app.js` dropped the `lew42` import, the `config(){ lew42(this); }` call and the `theme-lew42` class, so its `/system/`, `/models/`, `/three/` and other pages now render with the framework's own defaults plus the kit (`lew42/l42.css`, which loads its own fonts: [`lew42/readme.md`](../../../../lew42/readme.md)). The monorepo still wears this theme — nothing here changed for it.
+-- `.theme-lew42` on `.app` itself loses to `@layer site` (`/styles.css`) — flipping the site was one class **plus** deleting the superseded token block; the only symptom is a code box in the wrong palette. [doc/decisions.md](./doc/decisions.md)
+-- No selector here names a component; when one wants to, that component is missing a token and the fix goes there. [doc/port.md](./doc/port.md)
+-- The dark column is derived, not designed — overwrite it; `--bg` and `--code-ink` stay dark in both modes on purpose. [doc/decisions.md](./doc/decisions.md)
+-- `.theme-lew42 h1` is (0,2,0) and out-ranks any component rule that sizes a heading — a fight is a bug in that component. [doc/decisions.md](./doc/decisions.md)
+-- Fonts are a seam: `--font: Montserrat` is declared here, the file is fetched by `app.font()`; an `@font-face` here would flash system-ui at 900. [doc/decisions.md](./doc/decisions.md)
+-- Behaviour is a plain exported function the site calls — never triggered by the class appearing, because a theme renders more than once per page. [/framework/doc/theme-behaviour.md](/framework/doc/theme-behaviour.md)
+-- The base font was `clamp(16px, 2vw, 20px)` — pinned at 20px on every desktop; it is `rem + vw` now, 16px through 1440. [doc/decisions.md](./doc/decisions.md)
+-- Type scale is a rule block on `h1`–`h6`, not eight tokens; heading rhythm is `--flow` in `em`, argued three times. [/framework/core/Page/doc/css.md](/framework/core/Page/doc/css.md)
+-
+-## More
+-- [Overview](/framework/styles/layers/theme/lew42/) — both modes, the two-token sidebar, groups and icons.
+-- [`doc/decisions.md`](./doc/decisions.md) — the Figma-port verdicts, the traps in full, the font-size arc, what wasn't built.
+-- [`doc/port.md`](./doc/port.md) — what of a screen is a theme, the token renames, divergences from the comp.
+-- `doc/file/*.md` — one note per file, rendered by the page's `files:`.
+-- Files that matter: `lew42.css` (tokens, type scale), `lew42.js` (the font call), `page.js` (the demos).
+diff --git a/public/framework/styles/layers/theme/page.js b/public/framework/styles/layers/theme/page.js
+index 46e6ee8404..995766b54a 100644
+--- a/public/framework/styles/layers/theme/page.js
++++ b/public/framework/styles/layers/theme/page.js
+@@ -11,7 +11,7 @@ export default new Page({
+ 	title: "theme",
+ 	description: "The base theme — tokens plus the default look. The layer a theme replaces.",
+ 	icon: "brush",
+-	children: "guide lew42",
++	children: "guide",
+ 
+ 	content(){
+ 
+@@ -95,7 +95,7 @@ export default new Page({
+ 
+ 		md("## Next");
+ 
+-		md("Read [Writing a theme](/framework/styles/layers/theme/guide/) for how to replace all of this — two sample themes, both modes, and why a theme should almost never contain a selector.\n\nThen [lew42](/framework/styles/layers/theme/lew42/), the theme this site is actually wearing: a real design ported from Figma, and the one place a theme was allowed to carry behaviour (a function, never a class).");
++		md("Read [Writing a theme](/framework/styles/layers/theme/guide/) for how to replace all of this — two sample themes, both modes, and why a theme should almost never contain a selector.\n\nThe lew42 theme that used to live here (Montserrat, its own hex) is gone (css-theme-phase-4, 2026-12-02): the site now reads [the kit](/framework/lew42/) directly — `l42.css` loaded by `/app.js`, no `config()` hook, no theme class.");
+ 
+ 	}
+ });
+diff --git a/public/framework/styles/layers/theme/readme.md b/public/framework/styles/layers/theme/readme.md
+index 7f4c59e8f5..b43b539b00 100644
+--- a/public/framework/styles/layers/theme/readme.md
++++ b/public/framework/styles/layers/theme/readme.md
+@@ -8,4 +8,6 @@ _Stub — more to come._
+ 
+ ## Also here (readme audit, 2026-10-13)
+ - [guide](./guide/) — Writing a theme — a theme is a class that sets tokens, nothing more; `paper` and `terminal` prove it, for anyo
+-- [lew42](./lew42/) — lew42 — the house theme: Montserrat, one orange, `light-dark()` tokens; a class you put on anything
++
++`lew42/` (the house theme: Montserrat, one orange, hand-picked hex) is gone (css-theme-phase-4,
++2026-12-02) — the site reads [the kit](/framework/lew42/) directly now.
+diff --git a/public/framework/styles/readme.md b/public/framework/styles/readme.md
+index 640fff8b83..a303546bf8 100644
+--- a/public/framework/styles/readme.md
++++ b/public/framework/styles/readme.md
+@@ -49,8 +49,8 @@ A module stylesheet, when a rung-4 rule is unavoidable: `View.stylesheet(import.
+ - [`doc/theme.md`](./doc/theme.md) tokens, scale, dark · [`doc/audits.md`](./doc/audits.md) evictions, measured · [`doc/scrolling.md`](./doc/scrolling.md) which region scrolls · [`doc/measure.md`](./doc/measure.md) `--measure` proposal, unchanged
+ - [`widths/`](./widths/) **cards and flowing text, one margin** — four arrangements measured; found and fixed the real bug (`.page-content-rows` had no cap outside a `.page` grid, so the AI board's card panel ran full width at 3440); `core/Page/Page.css` now caps it unconditionally. [`system/studies/color/`](./system/studies/color/) **adaptive backgrounds** — `bg-lighten`/`bg-darken` (the step picked per-ground), plus a `--color-text`/`--accent` naming proposal
+ - [`layers/`](./layers/) one page per layer · [`layouts/`](./layouts/readme.md) seventeen whole-page layouts · [`rules/`](./rules/readme.md) dos and don'ts · [`sections/`](./sections/readme.md) landing-page bands · [`elements/`](./elements/readme.md) every styled element
+-- Themes: [`layers/theme/`](./layers/theme/) the base theme · [`layers/theme/guide/`](./layers/theme/guide/readme.md) writing a theme · [`layers/theme/lew42/`](./layers/theme/lew42/readme.md) the house theme · [`css-scopes.txt`](./css-scopes.txt) reserved class prefixes
+-- Files that matter: `/framework/framework.css` (the only `@layer` statement, tokens, utilities), `/styles.css` (this site's skin), `layers/theme/lew42/lew42.css` (the house theme, wired in `app.js`)
++- Themes: [`layers/theme/`](./layers/theme/) the base theme · [`layers/theme/guide/`](./layers/theme/guide/readme.md) writing a theme · [`css-scopes.txt`](./css-scopes.txt) reserved class prefixes. The house theme (`layers/theme/lew42/`, Montserrat + its own hex) is gone (css-theme-phase-4, 2026-12-02) — `framework.css`'s old names now read [`lew42/l42.css`](../lew42/readme.md), the Figma-generated kit, loaded by `/app.js` with the `l42` class on `.app` where `theme-lew42` was.
++- Files that matter: `/framework/framework.css` (the only `@layer` statement, tokens, utilities), `/styles.css` (this site's skin), `lew42/l42.css` (the kit, wired in `app.js`)
+ 
+ ## Notes from your asks
+ 
+diff --git a/public/framework/styles/system/studies/themes/page.js b/public/framework/styles/system/studies/themes/page.js
+index 29feded300..874f9ff065 100644
+--- a/public/framework/styles/system/studies/themes/page.js
++++ b/public/framework/styles/system/studies/themes/page.js
+@@ -14,7 +14,8 @@ const here = new URL(".", import.meta.url).pathname;
+  * Five hand-built alternates + the six the generator makes live, every one of
+  * them painted on the SAME mock UI, so the only variable in the whole page is
+  * the token set. Ground truth: /framework/styles/system/studies/color/ (29 tokens, one seam) and
+- * styles/layers/theme/lew42/lew42.css.
++ * the old styles/layers/theme/lew42/lew42.css (deleted 2026-12-02, css-theme phase 4: the site now
++ * wears the kit, lew42/l42.css). The notes below describe the study as it was run.
+  */
+ 
+ const THEMES = [
+diff --git a/public/styles.css b/public/styles.css
+index ef2f1abb87..441ce91a63 100644
+--- a/public/styles.css
++++ b/public/styles.css
+@@ -362,10 +362,22 @@
+ 	   field. While `.page` painted `--surface`, white was the floor and nothing on it
+ 	   could stand out.
+ 
+-	   `.theme-lew42` paints `--surface` on this same element, so this wins by
+-	   `@layer site` and NOT by specificity — if the theme class ever moves off `.app`
+-	   this silently loses. See styles/layers/theme/lew42/readme.md §7. */
+-	.app { background: var(--wash); }
++	   The theme class moved off `.app` at css-theme-phase-4 (2026-12-02, `.theme-lew42` →
++	   `.l42`): this still wins by `@layer site`, not by specificity, exactly as warned. */
++	.app {
++		/* `--base`, not `--wash` (css-theme-phase-4): the old theme's `--wash` was an opaque
++		   grey; the kit's (`--l42-darken`) is a 5% overlay, so `.app` showed the root's
++		   always-light floor through it in dark mode. `--base` is opaque and resolves here,
++		   where mode.js sets `color-scheme`. */
++		background: var(--base);
++		/* `.theme-lew42` used to carry `color-scheme: light dark` here, which is how
++		   mode.js's "auto" state followed the OS/browser preference (an empty inline
++		   style falls through to whatever the cascade says). The kit's `.l42` pins
++		   `color-scheme: light` instead (same specificity as `:root`'s own `light`, so
++		   it doesn't matter which wins — both are "light", never "light dark"). Restated
++		   here so "auto" still means "follow the OS", not "always light". */
++		color-scheme: light dark;
++	}
+ 
+ 	.page-link-block { background: rgba(0,0,0,0.1); display: block; padding: 1em; margin-bottom: calc(var(--gap) * 1); }   /* was margin-bottom 1em - 2026-09-05 ramps */
+ 
