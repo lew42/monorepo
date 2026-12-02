@@ -192,6 +192,50 @@
 	.page > .wide  { grid-column: wide; }
 	.page > .bleed { grid-column: bleed; margin-inline: calc(var(--gutter-x) * -1); }
 
+	/* ════ FLUSH — the page root pads nothing; sections own their own ════════
+	   Opt-in: `.app.flush` (the design site, phase 3 of css-theme-phases; the
+	   monorepo does not wear it yet — phase 6, after a census of 130+ pages built
+	   on the padded `main` track above). Under it `.pages` and `.page` give up
+	   their own inset, so a section's own FILL can run the full width of the
+	   screen; each DIRECT CHILD of `.page` is that section, and pays its own
+	   `--pad` inline — the same token every other padded box on the site reads
+	   (`framework.css`).
+	   ⚠ `grid-column: bleed` reuses the SAME named line pair `.page > .bleed`
+	     already spans, two lines up — bleed-start/-end sit on the grid's outer
+	     edges, so a flush child is full width with no second template to keep
+	     in step with this one.
+	   ⚠ CONTENT capped by PADDING, not `max-width` + `margin-inline: auto`: a
+	     section's own fill (its background, a photo, a dark band) must still
+	     paint edge to edge — capping the BOX would leave grey showing around a
+	     1600px island on a wide screen. `padding-inline: max(var(--pad), …)`
+	     only grows past the ordinary pad once the box is wider than 1600px plus
+	     two pads; the box stays full width throughout and only its CONTENT
+	     moves in.
+	   ⚠ The FIRST section carries the top inset and the LAST the bottom one, so
+	     nothing touches the screen's top or bottom edge; a section in between
+	     relies on its own flow/margin for rhythm, the same as any other stack of
+	     blocks — a block inset on every section would double that rhythm.
+	   ⚠ The `.default` sheet ("what a region shows when nothing of its own is in
+	     the chain", above) pads 0 too: a page shown with no active child must
+	     not reintroduce the inset `.page` just gave up. */
+	.app.flush .pages:not(:has(> .page.active-page, > .page.active-ancestor)) > .default:not(.columns) {
+		padding: 0;
+	}
+	.app.flush .page { padding: 0; }
+	.app.flush .page > * {
+		grid-column: bleed;
+		padding-inline: max(var(--pad), calc((100% - 1600px) / 2));
+	}
+	.app.flush .page > *:first-child { padding-block-start: var(--pad); }
+	.app.flush .page > *:last-child  { padding-block-end: var(--pad); }
+	.app.flush .page > .bleed { margin-inline: 0; }   /* nothing to spend back — the page pays no inset to begin with */
+	/* Running text keeps a readable measure even inside a full-width section —
+	   about 70 characters, the printed-page number, never the section's own
+	   1600px band cap. */
+	.app.flush .page :is(p, ul, ol, blockquote):not(.wide) {
+		max-width: 70ch;
+	}
+
 	/* The theme sets every `h1` to a flat `3em` (`lew42.css`). A TITLE THAT IS ONE
 	   LONG WORD has no space to wrap on, so at a phone width that word can be wider
 	   than the column — framework.css's base-layer `overflow-wrap: break-word` then

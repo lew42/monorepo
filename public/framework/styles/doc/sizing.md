@@ -56,6 +56,22 @@ can be any width, not consistently as wide as an `.l42-cols`/`.cols` column.
 UNCHANGED — the brief scoped the drop to pad, and `--l42-gap` itself isn't merging into `--gap`
 this phase (below), so its own knobs stay even though nothing sets them either, yet.
 
+## The page root: `flush`
+
+Landed (phase 3, 2026-12-01): `core/Page/Page.css`, `.app.flush`. Opt-in, because the
+monorepo's 130+ pages are built on the padded 40em `main` track below and switching them is
+its own phase (6). Under `flush`, `.pages`/`.page` give up their own inset — every direct
+child of `.page` becomes a full-width SECTION instead, and pays `--pad` inline itself, the
+same token every other padded box on the site already reads. A section's content still stops
+at a measure, but by **padding**, not `max-width` + auto margins: `padding-inline:
+max(var(--pad), (100% - 1600px) / 2)` keeps the section's own fill (a background, a photo, a
+dark band) running edge to edge, and only pushes its content in once the box is wider than
+1600px plus two pads — capping the box itself would leave grey showing around an island on a
+wide screen. Running text narrows further still, to about 70ch, inside that: a 1600px band is
+still too wide a line to read. The first section carries the page's top inset and the last its
+bottom one; a section in between relies on its own flow/margin for rhythm. The design site
+wears `flush`; the monorepo does not yet. [`core/Page/readme.md`](/framework/core/Page/readme.md).
+
 ## Variants: none yet
 
 A wide section is already roomy, because it is wide — there is no "roomy" variant. One candidate,
