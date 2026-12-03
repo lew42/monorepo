@@ -12,6 +12,7 @@ span.c("ui-avatar accent", "AK");
 ## Watch out
 
 - Size is the `--avatar` token, never a variant class — there is no `small`/`large` — [avatar.js](avatar.js)
+- `line-height: 1` and a small `padding` keep initials off the circle's own edge at a tiny scale (a 25%-zoom catalog thumbnail flagged it first, 2026-12-02; `styles/layouts/`'s `smoke-preexisting` task).
 
 ## More
 

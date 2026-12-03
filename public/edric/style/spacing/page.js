@@ -12,7 +12,7 @@ export default {
         div.c("pad", () => {
             a.c("page-back btn bg mb", "Back").href("../");
 
-            h1("Spacing").ac("mb").style("color", "var(--prime)");
+            h1("Spacing").ac("mb").style("color", "var(--prime-ink)");
 
             p("These are the spacing features built into this framework:");
             p("`.pad`: use it if you want padding inside an element.");
@@ -83,19 +83,19 @@ div(() => p("second"));`).ac("pad mb").style({ background: "var(--bg)", color: "
 
             div.c("grid auto gap mb", () => {
                 div.c("pad", () => {
-                    div(() => p("margin-left")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "margin-left": "2em" });
+                    div(() => p("margin-left")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em", "margin-left": "2em" });
                 }).style({ border: "1px solid var(--subtle)", "border-radius": "0.3em" });
 
                 div.c("pad", () => {
-                    div(() => p("margin-right")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "margin-right": "2em" });
+                    div(() => p("margin-right")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em", "margin-right": "2em" });
                 }).style({ border: "1px solid var(--subtle)", "border-radius": "0.3em" });
 
                 div.c("pad", () => {
-                    div(() => p("margin-top")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "margin-top": "2em" });
+                    div(() => p("margin-top")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em", "margin-top": "2em" });
                 }).style({ border: "1px solid var(--subtle)", "border-radius": "0.3em" });
 
                 div.c("pad", () => {
-                    div(() => p("margin-bottom")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "margin-bottom": "2em" });
+                    div(() => p("margin-bottom")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em", "margin-bottom": "2em" });
                 }).style({ border: "1px solid var(--subtle)", "border-radius": "0.3em" });
             });
             pre(`div(() => p("...")).style("margin-left", "2em");
