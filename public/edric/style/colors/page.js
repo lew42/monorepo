@@ -12,7 +12,7 @@ export default {
         div.c("pad", () => {
             a.c("page-back btn bg mb", "Back").href("../");
 
-            h1("Colors").ac("mb").style("color", "var(--prime)");
+            h1("Colors").ac("mb").style("color", "var(--prime-ink)");
 
             p("These are the colors built into this framework:");
             p("`--prime` (neon blue): use it if you want text, a button, or a background to stand out.");
@@ -60,7 +60,7 @@ export default {
             p("All three together: `--dark` for the card, `--prime` for the heading, `--subtle` for the divider under it:").ac("mb");
 
             div.c("pad mb", () => {
-                h2("Notice").style({ color: "var(--prime)", "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" }).ac("mb");
+                h2("Notice").style({ color: "var(--prime-ink)", "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" }).ac("mb");
                 p("Your changes have been saved.");
             }).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
