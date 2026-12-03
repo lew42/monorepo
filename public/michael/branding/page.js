@@ -15,9 +15,7 @@ export default new Page({
 
 	h2("Site nav (for comparison)");
 
-	p("This is `app.nav()` — fixed, minimal, identical on every page. Kept separate from the branding card below on purpose: if CTA buttons and nav links shared one visual slot, they'd start reading as the same kind of thing.");
-
-	app.nav();
+	p("The real nav is the sidebar already on this page — fixed, minimal, identical on every page. Kept separate from the branding card below on purpose: if CTA buttons and nav links shared one visual slot, they'd start reading as the same kind of thing. (`app.nav()` is gone from the current API; there is no separate call to preview it inline.)");
 
 	hr();
 

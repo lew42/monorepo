@@ -15,9 +15,12 @@ export default new Page(demo.layout({
 
 	layout(){
 
+		// ⚠ `padding`, never `--pad`: a calc() that reads the SAME custom property it
+		// overrides is a cycle, so `--pad` goes invalid and `.pad`'s own rule collapses
+		// to 0 (found 2026-12-02, smoke-preexisting).
 		const band = (tone, fn) => div.c("pad", () =>
 			div.c("measure flex v gap", fn).style({ "--measure": "62em", "--gap": "calc(var(--gap) * 1.2)" }))
-			.ac(tone).style("--pad", "calc(var(--pad) * 3.5) calc(var(--pad) * 2)");
+			.ac(tone).style("padding", "calc(var(--pad) * 3.5) calc(var(--pad) * 2)");
 
 		return div.c("page full fill flex v", () => {
 

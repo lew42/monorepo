@@ -16,7 +16,9 @@ css(`@layer theme {
 		color: var(--surface);
 		font-weight: 700;
 		font-size: 0.8em;
+		line-height: 1;
 		letter-spacing: 0.02em;
+		padding: 0.15em;
 		overflow: hidden;
 	}
 	.ui-avatar > img { width: 100%; height: 100%; object-fit: cover; }
