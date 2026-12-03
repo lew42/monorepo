@@ -12,9 +12,11 @@ list of utility classes, no token table. It answers a different question: **give
 to write, where does it go?**`);
 
 		h3("The ladder — stop at the first rung that works");
-		md(`nothing → a utility class → one of the five layout words → an existing component's class →
-the module's own \`.css\` → \`/styles.css\` (skin, loaded last). Inline styles are off the ladder
-entirely, except for a value only known at runtime.`);
+		md(`1. **Use an approved layout or recipe as it is**: a kit component, a layout word, an existing class.
+2. **Otherwise, compose**: generic pieces plus their switches (\`data-n="3"\`, \`data-mode="dark"\`). Never a new class per CSS property.
+3. **Only then, a new class**: shared (two or more places) in the owning module with its prefix; one place, in the page's own \`.css\` behind the page's class.
+
+Tokens only, never a raw colour or size. Inline styles only for a value known at runtime. The full ladder: [doc/rules.md](doc/rules.md#2-climb-the-ladder-stop-at-the-first-rung-that-works).`);
 
 		h3("Four layers, one order");
 		md(`\`base theme site util\`, declared once in \`framework.css\`. The direction matters: \`@layer

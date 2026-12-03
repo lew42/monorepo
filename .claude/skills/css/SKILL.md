@@ -10,8 +10,9 @@ css) — layers, where a declaration belongs, and class naming (`new-css-class` 
 too). Colour and contrast moved to [/framework/design/color/](/framework/design/color/); the
 vocabulary itself is [/framework/styles/](/framework/styles/).
 
-Overview: climb the ladder — nothing → a utility class → a layout word → a component class → the
-module's own CSS — and stop at the first rung that works. Every rule sits in one of `base theme
+Overview: climb the ladder — use a kit component or recipe as it is → compose pieces with their
+switches (`data-n`, `data-mode`) → only then a new class, shared in its module or scoped to one page
+— and stop at the first rung that works. Every rule sits in one of `base theme
 site util`, declared once in `framework.css`. `@layer util` beats `@layer theme` regardless of
 specificity. Constrain the container, never the items. A class that doesn't exist paints nothing
 and throws nothing — verify it by reading the rule.

@@ -12,7 +12,8 @@ does the rule go).
 
 ## Index
 
-- The ladder: nothing → a utility class → a layout word → a component class → the module's own CSS
+- The ladder (the one class policy): use an approved layout or recipe → compose pieces and their
+  switches → only then a new class, shared in its module or scoped to one page
 - The four layers: `base theme site util`
 - Tokens vs declarations
 - Naming and prefixing a new class

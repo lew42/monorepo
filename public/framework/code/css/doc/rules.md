@@ -52,9 +52,33 @@ sibling, and style that sibling off the open state with `~` (`details[open] ~ .b
 
 ## 2. Climb the ladder, stop at the first rung that works
 
-nothing → a utility class → one of the five layout words (`.page .rail .wall .stage .solo` —
-`styles/doc/layout-system.md`) → an existing component's class → the module's own `.css` (layout
-only: where things sit, how they size) → `/styles.css` (skin, `@layer site`).
+This is the one class policy for the framework and the kit (approved in the
+[css-theme plan](http://design.localhost/results/css-theme/), section 10). Before you write a CSS
+rule:
+
+0. **Does it need CSS at all?** Often the element's default is already right.
+1. **Use an approved layout or recipe as it is.** The `/system/` recipes, the kit components
+   (`L42Section`, `L42Cols`, `L42Card`, `L42Stack`...: [lew42/readme.md](../../../lew42/readme.md)),
+   the five layout words (`.page .rail .wall .stage .solo`: `styles/doc/layout-system.md`) and an
+   existing component's class already handle padding, gaps, widths and modes.
+2. **Otherwise, compose.** Put generic pieces together and set their switches. A switch is an
+   attribute with on/off or a few values, written on the component: `data-gap="0|pad"`,
+   `data-n="2|3|4"` (columns), `data-wrap`, `data-stretch`, `data-mode="dark"`. The existing
+   utility classes in `framework.css` (`.flex`, `.gap`, `.pad`...) count as pieces. Never add a new
+   class per CSS property (no `.mt-4`, no `.flex-wrap`): if a switch you need is missing, add it to
+   the component, for every use.
+3. **Only then, a new class.**
+   - **Two or more places use it:** shared CSS in the module that owns it (the kit for anything
+     visual), named with that module's prefix (section 5), reading tokens only.
+   - **One place:** a tiny rule in that page's own `.css` file, behind the page's own class
+     (`.page-models .x`). This is where page- or section-only things live (a 3D viewer's canvas, a
+     one-off diagram).
+
+Never a raw colour or size in a new rule: tokens only, so a mode or theme change still reaches
+it. Never page- or section-specific CSS in `/styles.css` (that file is the site's skin,
+`@layer site`) or in a root rule. No new token, colour, surface class or `data-scale` outside the
+kit. A copy of an existing rule (equal declarations, or one apart) is caught at merge by the
+duplicate check, [CssDupCheck](../../../lew42/lint/readme.md) (a warning, P1).
 
 ⚠ A CONTRACT class can hide the box you built, and nothing throws: `.page` without `default` (or
 a route) is `display: none` by `@layer util`'s arrangement contract at the top of
