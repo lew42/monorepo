@@ -7,3 +7,4 @@
 {"log":{"at":"2026-12-02T23:25:30-06:00","msg":"task-loop status ask 2: minion-minion-outfit-pastwork was stopped on purpose; not woken","ask":2}}
 {"log":{"at":"2026-12-02T23:30:30-06:00","msg":"task-loop status ask 3: minion-minion-outfit-pastwork was stopped on purpose; not woken","ask":3}}
 {"log":{"at":"2026-12-02T23:35:31-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"stop":{"at":"2026-12-03T00:35:34-06:00","why":"dropped: owner minion-minion-outfit-pastwork is stopped"}}
