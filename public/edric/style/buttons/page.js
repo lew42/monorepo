@@ -12,7 +12,7 @@ export default {
         div.c("pad", () => {
             a.c("page-back btn bg mb", "Back").href("../");
 
-            h1("Buttons").ac("mb").style("color", "var(--prime)");
+            h1("Buttons").ac("mb").style("color", "var(--prime-ink)");
 
             p("These are the button features built into this framework:");
             p("`button`: use it for a clickable action, it already inherits the page's font.");

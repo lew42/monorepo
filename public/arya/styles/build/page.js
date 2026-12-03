@@ -43,7 +43,7 @@ export default new Page(import.meta, {
 					div.c("pad", () => {
 						div("$ npm install").style("opacity", "0.5");
 						div("$ node server.js");
-						div("→ localhost").style({ color: "var(--prime)", "font-weight": "600" });
+						div("→ localhost").style({ color: "var(--prime-ink)", "font-weight": "600" });
 					}).style({ ...DARK, "border-radius": "0.5em", "font-family": "Consolas, monospace", "font-size": "0.9em", "line-height": "2" });
 				});
 			}).style({ padding: "3em 1em" });

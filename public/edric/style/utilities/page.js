@@ -12,7 +12,7 @@ export default {
         div.c("pad", () => {
             a.c("page-back btn bg mb", "Back").href("../");
 
-            h1("Utilities").ac("mb").style("color", "var(--prime)");
+            h1("Utilities").ac("mb").style("color", "var(--prime-ink)");
 
             p("These are the utility features built into this framework:");
             p("`.zoom-*`: use it if you want to scale an element up or down.");
