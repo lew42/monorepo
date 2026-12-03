@@ -720,3 +720,4 @@
 {"log":{"at":"2026-12-02T17:40:15-06:00","msg":"task-loop status ask 1: reviewer-css-theme-phase-5 was stopped on purpose; not woken","ask":1}}
 {"log":{"at":"2026-12-02T17:50:14-06:00","msg":"task-loop status ask 2: reviewer-css-theme-phase-5 was stopped on purpose; not woken","ask":2}}
 {"log":{"at":"2026-12-02T18:00:11-06:00","msg":"task-loop status ask 3: reviewer-css-theme-phase-5 was stopped on purpose; not woken","ask":3}}
+{"log":{"at":"2026-12-02T18:10:10-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"css-and-theme-one-simple-system\\\"\"\n}","flag":1}}
