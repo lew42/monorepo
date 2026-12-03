@@ -86,7 +86,7 @@ Also here: [audit/](audit/) (every page layout in use, most-used first) · [make
 | File | What it does |
 |---|---|
 | `Page.class.js` | the class: `class Page extends Item`, `child(name)` (the Router's one hop), `static use(Ext)`, the `page.jsonl` bits (`set`, `file`, `tab`, `place`) |
-| `Frame.js` | `PageFrame`: how a page draws itself — rail, tabs, swaps — read with `doc/Frame-notes.md` |
+| `Frame.js` | `PageFrame`: how a page draws itself — rail, tabs, swaps — read with `doc/Frame-notes.md`. Its nav rows use `Page.css`'s `.page-row` (padding, hover/selected fill, active/focus); the lew42 kit's `L42Item` reads the same class for the same reason — `.l42-item` keeps only its own size-scale gap and padding (css-theme-pairs, 2026-12-02) |
 | `Columns.js` | the Finder shape: `page.columns()`, `column(host)`, `render_column(host)` — opt-in Miller columns |
 | `Children.js` | the deprecated `page.children` shim (`Map`-shaped view over `page.pages`); remove once the census shows 0 live callers |
 | `Reader.js` | `PageLogReader extends Item.Store`: the `Item.Store` for one `page.jsonl`, one per url (`Reader.for`) |

@@ -9,6 +9,8 @@ import { el, div, span } from "../core/View/View.js";
  * tree/nav/menu row, which keeps its padding as a hover/tap target. */
 export default class L42Item extends L42View {
 	static tag_for(o){ return o.link ? "a" : "div"; }
+	// Shares its row body with Page.css's `.page-row` (css-theme-pairs, 2026-12-02) — see l42.css's `.l42-item`.
+	classify(){ super.classify(); this.ac("page-row"); }
 	render(){
 		const o = this.o;
 		if (o.link) this.attr("href", o.link);

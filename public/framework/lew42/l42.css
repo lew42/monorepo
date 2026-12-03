@@ -233,15 +233,12 @@
 	.l42 .l42-list { display: flex; flex-direction: column; gap: 0; min-width: 0; }
 	.l42 .l42-list > .l42-list-title { padding: var(--l42-size-0-5) var(--l42-size-1); }
 	.l42 .l42-list[data-divided] > .l42-item + .l42-item { border-top: 1px solid var(--l42-panel-border); }
-	.l42 .l42-item {
-		/* Figma Row 68:54: pad size/0-5 by size/1, gap size/0-5 (7/14/7 Mobile, 8/16/8 Default: 39 and 45 tall). */
-		display: flex; align-items: center; gap: var(--l42-size-0-5); min-width: 0;
-		padding: var(--l42-size-0-5) var(--l42-size-1); color: inherit; text-decoration: none;
-	}
+	/* The row body itself is Page.css's `.page-row` (L42Item adds that class too, css-theme-pairs
+	 * 2026-12-02) — display/align/padding/color/hover/active/focus all come from there, reading the
+	 * kit's own tokens through the bridge. Only the kit's size-scale gap/padding differ and stay here;
+	 * Figma Row 68:54: pad size/0-5 by size/1, gap size/0-5 (7/14/7 Mobile, 8/16/8 Default: 39 and 45 tall). */
+	.l42 .l42-item { gap: var(--l42-size-0-5); padding: var(--l42-size-0-5) var(--l42-size-1); }
 	.l42 .l42-item[data-flush] { padding: 0; }
-	.l42 a.l42-item:hover, .l42 .l42-item[data-selected], .l42 a.l42-item[data-state="hover"] { background: var(--l42-darken); }
-	.l42 a.l42-item:active, .l42 a.l42-item[data-state="pressed"] { filter: brightness(0.95); }
-	.l42 a.l42-item:focus-visible, .l42 a.l42-item[data-state="focus"] { outline: 2px solid var(--l42-prime); outline-offset: -2px; }
 	.l42 .l42-item-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 	.l42 .l42-item-text > .l42-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.l42 .l42-item-value { flex: none; color: var(--l42-muted); }
@@ -508,14 +505,17 @@
 	.l42 .l42-item > .l42-caret[data-caret="none"] { visibility: hidden; }
 
 	/* Table: { is: "table", columns, rows }. Rows split by panel-border lines. A ruled cell is a painted box, so every cell keeps
-	 * its side padding (law 2); inside a card the table bleeds by that padding instead, like a list, so its words line up. */
-	.l42 .l42-table { width: 100%; border-collapse: collapse; margin: 0; background: none; }
+	 * its side padding (law 2); inside a card the table bleeds by that padding instead, like a list, so its words line up.
+	 * `border-collapse` isn't restated here — framework.css's own `table { border-collapse: collapse; }` already applies
+	 * (same value, lower specificity, cascade reaches it); same reasoning drops `color`/`text-align` from the th/td rule
+	 * below — `--ink` already bridges to `--l42-text`, and `th` already gets `text-align: left` from framework.css. */
+	.l42 .l42-table { width: 100%; margin: 0; background: none; }
 	/* At 1500 px and up, display: table, not the base CSS's scrolling block: as a block the box is 100% wide but its rows hug their
 	   content (a 500 px table in a 1500 px card, recipes/dashboard at 3440, 2026-12-01). Narrower, a wide table keeps the block so it
 	   can scroll instead of spilling out of its card. ⚠ Viewport, not container: the real fix is L42Table wrapping itself in a scroller. */
 	@media (min-width: 1500px) { .l42 .l42-table { display: table; } }
 	.l42 .l42-card > .l42-table { margin-inline: calc(var(--l42-size-1) * -1); width: calc(100% + 2 * var(--l42-size-1)); }
-	.l42 .l42-table th, .l42 .l42-table td { padding: var(--l42-size-0-75) var(--l42-size-1); border: 0; border-bottom: 1px solid var(--l42-panel-border); text-align: start; vertical-align: middle; background: none; color: var(--l42-text); }
+	.l42 .l42-table th, .l42 .l42-table td { padding: var(--l42-size-0-75) var(--l42-size-1); border: 0; border-bottom: 1px solid var(--l42-panel-border); vertical-align: middle; background: none; }
 	.l42 .l42-table th { color: var(--l42-muted); }
 	.l42 .l42-table tbody tr:last-child > * { border-bottom: 0; }
 	.l42 .l42-table [data-align="end"] { text-align: end; }
