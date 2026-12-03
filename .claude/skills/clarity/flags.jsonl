@@ -2665,3 +2665,6 @@
 {"at":"2026-12-03T00:16:22.462Z","target":"public/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture","verdict":"queued","kind":"landing"}
 {"at":"2026-12-03T00:16:22.930Z","target":"public/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture","verdict":"spawned","to":"clarity-mastermind-js-env-architecture"}
 {"at":"2026-12-02T18:30:00-06:00","target":"public/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture","verdict":"clear","what":"Owner-facing proposal page opens with the verdict and a bulleted answer in ten seconds; text-check flags are only on agent working notes (map-*, spike, review), not owner-read.","to":"none"}
+{"at":"2026-12-03T01:53:04.106Z","target":"public/framework/ai/todo.md","verdict":"queued","kind":"proposal"}
+{"at":"2026-12-03T01:54:05.436Z","target":"public/framework/ai/todo.md","verdict":"spawned","to":"clarity-ai"}
+{"at":"2026-12-03T01:55:12.000Z","target":"public/framework/ai/todo.md","verdict":"rewrote","what":"css-theme entry: shortened the over-long .bg-* bullet, split the cryptic 4b/Figma bullet into two plain ones","to":"public/framework/ai/todo.md"}
