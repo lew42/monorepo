@@ -12,3 +12,11 @@
 {"pid_exit":19344,"ended":"2026-12-02T17:38:28-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":19464,"ended":"2026-12-02T17:38:28-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":40656,"ended":"2026-12-02T17:38:28-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"log":{"msg":"Mapped Server.js/plugins (DevSocket, Tail, Append, Tab, MCP.js), the design repo's minimal server, and the browser Item.Store save path (Servex-direct first, dev-socket Append fallback) with a failure matrix. Output: map-devserver.md"},"by":"mastermind-jsenv-map-devserver","ts":"2026-12-02T23:40:34.239Z"}
+{"sessions":[{"id":"mastermind-jsenv-map-devserver","task":"/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/mastermind-jsenv-map-devserver/"}],"by":"mastermind-jsenv-map-devserver","ts":"2026-12-02T23:40:34.241Z"}
+{"pid":7784,"cmd":"node C:\\Code\\lew42\\monorepo/.claude/hooks/ledger.mjs stop","why":"child of claude.exe","agent":"mastermind-jsenv-map-devserver","session":"2e054c4f-9a29-4457-ba68-ebf02bf7d893","started":"2026-12-02T17:40:40-06:00","ppid":44192,"seen":"sample","by":"servex"}
+{"pid_exit":7784,"ended":"2026-12-02T17:41:04-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"complete":{"outcome":"Mapped the dev servers and browser save path for the JS-env architecture study. Output: public/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/map-devserver.md — Server.js/plugins (DevSocket, Tail, Append, Tab, MCP.js) with file:line, the design repo's minimal server (no MCP/AI, loads monorepo Server/ live), Item.Store's Servex-direct-then-dev-socket save path, and a Servex/dev-server failure matrix.","evidence":"public/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/map-devserver.md"},"by":"mastermind-jsenv-map-devserver","ts":"2026-12-02T23:41:09.378Z"}
+{"log":{"at":"2026-12-02T17:41:12-06:00","msg":"session ended (other) without landing"},"by":"ledger","ts":"2026-12-02T23:41:12.134Z"}
+{"pid_exit":44192,"ended":"2026-12-02T17:41:12-06:00","code":0,"signal":null,"by":"servex"}
+{"log":{"at":"2026-12-02T17:41:59-06:00","heartbeat":"skipped","msg":"heartbeat: skipped, landed"}}
