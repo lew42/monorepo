@@ -356,6 +356,14 @@ export class Page extends Pluggable(Item) {
 	add(name, child = {}){
 		const adopt = { name, parent: this, app: this.app };
 
+		// A legacy page's own `render()` would shadow Page's (which owns the view and
+		// the capturing lifecycle) and build DOM nobody keeps — route it through the
+		// `content` seam instead, same as a page written with `content(){ … }`. (doc/decisions.md)
+		if (!(child instanceof Page) && is.fn(child?.render) && !("content" in child)){
+			const { render, ...rest } = child;
+			child = { ...rest, content: render };
+		}
+
 		const page = child instanceof Page ? child.assign(adopt)
 			: new Page(is.fn(child) || typeof child === "string" ? { content: child } : child, adopt);
 

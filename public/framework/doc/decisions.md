@@ -58,7 +58,11 @@ click to see X"* in one glance** — the site sidebar is *which module*, the rai
   Nothing throws. `Page.add()` does the one internal `instanceof` to watch.
 - **A POJO default export whose key collides with a `Page` method shadows it.**
   `{ render(){ … } }` in capture style returns nothing, and `activate()` then reads
-  `.el` of `undefined`. `content()` is the seam that shape wants.
+  `.el` of `undefined`. `content()` is the seam that shape wants — fixed 2026-12-02:
+  `Page.add()` now renames a bare `render` key to `content` before constructing, so
+  the 14 old `edric`/`alex` pages that still wrote `render()` work unchanged. A
+  collision with any OTHER `Page` method (`link()`, say) still shadows it, on purpose
+  — duck typing, not a bug.
 - **`instantiate()` is an unawaited async call in the constructor.** That is what makes
   `window.app = new App()` read well, and `app.ready` covers the wait — but a throw
   outside `load()`'s own try becomes a silent unhandled rejection. One

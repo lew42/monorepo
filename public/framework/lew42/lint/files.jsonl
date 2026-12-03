@@ -5,3 +5,5 @@
 {"file":"fixture.html"}
 {"file":"L42Lint.test.mjs"}
 {"file":"readme.md"}
+{"file":"CssDupCheck.mjs"}
+{"file":"CssDupCheck.test.mjs"}

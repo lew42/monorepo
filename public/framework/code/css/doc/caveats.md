@@ -4,6 +4,12 @@ One line each. Read the one that seems to apply; the detail is where the link po
 contrast caveats (`--wash`, `--muted`, `light-dark()`) live on
 [/framework/design/color/](/framework/design/color/) instead.
 
+- **`.style({"--pad": "calc(var(--pad) * 1.5)"})` on the SAME element is a cycle**, not "the inherited
+  pad, scaled": a custom property that reads itself (even through `calc()`, even with a `var()`
+  fallback) is invalid at computed-value time, so `--pad` resolves to nothing and `.pad`'s own
+  `padding: var(--pad)` collapses to `0` — no warning, no error. Found six places doing this in
+  `styles/layouts/` (2026-12-02, smoke-preexisting). Set the literal `padding`/`gap` property to the
+  `calc()` instead (`padding: "calc(var(--pad) * 1.5)"`) — that reads the INHERITED value, no cycle.
 - **An unlayered rule beats every layer** at any specificity. Everything goes in a layer.
 - **A layer name outside `base theme site util`** is appended last, past `util`, silently.
   `styles/readme.md`.

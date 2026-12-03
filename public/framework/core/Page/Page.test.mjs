@@ -105,4 +105,13 @@ const names = list => [...list].map(x => `${x.constructor.name}:${x.id}`);
 	ok(page.content.add({ type: "part-card", path: "/framework/z/" }).id !== "z", "a content card that carries a path keeps its own id");
 }
 
+// Page.add(): a plain child's own render() must not shadow Page.prototype.render() — it is routed through content instead (core/Page/Page.class.js:356).
+{
+	const parent = new Page({ title: "Parent" });
+	const legacy_render = function render(){ /* a page written before content() existed */ };
+	const child = parent.add("x", { render: legacy_render });
+	ok(typeof child.render === "function" && child.render !== legacy_render, "render() is still Page.prototype's own, not the child's render key");
+	ok(child.content.value === legacy_render, "a bare render key is routed to content instead, the seam content() already protects");
+}
+
 console.log(`Page: ${checks} checks passed`);

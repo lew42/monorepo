@@ -197,7 +197,8 @@ const source = () => band("Source Code", () => div.c("flex v gap", () => {
 		div.c("flex gap v-center pad", () => {
 			[0, 1, 2].forEach(() => span().style({ width: "0.7em", height: "0.7em", borderRadius: "50%", background: "var(--subtle)", opacity: "0.6" }));
 			span.c("h4 muted", "App.js — core/App/").style("marginInlineStart", "calc(var(--flow) * 0.6)");
-		}).style({ "--pad": "calc(var(--pad) * 0.6) var(--pad)", "--gap": "calc(var(--gap) * 0.4)", borderBottom: "1px solid var(--line)" });
+			// ⚠ `padding`/`gap`, never `--pad`/`--gap`: a calc() reading the same custom prop it sets is a cycle (code/css/doc/caveats.md).
+		}).style({ padding: "calc(var(--pad) * 0.6) var(--pad)", gap: "calc(var(--gap) * 0.4)", borderBottom: "1px solid var(--line)" });
 
 		/* The gutter is its own `pre` so it stays put while the code scrolls — same
 		   element, so the two can never disagree about line height. ⚠ `min-width: 0`
