@@ -2,6 +2,7 @@
    Re-run `node public/blog/meta.mjs --write` after writing or editing a post.
    `posts.js` reads this to say how long a post is; the words-per-minute is there. */
 export default {
+	"ai/meet-the-right-people": 2337,
 	"ai/aggregator-content": 1062,
 	"framework/class-cards": 299,
 	"ai/drone-scans": 317,

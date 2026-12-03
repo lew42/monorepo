@@ -150,6 +150,19 @@ export const posts = [
 
 	{
 		section: "ai",
+		name: "meet-the-right-people",
+		title: "Idea: an app for meeting the right people",
+		date: "2026-12-02",
+		description: "Gatsby-level parties as the way in, a reputation layer at the core, and a proximity mode that lets you wave at a stranger on the train without being creepy.",
+
+		// `card.png` is a 1200x628 centre crop of `subway-ar.jpg`, the picture the post
+		// opens with, quantized to stay small. PNG because `meta.mjs` reads its size.
+		image: "/blog/ai/meet-the-right-people/card.png",
+		alt: "A phone held up on a subway car: one passenger with nothing over him, one outlined as a ghost, one with a small name card, one with a full profile card.",
+	},
+
+	{
+		section: "ai",
 		name: "drone-scans",
 		title: "Idea: a fleet of drones that scans a home in minutes",
 		date: "2026-10-01",
