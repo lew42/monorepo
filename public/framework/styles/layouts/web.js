@@ -85,9 +85,7 @@ export function web(config){
 
 		sections: (count = 4, sticky) => words("topics").slice(0, count).forEach((word, i) =>
 			div.c("flex v gap", () => {
-				// ⚠ Sticky paints its own background so it doesn't go transparent while
-				// stuck — so it also needs its own padding, or the heading sits flush
-				// against the box that background just drew (found 2026-12-02, smoke-preexisting).
+				// ⚠ Sticky paints its own background, so it needs its own padding too, or the heading sits flush against it.
 				h2(word).style(sticky ? { position: "sticky", top: "0", background: "var(--surface)", padding: "calc(var(--pad) * 0.3)" } : {});
 				p(site.blurbs[i % site.blurbs.length]);
 			}).style("--gap", "0.6em")),

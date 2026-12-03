@@ -28,9 +28,7 @@ export default new Page(demo.layout({
 
 				div.c("flex v", () => {
 
-					// ⚠ `padding`/`gap`, never `--pad`/`--gap`: a `calc()` override that reads the
-					// SAME custom property it is setting is a cycle, so the property goes invalid
-					// and `.pad`/`.gap`'s own rules collapse to 0 (found 2026-12-02, smoke-preexisting).
+					// ⚠ `padding`/`gap`, never `--pad`/`--gap`: a calc() reading the same custom prop it sets is a cycle (code/css/doc/caveats.md).
 					if (this.shows("header"))
 						div.c("flex gap v-center split pad wash", () => {
 							span.c("h4", site.title.toUpperCase());

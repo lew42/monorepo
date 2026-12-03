@@ -419,9 +419,7 @@ export default new Page(demo.layout({
 			   bands sitting white on top of it. `.wash` is 8% ink, so it is a tint of
 			   whatever ground it lands on and follows a theme swap. */
 			TIERS.forEach(tier =>
-				// ⚠ `padding`, never `--pad`: overriding the CUSTOM PROPERTY a `calc()` on the
-				// SAME element also reads is a cycle (`--pad` becomes invalid, so `.pad`'s own
-				// `padding: var(--pad)` collapsed to 0 — found 2026-12-02, smoke-preexisting).
+				// ⚠ `padding`, never `--pad`: a calc() reading the same custom prop it sets is a cycle (code/css/doc/caveats.md).
 				div.c("wide wash pad flex v gap").style({ "--gap": "var(--flow)", padding: "calc(var(--pad) * 1.5)", borderRadius: "var(--radius)" }).append(() => {
 
 					div.c("flex v gap").style("--gap", "calc(var(--gap) * 0.3)").append(() => {
