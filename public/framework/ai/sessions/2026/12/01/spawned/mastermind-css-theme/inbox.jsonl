@@ -68,3 +68,8 @@
 {"at":"2026-12-02T19:01:08-06:00","from":"minion-minion-smoke-preexisting","kind":"done","text":"Waiting for the sweep's until-loop monitor to signal completion."}
 {"at":"2026-12-02T19:01:34-06:00","from":"minion-minion-smoke-preexisting","kind":"done","text":"Letting the monitor loop run — it will notify me when the sweep's output reaches all 32 lines."}
 {"read_upto":69,"at":"2026-12-02T19:05:20-06:00","by":"servex-task-loop"}
+{"at":"2026-12-02T19:15:09-06:00","from":"minion-minion-smoke-preexisting","kind":"done","text":"Waiting for that monitor to signal."}
+{"read_upto":71,"at":"2026-12-02T19:15:22-06:00","by":"servex-task-loop"}
+{"at":"2026-12-02T19:16:10-06:00","from":"minion-minion-smoke-preexisting","kind":"done","text":"Waiting for the background lint result notification before proceeding."}
+{"at":"2026-12-02T19:18:29-06:00","from":"minion-minion-css-dup-lint","kind":"done","text":"All 10 review findings fixed, tested, and committed on `worktree/qf-2`.\n\n**Commit hash: `7a54d1fa5`** (fixes landed in `fa6609906`, review answers logged in `7a54d1fa5`)\n\n- `node CssDupCheck.test.mjs` → PASS (20 checks)\n- `node --check Server/merge.mjs` → OK\n- Multiset copy-paste bug (finding 1), near-dup 3-declaration floor (finding 2, 369,973→78,413 pairs), and the 45× `onDisk` speedup (finding 4, 7,982ms→179ms) are all re-verified with real numbers in `report.md`.\n- Review answers for findings 1–10 appended to `task.jsonl` (mirrored to MAIN's copy too, since this worktree's own copy had drifted stale)."}
+{"read_upto":74,"at":"2026-12-02T19:20:28-06:00","by":"servex-task-loop"}

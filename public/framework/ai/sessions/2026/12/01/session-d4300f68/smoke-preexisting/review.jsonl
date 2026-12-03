@@ -8,3 +8,13 @@
 {"finding":{"at":"2026-12-02T18:48:08-06:00","n":7,"kind":"note","text":"The six layout pages draw the very source comments the diff added (`// overrides is a cycle…` is the `widest_text_sample` in landing, chat, shell, overlay), so the source viewer grows. Harmless, but the comments are long for the repo's one-line rule."}}
 {"finding":{"at":"2026-12-02T18:48:08-06:00","n":8,"kind":"note","text":"Out-of-scope footgun left: the same `--pad: calc(var(--pad)…)` cycle likely exists elsewhere. `caveats.md` now documents it; a grep or lint rule for it would close it."}}
 {"phase":{"at":"2026-12-02T18:48:08-06:00","n":1,"kind":"findings","status":"done","verdict":"fix","cost":0.34239159999999996,"model":"claude-sonnet-5-5"}}
+{"phase":{"at":"2026-12-02T19:21:30-06:00","n":2,"kind":"answers","status":"start"}}
+{"answer":{"at":"2026-12-02T19:21:30-06:00","n":1,"reply":"fixed: 5b6697c7c — core/Page/Page.test.mjs has a new case for Page.add()'s render->content rewrite, 27/27 checks pass"}}
+{"answer":{"at":"2026-12-02T19:21:30-06:00","n":2,"reply":"fixed: 5b6697c7c (report.md + lint-p0.md) — before (compliance/dev)/after (this worktree) P0 table for all 16 pages, widths 1000+1920, with the reasons each number moved"}}
+{"answer":{"at":"2026-12-02T19:21:30-06:00","n":3,"reply":"fixed: report.md already said qf-7 throughout; the disagreement was session.jsonl's own line 1 (this CLI session's worktree, qf-8) vs line 8 (qf-7, where every commit lives) -- two log lines above this one say so plainly. This folder's record file is session.jsonl, not task.jsonl (Servex opened it that way; SessionRecord.file(dir) reads either name)."}}
+{"answer":{"at":"2026-12-02T19:21:30-06:00","n":4,"reply":"fixed: 5b6697c7c — ui/avatar/readme.md has the line-height/padding line; shots/avatar-zoom25-testimonials.png shows the actual 25%-zoom case"}}
+{"answer":{"at":"2026-12-02T19:21:30-06:00","n":5,"reply":"noted: the stray shot files predate this task (past-work gathering, the reviewer's own shot-sheet tool) -- not mine, left as found"}}
+{"answer":{"at":"2026-12-02T19:21:30-06:00","n":6,"reply":"noted: the mostly-empty wide shots are the demo pages' own design (a framed stage inside the app shell), not something this diff changed"}}
+{"answer":{"at":"2026-12-02T19:21:30-06:00","n":7,"reply":"fixed: 5b6697c7c — cut to one line each in spec/, chat/, landing/, apidoc/page.js and web.js"}}
+{"answer":{"at":"2026-12-02T19:21:30-06:00","n":8,"reply":"noted: code/css/doc/caveats.md (commit d61afea8e) now documents the pattern; a sitewide grep/lint rule for it is a follow-up, out of this task's fence"}}
+{"phase":{"at":"2026-12-02T19:21:30-06:00","n":2,"kind":"answers","status":"done"}}
