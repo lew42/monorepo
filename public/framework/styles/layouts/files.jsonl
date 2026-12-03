@@ -84,3 +84,4 @@
 {"file":"stack/page.js","nav":{"title":"Stack","icon":"view_agenda","description":"Vertical rhythm, and a form that needed none of its own CSS."}}
 {"file":"toc-studio/page.js","nav":{"title":"Tabbed Toc","icon":"toc","description":"A category strip over a scanned table of contents — the real `ext/tabs` CSS, the real `toc()` scan, one row."}}
 {"file":"wire/page.js","nav":{"title":"Wireframes","icon":"view_quilt","description":"Eight generic page skeletons from the Figma, each as one class string — and the one seam the vocabulary cannot say."}}
+{"file":"failures.jsonl"}

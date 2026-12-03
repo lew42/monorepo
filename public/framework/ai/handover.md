@@ -27,48 +27,33 @@ The file a fresh assistant, mastermind or minion reads before anything else. Kee
 **What fell through, computed daily:** [doc/follow-up.md](doc/follow-up.md) (TaskLoop runs it each day and posts the count to the Inbox).
 
 <!-- NOW:start (written by Server/HandoverNow.mjs; do not edit by hand) -->
-## NOW (computed 2026-12-02 00:00 UTC, last 24 h)
+## NOW (computed 2026-12-03 00:00 UTC, last 24 h)
 
-**Pace:** Week: 54% used · 84% gone · 64% of pace (room to spend, 1 day 2 hours left)
+**Pace:** Week: 64% used · 98% gone · 65% of pace (room to spend, 2 hours 59 minutes left)
 
 **Connector:** servex.lew42.com/mcp/remote/… (changed 2026-10-20 22:42 UTC)
 
-**Landed (31):**
-- [Load the minion skill and the page skill first. Budget: $6. Parent: mastermind-design.](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-home-system/) (minion-minion-home-system)
-- [Feedback inbox (obvious): i-mx5atvi8dhn. Problem: One-folder rule broken by code. `TaskDirs.mjs --new <slug> -](/framework/ai/sessions/2026/12/01/spawned/mastermind-ai/) (mastermind-ai)
-- [Load the minion skill and the page skill first. Budget: $6. Parent: mastermind-design.](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-model-explorer/) (minion-minion-model-explorer)
-- [Your brief is at public/framework/ai/sessions/2026/12/01/spawned/mastermind-css-theme/xref/requirements.md. Lo](/framework/ai/sessions/2026/12/01/session-d4300f68/minion-minion-css-xref/) (minion-minion-css-xref)
-- [You are a mastermind for the CSS and theme architecture. INVESTIGATE AND PROPOSE ONLY. Change no CSS yet. Mich](/framework/ai/sessions/2026/12/01/spawned/mastermind-css-theme/) (mastermind-css-theme)
-- [Load the minion skill first. Budget: $4. Parent: mastermind-design.](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-models-parity/) (minion-minion-models-parity)
-- [inv-kit](/framework/ai/sessions/2026/12/01/spawned/mastermind-css-theme/inv-kit/) (minion-css-inv-kit)
-- [inv-framework](/framework/ai/sessions/2026/12/01/spawned/mastermind-css-theme/inv-framework/) (minion-css-inv-framework)
-- [Load the minion skill first. Budget: $3. Time-box: 45 minutes. Parent: mastermind-design. Read-only except you](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-mistake-audit/) (minion-minion-mistake-audit)
-- [Load the minion skill first. Budget: $2. Parent: mastermind-design.](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-reader/) (minion-minion-reader)
-- [Load the minion skill first, and the page skill. Budget: $4. Parent: mastermind-design.](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-home-page/) (minion-minion-home-page)
-- [Load the minion skill first. Budget: $4. Parent: mastermind-design.](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-masonry-components/) (minion-minion-masonry-components)
-- …and 19 more (the [task list](/framework/ai/tasks/))
+**Landed (3):**
+- [You are a worker, not an executive: do this one job yourself; spawn nothing, open no card, merge nothing. Budg](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/mastermind-jsenv-spike-2/) (mastermind-jsenv-spike-2)
+- [You are a worker, not an executive: do this one job yourself, spawn nothing, open no card. Your brief is at pu](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/mastermind-jsenv-map-model/) (mastermind-jsenv-map-model)
+- [You are a worker, not an executive: do this one job yourself, spawn nothing, open no card. Your brief is at pu](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/mastermind-jsenv-map-devserver/) (mastermind-jsenv-map-devserver)
 
-**Open, touched in the window (9):**
-- [You are the mastermind for the Lu42 design repo. Michael talks to you through a cloud voice relay, so stay res](/framework/ai/sessions/2026/12/01/spawned/mastermind-design/) (mastermind-design)
-- [Load the `minion` skill first. Budget: $2 of Fal (hard cap; check with estimate_cost before submitting) plus y](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-sofia-concepts/) (minion-sofia-concepts)
-- [Load the `minion` skill first. Budget: $5. Repo: C:/Code/lew42/design (design.localhost). Read CLAUDE.md, docs](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-fold-twins/) (minion-fold-twins)
-- [css-theme-phases](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/) (minion-css-padding-page)
-- [Load the `minion` skill first. Budget: $5. Repo: C:/Code/lew42/design (design.localhost). Read CLAUDE.md, docs](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-three-pages/) (minion-three-pages)
-- [Your brief is at C:/Code/lew42/monorepo/public/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-pha](/framework/ai/sessions/2026/12/01/session-d4300f68/minion-css-phase-1/) (minion-css-phase-1)
-- [Load the `minion` skill first. Budget: $5. Repo: C:/Code/lew42/design (design.localhost). Read CLAUDE.md, docs](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-three-pages-2/) (minion-three-pages-2)
-- [Load the minion skill first. Budget: $3. Parent: mastermind-design.](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-page-system/) (minion-minion-page-system)
-- [review](/framework/ai/sessions/2026/12/01/spawned/mastermind-css-theme/review/) (reviewer-css-proposal-review)
+**Open, touched in the window (4):**
+- [You are a worker, not an executive: do this one job yourself; spawn nothing, open no card. Budget $6. Parent: ](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/mastermind-jsenv-map-stores/) (mastermind-jsenv-map-stores)
+- [You are a mastermind for an ARCHITECTURE STUDY. Investigate, run a small throwaway spike if it helps, and PROP](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/) (mastermind-js-env-architecture)
+- [Your brief is at public/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/briefs/map-ser](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/minion-jsenv-map-servex/) (minion-jsenv-map-servex)
+- [You are a worker, not an executive: do this one job yourself, spawn nothing, open no card, merge nothing. Your](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/mastermind-jsenv-spike/) (mastermind-jsenv-spike)
 
 **Latest commits on this branch:**
 ```
-898fe6b9c2 servex: log sweep (21 files)
-6f1bc62025 servex: log sweep (26 files)
-f96816616c L42 table: display table at 1500px and up so rows fill a wide card (a 500px table in a 1500px card); narrower keeps the scrolling block
-d4b091fedb css-theme-phases: the padding page brief (one pad token, framework first)
-e3edadeaa4 L42Cols gap 0: size tracks without the absent gaps, so n columns fill the row (a 570px n:6 row made 7 tracks, one empty)
-961159a087 mastermind-mpfb-sofia: log round 10 landing
-c6aa73f76c DatedFiles.session_dir: find a nested spawned session's folder (record_of) so TaskDirs --new and task homes stop making a second session-<id8> folder
-f515e10889 mastermind-mpfb-sofia: Sofia round 10 card (body sliders, poses, shirt chest fix) and session log
+f619b57ce9 css-dup-lint: brief (static duplicate-rule check in l42-lint)
+e027a88638 css-theme-pairs: brief (one of each kit/framework pair)
+97a541bb2b smoke-preexisting: brief (16 pages failing merge smoke on live)
+b5739d706d servex: log sweep (39 files)
+380745a58d css-theme-phase-5: report, review, answers and the rename manifest
+45747381aa servex: log sweep (23 files)
+1c795c8a33 css-theme-phase-5: brief (delete the duplicates once their readers reach 0)
+a109503916 mastermind improvements: pool reclaims a stopped helper's worktree mid-review
 ```
 
 The dated sections below are written by hand and go stale; this block does not.

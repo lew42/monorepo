@@ -1,0 +1,1717 @@
+diff --git a/public/alex/styles/bem/page.js b/public/alex/styles/bem/page.js
+index 3c49fe2652..7c0ea0a8f5 100644
+--- a/public/alex/styles/bem/page.js
++++ b/public/alex/styles/bem/page.js
+@@ -53,7 +53,7 @@ export default {
+     padding: clamp(0.5rem, 2vw, 1rem);
+ }
+ .card__image {
+-    background: var(--bg);
++    background: var(--dark);
+     padding: clamp(1rem, 4vw, 2rem);
+     text-align: center;
+     font-size: clamp(1.5rem, 4vw, 2rem);
+diff --git a/public/arya/styles/build/page.js b/public/arya/styles/build/page.js
+index dd275bccad..07128df99d 100644
+--- a/public/arya/styles/build/page.js
++++ b/public/arya/styles/build/page.js
+@@ -4,7 +4,7 @@ import { demo, note, snippet } from "../../lib/ui.js";
+ 
+ // the only things that are not framework.css classes
+ const PANEL = { background: "white", border: "1px solid rgba(0,0,0,0.1)", "border-radius": "0.5em" };
+-const DARK = { background: "var(--bg)", color: "white" };
++const DARK = { background: "var(--dark)", color: "white" };
+ 
+ export default new Page(import.meta, {
+ 
+diff --git a/public/edric/framework/app/page.js b/public/edric/framework/app/page.js
+index af6907e59d..f3a8d100c5 100644
+--- a/public/edric/framework/app/page.js
++++ b/public/edric/framework/app/page.js
+@@ -18,31 +18,31 @@ export default {
+ 
+             h2("app.$body").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
+             p("The `<body>` View. Every page calls this to opt into the theme.").ac("mb");
+-            pre(`app.$body.ac("theme-1");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`app.$body.ac("theme-1");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             h2("app.$app").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
+             p("The root View your page's content renders into. You won't need this often, but it's there:").ac("mb");
+-            pre(`app.$app.style("padding", "1em");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`app.$app.style("padding", "1em");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             h2("app.stylesheet(url)").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
+             p("Loads a CSS file and returns a promise. Call it from your `page.js` to bring in your own styles:").ac("mb");
+-            pre(`app.stylesheet("/yourname/styles.css");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`app.stylesheet("/yourname/styles.css");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             h2("app.font(name)").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
+             p("Loads a built-in font. The two options right now are `\"Montserrat\"` and `\"Material Icons\"`:").ac("mb");
+-            pre(`app.font("Montserrat");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`app.font("Montserrat");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             h2("app.ready").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
+             p("A promise that resolves once the app has finished booting:").ac("mb");
+             pre(`app.ready.then(() => {
+     console.log("app is ready");
+-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             h2("app.loaded()").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
+             p("A promise that resolves once every stylesheet and font has finished loading:").ac("mb");
+             pre(`app.loaded().then(() => {
+     console.log("everything is loaded");
+-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+         }).style({ "max-width": "40em", margin: "0 auto" });
+     }
+ }
+\ No newline at end of file
+diff --git a/public/edric/framework/page.js b/public/edric/framework/page.js
+index d41790f4f7..3cfd0875f2 100644
+--- a/public/edric/framework/page.js
++++ b/public/edric/framework/page.js
+@@ -31,6 +31,6 @@ export default function() {
+         pre(`div.c("flex gap", () => {
+     p("child 1");
+     p("child 2");
+-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+     }).style({ "max-width": "40em", margin: "0 auto" });
+ }
+\ No newline at end of file
+diff --git a/public/edric/framework/view/page.js b/public/edric/framework/view/page.js
+index 1c1124284a..22564f7e99 100644
+--- a/public/edric/framework/view/page.js
++++ b/public/edric/framework/view/page.js
+@@ -18,86 +18,86 @@ export default {
+             pre(`div.c("flex gap", () => {
+     p("child 1");
+     p("child 2");
+-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             div.c("flex gap", () => {
+                 div.c("flex-1", () => {
+                     h2("Classes").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
+ 
+                     p("`.c(\"cls\")`: create with a class.").ac("mb");
+-                    pre(`div.c("flex gap");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`div.c("flex gap");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("`.ac(\"cls\")`: add a class (or several, space-separated) after the fact.").ac("mb");
+-                    pre(`div().ac("flex gap");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`div().ac("flex gap");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("`.rc(\"cls\")`: remove a class.").ac("mb");
+-                    pre(`div().rc("flex gap");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`div().rc("flex gap");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("`.hc(\"cls\")`: check if it has a class.").ac("mb");
+                     pre(`if (div().hc("active")) {
+     // ...
+-}`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++}`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("`.tc(\"cls\")`: toggle a class on/off.").ac("mb");
+-                    pre(`div().tc("active");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`div().tc("active");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     h2("Content").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
+ 
+                     p("`.append(...)`: add children, views, text, DOM nodes, arrays, or a function that builds them.").ac("mb");
+-                    pre(`div().append(p("hello"), " ", a("link").href("/"));`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`div().append(p("hello"), " ", a("link").href("/"));`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("`.empty(...)`: clear all children, optionally append new ones.").ac("mb");
+-                    pre(`div().empty(p("fresh content"));`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`div().empty(p("fresh content"));`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("`.text(value)`: get or set the text content.").ac("mb");
+-                    pre(`p().text("Hello");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`p().text("Hello");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("`.html(value)`: get or set the inner HTML.").ac("mb");
+-                    pre(`div().html("<b>Hello</b>");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`div().html("<b>Hello</b>");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("Inside `p(...)`, text wrapped in backticks (like this) automatically becomes `code`.").ac("mb");
+-                    pre(`p("Use \`.style()\` to set CSS.");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`p("Use \`.style()\` to set CSS.");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+                 }).style("min-width", "0");
+ 
+                 div.c("flex-1", () => {
+                     h2("Attributes & events").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
+ 
+                     p("`.attr(name, value)`: get or set an HTML attribute.").ac("mb");
+-                    pre(`div().attr("data-id", "42");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`div().attr("data-id", "42");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("`.href(url)`: shortcut for `.attr(\"href\", url)`.").ac("mb");
+-                    pre(`a("Home").href("/");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`a("Home").href("/");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("`.style(prop, value)`: get or set inline CSS. Pass an object to set several at once.").ac("mb");
+-                    pre(`div().style({ padding: "1em", color: "red" });`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`div().style({ padding: "1em", color: "red" });`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("`.on(event, cb)`: add an event listener. It cannot be removed — `on()` registers a wrapper, and the DOM removes by reference.").ac("mb");
+                     pre(`const log = () => console.log("clicked");
+-button("Click me").on("click", log);`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++button("Click me").on("click", log);`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("`.click(cb)`: shortcut for `.on(\"click\", cb)`.").ac("mb");
+-                    pre(`button("Click me").click(() => console.log("clicked!"));`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`button("Click me").click(() => console.log("clicked!"));`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     h2("Visibility & structure").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
+ 
+                     p("`.hide()` / `.show()` / `.toggle()`: control `display`.").ac("mb");
+                     pre(`const box = div();
+ box.hide(); // later...
+-box.show();`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++box.show();`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("`.remove()`: remove it from the page.").ac("mb");
+-                    pre(`div().remove();`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`div().remove();`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("`.append_to(view)`: attach it somewhere else instead of where it was created.").ac("mb");
+-                    pre(`p("Hello").append_to(app.$app);`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`p("Hello").append_to(app.$app);`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     h2("Loading other files").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
+ 
+                     p("`.load(meta, url)`: dynamically import a module and append its default export.").ac("mb");
+-                    pre(`div().load(import.meta, "./widget.js");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`div().load(import.meta, "./widget.js");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+                     p("`.lazy(meta, url)`: same as `.load()`, but waits its turn behind earlier `.lazy()` calls.").ac("mb");
+-                    pre(`div().lazy(import.meta, "./widget.js");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                    pre(`div().lazy(import.meta, "./widget.js");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+                 }).style("min-width", "0");
+             }).ac("mb");
+ 
+diff --git a/public/edric/page.js b/public/edric/page.js
+index 6b31318162..7f04e2efc3 100644
+--- a/public/edric/page.js
++++ b/public/edric/page.js
+@@ -33,7 +33,7 @@ export default function() {
+         pre(`git clone https://github.com/lew42/monorepo.git
+ cd monorepo
+ npm install
+-node server.js`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++node server.js`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+         p("In plain terms: line 1 downloads the code, line 2 steps into the folder, line 3 installs a few small dependencies, and line 4 starts your local server.").ac("mb");
+ 
+@@ -50,7 +50,7 @@ node server.js`).ac("pad mb").style({ background: "var(--bg)", color: "white", "
+ export default function() {
+     h1("Hello World");
+     p("Some text");
+-}`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++}`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+         p("No HTML file to write, no JSX, nothing to compile. Save, refresh your browser at `/yourname/`, and your change shows up.").ac("mb");
+ 
+@@ -78,7 +78,7 @@ export default function() {
+                 li("Book flights for the meetup").ac("uppercase");
+                 li("Reply to the last message");
+             });
+-        }).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++        }).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+         app.loaded().then(() => console.log("Quick Notes ready"));
+ 
+@@ -100,9 +100,9 @@ export default function() {
+         li("Book flights for the meetup").ac("uppercase");
+         li("Reply to the last message");
+     });
+-}).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++}).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+-app.loaded().then(() => console.log("Quick Notes ready"));`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++app.loaded().then(() => console.log("Quick Notes ready"));`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+         p("`img()`, `textarea()`, `button()`, `ul()`/`li()`, `.style()`, `.ac()`, and `app.loaded` are all `View`/`App` (Framework). `\"btn prim\"`, `\"uppercase\"`, `\"auto\"`, `\"flex\"` are all `framework.css` classes (Style).").ac("mb");
+ 
+diff --git a/public/edric/style/buttons/page.js b/public/edric/style/buttons/page.js
+index 9d4707a816..b054ec3131 100644
+--- a/public/edric/style/buttons/page.js
++++ b/public/edric/style/buttons/page.js
+@@ -26,7 +26,7 @@ export default {
+             p("`.btn`, `button`: padding and a pointer cursor, otherwise unstyled. Add `.c(\"cls\")` (or `.ac(\"cls\")`) to any element to apply it, `<button>` already looks like this without any class.").ac("mb");
+ 
+             button("Click me").ac("btn mb");
+-            pre(`button("Click me").ac("btn");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`button("Click me").ac("btn");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -35,14 +35,14 @@ export default {
+             button("Click me").ac("btn bg mb");
+             pre(`button("Click me").ac("btn bg");
+ // or on a link:
+-a("Click me").ac("btn bg").href("/");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++a("Click me").ac("btn bg").href("/");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+             p("`.btn.prim` / `button.prim`: solid `--prime` background, white text.").ac("mb");
+ 
+             button("Click me").ac("btn prim mb");
+-            pre(`button("Click me").ac("btn prim");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`button("Click me").ac("btn prim");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+         }).style({ "max-width": "40em", margin: "0 auto" });
+     }
+ }
+\ No newline at end of file
+diff --git a/public/edric/style/colors/page.js b/public/edric/style/colors/page.js
+index 4030aedf0a..9d774b61bb 100644
+--- a/public/edric/style/colors/page.js
++++ b/public/edric/style/colors/page.js
+@@ -25,23 +25,23 @@ export default {
+ 
+             p("As background:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+             p("Badge").ac("pad mb").style({ background: "var(--prime)", color: "white", "border-radius": "0.3em", display: "inline-block" });
+-            pre(`p("Badge").style({ background: "var(--prime)", color: "white" });`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`p("Badge").style({ background: "var(--prime)", color: "white" });`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             p("As text:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+             p("Text using var(--prime)").style("color", "var(--prime)").ac("mb");
+-            pre(`p("Text").style("color", "var(--prime)");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`p("Text").style("color", "var(--prime)");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+             p("`--bg`: a dark neutral, used by `.btn.bg`.").ac("mb");
+ 
+             p("As background:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+-            p("Badge").ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", display: "inline-block" });
+-            pre(`p("Badge").style({ background: "var(--bg)", color: "white" });`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            p("Badge").ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", display: "inline-block" });
++            pre(`p("Badge").style({ background: "var(--dark)", color: "white" });`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             p("As text:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+-            p("Text using var(--bg)").style("color", "var(--bg)").ac("mb");
+-            pre(`p("Text").style("color", "var(--bg)");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            p("Text using var(--dark)").style("color", "var(--dark)").ac("mb");
++            pre(`p("Text").style("color", "var(--dark)");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -49,11 +49,11 @@ export default {
+ 
+             p("As background:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+             p("Badge").ac("pad mb").style({ background: "var(--subtle)", color: "white", "border-radius": "0.3em", display: "inline-block" });
+-            pre(`p("Badge").style({ background: "var(--subtle)", color: "white" });`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`p("Badge").style({ background: "var(--subtle)", color: "white" });`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             p("As text:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+             p("Text using var(--subtle)").style("color", "var(--subtle)").ac("mb");
+-            pre(`p("Text").style("color", "var(--subtle)");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`p("Text").style("color", "var(--subtle)");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -62,7 +62,7 @@ export default {
+             div.c("pad mb", () => {
+                 h2("Notice").style({ color: "var(--prime)", "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" }).ac("mb");
+                 p("Your changes have been saved.");
+-            }).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            }).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             pre(`div.c("pad", () => {
+     h2("Notice").style({
+@@ -71,7 +71,7 @@ export default {
+         "padding-bottom": "0.3em"
+     });
+     p("Your changes have been saved.");
+-}).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++}).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -80,19 +80,19 @@ export default {
+             p("Quick: just use any color value directly, no variable needed:").ac("mb");
+ 
+             div(() => p("A card using my own color")).ac("pad mb").style({ background: "#e64980", color: "white", "border-radius": "0.3em" });
+-            pre(`div(() => p("A card")).style({ background: "#e64980", color: "white" });`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`div(() => p("A card")).style({ background: "#e64980", color: "white" });`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             p("Reusable: define your own variable in your own stylesheet, then use it exactly like `--prime`. Create `/yourname/styles.css`:").ac("mb");
+ 
+             pre(`:root {
+     --accent2: #e64980;
+-}`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++}`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             p("Load it once, then use `var(--accent2)` anywhere `var(--prime)` works:").ac("mb");
+ 
+             pre(`app.stylesheet("/yourname/styles.css");
+ 
+-h1("Hello").style("color", "var(--accent2)");`).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++h1("Hello").style("color", "var(--accent2)");`).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+         }).style({ "max-width": "40em", margin: "0 auto" });
+     }
+ }
+\ No newline at end of file
+diff --git a/public/edric/style/css/page.js b/public/edric/style/css/page.js
+index f1fa8f500c..da16500849 100644
+--- a/public/edric/style/css/page.js
++++ b/public/edric/style/css/page.js
+@@ -38,20 +38,20 @@ export default {
+     .demo-highlight {
+         font-size: 1.3em;
+     }
+-}`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++}`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+             p("2. Load it once, anywhere in your `page.js`:").ac("mb");
+ 
+-            pre(`app.stylesheet("/edric/style/css/demo.css");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`app.stylesheet("/edric/style/css/demo.css");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+             p("3. Use the class like any other:").ac("mb");
+ 
+             p("Hover me, I'm styled by real CSS").ac("demo-highlight mb");
+-            pre(`p("Hover me").ac("demo-highlight");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`p("Hover me").ac("demo-highlight");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             p("Why bother with a real stylesheet instead of `.style()`? Anything `.style()` can't do inline: `:hover` (try it above), `:focus`, animations, and `@media` queries (that text also grows on narrow screens, try shrinking the window).");
+         }).style({ "max-width": "40em", margin: "0 auto" });
+diff --git a/public/edric/style/example/page.js b/public/edric/style/example/page.js
+index b92122f3ed..581c363dd5 100644
+--- a/public/edric/style/example/page.js
++++ b/public/edric/style/example/page.js
+@@ -25,7 +25,7 @@ export default {
+                     input().attr("placeholder", "Say hello...");
+                     button("Follow").ac("btn prim");
+                 }).style("min-width", "0");
+-            }).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            }).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             p("That card, in code:").ac("mb");
+ 
+@@ -38,7 +38,7 @@ export default {
+         input().attr("placeholder", "Say hello...");
+         button("Follow").ac("btn prim");
+     });
+-}).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });`).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++}).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });`).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+         }).style({ "max-width": "40em", margin: "0 auto" });
+     }
+ }
+\ No newline at end of file
+diff --git a/public/edric/style/forms/page.js b/public/edric/style/forms/page.js
+index 87f26b44b8..98ea60d040 100644
+--- a/public/edric/style/forms/page.js
++++ b/public/edric/style/forms/page.js
+@@ -25,7 +25,7 @@ export default {
+             p("`input`, `select`, `textarea` inherit the page's font, default to `width: 100%`, and get padding plus a subtle border. Here's a live one:").ac("mb");
+ 
+             input().attr("placeholder", "Type here...").ac("mb");
+-            pre(`input().attr("placeholder", "Type here...");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`input().attr("placeholder", "Type here...");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -38,7 +38,7 @@ export default {
+             pre(`select(() => {
+     option("Option 1");
+     option("Option 2");
+-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -51,14 +51,14 @@ export default {
+             pre(`fieldset(() => {
+     legend("Section");
+     p("First paragraph, right under the legend.");
+-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+             p("`textarea.auto`: grows to fit its content instead of scrolling:").ac("mb");
+ 
+             textarea.c("auto").text("This textarea grows\nas you add more lines,\ninstead of scrolling.").ac("mb");
+-            pre(`textarea.c("auto").text("Some\\nmulti-line\\ncontent...");`).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`textarea.c("auto").text("Some\\nmulti-line\\ncontent...");`).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+         }).style({ "max-width": "40em", margin: "0 auto" });
+     }
+ }
+\ No newline at end of file
+diff --git a/public/edric/style/layout/page.js b/public/edric/style/layout/page.js
+index 66531b7a29..9cc0e0623e 100644
+--- a/public/edric/style/layout/page.js
++++ b/public/edric/style/layout/page.js
+@@ -29,13 +29,13 @@ export default {
+             p("`.flex`: arranges children in a row. Add `.v` for a column instead, `.split` to push children apart, and `.flex-1` on a child to make it fill the leftover space:").ac("mb");
+ 
+             div.c("flex gap mb", () => {
+-                div.c("flex-1", () => p("flex-1")).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "text-align": "center" });
+-                div.c("flex-1", () => p("flex-1")).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "text-align": "center" });
++                div.c("flex-1", () => p("flex-1")).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", "text-align": "center" });
++                div.c("flex-1", () => p("flex-1")).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", "text-align": "center" });
+             });
+             pre(`div.c("flex gap", () => {
+     div.c("flex-1", () => p("Column 1"));
+     div.c("flex-1", () => p("Column 2"));
+-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             p("Heads up: a child with a long unbreakable line (like a `pre` block) can force the whole row to overflow. If that happens, add `.style(\"min-width\", \"0\")` to the child.").ac("mb");
+ 
+@@ -44,15 +44,15 @@ export default {
+             p("`.grid`: arranges children in a grid. `.grid.auto` fits as many equal-width columns as it can, and wraps automatically on smaller screens:").ac("mb");
+ 
+             div.c("grid auto gap mb", () => {
+-                div(() => p("A")).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "text-align": "center" });
+-                div(() => p("B")).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "text-align": "center" });
+-                div(() => p("C")).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "text-align": "center" });
++                div(() => p("A")).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", "text-align": "center" });
++                div(() => p("B")).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", "text-align": "center" });
++                div(() => p("C")).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", "text-align": "center" });
+             });
+             pre(`div.c("grid auto gap", () => {
+     div(() => p("A"));
+     div(() => p("B"));
+     div(() => p("C"));
+-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -61,22 +61,22 @@ export default {
+             p("Gap: use `.gap` (1em) or `.gap-2em` (2em), or set your own with `.style(\"gap\", ...)`:").ac("mb");
+ 
+             div.c("flex", () => {
+-                div(() => p("A")).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+-                div(() => p("B")).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                div(() => p("A")).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
++                div(() => p("B")).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+             }).style({ gap: "3em", "margin-bottom": "1em" });
+-            pre(`div.c("flex", () => { ... }).style("gap", "3em");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`div.c("flex", () => { ... }).style("gap", "3em");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             p("Padding: use `.pad`, or set your own with `.style(\"padding\", ...)`:").ac("mb");
+ 
+             div.c("flex gap", () => {
+-                div(() => p("A")).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+-                div(() => p("B")).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                div(() => p("A")).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
++                div(() => p("B")).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+             }).style({ padding: "2em", background: "var(--subtle)", "border-radius": "0.3em", "margin-bottom": "1em" });
+-            pre(`div.c("flex gap", () => { ... }).style("padding", "2em");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`div.c("flex gap", () => { ... }).style("padding", "2em");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             p("Margin: use `.mb`, or set your own with `.style(\"margin\", ...)`, this spaces the whole container from what comes after it. It won't space the children apart though, remember `.flex > * { margin: 0 }` resets that, use `.gap` for spacing between children instead:").ac("mb");
+ 
+-            pre(`div.c("flex gap", () => { ... }).style("margin-bottom", "2em");`).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`div.c("flex gap", () => { ... }).style("margin-bottom", "2em");`).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+         }).style({ "max-width": "40em", margin: "0 auto" });
+     }
+ }
+\ No newline at end of file
+diff --git a/public/edric/style/media/page.js b/public/edric/style/media/page.js
+index 162c88c849..03c026b7ec 100644
+--- a/public/edric/style/media/page.js
++++ b/public/edric/style/media/page.js
+@@ -23,21 +23,21 @@ export default {
+ 
+             img().attr("src", "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='400'><rect width='100%25' height='100%25' fill='%235a57ff'/><text x='50%25' y='50%25' fill='white' font-size='40' text-anchor='middle' dominant-baseline='middle'>1200x400 image</text></svg>").ac("mb");
+             pre(`img().attr("src", "wide-image.jpg");
+-// real size 1200x400, capped to the container's width`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++// real size 1200x400, capped to the container's width`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+             p("`svg` files work the same as any other image, just point `img()` at the file:").ac("mb");
+ 
+             img().attr("src", "/edric/image/icon.svg").style({ width: "4em", height: "4em" }).ac("mb");
+-            pre(`img().attr("src", "/edric/image/icon.svg").style({ width: "4em", height: "4em" });`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`img().attr("src", "/edric/image/icon.svg").style({ width: "4em", height: "4em" });`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+             p("`video`: same capping applies. Add `controls` so it's playable:").ac("mb");
+ 
+             video().attr("src", "/edric/image/sample-video.mp4").attr("controls", "").style({ width: "100%", "border-radius": "0.3em" }).ac("mb");
+-            pre(`video().attr("src", "/edric/image/sample-video.mp4").attr("controls", "");`).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`video().attr("src", "/edric/image/sample-video.mp4").attr("controls", "");`).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+         }).style({ "max-width": "40em", margin: "0 auto" });
+     }
+ }
+\ No newline at end of file
+diff --git a/public/edric/style/spacing/page.js b/public/edric/style/spacing/page.js
+index 696c3d1b35..bb4cc17e05 100644
+--- a/public/edric/style/spacing/page.js
++++ b/public/edric/style/spacing/page.js
+@@ -44,7 +44,7 @@ export default {
+             pre(`div.c("pad", () => p("content"));                      // 1em padding
+ div(() => p("content")).style("padding", "2em"); // 2em padding
+ div(() => p("content")).style("padding", "3em"); // 3em padding
+-div(() => p("content")).style("padding", "4em"); // 4em padding`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++div(() => p("content")).style("padding", "4em"); // 4em padding`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             p("Padding on just one side, use `.style(\"padding-left\"/\"padding-right\"/\"padding-top\"/\"padding-bottom\", ...)`:").ac("mb");
+ 
+@@ -57,51 +57,51 @@ div(() => p("content")).style("padding", "4em"); // 4em padding`).ac("pad mb").s
+             pre(`div.c("pad").style("padding-left", "2em");
+ div.c("pad").style("padding-right", "2em");
+ div.c("pad").style("padding-top", "2em");
+-div.c("pad").style("padding-bottom", "2em");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++div.c("pad").style("padding-bottom", "2em");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             p("`.all-pad > *`: pads every direct child instead of the container itself:").ac("mb");
+ 
+             div.c("all-pad flex gap mb", () => {
+-                div(() => p("one")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+-                div(() => p("two")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++                div(() => p("one")).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
++                div(() => p("two")).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+             });
+             pre(`div.c("all-pad flex gap", () => {
+     div(() => p("one"));
+     div(() => p("two"));
+-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+             p("`.mb`: `margin-bottom: 1em`, space below a box before the next one starts:").ac("mb");
+ 
+-            div.c("mb", () => p("first")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+-            div(() => p("second")).ac("mb").style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
++            div.c("mb", () => p("first")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
++            div(() => p("second")).ac("mb").style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+             pre(`div.c("mb", () => p("first"));
+-div(() => p("second"));`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++div(() => p("second"));`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             p("Margin on just one side, use `.style(\"margin-left\"/\"margin-right\"/\"margin-top\"/\"margin-bottom\", ...)`. A border box is drawn around each so the push is visible:").ac("mb");
+ 
+             div.c("grid auto gap mb", () => {
+                 div.c("pad", () => {
+-                    div(() => p("margin-left")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "margin-left": "2em" });
++                    div(() => p("margin-left")).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", "margin-left": "2em" });
+                 }).style({ border: "1px solid var(--subtle)", "border-radius": "0.3em" });
+ 
+                 div.c("pad", () => {
+-                    div(() => p("margin-right")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "margin-right": "2em" });
++                    div(() => p("margin-right")).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", "margin-right": "2em" });
+                 }).style({ border: "1px solid var(--subtle)", "border-radius": "0.3em" });
+ 
+                 div.c("pad", () => {
+-                    div(() => p("margin-top")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "margin-top": "2em" });
++                    div(() => p("margin-top")).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", "margin-top": "2em" });
+                 }).style({ border: "1px solid var(--subtle)", "border-radius": "0.3em" });
+ 
+                 div.c("pad", () => {
+-                    div(() => p("margin-bottom")).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em", "margin-bottom": "2em" });
++                    div(() => p("margin-bottom")).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em", "margin-bottom": "2em" });
+                 }).style({ border: "1px solid var(--subtle)", "border-radius": "0.3em" });
+             });
+             pre(`div(() => p("...")).style("margin-left", "2em");
+ div(() => p("...")).style("margin-right", "2em");
+ div(() => p("...")).style("margin-top", "2em");
+-div(() => p("...")).style("margin-bottom", "2em");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++div(() => p("...")).style("margin-bottom", "2em");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -109,32 +109,32 @@ div(() => p("...")).style("margin-bottom", "2em");`).ac("pad mb").style({ backgr
+ 
+             p("1em (`.gap`)").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+             div.c("flex gap mb", () => {
+-                div(() => p("a")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+-                div(() => p("b")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
++                div(() => p("a")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
++                div(() => p("b")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+             });
+ 
+             p("2em (`.gap-2em`)").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+             div.c("flex gap-2em mb", () => {
+-                div(() => p("a")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+-                div(() => p("b")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
++                div(() => p("a")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
++                div(() => p("b")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+             });
+ 
+             p("3em (custom)").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+             div.c("flex mb", () => {
+-                div(() => p("a")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+-                div(() => p("b")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
++                div(() => p("a")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
++                div(() => p("b")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+             }).style("gap", "3em");
+ 
+             p("4em (custom)").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+             div.c("flex mb", () => {
+-                div(() => p("a")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+-                div(() => p("b")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
++                div(() => p("a")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
++                div(() => p("b")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+             }).style("gap", "4em");
+ 
+             pre(`div.c("flex gap", () => { ... });     // 1em gap
+ div.c("flex gap-2em", () => { ... }); // 2em gap
+ div.c("flex", () => { ... }).style("gap", "3em"); // 3em gap
+-div.c("flex", () => { ... }).style("gap", "4em"); // 4em gap`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++div.c("flex", () => { ... }).style("gap", "4em"); // 4em gap`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+diff --git a/public/edric/style/tailwind/page.js b/public/edric/style/tailwind/page.js
+index 690a7a922f..2e4526f519 100644
+--- a/public/edric/style/tailwind/page.js
++++ b/public/edric/style/tailwind/page.js
+@@ -24,7 +24,7 @@ export default {
+ 
+             pre(`const script = document.createElement("script");
+ script.src = "https://cdn.tailwindcss.com";
+-document.head.appendChild(script);`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++document.head.appendChild(script);`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -32,7 +32,7 @@ document.head.appendChild(script);`).ac("pad mb").style({ background: "var(--bg)
+ 
+             pre(`div.c("flex gap-4 p-4 bg-blue-500 text-white rounded-lg", () => {
+     p("Styled entirely with Tailwind");
+-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+diff --git a/public/edric/style/typography/page.js b/public/edric/style/typography/page.js
+index c92eb68f9e..90923dced3 100644
+--- a/public/edric/style/typography/page.js
++++ b/public/edric/style/typography/page.js
+@@ -33,22 +33,22 @@ export default {
+             p("Long words wrap instead of overflowing (`overflow-wrap: break-word`).").ac("mb");
+ 
+             p("Live:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+-            p("https://www.example.com/a/very/long/url/that/would/otherwise/overflow/its/container/if/it/couldnt/wrap").ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            p("https://www.example.com/a/very/long/url/that/would/otherwise/overflow/its/container/if/it/couldnt/wrap").ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+             p("Code:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+             pre(`p("a-very-long-unbreakable-string...");
+-// wraps on its own, no class needed`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++// wraps on its own, no class needed`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+             p("`pre` and `code` use a monospace font.").ac("mb");
+ 
+             p("Live:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+-            pre(`const example = "monospace";`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`const example = "monospace";`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+             p("This sentence has inline `code` in it too, from wrapping words in backticks.").ac("mb");
+             p("Code:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+             pre(`pre('const example = "monospace";');
+ 
+-p("This has inline \`code\` in it.");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++p("This has inline \`code\` in it.");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -72,7 +72,7 @@ p("This has inline \`code\` in it.");`).ac("pad mb").style({ background: "var(--
+ ol(() => {
+     li("First step");
+     li("Second step");
+-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -85,7 +85,7 @@ ol(() => {
+             p("Code:").ac("mb").style({ "font-style": "italic", opacity: "0.7" });
+             pre(`p("hello world");                   // hello world
+ p("hello world").ac("capitalize"); // Hello World
+-p("hello world").ac("uppercase");  // HELLO WORLD`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++p("hello world").ac("uppercase");  // HELLO WORLD`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -99,7 +99,7 @@ p("hello world").ac("uppercase");  // HELLO WORLD`).ac("pad mb").style({ backgro
+                     li("Read the docs").ac("capitalize");
+                     li("Run the example");
+                 });
+-            }).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            }).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             pre(`div.c("pad", () => {
+     p("category").ac("uppercase");
+@@ -109,7 +109,7 @@ p("hello world").ac("uppercase");  // HELLO WORLD`).ac("pad mb").style({ backgro
+         li("Read the docs").ac("capitalize");
+         li("Run the example");
+     });
+-}).style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });`).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++}).style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });`).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+         }).style({ "max-width": "40em", margin: "0 auto" });
+     }
+ }
+\ No newline at end of file
+diff --git a/public/edric/style/utilities/page.js b/public/edric/style/utilities/page.js
+index 9bd0c6c30e..4eee2aff03 100644
+--- a/public/edric/style/utilities/page.js
++++ b/public/edric/style/utilities/page.js
+@@ -29,13 +29,13 @@ export default {
+             p("`.zoom-25` through `.zoom-200`, plus `.zoom-responsive`: scales an element with CSS `zoom`. Same box at three different zoom levels:").ac("mb");
+ 
+             div.c("flex gap v-center mb", () => {
+-                div.c("zoom-50", () => p("box")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+-                div.c("zoom-100", () => p("box")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+-                div.c("zoom-150", () => p("box")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
++                div.c("zoom-50", () => p("box")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
++                div.c("zoom-100", () => p("box")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
++                div.c("zoom-150", () => p("box")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+             });
+             pre(`div.c("zoom-50", () => p("box"));
+ div.c("zoom-100", () => p("box"));
+-div.c("zoom-150", () => p("box"));`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++div.c("zoom-150", () => p("box"));`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -43,7 +43,7 @@ div.c("zoom-150", () => p("box"));`).ac("pad mb").style({ background: "var(--bg)
+ 
+             p("`pre`: scrolls horizontally instead of stretching the page. This line is long on purpose, try scrolling it instead of the page:").ac("mb");
+ 
+-            pre(`const thisIsOneVeryLongLineThatWontWrapAndInsteadScrollsHorizontallyInsideThisBoxInsteadOfStretchingTheWholePage = true;`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++            pre(`const thisIsOneVeryLongLineThatWontWrapAndInsteadScrollsHorizontallyInsideThisBoxInsteadOfStretchingTheWholePage = true;`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -52,13 +52,13 @@ div.c("zoom-150", () => p("box"));`).ac("pad mb").style({ background: "var(--bg)
+             p("There's no class for rounded corners in `framework.css`, this is just normal CSS via `.style(\"border-radius\", ...)`. Almost every box on this site uses `0.3em` for a subtle round, here it is next to a fully rounded pill and a circle:").ac("mb");
+ 
+             div.c("flex gap v-center mb", () => {
+-                div(() => p("0.3em")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
+-                div(() => p("pill")).style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "999px" });
+-                div().style({ background: "var(--bg)", width: "3em", height: "3em", "border-radius": "50%" });
++                div(() => p("0.3em")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em" });
++                div(() => p("pill")).style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "999px" });
++                div().style({ background: "var(--dark)", width: "3em", height: "3em", "border-radius": "50%" });
+             });
+             pre(`div(() => p("...")).style("border-radius", "0.3em");  // subtle round
+ div(() => p("...")).style("border-radius", "999px"); // full pill
+-div(() => p("...")).style("border-radius", "50%");   // circle (needs equal width/height)`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++div(() => p("...")).style("border-radius", "50%");   // circle (needs equal width/height)`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -73,7 +73,7 @@ div(() => p("...")).style("border-radius", "50%");   // circle (needs equal widt
+             });
+             pre(`div(() => p("...")).style("box-shadow", "0 1px 3px rgba(0,0,0,0.3)");  // small
+ div(() => p("...")).style("box-shadow", "0 4px 8px rgba(0,0,0,0.3)");  // medium
+-div(() => p("...")).style("box-shadow", "0 10px 20px rgba(0,0,0,0.3)"); // large`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++div(() => p("...")).style("box-shadow", "0 10px 20px rgba(0,0,0,0.3)"); // large`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -86,7 +86,7 @@ div(() => p("...")).style("box-shadow", "0 10px 20px rgba(0,0,0,0.3)"); // large
+                 overflow: "hidden",
+                 "text-overflow": "ellipsis",
+                 "white-space": "nowrap",
+-                background: "var(--bg)",
++                background: "var(--dark)",
+                 color: "white",
+                 padding: "0.5em 1em",
+                 "border-radius": "0.3em"
+@@ -96,7 +96,7 @@ div(() => p("...")).style("box-shadow", "0 10px 20px rgba(0,0,0,0.3)"); // large
+     overflow: "hidden",
+     "text-overflow": "ellipsis",
+     "white-space": "nowrap"
+-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             hr();
+ 
+@@ -105,15 +105,15 @@ div(() => p("...")).style("box-shadow", "0 10px 20px rgba(0,0,0,0.3)"); // large
+             p("There's no hover class, and inline `.style()` can't target `:hover` either, that needs real CSS. Swap styles with `.on(\"mouseenter\"/\"mouseleave\", ...)` instead:").ac("mb");
+ 
+             div(() => p("Hover me"))
+-                .style({ background: "var(--bg)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em", display: "inline-block", cursor: "pointer" })
++                .style({ background: "var(--dark)", color: "white", padding: "0.5em 1em", "border-radius": "0.3em", display: "inline-block", cursor: "pointer" })
+                 .ac("mb")
+                 .on("mouseenter", function(){ this.style("background", "var(--prime)"); })
+-                .on("mouseleave", function(){ this.style("background", "var(--bg)"); });
++                .on("mouseleave", function(){ this.style("background", "var(--dark)"); });
+ 
+             pre(`div(() => p("Hover me"))
+-    .style({ background: "var(--bg)", color: "white" })
++    .style({ background: "var(--dark)", color: "white" })
+     .on("mouseenter", function() { this.style("background", "var(--prime)"); })
+-    .on("mouseleave", function() { this.style("background", "var(--bg)"); });`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
++    .on("mouseleave", function() { this.style("background", "var(--dark)"); });`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
+ 
+             p("If you'd rather write a real `:hover` rule instead of JS, that needs a loaded stylesheet, see ", a("Normal CSS").href("/edric/style/css/"), ".");
+         }).style({ "max-width": "40em", margin: "0 auto" });
+diff --git a/public/framework/ai/sessions/2026/12/02/session-1abbe56c/scratch/alias-rename-manifest.json b/public/framework/ai/sessions/2026/12/02/session-1abbe56c/scratch/alias-rename-manifest.json
+new file mode 100644
+index 0000000000..cf32445305
+--- /dev/null
++++ b/public/framework/ai/sessions/2026/12/02/session-1abbe56c/scratch/alias-rename-manifest.json
+@@ -0,0 +1,298 @@
++[
++  {
++    "file": "public/alex/styles/bem/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/app/style.css",
++    "old": "--bg",
++    "skipped": "local redeclaration"
++  },
++  {
++    "file": "public/arya/styles/build/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/arya/styles/page.js",
++    "old": "--bg",
++    "skipped": "local redeclaration"
++  },
++  {
++    "file": "public/edric/framework/app/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/edric/framework/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/edric/framework/view/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/edric/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/edric/style/buttons/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/edric/style/colors/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/edric/style/css/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/edric/style/example/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/edric/style/forms/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/edric/style/layout/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/edric/style/media/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/edric/style/spacing/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/edric/style/tailwind/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/edric/style/typography/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/edric/style/utilities/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/framework/core/Page/card/card.css",
++    "old": "--darken-1",
++    "new": "--shade-a08",
++    "applied": true
++  },
++  {
++    "file": "public/framework/core/Page/card/grounds/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/framework/core/Page/card/grounds/page.js",
++    "old": "--darken-1",
++    "new": "--shade-a08",
++    "applied": true
++  },
++  {
++    "file": "public/framework/ext/drawer/drawer.css",
++    "old": "--lighten-2",
++    "new": "--paper-a16",
++    "applied": true
++  },
++  {
++    "file": "public/framework/ext/drawer/drawer.css",
++    "old": "--lighten-3",
++    "new": "--paper-a32",
++    "applied": true
++  },
++  {
++    "file": "public/framework/research/2026/10/29/persistence-sync/design/replay-lab.html",
++    "old": "--bg",
++    "skipped": "local redeclaration"
++  },
++  {
++    "file": "public/framework/research/2026/10/29/persistence-sync/persistence-sync/app/app.css",
++    "old": "--bg",
++    "skipped": "local redeclaration"
++  },
++  {
++    "file": "public/framework/styles/elements/forms/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/framework/styles/layouts/overlay/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/framework/styles/sections/tone.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/framework/styles/system/studies/color/adaptive.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/framework/styles/system/studies/color/adaptive.js",
++    "old": "--lighten-2",
++    "new": "--paper-a16",
++    "applied": true
++  },
++  {
++    "file": "public/framework/styles/system/studies/color/adaptive.js",
++    "old": "--darken-1",
++    "new": "--shade-a08",
++    "applied": true
++  },
++  {
++    "file": "public/framework/styles/system/studies/color/study.js",
++    "old": "--lighten-1",
++    "new": "--paper-a08",
++    "applied": true
++  },
++  {
++    "file": "public/framework/styles/system/studies/color/study.js",
++    "old": "--lighten-2",
++    "new": "--paper-a16",
++    "applied": true
++  },
++  {
++    "file": "public/framework/styles/system/studies/color/study.js",
++    "old": "--lighten-3",
++    "new": "--paper-a32",
++    "applied": true
++  },
++  {
++    "file": "public/framework/styles/system/studies/color/study.js",
++    "old": "--darken-1",
++    "new": "--shade-a08",
++    "applied": true
++  },
++  {
++    "file": "public/framework/styles/system/studies/color/study.js",
++    "old": "--darken-2",
++    "new": "--shade-a16",
++    "applied": true
++  },
++  {
++    "file": "public/framework/styles/system/studies/color/study.js",
++    "old": "--darken-3",
++    "new": "--shade-a32",
++    "applied": true
++  },
++  {
++    "file": "public/framework/ui/avatar/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  },
++  {
++    "file": "public/framework/ui/background/background.js",
++    "old": "--lighten-2",
++    "new": "--paper-a16",
++    "applied": true
++  },
++  {
++    "file": "public/framework/ui/background/background.js",
++    "old": "--lighten-3",
++    "new": "--paper-a32",
++    "applied": true
++  },
++  {
++    "file": "public/framework/ui/background/background.js",
++    "old": "--darken-1",
++    "new": "--shade-a08",
++    "applied": true
++  },
++  {
++    "file": "public/framework/ui/background/background.js",
++    "old": "--darken-2",
++    "new": "--shade-a16",
++    "applied": true
++  },
++  {
++    "file": "public/framework/ui/background/background.js",
++    "old": "--darken-3",
++    "new": "--shade-a32",
++    "applied": true
++  },
++  {
++    "file": "public/framework/ui/background/page.js",
++    "old": "--lighten-3",
++    "new": "--paper-a32",
++    "applied": true
++  },
++  {
++    "file": "public/framework/ui/background/page.js",
++    "old": "--darken-1",
++    "new": "--shade-a08",
++    "applied": true
++  },
++  {
++    "file": "public/framework/ui/background/page.js",
++    "old": "--darken-2",
++    "new": "--shade-a16",
++    "applied": true
++  },
++  {
++    "file": "public/framework/ui/background/page.js",
++    "old": "--darken-3",
++    "new": "--shade-a32",
++    "applied": true
++  },
++  {
++    "file": "public/framework/ux/Inbox/Inbox.css",
++    "old": "--darken-1",
++    "new": "--shade-a08",
++    "applied": true
++  },
++  {
++    "file": "public/michael/branding/page.js",
++    "old": "--bg",
++    "new": "--dark",
++    "applied": true
++  }
++]
+diff --git a/public/framework/ai/sessions/2026/12/02/session-1abbe56c/scratch/alias-rename.mjs b/public/framework/ai/sessions/2026/12/02/session-1abbe56c/scratch/alias-rename.mjs
+new file mode 100644
+index 0000000000..c27090c8d4
+--- /dev/null
++++ b/public/framework/ai/sessions/2026/12/02/session-1abbe56c/scratch/alias-rename.mjs
+@@ -0,0 +1,71 @@
++// One-off scoped rename for css-theme-phase-5 step 2 (the alias ladders).
++// Usage: node alias-rename.mjs [--apply]
++// Renames var(--OLD) -> var(--NEW) for each ladder entry, but SKIPS any file that
++// locally redeclares the OLD name itself (its own scoped token, unrelated to the
++// framework.css alias) so an unrelated sandbox demo is never touched.
++import fs from "node:fs";
++import path from "node:path";
++import { fileURLToPath } from "node:url";
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../../../../../..");
++const apply = process.argv.includes("--apply");
++
++const LADDER = {
++	"--prim": "--prime",
++	"--bg": "--dark",
++	"--lighten-1": "--paper-a08",
++	"--lighten-2": "--paper-a16",
++	"--lighten-3": "--paper-a32",
++	"--darken-1": "--shade-a08",
++	"--darken-2": "--shade-a16",
++	"--darken-3": "--shade-a32",
++};
++
++const SKIP_DIRS = new Set(["node_modules", ".git", "public/framework/ai", "scratchpad"]);
++function shouldSkipDir(rel) {
++	for (const d of SKIP_DIRS) if (rel === d || rel.startsWith(d + "/") || rel.startsWith(d + "\\")) return true;
++	return false;
++}
++function walk(dir, out = []) {
++	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
++		const full = path.join(dir, e.name);
++		const rel = path.relative(root, full).replaceAll("\\", "/");
++		if (shouldSkipDir(rel)) continue;
++		if (e.isDirectory()) walk(full, out);
++		else if (/\.(js|mjs|css|html)$/.test(e.name)) out.push(full);
++	}
++	return out;
++}
++
++const files = walk(path.join(root, "public"));
++const manifest = [];
++
++for (const file of files) {
++	let text = fs.readFileSync(file, "utf8");
++	let changed = false;
++	const rel = path.relative(root, file).replaceAll("\\", "/");
++	for (const [oldName, newName] of Object.entries(LADDER)) {
++		const varRe = new RegExp(`var\\(\\s*${oldName}\\s*\\)`, "g");
++		const declRe = new RegExp(`(^|[^-\\w])${oldName}\\s*:`, "m");
++		if (!varRe.test(text)) continue;
++		// a file that redeclares the old name itself owns its own token; skip it entirely for that name
++		if (file.endsWith("framework.css") ) continue; // the definition itself; handled separately
++		if (declRe.test(text)) {
++			manifest.push({ file: rel, old: oldName, skipped: "local redeclaration" });
++			continue;
++		}
++		const before = text;
++		text = text.replace(varRe, `var(${newName})`);
++		if (text !== before) {
++			changed = true;
++			manifest.push({ file: rel, old: oldName, new: newName, applied: apply });
++		}
++	}
++	if (changed && apply) fs.writeFileSync(file, text);
++}
++
++fs.writeFileSync(
++	path.join(path.dirname(fileURLToPath(import.meta.url)), "alias-rename-manifest.json"),
++	JSON.stringify(manifest, null, 2) + "\n"
++);
++console.log(`${apply ? "APPLIED" : "DRY RUN"}: ${manifest.filter(m => !m.skipped).length} renames, ${manifest.filter(m => m.skipped).length} skipped (local redeclaration). Manifest written.`);
+diff --git a/public/framework/core/Page/card/card.css b/public/framework/core/Page/card/card.css
+index 6ef9821f86..77dd9a435f 100644
+--- a/public/framework/core/Page/card/card.css
++++ b/public/framework/core/Page/card/card.css
+@@ -7,7 +7,7 @@
+    tokens — nothing here invents a colour:
+ 
+      default     .card              var(--surface)
+-     light gray  .card.card-gray    var(--darken-1)
++     light gray  .card.card-gray    var(--shade-a08)
+      dark        .card.card-dark    var(--dark)   — an ALWAYS-DARK ISLAND
+      strong hue  .card.card-prim    var(--prime) — an ALWAYS-LIGHT ISLAND
+ 
+@@ -38,7 +38,7 @@
+    flat colour, so it reads as a visible step darker than WHATEVER ground
+    sits under it — the page, a white card, or nested inside another card.
+    doc/system.md says the same. */
+-.card-gray { background: var(--darken-1); }
++.card-gray { background: var(--shade-a08); }
+ 
+ /* ⚠ `color-scheme: dark` alone is not enough (found 2026-09-30, the mini-pages
+    "Going deep" card): `--ink` is `light-dark(...)` (framework.css), and
+diff --git a/public/framework/core/Page/card/doc/system.md b/public/framework/core/Page/card/doc/system.md
+index 6734972f02..b6b39255cb 100644
+--- a/public/framework/core/Page/card/doc/system.md
++++ b/public/framework/core/Page/card/doc/system.md
+@@ -20,8 +20,8 @@ else in the site had a word for yet.
+ | Ground | Class | Token | Use it when |
+ |---|---|---|---|
+ | Default | `.card` | `var(--surface)` | almost always — the ground every other card in the inventory already uses |
+-| Light gray | `.card.card-gray` | `var(--darken-1)` | a quieter card beside a default one, or a default card nested inside a default card (done for you automatically — see Nesting grounds below) |
+-| Dark | `.card.card-dark` | `var(--bg)` | a card that wants to read as "console" or "raw data", regardless of the page's own light/dark mode |
++| Light gray | `.card.card-gray` | `var(--shade-a08)` | a quieter card beside a default one, or a default card nested inside a default card (done for you automatically — see Nesting grounds below) |
++| Dark | `.card.card-dark` | `var(--dark)` | a card that wants to read as "console" or "raw data", regardless of the page's own light/dark mode |
+ | Strong hue | `.card.card-prim` | `var(--prime)` | one card that must be the loudest thing on the page — a call to action, a selected state's home card. Never more than one at a time; it stops meaning "important" the moment two exist |
+ 
+ `.card-gray` started as `var(--wash)`, but `--wash` is also this theme's own page
+diff --git a/public/framework/core/Page/card/grounds/page.js b/public/framework/core/Page/card/grounds/page.js
+index d6a3414e43..3f1c9a2c9d 100644
+--- a/public/framework/core/Page/card/grounds/page.js
++++ b/public/framework/core/Page/card/grounds/page.js
+@@ -3,8 +3,8 @@ import { Page, p, h4, div, demo } from "/app.js";
+ // The four grounds: an empty class name means "the default" (plain `.card`).
+ const GROUNDS = [
+ 	{ cls: "",          name: "Default",    token: "var(--surface)" },
+-	{ cls: "card-gray", name: "Light gray", token: "var(--darken-1)" },
+-	{ cls: "card-dark", name: "Dark",       token: "var(--bg)" },
++	{ cls: "card-gray", name: "Light gray", token: "var(--shade-a08)" },
++	{ cls: "card-dark", name: "Dark",       token: "var(--dark)" },
+ 	{ cls: "card-prim", name: "Strong hue", token: "var(--prime)" },
+ ];
+ 
+diff --git a/public/framework/core/Page/ext/Inbox/timeline/timeline.css b/public/framework/core/Page/ext/Inbox/timeline/timeline.css
+index 91bf3339a9..fff984576c 100644
+--- a/public/framework/core/Page/ext/Inbox/timeline/timeline.css
++++ b/public/framework/core/Page/ext/Inbox/timeline/timeline.css
+@@ -14,7 +14,7 @@
+ 	/* The same pill as .sessions-chip (ai/sessions/sessions.css); a shared ui chip would replace both. */
+ 	.timeline-chip { font: inherit; padding: .15em .7em; border: 1px solid var(--line); border-radius: 2em; background: transparent; color: inherit; cursor: pointer; }
+ 	.timeline-chip:hover { background: var(--tint); }
+-	.timeline-chip-on { background: var(--tint); border-color: var(--prim-ink); font-weight: 600; }
++	.timeline-chip-on { background: var(--tint); border-color: var(--prime-ink); font-weight: 600; }
+ 	/* The rail scrolls in its own box, so DataGrid pages 60 cards at a time (the same rule as ai/sessions/sessions.css). */
+ 	.timeline-page .datagrid-view-rail { block-size: calc(100dvh - 14rem); }
+ 	.timeline-page .datagrid-view-rail .datagrid-rail { max-block-size: none; }
+diff --git a/public/framework/core/Page/task.jsonl b/public/framework/core/Page/task.jsonl
+index 315be46fae..9793eaa312 100644
+--- a/public/framework/core/Page/task.jsonl
++++ b/public/framework/core/Page/task.jsonl
+@@ -33,3 +33,5 @@
+ {"action":{"at":"2026-11-09T17:21:16-06:00","did":"edit","files":["public/framework/core/Page/collision-check.mjs"]},"by":"ledger","ts":"2026-11-09T23:21:16.253Z"}
+ {"action":{"at":"2026-11-09T18:09:58-06:00","did":"edit","files":["public/framework/core/Page/doc/index-jsonl.md"]},"by":"ledger","ts":"2026-11-10T00:09:58.724Z"}
+ {"action":{"at":"2026-11-09T18:10:04-06:00","did":"edit","files":["public/framework/core/Page/doc/namespaces.md"]},"by":"ledger","ts":"2026-11-10T00:10:04.376Z"}
++{"action":{"at":"2026-12-02T17:03:41-06:00","did":"edit","files":["public/framework/core/Page/card/doc/system.md"]},"by":"ledger","ts":"2026-12-02T23:03:41.747Z"}
++{"action":{"at":"2026-12-02T17:04:17-06:00","did":"edit","files":["public/framework/core/Page/ext/Inbox/timeline/timeline.css"]},"by":"ledger","ts":"2026-12-02T23:04:17.782Z"}
+diff --git a/public/framework/ext/DataGrid/DataGrid.css b/public/framework/ext/DataGrid/DataGrid.css
+index c3503ec88b..5fc11741d6 100644
+--- a/public/framework/ext/DataGrid/DataGrid.css
++++ b/public/framework/ext/DataGrid/DataGrid.css
+@@ -93,7 +93,7 @@
+ 	.datagrid-grip::after {
+ 		content: ""; position: absolute; inset-block: 0; inset-inline-start: 50%;
+ 		width: 2px; transform: translateX(-50%);
+-		background: var(--prim); opacity: 0; transition: opacity 0.1s;
++		background: var(--prime); opacity: 0; transition: opacity 0.1s;
+ 	}
+ 	.datagrid-grip:hover::after, .datagrid-grip:focus-visible::after { opacity: 0.6; }
+ 
+@@ -111,7 +111,7 @@
+ 	.datagrid-bar { justify-content: space-between; }
+ 	.datagrid-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+ 	.datagrid-toggle-btn { border: 0; border-radius: 0; background: none; padding: 0.25em 0.8em; cursor: pointer; font: inherit; }
+-	.datagrid-toggle-btn.on { background: var(--prim); color: var(--bg); }
++	.datagrid-toggle-btn.on { background: var(--prime); color: var(--dark); }
+ 
+ 	/* The stage holds whichever drawer is current; the rail view fills its box. */
+ 	.datagrid-stage { display: flex; flex-direction: column; min-block-size: 0; flex: 1 1 auto; }
+@@ -119,19 +119,19 @@
+ 
+ 	/* A row that is a link: still display: contents, so its cells sit in the grid. */
+ 	a.datagrid-row { color: inherit; text-decoration: none; }
+-	a.datagrid-row:hover > .datagrid-cell { background: var(--darken-1); }
+-	.datagrid-row.active > .datagrid-cell { background: var(--darken-1); }
++	a.datagrid-row:hover > .datagrid-cell { background: var(--shade-a08); }
++	.datagrid-row.active > .datagrid-cell { background: var(--shade-a08); }
+ 
+ 	/* Show more: the sentinel after the last drawn row. */
+ 	.datagrid-more { grid-column: 1 / -1; padding: var(--gap-50); text-align: center; }
+-	.datagrid-more-btn { border: 0; background: none; color: var(--prim); cursor: pointer; font: inherit; text-decoration: underline; }
++	.datagrid-more-btn { border: 0; background: none; color: var(--prime); cursor: pointer; font: inherit; text-decoration: underline; }
+ 
+ 	/* The rail: flush to its box, full height, scrolls inside; one .card per row. */
+ 	.datagrid-rail { flex: 1 1 auto; min-block-size: 0; overflow: auto; max-block-size: var(--datagrid-height, none); }
+ 	.datagrid-card { display: flex; flex-direction: column; gap: 0.15em; border-block-end: 1px solid var(--line); }
+ 	a.datagrid-card { color: inherit; text-decoration: none; }   /* the card is the link; its lines are not each underlined */
+-	a.datagrid-card:hover { background: var(--darken-1); }
+-	.datagrid-card.active { box-shadow: inset 4px 0 0 var(--prim); background: var(--darken-1); }
++	a.datagrid-card:hover { background: var(--shade-a08); }
++	.datagrid-card.active { box-shadow: inset 4px 0 0 var(--prime); background: var(--shade-a08); }
+ 	.datagrid-card-title { overflow-wrap: anywhere; font-weight: 600; }
+ 	.datagrid-card-line { font-size: 0.85em; overflow-wrap: anywhere; }
+ }
+diff --git a/public/framework/ext/drawer/drawer.css b/public/framework/ext/drawer/drawer.css
+index c33792e28c..ef1c48822e 100644
+--- a/public/framework/ext/drawer/drawer.css
++++ b/public/framework/ext/drawer/drawer.css
+@@ -337,13 +337,13 @@
+ 	   a box-shadow of the same colour, so the element never moves by a pixel.
+ 	   '.pages' in front (0-2-0), so a card's own background cannot win the tie. */
+ 	.pages [data-drawer-hover] {
+-		background-color: var(--lighten-2);
+-		box-shadow: 0 0 0 0.3em var(--lighten-2);
++		background-color: var(--paper-a16);
++		box-shadow: 0 0 0 0.3em var(--paper-a16);
+ 		cursor: pointer;
+ 	}
+ 	.pages [data-drawer-selected] {
+-		background-color: var(--lighten-3);
+-		box-shadow: 0 0 0 0.3em var(--lighten-3), 0 0 0 calc(0.3em + 1px) var(--fill-a16);
++		background-color: var(--paper-a32);
++		box-shadow: 0 0 0 0.3em var(--paper-a32), 0 0 0 calc(0.3em + 1px) var(--fill-a16);
+ 	}
+ 
+ 	/* The chips above the AI tab's input: what the next message is about. */
+diff --git a/public/framework/framework.css b/public/framework/framework.css
+index 09a1f3c5d4..8681cfdae5 100644
+--- a/public/framework/framework.css
++++ b/public/framework/framework.css
+@@ -160,40 +160,6 @@
+         --fill-a16: light-dark(var(--shade-a16), var(--paper-a16));
+         --fill-a32: light-dark(var(--shade-a32), var(--paper-a32));
+ 
+-        /* ---- lighten / darken: the same ladder, said the way you think ------
+-           "Lighten" is white at some alpha; "darken" is black at some alpha. That
+-           is exactly what `--paper-aNN` and `--shade-aNN` above already are, so
+-           these SIX NAMES ARE ALIASES — nothing new is mixed, no existing value
+-           moves, and a call site that says `--darken-2` and one that says
+-           `--shade-a16` paint the identical pixel.
+-
+-           Why they exist: `--fill-aNN` is the word you want most of the time,
+-           because it flips with the colour scheme and elevation is lighter on both
+-           sides. But when you are painting a step onto a GROUND OF YOUR OWN — a
+-           light grey card, a dark band, a photo — you know which direction you
+-           mean, and the mode-aware word would go the wrong way half the time. Then
+-           you say lighten or darken and mean it.
+-
+-           Three rungs, not the ladder's four: `a04` is a floor's worth, too quiet
+-           to read as a step, and stays available under its own name. These three
+-           DOUBLE, so one step up is always the same relative move:
+-
+-             1   0.08   a quiet step — a hover, a chip, a stripe
+-             2   0.16   a visible step — a hairline, a ring, a panel edge
+-             3   0.32   a step that reads as its own surface
+-
+-           ⚠ Every one of these is TRANSLUCENT, so what it becomes depends on the
+-             ground it lands on, and so does whether text still reads on it. The
+-             grid that paints all six on five grounds, with the live hex and the
+-             WCAG ratio of `--ink` on each: /framework/styles/system/studies/color/. */
+-        --lighten-1: var(--paper-a08);
+-        --lighten-2: var(--paper-a16);
+-        --lighten-3: var(--paper-a32);
+-
+-        --darken-1: var(--shade-a08);
+-        --darken-2: var(--shade-a16);
+-        --darken-3: var(--shade-a32);
+-
+         --radius: 0.5em;
+ 
+         /* The one error colour, paired. Replaces `#c00` hardcoded in md.css and
+@@ -316,12 +282,6 @@
+         --sidebar-bg: var(--surface);
+         --sidebar-ink: var(--ink);
+ 
+-        /* Old names, kept so nothing breaks (renamed 2026-10-12 by script; manifest at
+-           ai/2026-10-12/style-system/rename-manifest.json). Declared here, not on :root,
+-           so they follow a theme that sets --prime / --dark on any box. */
+-        --prim: var(--prime);
+-        --prim-ink: var(--prime-ink);
+-        --bg: var(--dark);
+     }
+ 
+     /* `--pad` is now the kit's one pad token, lifted from `lew42/l42.css` unchanged
+@@ -612,9 +572,9 @@
+        force any element using the darken as a theme to then use white form
+        fields?" */
+     .darken-1, .darken-2, .darken-3 { --field-bg: var(--surface); }
+-    .darken-1 { background: var(--darken-1); }
+-    .darken-2 { background: var(--darken-2); }
+-    .darken-3 { background: var(--darken-3); }
++    .darken-1 { background: var(--shade-a08); }
++    .darken-2 { background: var(--shade-a16); }
++    .darken-3 { background: var(--shade-a32); }
+ 
+     /* ---- bg-lighten / bg-darken — one class each, the step picks itself --------
+        The owner, 2026-10-03: "a `lighten` class whose amount varies with the
+@@ -633,10 +593,10 @@
+        this file doesn't know about yet (a primary band, a black one) sets the
+        same two variables itself — see the live lab at
+        /framework/styles/system/studies/color/ for the measured numbers. */
+-    :root { --bg-lighten-amt: var(--lighten-1); --bg-darken-amt: var(--darken-1); }
++    :root { --bg-lighten-amt: var(--paper-a08); --bg-darken-amt: var(--shade-a08); }
+     .bg-lighten { background: var(--bg-lighten-amt); }
+     .bg-darken  { background: var(--bg-darken-amt); }
+-    .darken-1, .darken-2, .darken-3, .bg { --bg-lighten-amt: var(--lighten-2); }
++    .darken-1, .darken-2, .darken-3, .bg { --bg-lighten-amt: var(--paper-a16); }
+ 
+     /* ---- the four grounds: bg-white · bg-light · bg-prime · bg-dark ------------
+        A `bg-` class exists only when it sets a background, and each ground also sets
+@@ -646,9 +606,9 @@
+     .bg-white, .bg-light { color: #1a1a1a; --subtle: rgb(0 0 0 / 0.55); color-scheme: light; }
+     .bg-white { background: #fff; }
+     .bg-light { background: var(--light); }
+-    .bg-prime { background: var(--prime); color: #1a1a1a; --subtle: rgb(26 26 26 / 0.7); color-scheme: light; --bg-darken-amt: var(--darken-2); }
++    .bg-prime { background: var(--prime); color: #1a1a1a; --subtle: rgb(26 26 26 / 0.7); color-scheme: light; --bg-darken-amt: var(--shade-a16); }
+     .bg-dark  { background: var(--dark); color: #fff; --subtle: rgb(255 255 255 / 0.7); color-scheme: dark;
+-                --bg-darken-amt: var(--darken-2); --bg-lighten-amt: var(--lighten-2); --field-bg: var(--surface); }
++                --bg-darken-amt: var(--shade-a16); --bg-lighten-amt: var(--paper-a16); --field-bg: var(--surface); }
+ 
+     /* De-emphasis derived from the band's own ink, never from a fixed grey:
+        `--subtle` on a `prim` band measures 1.06:1.
+@@ -950,12 +910,12 @@
+     }
+ 
+     a * { cursor: pointer; }
+-    /* ⚠ THESE TWO STAY OPAQUE, on purpose. `--prime` and `--bg` are the two SOLID
++    /* ⚠ THESE TWO STAY OPAQUE, on purpose. `--prime` and `--dark` are the two SOLID
+        fills — a hue and a dark neutral, each with a hardcoded label (dark on prime, white on dark) — and a
+        rung cannot replace either without turning a filled CTA into a wash. Each is
+        invisible on exactly one floor, its own, and that is a PLACEMENT error, not a
+        token error: don't put a `.prim` button on a `--prime` band or a `.bg` button on
+-       a `--bg` one. The measurement agrees — the only place either was flagged in the
++       a `--dark` one. The measurement agrees — the only place either was flagged in the
+        2026-08-30 hunt is the matrix cell that exists to demonstrate it.
+        `styles/doc/stacking.md` §placement.
+ 
+diff --git a/public/framework/styles/elements/forms/page.js b/public/framework/styles/elements/forms/page.js
+index ec6292ce6e..4043cbdd96 100644
+--- a/public/framework/styles/elements/forms/page.js
++++ b/public/framework/styles/elements/forms/page.js
+@@ -136,7 +136,7 @@ export default new Page({
+ 			note: "`textarea { max-width: 100%; resize: vertical }` in the reset, and `.auto` in `@layer util` adds `field-sizing: content` so the box follows the text. Drag the corner of each: only one axis moves." }),
+ 
+ 		demo.page("buttons", buttons, { icon: "smart_button",
+-			note: "`.btn, button { padding: 0.25em 1em; cursor: pointer }` — `.btn` gets everything `button` does, so a link can look like a button without being one. `.prim` paints `var(--prime)` and `.bg` paints `var(--bg)`, both with a hardcoded `color: white`: the one place the base theme names a colour instead of a token, and the reason `--bg` stays dark in both modes." }),
++			note: "`.btn, button { padding: 0.25em 1em; cursor: pointer }` — `.btn` gets everything `button` does, so a link can look like a button without being one. `.prim` paints `var(--prime)` and `.bg` paints `var(--dark)`, both with a hardcoded `color: white`: the one place the base theme names a colour instead of a token, and the reason `--bg` stays dark in both modes." }),
+ 
+ 		demo.page("fieldset", fieldsets, { icon: "fence",
+ 			note: "`form, fieldset, legend { border: none; margin: 0; padding: 0 }` — the UA's `groove` border and its odd asymmetric padding are a 1996 look you'd never choose. `fieldset > p:first-of-type { margin-top: 0 }` clears the leading gap that survived it. `legend` has no look of its own, so `h4` gives it one." }),
+diff --git a/public/framework/styles/layouts/overlay/page.js b/public/framework/styles/layouts/overlay/page.js
+index eff416ba27..0092b2144a 100644
+--- a/public/framework/styles/layouts/overlay/page.js
++++ b/public/framework/styles/layouts/overlay/page.js
+@@ -47,7 +47,7 @@ export default new Page(demo.layout({
+ 			if (this.shows("scrim"))
+ 				div().style({
+ 					position: "absolute", inset: "0",
+-					background: "color-mix(in srgb, var(--bg) 55%, transparent)",
++					background: "color-mix(in srgb, var(--dark) 55%, transparent)",
+ 				});
+ 
+ 			if (this.shows("sheet"))
+diff --git a/public/framework/styles/sections/tone.js b/public/framework/styles/sections/tone.js
+index 5a09c7b61f..c0b537439b 100644
+--- a/public/framework/styles/sections/tone.js
++++ b/public/framework/styles/sections/tone.js
+@@ -27,7 +27,7 @@ const COLOURED = { dark: 1, prim: 1 };
+  * every eyebrow on it stops trying.
+  */
+ export const band = tone => ({
+-	background: tone === "dark"  ? "var(--bg)"
++	background: tone === "dark"  ? "var(--dark)"
+ 	          : tone === "prim"  ? "var(--prime)"
+ 	          : tone === "wash"  ? "var(--wash)"
+ 	          : "var(--surface)",
+diff --git a/public/framework/styles/system/studies/color/adaptive.js b/public/framework/styles/system/studies/color/adaptive.js
+index 48c406f442..9b9c64e5cf 100644
+--- a/public/framework/styles/system/studies/color/adaptive.js
++++ b/public/framework/styles/system/studies/color/adaptive.js
+@@ -20,9 +20,9 @@ const verdict = r => r >= 4.5 ? "text ok" : r >= 3 ? "UI only" : "no";
+ export const GROUNDS = [
+ 	["White",      { background: "var(--surface)" }],
+ 	["Light gray", { background: "var(--wash)" }],
+-	["Primary",    { background: "var(--prime)", "--bg-lighten-amt": "var(--lighten-2)", "--bg-darken-amt": "var(--darken-1)" }],
+-	["Dark gray",  { background: "var(--bg)" }],
+-	["Black",      { background: "#000000", "--bg-lighten-amt": "var(--lighten-2)", "--bg-darken-amt": "var(--darken-1)" }],
++	["Primary",    { background: "var(--prime)", "--bg-lighten-amt": "var(--paper-a16)", "--bg-darken-amt": "var(--shade-a08)" }],
++	["Dark gray",  { background: "var(--dark)" }],
++	["Black",      { background: "#000000", "--bg-lighten-amt": "var(--paper-a16)", "--bg-darken-amt": "var(--shade-a08)" }],
+ ];
+ 
+ /** One child cell: a class name to paint ("bg-lighten", "bg-darken", or nested
+diff --git a/public/framework/styles/system/studies/color/study.js b/public/framework/styles/system/studies/color/study.js
+index d646122f2e..f63544be3c 100644
+--- a/public/framework/styles/system/studies/color/study.js
++++ b/public/framework/styles/system/studies/color/study.js
+@@ -27,13 +27,13 @@ export const GROUNDS = [
+ /** The six steps, lightest first, with the ground itself in the middle so you can watch each
+  *  direction leave from it. An empty paint means "nothing — this IS the ground". */
+ export const STEPS = [
+-	["lighten 3", "var(--lighten-3)"],
+-	["lighten 2", "var(--lighten-2)"],
+-	["lighten 1", "var(--lighten-1)"],
++	["lighten 3", "var(--paper-a32)"],
++	["lighten 2", "var(--paper-a16)"],
++	["lighten 1", "var(--paper-a08)"],
+ 	["the ground", ""],
+-	["darken 1",  "var(--darken-1)"],
+-	["darken 2",  "var(--darken-2)"],
+-	["darken 3",  "var(--darken-3)"],
++	["darken 1",  "var(--shade-a08)"],
++	["darken 2",  "var(--shade-a16)"],
++	["darken 3",  "var(--shade-a32)"],
+ ];
+ 
+ /** The accent ladder: the slider's saturation, then three quarters of it, and so on down to
+diff --git a/public/framework/ui/avatar/page.js b/public/framework/ui/avatar/page.js
+index d394dd0b1a..c8e7f095b9 100644
+--- a/public/framework/ui/avatar/page.js
++++ b/public/framework/ui/avatar/page.js
+@@ -43,7 +43,7 @@ export default new Page({
+ 
+ 		md("The ring is the **surface** colour, so an overlap reads as a hole onto whatever the stack sits on and retints with the theme. Both declarations were inline once, applied per circle by the caller with an `i ? … : 0` on the margin — the `+` selector says the same thing once and cannot get the first one wrong. That is the half of this component a template could not carry, which is exactly why `avatar.js` still exists.");
+ 
+-		md("The fill is `var(--ink)` and the letters `var(--surface)`. It was `var(--bg)` and a literal `white` until the review — **naming a colour is the thing a component may not do**, and `--ink`/`--surface` is the pair the theme already guarantees contrast between, in both modes. `accent` and `wash` override the fill and inherit the rest.");
++		md("The fill is `var(--ink)` and the letters `var(--surface)`. It was `var(--dark)` and a literal `white` until the review — **naming a colour is the thing a component may not do**, and `--ink`/`--surface` is the pair the theme already guarantees contrast between, in both modes. `accent` and `wash` override the fill and inherit the rest.");
+ 
+ 		md("Next: [Dialog](/framework/ui/dialog/) — where the browser is the component.");
+ 	},
+diff --git a/public/framework/ui/background/background.js b/public/framework/ui/background/background.js
+index 43de9c67dd..2c6a4ba8ab 100644
+--- a/public/framework/ui/background/background.js
++++ b/public/framework/ui/background/background.js
+@@ -91,7 +91,7 @@ css(`@layer theme {
+ 	   site (--darken/--lighten), so it has no opinion framework.css doesn't
+ 	   already have. */
+ 	.background-gradient {
+-		background: linear-gradient(var(--angle, 135deg), var(--darken-2), var(--surface) 55%, var(--lighten-2));
++		background: linear-gradient(var(--angle, 135deg), var(--shade-a16), var(--surface) 55%, var(--paper-a16));
+ 	}
+ 
+ 	/* 3. dots — a radial-gradient repeated as its own background-image, em
+@@ -101,19 +101,19 @@ css(`@layer theme {
+ 	.background-dots {
+ 		background-image: radial-gradient(currentColor 0.08em, transparent 0.08em);
+ 		background-size: 1.4em 1.4em;
+-		color: var(--darken-3);
++		color: var(--shade-a32);
+ 	}
+ 
+ 	/* 4. grid — two repeating hairlines, one each axis. */
+ 	.background-grid {
+ 		background-image:
+-			repeating-linear-gradient(to right, var(--darken-2) 0 1px, transparent 1px 2.2em),
+-			repeating-linear-gradient(to bottom, var(--darken-2) 0 1px, transparent 1px 2.2em);
++			repeating-linear-gradient(to right, var(--shade-a16) 0 1px, transparent 1px 2.2em),
++			repeating-linear-gradient(to bottom, var(--shade-a16) 0 1px, transparent 1px 2.2em);
+ 	}
+ 
+ 	/* 5. stripes — the same repeating-linear-gradient trick, on the diagonal. */
+ 	.background-stripes {
+-		background-image: repeating-linear-gradient(45deg, var(--darken-1) 0 0.6em, transparent 0.6em 1.6em);
++		background-image: repeating-linear-gradient(45deg, var(--shade-a08) 0 0.6em, transparent 0.6em 1.6em);
+ 	}
+ 
+ 	/* 6. texture — the site's OWN icon font, tiled. .background-texture-grid
+@@ -161,24 +161,24 @@ css(`@layer theme {
+ 	}
+ 	.background-blob:nth-child(2) {
+ 		bottom: -3.5em; right: -2.5em; width: 10em; height: 10em;
+-		background: var(--darken-3);
++		background: var(--shade-a32);
+ 	}
+ 	.background-blob:nth-child(3) {
+ 		top: 60%; left: 72%; width: 6em; height: 6em;
+-		background: var(--lighten-3);
++		background: var(--paper-a32);
+ 	}
+ 
+ 	/* 9. wave — one SVG path, filled from CSS (an SVG presentation ATTRIBUTE
+ 	   does not reliably read var(), a class on the path does). */
+ 	.background-wave { position: absolute; left: 0; right: 0; bottom: 0; height: 35%; }
+ 	.background-wave svg { display: block; width: 100%; height: 100%; }
+-	.background-wave-path { fill: var(--darken-2); }
++	.background-wave-path { fill: var(--shade-a16); }
+ 
+ 	/* 10. spotlight — a radial-gradient anchored on two custom properties, so
+ 	   it can be re-centred with nothing but a style() call — background("spotlight",
+ 	   { follow: true }) does exactly that, live, off the pointer. */
+ 	.background-spotlight {
+-		background: radial-gradient(28em circle at var(--spot-x, 50%) var(--spot-y, 50%), var(--lighten-3), transparent 65%);
++		background: radial-gradient(28em circle at var(--spot-x, 50%) var(--spot-y, 50%), var(--paper-a32), transparent 65%);
+ 	}
+ }`);
+ 
+diff --git a/public/framework/ui/background/doc/decisions.md b/public/framework/ui/background/doc/decisions.md
+index e71822fd0c..ea0c90fb6c 100644
+--- a/public/framework/ui/background/doc/decisions.md
++++ b/public/framework/ui/background/doc/decisions.md
+@@ -112,7 +112,7 @@ wide on purpose:
+ - **`wave` rendered a solid black bar, not a wave**, on the very first shot at
+   400px. `View.html()` runs the browser's Sanitizer API by default (`el.setHTML`)
+   — and it silently strips a bare `class` attribute off an SVG `<path>`, so
+-  `.background-wave-path { fill: var(--darken-2); }` never matched anything and
++  `.background-wave-path { fill: var(--shade-a16); }` (then named `--darken-2`) never matched anything and
+   the path fell back to the SVG default fill, opaque black, across the whole
+   card. Fixed with `.html_unsafe()` instead — the SVG string is 100% this
+   module's own static markup, never user input, so raw is the right tool, not a
+diff --git a/public/framework/ui/background/page.js b/public/framework/ui/background/page.js
+index bb04805f13..7f3d755112 100644
+--- a/public/framework/ui/background/page.js
++++ b/public/framework/ui/background/page.js
+@@ -8,16 +8,16 @@ View.stylesheet(import.meta, "page.css");
+    #5. Kept here, not in background.js, because it's this PAGE's judgement about
+    what's worth showing and measuring, not part of the primitive's own contract. */
+ const KIND_DEMOS = {
+-	ground:    { options: { tone: "darken-1" }, code: 'background("ground", { tone: "darken-1" })', fg: "var(--darken-1)" },
+-	gradient:  { options: {}, code: 'background("gradient")', fg: "var(--darken-2)" },
+-	dots:      { options: {}, code: 'background("dots")', fg: "var(--darken-3)" },
+-	grid:      { options: {}, code: 'background("grid")', fg: "var(--darken-2)" },
+-	stripes:   { options: {}, code: 'background("stripes")', fg: "var(--darken-1)" },
++	ground:    { options: { tone: "darken-1" }, code: 'background("ground", { tone: "darken-1" })', fg: "var(--shade-a08)" },
++	gradient:  { options: {}, code: 'background("gradient")', fg: "var(--shade-a16)" },
++	dots:      { options: {}, code: 'background("dots")', fg: "var(--shade-a32)" },
++	grid:      { options: {}, code: 'background("grid")', fg: "var(--shade-a16)" },
++	stripes:   { options: {}, code: 'background("stripes")', fg: "var(--shade-a08)" },
+ 	texture:   { options: { icon: "star", rotate: -15 }, code: 'background("texture", { icon: "star", rotate: -15 })', fg: "var(--ink)", alpha: 0.09 },
+ 	scatter:   { options: { icons: ["star", "bolt", "favorite"], count: 20, seed: 7 }, code: 'background("scatter", { icons: [...], count: 20, seed: 7 })', fg: "var(--ink)", alpha: 0.16 },
+ 	blobs:     { options: {}, code: 'background("blobs")', fg: "var(--surface)" },
+-	wave:      { options: {}, code: 'background("wave")', fg: "var(--darken-2)" },
+-	spotlight: { options: { follow: true }, code: 'background("spotlight", { follow: true })', fg: "var(--lighten-3)" },
++	wave:      { options: {}, code: 'background("wave")', fg: "var(--shade-a16)" },
++	spotlight: { options: { follow: true }, code: 'background("spotlight", { follow: true })', fg: "var(--paper-a32)" },
+ };
+ 
+ const cap = s => s[0].toUpperCase() + s.slice(1);
+diff --git a/public/framework/ux/Inbox/Inbox.css b/public/framework/ux/Inbox/Inbox.css
+index c8f0a5d644..f8d53abdc6 100644
+--- a/public/framework/ux/Inbox/Inbox.css
++++ b/public/framework/ux/Inbox/Inbox.css
+@@ -70,7 +70,7 @@
+ 		display: flex;
+ 		flex-wrap: wrap;
+ 		--gutter-x: clamp(1em, 2%, 3em);
+-		--well: var(--darken-1);
++		--well: var(--shade-a08);
+ 		--tab-fill: var(--ground, var(--wash));
+ 	}
+ 
+diff --git a/public/michael/branding/page.js b/public/michael/branding/page.js
+index 76b09d0398..77189db175 100644
+--- a/public/michael/branding/page.js
++++ b/public/michael/branding/page.js
+@@ -83,6 +83,6 @@ export default new Page({
+ 		h2("Example section");
+ 		p("Sections = elements + layout + components, composed — this block reuses ", code(".pad"), " from above, nothing new.");
+ 		button.c("btn prim", "Call to action");
+-	}).style({ background: "var(--bg)", color: "white", "border-radius": "0.5em" });
++	}).style({ background: "var(--dark)", color: "white", "border-radius": "0.5em" });
+ 	}
+ });
