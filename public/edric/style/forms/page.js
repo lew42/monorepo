@@ -25,7 +25,7 @@ export default {
             p("`input`, `select`, `textarea` inherit the page's font, default to `width: 100%`, and get padding plus a subtle border. Here's a live one:").ac("mb");
 
             input().attr("placeholder", "Type here...").ac("mb");
-            pre(`input().attr("placeholder", "Type here...");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+            pre(`input().attr("placeholder", "Type here...");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
@@ -38,7 +38,7 @@ export default {
             pre(`select(() => {
     option("Option 1");
     option("Option 2");
-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
@@ -51,14 +51,14 @@ export default {
             pre(`fieldset(() => {
     legend("Section");
     p("First paragraph, right under the legend.");
-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
             p("`textarea.auto`: grows to fit its content instead of scrolling:").ac("mb");
 
             textarea.c("auto").text("This textarea grows\nas you add more lines,\ninstead of scrolling.").ac("mb");
-            pre(`textarea.c("auto").text("Some\\nmulti-line\\ncontent...");`).ac("pad").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+            pre(`textarea.c("auto").text("Some\\nmulti-line\\ncontent...");`).ac("pad").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
         }).style({ "max-width": "40em", margin: "0 auto" });
     }
 }

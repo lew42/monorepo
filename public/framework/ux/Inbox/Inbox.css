@@ -70,7 +70,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		--gutter-x: clamp(1em, 2%, 3em);
-		--well: var(--darken-1);
+		--well: var(--shade-a08);
 		--tab-fill: var(--ground, var(--wash));
 	}
 

@@ -4,7 +4,7 @@ Colour on this site is never a literal value. It is a small set of tokens (`--su
 
 ## Use
 
-- **Colour is a token, never a literal.** `--surface`, `--wash`, `--ink`, `--lighten-1/2/3`, `--darken-1/2/3`. A component that writes a literal colour has usually reached for the wrong rung; the CSS strategy for this ladder is [/framework/code/css/](/framework/code/css/).
+- **Colour is a token, never a literal.** `--surface`, `--wash`, `--ink`, `--paper-a08/16/32` (lighten: white at an alpha), `--shade-a08/16/32` (darken: black at an alpha). A component that writes a literal colour has usually reached for the wrong rung; the CSS strategy for this ladder is [/framework/code/css/](/framework/code/css/).
 - **Contrast ratios: 4.5:1 for body text, 3:1 for large text and UI shapes.** Below that, nothing. You cannot see 4.2 from 4.6 by eye — measure it.
 - **Dark mode is a mode of one theme, not a second theme.** Write `light-dark(a, b)` on the token; never duplicate a stylesheet.
 - **Muted text is the `.muted` class**, never `var(--muted)` used as a colour — `--muted` is a percentage (how much a colour fades toward transparent), not a colour value.

@@ -7,7 +7,7 @@
    tokens — nothing here invents a colour:
 
      default     .card              var(--surface)
-     light gray  .card.card-gray    var(--darken-1)
+     light gray  .card.card-gray    var(--shade-a08)
      dark        .card.card-dark    var(--dark)   — an ALWAYS-DARK ISLAND
      strong hue  .card.card-prim    var(--prime) — an ALWAYS-LIGHT ISLAND
 
@@ -33,12 +33,12 @@
    `.card-gray` used `--wash` first, but `--wash` is also the page's own
    ground in this theme — a `.card-gray` placed straight on the page (not
    nested inside another card) painted nothing, just a faint outline
-   (2026-09-30 review). `--darken-1` is an alpha step (black/white at low
+   (2026-09-30 review). `--shade-a08` is an alpha step (black/white at low
    opacity — framework.css's lighten/darken ladder, line ~189) instead of a
    flat colour, so it reads as a visible step darker than WHATEVER ground
    sits under it — the page, a white card, or nested inside another card.
    doc/system.md says the same. */
-.card-gray { background: var(--darken-1); }
+.card-gray { background: var(--shade-a08); }
 
 /* ⚠ `color-scheme: dark` alone is not enough (found 2026-09-30, the mini-pages
    "Going deep" card): `--ink` is `light-dark(...)` (framework.css), and

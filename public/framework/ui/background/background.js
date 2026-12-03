@@ -91,29 +91,29 @@ css(`@layer theme {
 	   site (--darken/--lighten), so it has no opinion framework.css doesn't
 	   already have. */
 	.background-gradient {
-		background: linear-gradient(var(--angle, 135deg), var(--darken-2), var(--surface) 55%, var(--lighten-2));
+		background: linear-gradient(var(--angle, 135deg), var(--shade-a16), var(--surface) 55%, var(--paper-a16));
 	}
 
 	/* 3. dots — a radial-gradient repeated as its own background-image, em
 	   sized so the dot grid keeps its density at any zoom instead of the pixel
-	   grid px would give it. --darken-3 is already the alpha the colour
+	   grid px would give it. --shade-a32 is already the alpha the colour
 	   system rates as "reads as its own surface" — no extra opacity to tune. */
 	.background-dots {
 		background-image: radial-gradient(currentColor 0.08em, transparent 0.08em);
 		background-size: 1.4em 1.4em;
-		color: var(--darken-3);
+		color: var(--shade-a32);
 	}
 
 	/* 4. grid — two repeating hairlines, one each axis. */
 	.background-grid {
 		background-image:
-			repeating-linear-gradient(to right, var(--darken-2) 0 1px, transparent 1px 2.2em),
-			repeating-linear-gradient(to bottom, var(--darken-2) 0 1px, transparent 1px 2.2em);
+			repeating-linear-gradient(to right, var(--shade-a16) 0 1px, transparent 1px 2.2em),
+			repeating-linear-gradient(to bottom, var(--shade-a16) 0 1px, transparent 1px 2.2em);
 	}
 
 	/* 5. stripes — the same repeating-linear-gradient trick, on the diagonal. */
 	.background-stripes {
-		background-image: repeating-linear-gradient(45deg, var(--darken-1) 0 0.6em, transparent 0.6em 1.6em);
+		background-image: repeating-linear-gradient(45deg, var(--shade-a08) 0 0.6em, transparent 0.6em 1.6em);
 	}
 
 	/* 6. texture — the site's OWN icon font, tiled. .background-texture-grid
@@ -147,7 +147,7 @@ css(`@layer theme {
 	}
 
 	/* 8. blobs — three plain divs, blurred. --prime needs its own opacity (it is
-	   the one OPAQUE token here); --darken-3/--lighten-3 already carry theirs.
+	   the one OPAQUE token here); --shade-a32/--paper-a32 already carry theirs.
 	   ⚠ Found on the wall at 400px: the FIRST size tried (14/18/10em, a 2.2em
 	   blur) was sized for a hero and swallowed an 11em-tall demo card whole — one
 	   grey smear, no corners, the "text sits away from the blobs" assumption in
@@ -161,24 +161,24 @@ css(`@layer theme {
 	}
 	.background-blob:nth-child(2) {
 		bottom: -3.5em; right: -2.5em; width: 10em; height: 10em;
-		background: var(--darken-3);
+		background: var(--shade-a32);
 	}
 	.background-blob:nth-child(3) {
 		top: 60%; left: 72%; width: 6em; height: 6em;
-		background: var(--lighten-3);
+		background: var(--paper-a32);
 	}
 
 	/* 9. wave — one SVG path, filled from CSS (an SVG presentation ATTRIBUTE
 	   does not reliably read var(), a class on the path does). */
 	.background-wave { position: absolute; left: 0; right: 0; bottom: 0; height: 35%; }
 	.background-wave svg { display: block; width: 100%; height: 100%; }
-	.background-wave-path { fill: var(--darken-2); }
+	.background-wave-path { fill: var(--shade-a16); }
 
 	/* 10. spotlight — a radial-gradient anchored on two custom properties, so
 	   it can be re-centred with nothing but a style() call — background("spotlight",
 	   { follow: true }) does exactly that, live, off the pointer. */
 	.background-spotlight {
-		background: radial-gradient(28em circle at var(--spot-x, 50%) var(--spot-y, 50%), var(--lighten-3), transparent 65%);
+		background: radial-gradient(28em circle at var(--spot-x, 50%) var(--spot-y, 50%), var(--paper-a32), transparent 65%);
 	}
 }`);
 

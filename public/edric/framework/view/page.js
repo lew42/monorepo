@@ -18,86 +18,86 @@ export default {
             pre(`div.c("flex gap", () => {
     p("child 1");
     p("child 2");
-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             div.c("flex gap", () => {
                 div.c("flex-1", () => {
                     h2("Classes").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
 
                     p("`.c(\"cls\")`: create with a class.").ac("mb");
-                    pre(`div.c("flex gap");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`div.c("flex gap");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("`.ac(\"cls\")`: add a class (or several, space-separated) after the fact.").ac("mb");
-                    pre(`div().ac("flex gap");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`div().ac("flex gap");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("`.rc(\"cls\")`: remove a class.").ac("mb");
-                    pre(`div().rc("flex gap");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`div().rc("flex gap");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("`.hc(\"cls\")`: check if it has a class.").ac("mb");
                     pre(`if (div().hc("active")) {
     // ...
-}`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+}`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("`.tc(\"cls\")`: toggle a class on/off.").ac("mb");
-                    pre(`div().tc("active");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`div().tc("active");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     h2("Content").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
 
                     p("`.append(...)`: add children, views, text, DOM nodes, arrays, or a function that builds them.").ac("mb");
-                    pre(`div().append(p("hello"), " ", a("link").href("/"));`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`div().append(p("hello"), " ", a("link").href("/"));`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("`.empty(...)`: clear all children, optionally append new ones.").ac("mb");
-                    pre(`div().empty(p("fresh content"));`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`div().empty(p("fresh content"));`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("`.text(value)`: get or set the text content.").ac("mb");
-                    pre(`p().text("Hello");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`p().text("Hello");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("`.html(value)`: get or set the inner HTML.").ac("mb");
-                    pre(`div().html("<b>Hello</b>");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`div().html("<b>Hello</b>");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("Inside `p(...)`, text wrapped in backticks (like this) automatically becomes `code`.").ac("mb");
-                    pre(`p("Use \`.style()\` to set CSS.");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`p("Use \`.style()\` to set CSS.");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
                 }).style("min-width", "0");
 
                 div.c("flex-1", () => {
                     h2("Attributes & events").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
 
                     p("`.attr(name, value)`: get or set an HTML attribute.").ac("mb");
-                    pre(`div().attr("data-id", "42");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`div().attr("data-id", "42");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("`.href(url)`: shortcut for `.attr(\"href\", url)`.").ac("mb");
-                    pre(`a("Home").href("/");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`a("Home").href("/");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("`.style(prop, value)`: get or set inline CSS. Pass an object to set several at once.").ac("mb");
-                    pre(`div().style({ padding: "1em", color: "red" });`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`div().style({ padding: "1em", color: "red" });`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("`.on(event, cb)`: add an event listener. It cannot be removed — `on()` registers a wrapper, and the DOM removes by reference.").ac("mb");
                     pre(`const log = () => console.log("clicked");
-button("Click me").on("click", log);`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+button("Click me").on("click", log);`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("`.click(cb)`: shortcut for `.on(\"click\", cb)`.").ac("mb");
-                    pre(`button("Click me").click(() => console.log("clicked!"));`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`button("Click me").click(() => console.log("clicked!"));`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     h2("Visibility & structure").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
 
                     p("`.hide()` / `.show()` / `.toggle()`: control `display`.").ac("mb");
                     pre(`const box = div();
 box.hide(); // later...
-box.show();`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+box.show();`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("`.remove()`: remove it from the page.").ac("mb");
-                    pre(`div().remove();`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`div().remove();`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("`.append_to(view)`: attach it somewhere else instead of where it was created.").ac("mb");
-                    pre(`p("Hello").append_to(app.$app);`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`p("Hello").append_to(app.$app);`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     h2("Loading other files").ac("mb").style({ "border-bottom": "1px solid var(--subtle)", "padding-bottom": "0.3em" });
 
                     p("`.load(meta, url)`: dynamically import a module and append its default export.").ac("mb");
-                    pre(`div().load(import.meta, "./widget.js");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`div().load(import.meta, "./widget.js");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
                     p("`.lazy(meta, url)`: same as `.load()`, but waits its turn behind earlier `.lazy()` calls.").ac("mb");
-                    pre(`div().lazy(import.meta, "./widget.js");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+                    pre(`div().lazy(import.meta, "./widget.js");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
                 }).style("min-width", "0");
             }).ac("mb");
 

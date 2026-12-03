@@ -81,6 +81,6 @@ export default new Page({
 		h2("Example section");
 		p("Sections = elements + layout + components, composed — this block reuses ", code(".pad"), " from above, nothing new.");
 		button.c("btn prim", "Call to action");
-	}).style({ background: "var(--bg)", color: "white", "border-radius": "0.5em" });
+	}).style({ background: "var(--dark)", color: "white", "border-radius": "0.5em" });
 	}
 });

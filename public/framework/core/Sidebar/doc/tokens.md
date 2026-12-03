@@ -5,7 +5,7 @@ correct on a dark panel, invisible on a light one. The lew42 comp has a white
 sidebar, which is what forced the fix.
 
 ```css
-background: var(--sidebar-bg,  var(--bg));
+background: var(--sidebar-bg,  var(--dark));
 color:      var(--sidebar-ink, #fff);
 
 .sidebar-link.active { background: color-mix(in srgb, var(--sidebar-ink, #fff) 7%, transparent); }

@@ -4,7 +4,7 @@ import { demo, note, snippet } from "../../lib/ui.js";
 
 // the only things that are not framework.css classes
 const PANEL = { background: "white", border: "1px solid rgba(0,0,0,0.1)", "border-radius": "0.5em" };
-const DARK = { background: "var(--bg)", color: "white" };
+const DARK = { background: "var(--dark)", color: "white" };
 
 export default new Page(import.meta, {
 

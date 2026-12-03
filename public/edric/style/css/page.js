@@ -38,20 +38,20 @@ export default {
     .demo-highlight {
         font-size: 1.3em;
     }
-}`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+}`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
             p("2. Load it once, anywhere in your `page.js`:").ac("mb");
 
-            pre(`app.stylesheet("/edric/style/css/demo.css");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+            pre(`app.stylesheet("/edric/style/css/demo.css");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
             p("3. Use the class like any other:").ac("mb");
 
             p("Hover me, I'm styled by real CSS").ac("demo-highlight mb");
-            pre(`p("Hover me").ac("demo-highlight");`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+            pre(`p("Hover me").ac("demo-highlight");`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             p("Why bother with a real stylesheet instead of `.style()`? Anything `.style()` can't do inline: `:hover` (try it above), `:focus`, animations, and `@media` queries (that text also grows on narrow screens, try shrinking the window).");
         }).style({ "max-width": "40em", margin: "0 auto" });

@@ -45,7 +45,7 @@ reserve *for `framework.css` specifically* — the asymmetry is the whole point.
 
 ### The worked example
 
-A `code { background: var(--bg); color: white }` in `/styles.css`, wanting dark
+A `code { background: var(--dark); color: white }` in `/styles.css`, wanting dark
 code blocks. It half-worked, which is the interesting part:
 
 | property | winner | why |

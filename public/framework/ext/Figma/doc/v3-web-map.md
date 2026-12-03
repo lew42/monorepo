@@ -16,7 +16,7 @@ Measured, not recalled: [measure.md](/framework/ai/sessions/2026/11/25/spawned/m
 | Color Mode `text` | `--ink` | near: Figma black at 80%, web #3f3f3f |
 | Color Mode `muted` | `--subtle` | near: 55% black vs #6a6a6a |
 | Color Mode `fill` | `--surface` | white in light; dark mode differs |
-| Color Mode `lighten` / `darken` | `--lighten-1` / `--darken-1` | same idea, different steps |
+| Color Mode `lighten` / `darken` | `--paper-a08` / `--shade-a08` | same idea, different steps |
 | Colors `prime` | `--prime` | **no**: Figma #FF7950, web theme #FF8F60 (framework base #FF6157) |
 | Colors `light` / `dark` | `--light` / `--dark` | near |
 | Colors `error` `ok` `warn` | `--error` `--ok` `--warn` | yes in light; the web also has dark values |

@@ -43,7 +43,7 @@ export default new Page({
 
 		md("The ring is the **surface** colour, so an overlap reads as a hole onto whatever the stack sits on and retints with the theme. Both declarations were inline once, applied per circle by the caller with an `i ? … : 0` on the margin — the `+` selector says the same thing once and cannot get the first one wrong. That is the half of this component a template could not carry, which is exactly why `avatar.js` still exists.");
 
-		md("The fill is `var(--ink)` and the letters `var(--surface)`. It was `var(--bg)` and a literal `white` until the review — **naming a colour is the thing a component may not do**, and `--ink`/`--surface` is the pair the theme already guarantees contrast between, in both modes. `accent` and `wash` override the fill and inherit the rest.");
+		md("The fill is `var(--ink)` and the letters `var(--surface)`. It was `var(--dark)` and a literal `white` until the review — **naming a colour is the thing a component may not do**, and `--ink`/`--surface` is the pair the theme already guarantees contrast between, in both modes. `accent` and `wash` override the fill and inherit the rest.");
 
 		md("Next: [Dialog](/framework/ui/dialog/) — where the browser is the component.");
 	},

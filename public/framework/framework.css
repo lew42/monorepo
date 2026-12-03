@@ -160,40 +160,6 @@
         --fill-a16: light-dark(var(--shade-a16), var(--paper-a16));
         --fill-a32: light-dark(var(--shade-a32), var(--paper-a32));
 
-        /* ---- lighten / darken: the same ladder, said the way you think ------
-           "Lighten" is white at some alpha; "darken" is black at some alpha. That
-           is exactly what `--paper-aNN` and `--shade-aNN` above already are, so
-           these SIX NAMES ARE ALIASES — nothing new is mixed, no existing value
-           moves, and a call site that says `--darken-2` and one that says
-           `--shade-a16` paint the identical pixel.
-
-           Why they exist: `--fill-aNN` is the word you want most of the time,
-           because it flips with the colour scheme and elevation is lighter on both
-           sides. But when you are painting a step onto a GROUND OF YOUR OWN — a
-           light grey card, a dark band, a photo — you know which direction you
-           mean, and the mode-aware word would go the wrong way half the time. Then
-           you say lighten or darken and mean it.
-
-           Three rungs, not the ladder's four: `a04` is a floor's worth, too quiet
-           to read as a step, and stays available under its own name. These three
-           DOUBLE, so one step up is always the same relative move:
-
-             1   0.08   a quiet step — a hover, a chip, a stripe
-             2   0.16   a visible step — a hairline, a ring, a panel edge
-             3   0.32   a step that reads as its own surface
-
-           ⚠ Every one of these is TRANSLUCENT, so what it becomes depends on the
-             ground it lands on, and so does whether text still reads on it. The
-             grid that paints all six on five grounds, with the live hex and the
-             WCAG ratio of `--ink` on each: /framework/styles/system/studies/color/. */
-        --lighten-1: var(--paper-a08);
-        --lighten-2: var(--paper-a16);
-        --lighten-3: var(--paper-a32);
-
-        --darken-1: var(--shade-a08);
-        --darken-2: var(--shade-a16);
-        --darken-3: var(--shade-a32);
-
         --radius: 0.5em;
 
         /* The one error colour, paired. Replaces `#c00` hardcoded in md.css and
@@ -316,12 +282,6 @@
         --sidebar-bg: var(--surface);
         --sidebar-ink: var(--ink);
 
-        /* Old names, kept so nothing breaks (renamed 2026-10-12 by script; manifest at
-           ai/2026-10-12/style-system/rename-manifest.json). Declared here, not on :root,
-           so they follow a theme that sets --prime / --dark on any box. */
-        --prim: var(--prime);
-        --prim-ink: var(--prime-ink);
-        --bg: var(--dark);
     }
 
     /* `--pad` is now the kit's one pad token, lifted from `lew42/l42.css` unchanged
@@ -592,7 +552,7 @@
     .tint { background: var(--tint); }
 
     /* ---- a ground you paint yourself, and the fields on it ---------------
-       `--darken-1/2/3` (up with the tokens) are what you reach for when you are
+       `--shade-a08/16/32` (up with the tokens) are what you reach for when you are
        painting a step onto a ground of your own and you know which direction you
        mean. These are the three CLASSES for them, so a toolbar or a rail can say
        it in markup instead of an inline style — the same pairing `--tint` was
@@ -612,9 +572,9 @@
        force any element using the darken as a theme to then use white form
        fields?" */
     .darken-1, .darken-2, .darken-3 { --field-bg: var(--surface); }
-    .darken-1 { background: var(--darken-1); }
-    .darken-2 { background: var(--darken-2); }
-    .darken-3 { background: var(--darken-3); }
+    .darken-1 { background: var(--shade-a08); }
+    .darken-2 { background: var(--shade-a16); }
+    .darken-3 { background: var(--shade-a32); }
 
     /* ---- bg-lighten / bg-darken — one class each, the step picks itself --------
        The owner, 2026-10-03: "a `lighten` class whose amount varies with the
@@ -622,8 +582,13 @@
        amount." So the class never names a step (no `-1/-2/-3`); the GROUND it
        lands on declares how far `--bg-lighten`/`--bg-darken` should go, through
        the two `--bg-*-amt` variables below, and the two classes just read them.
-       A ground that opts into nothing gets the quietest step (`--lighten-1` /
-       `--darken-1`) — the same default a plain white/light surface already has.
+       A ground that opts into nothing gets the quietest step (`--paper-a08` /
+       `--shade-a08`) — the same default a plain white/light surface already has.
+
+       Say a DIRECTION (`--paper-aNN` lighten, `--shade-aNN` darken) when you paint a
+       step onto a ground you chose and know which way you mean; say `--fill-aNN`
+       when the step should flip with the colour scheme (elevation reads lighter in
+       dark mode, darker in light). Measured numbers: the colour lab below.
 
        ⚠ Darker grounds need a BIGGER lighten step before it reads at all — a
        white-at-8%-alpha lighten is barely visible once the floor under it is
@@ -633,10 +598,10 @@
        this file doesn't know about yet (a primary band, a black one) sets the
        same two variables itself — see the live lab at
        /framework/styles/system/studies/color/ for the measured numbers. */
-    :root { --bg-lighten-amt: var(--lighten-1); --bg-darken-amt: var(--darken-1); }
+    :root { --bg-lighten-amt: var(--paper-a08); --bg-darken-amt: var(--shade-a08); }
     .bg-lighten { background: var(--bg-lighten-amt); }
     .bg-darken  { background: var(--bg-darken-amt); }
-    .darken-1, .darken-2, .darken-3, .bg { --bg-lighten-amt: var(--lighten-2); }
+    .darken-1, .darken-2, .darken-3, .bg { --bg-lighten-amt: var(--paper-a16); }
 
     /* ---- the four grounds: bg-white · bg-light · bg-prime · bg-dark ------------
        A `bg-` class exists only when it sets a background, and each ground also sets
@@ -646,9 +611,9 @@
     .bg-white, .bg-light { color: #1a1a1a; --subtle: rgb(0 0 0 / 0.55); color-scheme: light; }
     .bg-white { background: #fff; }
     .bg-light { background: var(--light); }
-    .bg-prime { background: var(--prime); color: #1a1a1a; --subtle: rgb(26 26 26 / 0.7); color-scheme: light; --bg-darken-amt: var(--darken-2); }
+    .bg-prime { background: var(--prime); color: #1a1a1a; --subtle: rgb(26 26 26 / 0.7); color-scheme: light; --bg-darken-amt: var(--shade-a16); }
     .bg-dark  { background: var(--dark); color: #fff; --subtle: rgb(255 255 255 / 0.7); color-scheme: dark;
-                --bg-darken-amt: var(--darken-2); --bg-lighten-amt: var(--lighten-2); --field-bg: var(--surface); }
+                --bg-darken-amt: var(--shade-a16); --bg-lighten-amt: var(--paper-a16); --field-bg: var(--surface); }
 
     /* De-emphasis derived from the band's own ink, never from a fixed grey:
        `--subtle` on a `prim` band measures 1.06:1.
@@ -950,12 +915,12 @@
     }
 
     a * { cursor: pointer; }
-    /* ⚠ THESE TWO STAY OPAQUE, on purpose. `--prime` and `--bg` are the two SOLID
+    /* ⚠ THESE TWO STAY OPAQUE, on purpose. `--prime` and `--dark` are the two SOLID
        fills — a hue and a dark neutral, each with a hardcoded label (dark on prime, white on dark) — and a
        rung cannot replace either without turning a filled CTA into a wash. Each is
        invisible on exactly one floor, its own, and that is a PLACEMENT error, not a
        token error: don't put a `.prim` button on a `--prime` band or a `.bg` button on
-       a `--bg` one. The measurement agrees — the only place either was flagged in the
+       a `--dark` one. The measurement agrees — the only place either was flagged in the
        2026-08-30 hunt is the matrix cell that exists to demonstrate it.
        `styles/doc/stacking.md` §placement.
 

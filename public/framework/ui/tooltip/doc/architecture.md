@@ -26,7 +26,7 @@ The tooltip is a hover bubble made of three plain spans and one stylesheet. Ther
 
 **Decided:** the bubble is `background: var(--ink)` with `color: var(--surface)`.
 **Why:** the theme already guarantees contrast between those two tokens, so the bubble stays readable in light and dark mode without a literal colour. A component may not name a literal colour.
-**Instead:** `color: white` over `var(--bg)`. It read fine in light mode and sat two shades off the page in dark mode.
+**Instead:** `color: white` over `var(--dark)`. It read fine in light mode and sat two shades off the page in dark mode.
 
 ## The bubble is clipped by any `overflow: hidden` ancestor
 

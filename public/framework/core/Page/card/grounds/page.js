@@ -3,8 +3,8 @@ import { Page, p, h4, div, demo } from "/app.js";
 // The four grounds: an empty class name means "the default" (plain `.card`).
 const GROUNDS = [
 	{ cls: "",          name: "Default",    token: "var(--surface)" },
-	{ cls: "card-gray", name: "Light gray", token: "var(--darken-1)" },
-	{ cls: "card-dark", name: "Dark",       token: "var(--bg)" },
+	{ cls: "card-gray", name: "Light gray", token: "var(--shade-a08)" },
+	{ cls: "card-dark", name: "Dark",       token: "var(--dark)" },
 	{ cls: "card-prim", name: "Strong hue", token: "var(--prime)" },
 ];
 

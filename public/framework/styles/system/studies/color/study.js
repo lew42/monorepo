@@ -27,13 +27,13 @@ export const GROUNDS = [
 /** The six steps, lightest first, with the ground itself in the middle so you can watch each
  *  direction leave from it. An empty paint means "nothing — this IS the ground". */
 export const STEPS = [
-	["lighten 3", "var(--lighten-3)"],
-	["lighten 2", "var(--lighten-2)"],
-	["lighten 1", "var(--lighten-1)"],
+	["lighten 3", "var(--paper-a32)"],
+	["lighten 2", "var(--paper-a16)"],
+	["lighten 1", "var(--paper-a08)"],
 	["the ground", ""],
-	["darken 1",  "var(--darken-1)"],
-	["darken 2",  "var(--darken-2)"],
-	["darken 3",  "var(--darken-3)"],
+	["darken 1",  "var(--shade-a08)"],
+	["darken 2",  "var(--shade-a16)"],
+	["darken 3",  "var(--shade-a32)"],
 ];
 
 /** The accent ladder: the slider's saturation, then three quarters of it, and so on down to

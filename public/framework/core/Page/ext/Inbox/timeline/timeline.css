@@ -14,7 +14,7 @@
 	/* The same pill as .sessions-chip (ai/sessions/sessions.css); a shared ui chip would replace both. */
 	.timeline-chip { font: inherit; padding: .15em .7em; border: 1px solid var(--line); border-radius: 2em; background: transparent; color: inherit; cursor: pointer; }
 	.timeline-chip:hover { background: var(--tint); }
-	.timeline-chip-on { background: var(--tint); border-color: var(--prim-ink); font-weight: 600; }
+	.timeline-chip-on { background: var(--tint); border-color: var(--prime-ink); font-weight: 600; }
 	/* The rail scrolls in its own box, so DataGrid pages 60 cards at a time (the same rule as ai/sessions/sessions.css). */
 	.timeline-page .datagrid-view-rail { block-size: calc(100dvh - 14rem); }
 	.timeline-page .datagrid-view-rail .datagrid-rail { max-block-size: none; }

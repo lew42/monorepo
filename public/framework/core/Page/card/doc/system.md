@@ -20,13 +20,13 @@ else in the site had a word for yet.
 | Ground | Class | Token | Use it when |
 |---|---|---|---|
 | Default | `.card` | `var(--surface)` | almost always — the ground every other card in the inventory already uses |
-| Light gray | `.card.card-gray` | `var(--darken-1)` | a quieter card beside a default one, or a default card nested inside a default card (done for you automatically — see Nesting grounds below) |
-| Dark | `.card.card-dark` | `var(--bg)` | a card that wants to read as "console" or "raw data", regardless of the page's own light/dark mode |
+| Light gray | `.card.card-gray` | `var(--shade-a08)` | a quieter card beside a default one, or a default card nested inside a default card (done for you automatically — see Nesting grounds below) |
+| Dark | `.card.card-dark` | `var(--dark)` | a card that wants to read as "console" or "raw data", regardless of the page's own light/dark mode |
 | Strong hue | `.card.card-prim` | `var(--prime)` | one card that must be the loudest thing on the page — a call to action, a selected state's home card. Never more than one at a time; it stops meaning "important" the moment two exist |
 
 `.card-gray` started as `var(--wash)`, but `--wash` is also this theme's own page
 background — a `.card-gray` sitting straight on the page, not nested inside another
-card, painted nothing (2026-09-30 review). `--darken-1` is framework.css's alpha-based
+card, painted nothing (2026-09-30 review). `--shade-a08` is framework.css's alpha-based
 darken step (black at low opacity in light mode, white at low opacity in dark mode), so
 it reads as a visible step darker than whatever is underneath it — the page, a white
 card, or a card nested inside another card — instead of matching one specific ground.
@@ -39,11 +39,11 @@ two already read against anything (see `grounds/page.js`'s live demo). This gene
 rule `ux/Content/content.css:181-183` already stated for icon cards: "a section with a
 background is the white ground, its child cards switch to wash so nesting still reads."
 
-**Contrast, both modes.** Nothing here is a fixed colour — `--surface`, `--darken-1`, `--bg` and
+**Contrast, both modes.** Nothing here is a fixed colour — `--surface`, `--shade-a08`, `--dark` and
 `--prime` all resolve relative to the page's own mode already, and `.card-dark`/`.card-prim` each
 force a `color-scheme` (the same one-line "always-dark/light island" mechanism
 `styles/sections/tone.js` uses), so `--ink` flips underneath them too, regardless of which mode
-the page itself is in. `--bg` (a dark surface) forces `color-scheme: dark` so `--ink` resolves
+the page itself is in. `--dark` (a dark surface) forces `color-scheme: dark` so `--ink` resolves
 light. `--prime` — `#FF6157` in framework.css, but this theme overrides it to `#FF8F60`, a
 mid-bright orange, and that rendered colour is the one that counts — is the one ground where the
 obvious answer is wrong: light ink on `--prime` measures about 2.5:1, below the 4.5:1 floor, so

@@ -6,7 +6,7 @@ Decided 2026-10-12 from the owner's dictation ([the brief](/framework/ai/session
 
 ```
 tokens      --prime  --light  --dark   --ink  --subtle  --surface      (colour)
-            --lighten-1..3  --darken-1..3                                (the one step rule)
+            --paper-a08..32  --shade-a08..32                             (the one step rule)
             --pad --gap --flow  --pad-card  --radius  --shadow           (space and shape)
 
 grounds     .bg-white  .bg-light  .bg-prime  .bg-dark                    (a box that paints a ground owns its ink)
@@ -20,15 +20,15 @@ boxes       .card       background + padding inside + radius + shadow   (the one
 
 | Token | Is | Figma name | Replaces |
 |---|---|---|---|
-| `--prime` | the one accent | `prime` | `--prim` (kept as an alias, callers migrated by script) |
+| `--prime` | the one accent | `prime` | `--prim` (alias deleted 2026-12-02, callers renamed by script) |
 | `--light` | a light grey: `--dark` mixed into white, one step | (none; the owner's) | hand-picked greys |
-| `--dark` | the dark neutral (the sidebar's) | `dark` | `--bg` (kept as an alias) |
+| `--dark` | the dark neutral (the sidebar's) | `dark` | `--bg` (alias deleted 2026-12-02) |
 | `--ink` | body text | `text` | — |
 | `--subtle` | secondary text | `muted` | — |
 | `--surface` | the page's own background (white, or near-black in dark mode) | — | — |
 
 - **No `--white`.** `#fff` is as clear.
-- **Lighten and darken have one rule:** white or black at 8, 16 or 32 percent alpha (`--lighten-1..3`, `--darken-1..3`), laid over whatever ground is behind. No hand-picked tint per colour. This is also how the Figma file builds its insets (10, 25, 50 percent); we keep our three steps.
+- **Lighten and darken have one rule:** white or black at 8, 16 or 32 percent alpha (`--paper-a08/16/32`, `--shade-a08/16/32`), laid over whatever ground is behind. No hand-picked tint per colour. This is also how the Figma file builds its insets (10, 25, 50 percent); we keep our three steps.
 - `--light` is the only opaque grey, and even it is computed: `color-mix(in srgb, var(--dark) 8%, #fff)`.
 
 ## 2. Grounds: four `bg-` classes

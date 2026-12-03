@@ -24,7 +24,7 @@ export default {
 
             pre(`const script = document.createElement("script");
 script.src = "https://cdn.tailwindcss.com";
-document.head.appendChild(script);`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+document.head.appendChild(script);`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
@@ -32,7 +32,7 @@ document.head.appendChild(script);`).ac("pad mb").style({ background: "var(--bg)
 
             pre(`div.c("flex gap-4 p-4 bg-blue-500 text-white rounded-lg", () => {
     p("Styled entirely with Tailwind");
-});`).ac("pad mb").style({ background: "var(--bg)", color: "white", "border-radius": "0.3em" });
+});`).ac("pad mb").style({ background: "var(--dark)", color: "white", "border-radius": "0.3em" });
 
             hr();
 
