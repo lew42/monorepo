@@ -113,3 +113,9 @@
 {"task":"/framework/ai/sessions/2026/12/01/session-d4300f68/css-dup-lint/","type":"Session","spawn":{"role":"minion","model":"sonnet","effort":"high","role_readme":"Servex/agents/roles/minion.md","brief":"public/framework/ai/sessions/2026/12/01/session-d4300f68/css-dup-lint/requirements.md","session_id":"209a4ac2-9c9a-42da-80a2-8650ee10f94a","agent":"minion-minion-css-dup-lint","at":"2026-12-02T18:28:37-06:00","placed":"top"},"by":"Servex","ts":"2026-12-03T00:28:37.951Z"}
 {"messages":{"add":{"type":"Ref","url":"/framework/ai/sessions/2026/12/01/session-d4300f68/css-dup-lint/","by":"servex","at":"2026-12-03T00:28:37.952Z"}},"by":"servex","ts":"2026-12-03T00:28:37.952Z"}
 {"log":{"at":"2026-12-02T18:35:13-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-02T18:40:21-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
+{"log":{"at":"2026-12-02T18:45:21-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
+{"note":{"id":"caveats-smoke-preexisting","msg":"/framework/ai/sessions/2026/12/01/session-d4300f68/smoke-preexisting/ completed with caveats: /framework/styles/layouts/catalog/ still fails smoke (6 missing screenshot 404s) — not one of the 16, untouched; the same --pad/--gap self-reference pattern likely exists elsewhere sitewide; only the occurrences causing one of the 10 flagged errors were fixed"},"by":"minion-minion-smoke-preexisting","ts":"2026-12-03T00:45:39.563Z"}
+{"log":{"at":"2026-12-02T18:55:21-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-02T19:00:21-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
+{"log":{"at":"2026-12-02T19:05:21-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}

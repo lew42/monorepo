@@ -16,3 +16,4 @@
 {"log":{"at":"2026-12-02T17:59:01-06:00","heartbeat":"busy","msg":"mastermind-jsenv-map-stores kept working after the status check; no revive"}}
 {"pid_exit":18712,"ended":"2026-12-02T17:59:12-06:00","code":null,"signal":"SIGKILL","by":"servex"}
 {"log":{"at":"2026-12-02T18:05:02-06:00","heartbeat":"deliberate","msg":"mastermind-jsenv-map-stores its agent is not running: it was stopped on purpose by mastermind-js-env-architecture at 2026-12-02T17:59:05-06:00; not revived."}}
+{"stop":{"at":"2026-12-02T19:05:21-06:00","why":"dropped: owner mastermind-jsenv-map-stores is stopped"}}

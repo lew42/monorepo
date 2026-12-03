@@ -291,3 +291,4 @@
 {"pid_exit":8172,"ended":"2026-12-01T16:17:28-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":51280,"ended":"2026-12-01T16:17:30-06:00","code":null,"signal":"SIGKILL","by":"servex"}
 {"log":{"at":"2026-12-01T16:18:13-06:00","heartbeat":"skipped","msg":"heartbeat: skipped, landed"}}
+{"log":{"at":"2026-12-02T18:56:42-06:00","heartbeat":"refused","msg":"status check not sent to minion-minion-shot-law: its log says complete; only the merge is open"}}

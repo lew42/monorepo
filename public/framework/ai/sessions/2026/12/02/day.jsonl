@@ -1,0 +1,2 @@
+{"log":{"at":"2026-12-02T18:46:11-06:00","task":"smoke-preexisting","msg":"landed — all 16 pre-existing merge-smoke failures fixed (render-shadow in Page.add(), app.nav() removed-API call, cyclic --pad/--gap custom property in six layouts/ files)"}}
+{"log":{"at":"2026-12-02T18:59:11-06:00","task":"css-dup-lint","msg":"landed — static duplicate-rule + raw-value CSS check (CssDupCheck.mjs), branch worktree/qf-2 for mastermind-css-theme to merge"},"by":"minion-minion-css-dup-lint","session":"209a4ac2-9c9a-42da-80a2-8650ee10f94a"}
