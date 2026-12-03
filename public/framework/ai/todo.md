@@ -17,6 +17,12 @@ here instead of starting it. You pick what runs next. Each line links to its bri
   - **The checker:** a negative margin that only cancels an ancestor's padding (the AI drawer footer, 115 P0) is not an overflow; a lone divider border is not a painted box. This needs a fixture pair per case in `lew42/lint/`.
   - **Table cells (611), tabs (418), the sidebar (385, a real 8px overflow) and the catalog page (542):** verdicts are in [causes.json](sessions/2026/11/30/spawned/mastermind-monorepo-lint/audit/causes.json).
 
+- **CSS theme: what is left after phase 5** (2026-12-02, [plan](http://design.localhost/results/css-theme/), [phase 5 report](sessions/2026/12/01/session-d4300f68/css-theme-phase-5/report.md) §3–4):
+  - **`.bg-white` / `.bg-light` / `.bg-prime` / `.bg-dark` → `data-mode` (~83 call sites):** needs a design call first. `data-mode` picks light, dark or primary; `.bg-white` and `.bg-light` are two fills in one mode, so the mapping needs a surface switch (card / base / darken) beside the mode. Plan decision 3 says "a box that sets a mode paints that mode's base colour", but the kit's bare `[data-mode]` paints nothing today (`l42.css:56-58`). About $10–15.
+  - **The "Writing a theme" guide** (`styles/layers/theme/guide/`, `paper.css`, `terminal.css`): a lesson rewrite to teach a theme as a `data-mode` block, not a deletion. About $5.
+  - **Specificity hacks that fought `.theme-lew42 :is(button, .btn)`**, a rule deleted in phase 4: `core/Page/Page.css:256`, `core/Page/generator/generator.css:65`, `core/Search/Search.css:66`, `ext/Panel/controls.css:81`, `framework.css:797`. Each may now drop its extra weight; lint each page. The ~30 doc mentions are history and stay.
+  - **Phase 4b** (`--gap`/`--flow` read the kit's scale) and **Figma**: muted text at 60% and link AA.
+
 - **Lint gate: log design and starter commits** (2026-12-01, [task](sessions/2026/12/01/spawned/mastermind-lint-gate/)): the gate checks those repos by date (their commits since the task began), because they have no CommitLog hook (design's post-commit is Git LFS's). Chaining `Server/git-hooks/CommitLog.mjs` into their post-commit, and into new repos (`Servex/NewRepo.js`), would make it exact. About 30 minutes.
 
 ## 1. Asked for, not finished yet
