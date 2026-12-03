@@ -6078,3 +6078,4 @@
 {"log":{"at":"2026-12-02T02:40:51-06:00","heartbeat":"refused","msg":"status check not sent to mastermind-system-p1: its log says complete; only the merge is open"}}
 {"log":{"at":"2026-12-02T17:12:55-06:00","heartbeat":"refused","msg":"status check not sent to mastermind-system-p1: its log says complete; only the merge is open"}}
 {"log":{"at":"2026-12-02T19:46:53-06:00","heartbeat":"refused","msg":"status check not sent to mastermind-system-p1: its log says complete; only the merge is open"}}
+{"log":{"at":"2026-12-02T21:02:48-06:00","heartbeat":"refused","msg":"status check not sent to mastermind-system-p1: its log says complete; only the merge is open"}}
