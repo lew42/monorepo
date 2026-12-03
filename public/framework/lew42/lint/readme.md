@@ -22,12 +22,27 @@ node public/framework/lew42/lint/lint.mjs <url> [--widths 500,1920] [--modes lig
 
 Every landing that changes web files runs this checker on the pages it touched, at the base and at the head, and refuses only a P0 the change added: `Server/LintGate.mjs`, called by `merge.mjs` and `close_task` ([how it works](../../../../Servex/doc/landing.md#lint-gate-a-landing-may-not-add-a-layout-law-p0-2026-12-01)). `L42Lint.run(url, {overrides})` is the seam it uses: `{"/path": {body, type} | null}` serves those files at one version (null = 404).
 
+## CssDupCheck: a static duplicate-rule and raw-value check (2026-12-02)
+
+A second, much cheaper gate: it reads **.css source text**, never a rendered page, so it costs nothing per merge. Two P1 checks (css-theme plan, "Catching a duplicate before it lands"; `data-scale` and `darken-depth`, the plan's other two items, are P0 checks already in `LintChecks.js` above):
+
+- **Duplicate / near-duplicate rules.** A rule a branch adds whose declarations exactly equal, or differ by only one (one added, one removed, or one changed value), a rule already somewhere else in the repo's CSS. "Added" means the rule's full declaration set wasn't already in that file at the merge base — not just a touched file, so editing one declaration in an old rule doesn't flag the other nine that didn't change.
+- **Raw colour / raw px size.** A hex, `rgb()`/`hsl()`/… function, named colour, or a `px` number (not `0`) written directly into a declaration under `public/framework/**`, instead of a `var(--…)` token. Exempt: `framework.css` itself and the token files (`lew42/l42.css`, `ext/Figma/tokens/tokens.css`, the two `styles/layers/theme/guide/*.css` demo files) — they're where a token's own raw value legitimately lives — and any `--custom-property` declaration (a local token, not a use of one).
+
+```
+node public/framework/lew42/lint/CssDupCheck.mjs --census [--top N] [--json]       # the whole repo: every rule vs. every other
+node public/framework/lew42/lint/CssDupCheck.mjs --diff <base> [head] [--repo dir] [--json]   # what a branch added, vs. the whole repo
+```
+
+`--census` never refuses anything (it's a report: counts plus the top N pairs by declaration count). `--diff` is what `Server/merge.mjs` runs automatically on a branch's changed `.css` files, right beside the lint gate: both checks print as P1 and never block the merge (fails open, same as the lint gate). `CssDupCheck.parse(cssText, file)` is the seam — a brace-walking regex scan (`Server/OwnCSS.mjs`'s style, no postcss, no new dependency) that recurses through `@layer`/`@media`/`@supports`/`@container` and skips `@font-face`/`@page`/`@keyframes` bodies whole (not component rules). Test: `CssDupCheck.test.mjs`.
+
 ## Files
 
 - [`LintChecks.js`](LintChecks.js) — the browser-side checker, one class, no imports (it is injected into the page with `page.addScriptTag`, so it must stay plain browser JS). `new LintChecks(opts).run(root = document.body)` returns `[{check, law, level, selector, rect:{x,y,w,h}, msg, value}]`.
 - [`L42Lint.mjs`](L42Lint.mjs) — the node class. `await L42Lint.run(url, {widths, modes, out, framework})` loads the url at each width × mode (headless, `Server/Browser.mjs`), runs `LintChecks`, draws the magenta outlines, and writes `<out>/<slug>-<width>-<mode>.json` / `.png`.
 - [`lint.mjs`](lint.mjs) — the CLI described above.
 - [`fixture.html`](fixture.html) + [`L42Lint.test.mjs`](L42Lint.test.mjs) — the core test: one deliberate violation and one clean twin per check, loaded by `file://`; asserts each check fires on the bad element and stays silent on the good one. `node public/framework/lew42/lint/L42Lint.test.mjs`.
+- [`CssDupCheck.mjs`](CssDupCheck.mjs) + [`CssDupCheck.test.mjs`](CssDupCheck.test.mjs) — the static duplicate-rule and raw-value check described below; no browser, reads `.css` source text.
 
 ## The checks
 

@@ -83,6 +83,7 @@ import { DEV_BRANCH } from "./dev-branch.mjs";
 import DevPublish from "./DevPublish.mjs";
 import OwnCSS from "./OwnCSS.mjs";
 import LintGate from "./LintGate.mjs";
+import CssDupCheck from "../public/framework/lew42/lint/CssDupCheck.mjs";
 
 const BASE = DEV_BRANCH;
 const argv = process.argv.slice(2);
@@ -640,6 +641,20 @@ ${lintRefusal}`); lintRefusal = null; }
 			} catch (e) { console.warn(`lint gate: could not run (${e.message}); not blocking`); }
 			try { await Browser.close(); } catch {}
 		} else if (smoke.status === 0) console.log("lint: skipped (no web files changed)");
+		/* CssDupCheck (css-theme plan, "Catching a duplicate before it lands"): a new rule equal to or one
+		 * declaration away from an existing one, or a raw colour/px in a component rule. Static, report-only —
+		 * both are P1 (public/framework/lew42/lint/CssDupCheck.mjs), never blocks the merge. Fails open. */
+		try {
+			const cssChanged = changed.filter(f => f.endsWith(".css") && !CssDupCheck.SKIP.test(f));
+			if (cssChanged.length) {
+				const mergeBase = git(MAIN, "merge-base", BASE, branch).stdout.trim();
+				const { dup, raw } = CssDupCheck.diff(dir, mergeBase, head, cssChanged);
+				if (dup.length || raw.length) {
+					console.warn(`css-dup-check: ${dup.length} duplicate/near-duplicate rule(s), ${raw.length} raw colour/px value(s) (P1, not blocking):`);
+					for (const f of [...dup, ...raw].slice(0, 12)) console.warn(`  ${f.file ?? f.a.file}:${f.line ?? f.a.line} — ${f.msg}`);
+				}
+			}
+		} catch (e) { console.warn(`css-dup-check: could not run (${e.message}); not blocking`); }
 		if (smoke.status === 0 && !skipTests && !dryRun) {
 			try {
 				const t = await MergeTests.gate({ dir, main: MAIN, base_ref: BASE, branch, changed: changed.filter(f => !deleted.has(f)) });
