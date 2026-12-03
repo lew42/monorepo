@@ -124,3 +124,5 @@
 {"log":{"at":"2026-12-02T19:51:00-06:00","msg":"student style pages: 21 headings/labels from --prime to --prime-ink (merge 8adeead5c). lint P0 -2 on each checked page (edric view 26->24, css 14->12, media 12->10, utilities 24->22). seen: /edric/style/css/ at 1920 and /edric/style/typography/ at 3440, headings now dark rust, readable. Left alone on purpose: edric/style/colors lines 31/32/69 teach --prime itself."},"by":"mastermind-css-theme","session":"d4300f68-5003-455a-b438-afc0fa25c119"}
 {"log":{"at":"2026-12-02T20:00:29-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
 {"log":{"at":"2026-12-02T20:05:29-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
+{"log":{"at":"2026-12-02T20:10:29-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
+{"log":{"at":"2026-12-02T20:15:29-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
