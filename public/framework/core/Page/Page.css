@@ -1181,8 +1181,11 @@
 	 * (css-theme-pairs, 2026-12-02), adding only the kit's own size-scale padding/gap on top. */
 	.page-rows { display: flex; flex-direction: column; gap: calc(var(--gap) * 0.25); }
 	.page-row {
+		/* A literal, not `--pad-cell` (that token is `table`'s own, framework.css:774 — reusing it here
+		 * would couple a table cell's padding to a nav row's, two unrelated things that happen to share
+		 * a number today, review finding 3, 2026-12-02). */
 		display: flex; align-items: center; gap: calc(var(--gap) * 0.4); min-width: 0;
-		padding: var(--pad-cell, 0.25em 0.75em); color: inherit; text-decoration: none;
+		padding: 0.25em 0.75em; color: inherit; text-decoration: none;
 	}
 	/* `--wash` is already the framework's documented hover/selected fill (framework.css: "code, th, hover
 	 * fill"), and it bridges to `--l42-darken` inside `.l42` — so a kit row's hover reads kit-correct for

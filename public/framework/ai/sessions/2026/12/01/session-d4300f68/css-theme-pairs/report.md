@@ -1,7 +1,12 @@
 # CSS/theme step 5b: one of each kit/framework pair
 
-**Two of the five pairs merged to one survivor (table, list rows); card and cols stay two, for a
-written reason each; code stays two for a different reason (not a true duplicate at all).**
+**Two of the five pairs merged to one survivor (table, list rows); card and cols stay two —
+different mechanisms, the mastermind kept both, see the decision line; code stays two for a
+different reason (not a true duplicate at all). Net line delta on the touched CSS/JS, computed
+from `git diff --numstat compliance/dev...HEAD`: `Page.css` +13/-2, `L42Item.js` +2/-0, `l42.css`
++11/-11 — a **net +13 lines added**, not a cut. The plan's line-count estimate (−12 table/code,
+−21 card/cols/rows) assumed all five pairs would merge; only two did, and merging list rows added
+a comment block and a shared-hover rule to `Page.css` that outweighs what `l42.css` lost.**
 
 ## The table
 
@@ -9,9 +14,9 @@ written reason each; code stays two for a different reason (not a true duplicate
 |---|---|---|---|---|
 | table | framework's `table`/`th`/`td` (`.l42-table` keeps only its real differences) | 3 declarations (`border-collapse`, `color`, `text-align`) | 0 — same elements, cascade now reaches framework's rule for the dropped properties | `56c7e76990` |
 | code | **kept both** — not a true duplicate (see below) | 0 | — | — |
-| card | **kept both** — not safely mergeable this budget (see below) | 0 | — | — |
-| cols | **kept both** — not safely mergeable this budget (see below) | 0 | — | — |
-| list rows | Page.css's `.page-row` (`.l42-item` keeps only its kit size-scale gap/padding) | ~6 declarations (display, align-items, min-width, color, text-decoration, plus the whole hover/active/focus block) | `L42Item` (every kit list/tree row) now also reads `.page-row`; Frame.js's page-tree nav rows gain the kit's hover/selected/padding treatment for free | `b9f578f3f9` |
+| card | **kept both** — different mechanisms, the mastermind kept both (see below and the decision line) | 0 | — | — |
+| cols | **kept both** — different mechanisms, the mastermind kept both (see below and the decision line) | 0 | — | — |
+| list rows | Page.css's `.page-row` (`.l42-item` keeps only its kit size-scale gap/padding) | ~6 declarations cut from `l42.css`, ~13 added to `Page.css` (net add, see header) | `L42Item` (every kit list/tree row) now also reads `.page-row`; Frame.js's page-tree nav rows gain the kit's hover/selected/padding treatment for free | `b9f578f3f9` |
 
 ## Census (step 2 of the brief; logged in full to `session.jsonl`)
 
@@ -67,7 +72,12 @@ Framework's `.card` is **not the same mechanism** as `.l42-card`:
 Merging would mean either rewriting framework's `.card` to flex (blast radius: **154** JS reader
 files sitewide, including every card component across the whole framework and every project that
 imports it) or rewriting the kit's card to margin-collapse (loses the `[data-side]` row layout
-outright). Neither fits this budget or this task's fence. Kept both; moving on.
+outright). The mastermind reviewed this reasoning and ruled on it directly (`session.jsonl`,
+`decision` line, 2026-12-02T18:28:26, `mastermind-css-theme`): "accept the pairs result as is …
+card is margin-collapse rhythm against kit flex with [data-side] (154 readers) … different
+mechanisms, not copies, so merging them would change layouts across the site," with the
+alternative on record ("rewrite framework `.card` as flex — touches 154 reader files; wins only
+if the kit card becomes the site card in phase 6"). Kept both by that decision.
 
 ## Cols — kept both, written why
 
@@ -77,8 +87,8 @@ Framework's `.cols` is a 2-track **flex ratio** row (`.cols.half`, `.cols.main-a
 mode — it answers "how many same-size cards fit this width, wrapping to a new row." These are
 opposite mechanisms solving different questions, not two code paths for one job. `.cols` has 38 JS
 reader files; forcing either direction would change real layouts sitewide (the `.half`/`main-aside`
-ratio behaviour, or the kit's auto-fill/masonry behaviour) for no shared mechanism underneath. Kept
-both; moving on.
+ratio behaviour, or the kit's auto-fill/masonry behaviour) for no shared mechanism underneath. The
+same mastermind decision line covers this pair alongside card — kept both by that ruling.
 
 ## Code — kept both, and it was never really a duplicate
 
@@ -103,14 +113,21 @@ coincidence of value, not of selector. Making it a real duplicate would mean cha
   - `seen:` [design `/system/recipes/dashboard/`, 1920 light](shots/after-recipes-dashboard-1920-light.png) vs. [before, live](shots/before-recipes-dashboard-1920-light.png) — P0 0/0 (`--framework` override).
   - `seen:` [design `/system/recipes/dashboard/`, 1920 dark](shots/after-recipes-dashboard-1920-dark.png) — P0 0.
   - `seen:` [design `/system/components/`, 1920 light](shots/after-components-1920-light.png) — the "List and item" section (Settings/People/Checklist) renders correctly: icon/label/value alignment, padding, swatches all intact. P0 0/0 against live.
+  - `seen:` [`.page-row`'s own real consumer, `/framework/core/Page/` sidebar, 400px](shots/after-sidebar-core-page-400.png) vs. [before, live](shots/before-sidebar-core-page-400.png) — the narrow rail (`.page-rail` is 11–18em) does not wrap or cramp; P0 2 vs. 3 (improved, not worse).
+  - `seen:` [same page, 1920px](shots/after-sidebar-core-page-1920.png) vs. [before, live](shots/before-sidebar-core-page-1920.png) — P0 12 vs. 13 (same ballpark, not worse; unrelated pre-existing findings make up the bulk of both).
+  - `seen:` [design `/system/status/`, 3440 light](shots/after-status-3440.png) vs. [before, live](shots/before-status-3440.png) — P0 0/0, a table-bearing page.
+  - `seen:` [design `/system/components/`, 3440 light](shots/after-components-3440-2.png) vs. [before, live](shots/before-components-3440-2.png) — P0 0/0, P1 1/1 (same pre-existing finding).
+- `--pad-cell` replaced with a literal (`0.25em 0.75em`) on `.page-row`, decoupling it from `table`'s own cell-padding token (review finding 3).
 
 ## Left open
 
-- The css-theme phase-5 proposal's own tracking page (design repo) isn't updated here — that's the
-  mastermind's cross-task view, not this task's file.
-- No readme needed a line changed: `public/framework/lew42/readme.md`'s component table describes
-  the `item`/`table` **props**, which didn't change; the shared-body detail lives in the two
-  commits' own code comments (`l42.css`, `Page.css`, `L42Item.js`) and this report.
+- The css-theme phase-5 proposal's own tracking page (design repo), and the xref report's "Code"
+  row — both should note that the `code` pair was never a true duplicate (element mismatch, not a
+  value one). That's the mastermind's cross-task view, not this task's file (mastermind's review
+  answer, finding 6: "agreed … corrected when the proposal row is updated after the merge").
+- `public/framework/core/Page/readme.md` (the `Frame.js` row) and `public/framework/lew42/readme.md`
+  (the Rows row) now each carry one line: `.page-row` is the shared body, `L42Item` reads it too,
+  `.l42-item` keeps only its own size-scale gap/padding (review finding 2, fixed).
 
 ## Branch
 
