@@ -21,8 +21,14 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 export default class CssDupCheck {
-	// Never scanned: scratch/session snapshots, and the doc-demo theme files that swap the theme on purpose.
+	// Never scanned: scratch/session snapshots.
 	static SKIP = /(^|\/)(node_modules|ai\/sessions|shots)\//;
+	// A near-duplicate ("differs by one") only counts when both rules are at least this big — a 1–2-declaration
+	// rule near-matches dozens of unrelated ones by coincidence (review, 2026-12-02: `.n { gap: var(--s2) }`
+	// alone near-matched 85 repo rules), which buries the real finding (two components both hand-building the
+	// same ~10-declaration button). An EXACT duplicate (distance 0) still counts at any size — there's no
+	// coincidence in two rules sharing every declaration, however few.
+	static NEAR_DUP_MIN = 3;
 	// Token files: legitimately hold raw colours/sizes as the --custom-properties other rules read.
 	static TOKEN_FILES = new Set([
 		"public/framework/framework.css",
@@ -110,8 +116,15 @@ export default class CssDupCheck {
 		return added + removed + changed;
 	}
 
-	/* Every pair of rules at `distance` ≤1 (excluding a rule paired with itself), bucketed by declaration count
-	 * to skip pairs that can't possibly match (only 0 or 1 apart matters, so buckets more than 1 size apart never compare). */
+	/* Worth reporting: an exact duplicate (distance 0) at any size, a near-duplicate (distance 1) only when
+	 * both rules are at least NEAR_DUP_MIN declarations (see its comment — otherwise it's mostly coincidence). */
+	static worth_reporting(a, b, distance){
+		return distance === 0 || (distance === 1 && a.decls.size >= this.NEAR_DUP_MIN && b.decls.size >= this.NEAR_DUP_MIN);
+	}
+
+	/* Every pair of rules at `distance` ≤1 (excluding a rule paired with itself) worth_reporting(), bucketed by
+	 * declaration count to skip pairs that can't possibly match (only 0 or 1 apart matters, so buckets more than
+	 * 1 size apart never compare). */
 	static pairs(rules){
 		const by_size = new Map();
 		for (const r of rules) (by_size.get(r.decls.size) ?? by_size.set(r.decls.size, []).get(r.decls.size)).push(r);
@@ -124,7 +137,7 @@ export default class CssDupCheck {
 					if (a === b) continue;
 					if (a.file === b.file && a.line === b.line) continue;
 					const d = this.distance(a.decls, b.decls);
-					if (d <= 1) out.push({ a, b, distance: d });
+					if (d <= 1 && this.worth_reporting(a, b, d)) out.push({ a, b, distance: d });
 				}
 			}
 		}
@@ -138,13 +151,25 @@ export default class CssDupCheck {
 		return unique;
 	}
 
-	/* Added rules only: rules present at `head` in `files` whose exact declaration-set wasn't already at `base` in that same file. */
-	static added_rules(repo, base, head, files){
+	/* Added rules only: rules present at `head` in `files` beyond however many identical ones (same declaration
+	 * set) `base` already had in that same file — a MULTISET count, not set membership, so a rule copy-pasted
+	 * onto a second one already in the file (base has 1, head has 2) still flags the second one as added
+	 * (review, 2026-12-02: comparing by "signature already seen at all" let a same-file copy-paste through,
+	 * the single most common kind of duplicate, silently). `opts.onDisk`: read `head` straight off disk instead
+	 * of `git show head:f` — valid only when the repo's working tree actually IS `head` (merge.mjs's worktree). */
+	static added_rules(repo, base, head, files, opts = {}){
 		const out = [];
 		for (const f of files){
-			const before = this.parse(this.read(repo, base, f), f);
-			const beforeSigs = new Set(before.map(r => this.signature(r.decls)));
-			for (const r of this.parse(this.read(repo, head, f), f)) if (!beforeSigs.has(this.signature(r.decls))) out.push(r);
+			const budget = new Map();
+			for (const r of this.parse(this.read(repo, base, f), f)){
+				const s = this.signature(r.decls);
+				budget.set(s, (budget.get(s) ?? 0) + 1);
+			}
+			for (const r of this.parse(this.read(repo, opts.onDisk ? null : head, f), f)){
+				const s = this.signature(r.decls), left = budget.get(s) ?? 0;
+				if (left > 0) budget.set(s, left - 1);
+				else out.push(r);
+			}
 		}
 		return out;
 	}
@@ -156,17 +181,19 @@ export default class CssDupCheck {
 	 *   dup — each added rule vs. every rule in the whole repo at `head` (so a dup introduced against a FAR-away
 	 *     file is still caught, not only within the same file).
 	 *   raw — each added rule under public/framework/**, through raw_values_in() (so an unrelated pre-existing
-	 *     raw value elsewhere in a touched file never shows up as if this diff just added it). P1, never blocks. */
-	static diff(repo, base, head, files){
-		const added = this.added_rules(repo, base, head, files);
+	 *     raw value elsewhere in a touched file never shows up as if this diff just added it). P1, never blocks.
+	 * `opts.onDisk`: see added_rules() — merge.mjs passes it, since its worktree already has `head` checked out,
+	 * so reading the whole repo's ~300 files off disk instead of one `git show head:f` each is close to free. */
+	static diff(repo, base, head, files, opts = {}){
+		const added = this.added_rules(repo, base, head, files, opts);
 		if (!added.length) return { dup: [], raw: [] };
-		const everyone = this.rules_of(repo, head, this.all_css_files(repo));
+		const everyone = this.rules_of(repo, opts.onDisk ? null : head, this.all_css_files(repo));
 		const dup = [];
 		for (const a of added){
 			for (const b of everyone){
 				if (a.file === b.file && a.line === b.line) continue;
 				const d = this.distance(a.decls, b.decls);
-				if (d <= 1) dup.push(this.finding(a, b, d));
+				if (d <= 1 && this.worth_reporting(a, b, d)) dup.push(this.finding(a, b, d));
 			}
 		}
 		const raw = this.raw_values_in(added.filter(r => r.file.startsWith("public/framework/")));
@@ -237,8 +264,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 			for (const p of r.pairs.slice(0, top)) console.log(`  ${p.a.file}:${p.a.line} (${p.a.selector}) · ${p.b.file}:${p.b.line} (${p.b.selector}) · ${p.declarations} declaration(s) · ${p.kind}`);
 		}
 	} else if (args.includes("--diff")){
-		const i = args.indexOf("--diff"), base = args[i + 1], head = args[i + 2] ?? "HEAD";
-		if (!base) { console.error("usage: node CssDupCheck.mjs --diff <base> [head] [--repo dir] [--json]"); process.exit(2); }
+		const i = args.indexOf("--diff"), baseArg = args[i + 1], head = args[i + 2] ?? "HEAD";
+		if (!baseArg) { console.error("usage: node CssDupCheck.mjs --diff <base> [head] [--repo dir] [--json]"); process.exit(2); }
+		// the merge-base, not baseArg itself: baseArg may have moved on since the branch split, and reading
+		// rules "at base" should mean the common ancestor merge.mjs diffs against, not wherever base sits now.
+		const base = CssDupCheck.git(repo, "merge-base", baseArg, head).stdout.trim() || baseArg;
 		const changed = CssDupCheck.git(repo, "diff", "--name-only", "--no-renames", `${base}...${head}`).stdout.split(/\r?\n/)
 			.filter(f => f.endsWith(".css") && !CssDupCheck.SKIP.test(f));
 		const { dup, raw } = changed.length ? CssDupCheck.diff(repo, base, head, changed) : { dup: [], raw: [] };

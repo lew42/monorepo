@@ -9,15 +9,19 @@ A new class, [`CssDupCheck`](/framework/lew42/lint/CssDupCheck.mjs), beside `l42
 
 Docs: [`lint/readme.md`](/framework/lew42/lint/readme.md), "CssDupCheck". Wired into `Server/merge.mjs` right beside the existing lint gate (report-only, fails open, never blocks — see "Gate wiring" below).
 
-## Counts
+**Its own CLI, not a `lint.mjs` flag:** `lint.mjs`'s whole shape is one URL × widths × modes, headless-browser args; this check takes git refs and a file list instead, nothing in that argument grammar fits it, and jamming a second, unrelated argument model into one file would make both harder to read.
 
-**Full-repo census** (`node public/framework/lew42/lint/CssDupCheck.mjs --census --top 10`, ~3s):
+## Counts (re-run after the review's fixes below)
+
+**Full-repo census** (`node public/framework/lew42/lint/CssDupCheck.mjs --census --top 10`, ~2.3s):
 
 - 10,114 rules parsed across 331 `.css` files.
-- **369,973** duplicate/near-duplicate pairs. Most of this is small (1–2 declaration) rules like `display: flex;` matching each other by coincidence — not a useful finding on its own, which is why the table below is sorted by declaration count (a 20+-declaration match is never a coincidence).
-- **1,776** raw colour/px findings in component rules (almost all `1px solid var(--line)`-style hairline borders — real per the letter of the plan, and exactly the "P1 now, P0 once the old pages are bridged" case the plan names).
+- **78,413** duplicate/near-duplicate pairs (was 369,973 before finding 2's fix — a near-duplicate now only counts when both rules have ≥3 declarations, since a 1–2-declaration rule matches dozens of unrelated ones by coincidence; an exact duplicate still counts at any size). The table below is sorted by declaration count regardless, so a 20+-declaration match is never a coincidence.
+- **1,776** raw colour/px findings in component rules (almost all `1px solid var(--line)`-style hairline borders — real per the letter of the plan, and exactly the "P1 now, P0 once the old pages are bridged" case the plan names). **Before this is ever raised to P0: decide whether a `1px` border is exempt outright, or gets its own `--hairline`-style token — otherwise the P0 the owner's plan asks for is almost entirely this one noisy case, not a real find.**
 
 **One real branch diff**, as a sanity check that the merge-gate path works (`node public/framework/lew42/lint/CssDupCheck.mjs --diff 2c9521fe2d^ ba5354f9ef`, the css-theme-phase-4 fix commits): 2 changed `.css` files, 0 dup findings, 0 raw findings — correct, because the only literals that commit touches sit inside `--custom-property` declarations (token definitions with a literal fallback, e.g. `--dark-bg: var(--dark, #17161a);`), which are exempt by design, not missed.
+
+**Reading `head` off disk instead of `git show` (finding 4):** the same `--diff` command above, timed before/after `merge.mjs`'s new `onDisk: true` path (the merge worktree already has `head` checked out, so `CssDupCheck.diff()` reads the repo's ~330 other `.css` files straight off disk instead of one `git show head:f` each): **7,982ms → 179ms**, a ~45× speedup. The CLI itself still defaults to `git show` (it can be pointed at a `head` the working tree doesn't actually hold); only `merge.mjs`'s own call passes `onDisk: true`.
 
 ## Top 10 duplicate/near-duplicate pairs (full repo, by declaration count)
 
@@ -44,15 +48,22 @@ Docs: [`lint/readme.md`](/framework/lew42/lint/readme.md), "CssDupCheck". Wired 
 
 ## Gate wiring
 
-Added to `Server/merge.mjs`, right beside the existing lint-gate block (~15 lines, well under the "keep the CLI" fallback the brief allowed): on a branch whose `changed` files include a `.css` file, it runs `CssDupCheck.diff(dir, mergeBase, head, cssChanged)` and prints any P1 findings with `console.warn`, wrapped in the same try/catch-and-warn "fails open" pattern as the lint gate — it can never refuse a merge today (both checks are P1). Not run end-to-end through a real `merge.mjs` invocation (that would mean actually merging a branch, which this role never does); verified with `node --check Server/merge.mjs` and by exercising `CssDupCheck.diff()` directly against a real commit range above.
+Added to `Server/merge.mjs`, right beside the existing lint-gate block: on a branch whose `changed` files include a `.css` file, it dynamically imports `CssDupCheck` **inside** the `try` (so a syntax error in that module can never take `merge.mjs` down with it), runs `CssDupCheck.diff(dir, mergeBase, head, cssChanged, { onDisk: true })`, times it, and prints any P1 findings with `console.warn` — the same try/catch-and-warn "fails open" pattern as the lint gate; it can never refuse a merge today (both checks are P1). Not run end-to-end through a real `merge.mjs` invocation (that would mean actually merging a branch, which this role never does); verified with `node --check Server/merge.mjs` and by exercising `CssDupCheck.diff()` directly against a real commit range (above, and the timing run).
 
 ## Core test
 
-`public/framework/lew42/lint/CssDupCheck.test.mjs` — 16 checks against tiny in-memory CSS strings (no git, no browser), ~50ms: an exact duplicate (declaration order swapped), a differs-by-one, a two-declaration-different non-match, a rule nested three deep through `@layer` + `@media`, a `@keyframes` block confirmed skipped, a raw hex/named-colour/px rule, a `--custom-property` declaration confirmed exempt even though it holds a raw px value, a clean token-only rule, and the disk-read branch (`read()` with `ref=null`). `node public/framework/lew42/lint/CssDupCheck.test.mjs` → `PASS (16 checks)`.
+`public/framework/lew42/lint/CssDupCheck.test.mjs` — 20 checks against tiny in-memory CSS strings (no git, no browser), ~50ms: an exact duplicate (declaration order swapped, counts at any size), a differs-by-one below the 3-declaration floor (not reported) and at the floor (reported), a two-declaration-different non-match, a rule nested three deep through `@layer` + `@media`, a `@keyframes` block confirmed skipped, a raw hex/named-colour/px rule, a `--custom-property` declaration confirmed exempt even though it holds a raw px value, a clean token-only rule, the disk-read branch (`read()` with `ref=null`), and the review's same-file copy-paste probe (`added_rules()` with a stubbed `read()`: base has one rule, head has it twice plus one brand-new rule → exactly the pasted-again one and the brand-new one count as added, never the unchanged one). `node public/framework/lew42/lint/CssDupCheck.test.mjs` → `PASS (20 checks)`.
+
+## Review fixes (2026-12-02)
+
+A fresh review (`review.md`) found 3 real bugs and 7 polish notes; all 10 are fixed, see `session.jsonl` for the point-by-point replies:
+1. `added_rules()` now counts signatures as a multiset (occurrences, not "seen at all") — a rule copy-pasted onto a second one already in the same file is caught; probed in the core test above.
+2. Near-duplicates floored at 3 declarations (pairs dropped 369,973 → 78,413; see Counts).
+3–10. `Servex/doc/landing.md` now links this check; `merge.mjs` reads `head` off disk (45× faster, timed above) and imports `CssDupCheck` dynamically inside its own try; the CLI's `--diff` computes its own merge-base; the readme's "described below" → "above"; the `SKIP` comment no longer claims it exempts the theme files (that's `TOKEN_FILES`); the stray `files.jsonl` line is reverted; this section and the hairline note above answer 8 and 9.
 
 ## Everything committed
 
-Worktree `qf-2` (`C:\Code\lew42\worktrees\qf-2`), branch `worktree/qf-2`. Files: `public/framework/lew42/lint/CssDupCheck.mjs`, `CssDupCheck.test.mjs`, `readme.md` (documents the check + the one command), `Server/merge.mjs` (gate wiring). Never merged — this report names the branch for the parent (`mastermind-css-theme`) to land.
+Worktree `qf-2` (`C:\Code\lew42\worktrees\qf-2`), branch `worktree/qf-2`, commit `254a98068` (first landing) plus a second commit for the review fixes above. Files: `public/framework/lew42/lint/CssDupCheck.mjs`, `CssDupCheck.test.mjs`, `readme.md`, `files.jsonl`, `Server/merge.mjs`, `Servex/doc/landing.md`. Never merged — this report names the branch for the parent (`mastermind-css-theme`) to land.
 
 ## One caveat, filed and left open
 

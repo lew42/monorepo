@@ -22,11 +22,11 @@ node public/framework/lew42/lint/lint.mjs <url> [--widths 500,1920] [--modes lig
 
 Every landing that changes web files runs this checker on the pages it touched, at the base and at the head, and refuses only a P0 the change added: `Server/LintGate.mjs`, called by `merge.mjs` and `close_task` ([how it works](../../../../Servex/doc/landing.md#lint-gate-a-landing-may-not-add-a-layout-law-p0-2026-12-01)). `L42Lint.run(url, {overrides})` is the seam it uses: `{"/path": {body, type} | null}` serves those files at one version (null = 404).
 
-## CssDupCheck: a static duplicate-rule and raw-value check (2026-12-02)
+## CssDupCheck
 
-A second, much cheaper gate: it reads **.css source text**, never a rendered page, so it costs nothing per merge. Two P1 checks (css-theme plan, "Catching a duplicate before it lands"; `data-scale` and `darken-depth`, the plan's other two items, are P0 checks already in `LintChecks.js` above):
+A static duplicate-rule and raw-value check (2026-12-02), a second, much cheaper gate: it reads **.css source text**, never a rendered page, so it costs nothing per merge. Two P1 checks (css-theme plan, "Catching a duplicate before it lands"; `data-scale` and `darken-depth`, the plan's other two items, are P0 checks already in `LintChecks.js` above):
 
-- **Duplicate / near-duplicate rules.** A rule a branch adds whose declarations exactly equal, or differ by only one (one added, one removed, or one changed value), a rule already somewhere else in the repo's CSS. "Added" means the rule's full declaration set wasn't already in that file at the merge base — not just a touched file, so editing one declaration in an old rule doesn't flag the other nine that didn't change.
+- **Duplicate / near-duplicate rules.** A rule a branch adds whose declarations exactly equal, or differ by only one (one added, one removed, or one changed value), a rule already somewhere else in the repo's CSS. "Added" means the rule's full declaration set wasn't already in that file at the merge base **that many times** — a MULTISET count, not "have I seen this at all", so a rule copy-pasted onto a second one already in the same file still counts as added (editing one declaration in an old rule still doesn't flag the other nine that didn't change). A near-duplicate only counts when both rules have at least 3 declarations (`CssDupCheck.NEAR_DUP_MIN`) — a 1–2-declaration rule (`.n { gap: var(--s2) }`) near-matches dozens of unrelated rules by coincidence, which would bury the real finding; an exact duplicate still counts at any size, since there's no coincidence in sharing every declaration.
 - **Raw colour / raw px size.** A hex, `rgb()`/`hsl()`/… function, named colour, or a `px` number (not `0`) written directly into a declaration under `public/framework/**`, instead of a `var(--…)` token. Exempt: `framework.css` itself and the token files (`lew42/l42.css`, `ext/Figma/tokens/tokens.css`, the two `styles/layers/theme/guide/*.css` demo files) — they're where a token's own raw value legitimately lives — and any `--custom-property` declaration (a local token, not a use of one).
 
 ```
@@ -42,7 +42,7 @@ node public/framework/lew42/lint/CssDupCheck.mjs --diff <base> [head] [--repo di
 - [`L42Lint.mjs`](L42Lint.mjs) — the node class. `await L42Lint.run(url, {widths, modes, out, framework})` loads the url at each width × mode (headless, `Server/Browser.mjs`), runs `LintChecks`, draws the magenta outlines, and writes `<out>/<slug>-<width>-<mode>.json` / `.png`.
 - [`lint.mjs`](lint.mjs) — the CLI described above.
 - [`fixture.html`](fixture.html) + [`L42Lint.test.mjs`](L42Lint.test.mjs) — the core test: one deliberate violation and one clean twin per check, loaded by `file://`; asserts each check fires on the bad element and stays silent on the good one. `node public/framework/lew42/lint/L42Lint.test.mjs`.
-- [`CssDupCheck.mjs`](CssDupCheck.mjs) + [`CssDupCheck.test.mjs`](CssDupCheck.test.mjs) — the static duplicate-rule and raw-value check described below; no browser, reads `.css` source text.
+- [`CssDupCheck.mjs`](CssDupCheck.mjs) + [`CssDupCheck.test.mjs`](CssDupCheck.test.mjs) — the static duplicate-rule and raw-value check described above; no browser, reads `.css` source text.
 
 ## The checks
 
