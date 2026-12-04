@@ -68,3 +68,4 @@
 {"log":{"at":"2026-12-04T11:56:09-06:00","msg":"agent stopped with its task still open and no outcome logged; StaleClose will read it unclosed"},"by":"servex-close-loop"}
 {"pid_exit":25852,"ended":"2026-12-04T11:56:10-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"log":{"at":"2026-12-04T12:01:30-06:00","heartbeat":"deliberate","msg":"minion-minion-sbs-a its agent is not running: it was stopped on purpose by mastermind-component-homes at 2026-12-04T11:56:09-06:00; not revived."}}
+{"stop":{"at":"2026-12-04T13:05:40-06:00","why":"dropped: owner minion-minion-sbs-a is stopped"}}
