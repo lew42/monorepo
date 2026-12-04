@@ -93,3 +93,4 @@
 {"pid_exit":52148,"ended":"2026-12-04T12:09:50-06:00","code":0,"signal":null,"by":"servex"}
 {"pid_exit":42840,"ended":"2026-12-04T12:09:50-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"log":{"at":"2026-12-04T12:15:31-06:00","heartbeat":"deliberate","msg":"minion-minion-sbs-e its agent is not running: it was stopped on purpose by mastermind-component-homes at 2026-12-04T12:09:44-06:00; not revived."}}
+{"stop":{"at":"2026-12-04T13:15:40-06:00","why":"dropped: owner minion-minion-sbs-e is stopped"}}
