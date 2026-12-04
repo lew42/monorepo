@@ -899,6 +899,11 @@ class LintChecks {
 		const rowSpans = []; let y = r0.top + parseFloat(cs.paddingTop);
 		for (const h of rows){ rowSpans.push([y, y + h]); y += h + rowGap; }
 		const children = [...el.children].filter(c => this.visible(c));
+		// Row-major reading order, same as auto-placed grid items flow. A trailing run of empty
+		// cells after the LAST filled one is just unused capacity on a partial final row (a list
+		// that ran out of items) — completely normal, not a hole. Only an empty cell with a filled
+		// one somewhere after it in reading order is a real gap content was placed around.
+		const cells = [];
 		for (let ri = 0; ri < rowSpans.length; ri++){
 			for (let ci = 0; ci < colSpans.length; ci++){
 				const cx = (colSpans[ci][0] + colSpans[ci][1]) / 2, cy = (rowSpans[ri][0] + rowSpans[ri][1]) / 2;
@@ -906,8 +911,14 @@ class LintChecks {
 					const r = c.getBoundingClientRect();
 					return r.left <= cx && r.right >= cx && r.top <= cy && r.bottom >= cy;
 				});
-				if (!covered) this.add("voids", null, "P1", el, `empty grid cell at row ${ri + 1}, column ${ci + 1}`, `${ri + 1},${ci + 1}`);
+				cells.push({ ri, ci, covered });
 			}
+		}
+		let lastCovered = -1;
+		cells.forEach((c, i) => { if (c.covered) lastCovered = i; });
+		for (let i = 0; i < lastCovered; i++){
+			const c = cells[i];
+			if (!c.covered) this.add("voids", null, "P1", el, `empty grid cell at row ${c.ri + 1}, column ${c.ci + 1}`, `${c.ri + 1},${c.ci + 1}`);
 		}
 	}
 }
