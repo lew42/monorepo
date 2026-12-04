@@ -61,7 +61,7 @@ export default function grip({ write, done, reset, from = "end", mirror = from =
 	}
 
 	const $grip = div.c(cls, () => span.c("grip-pill"))
-		.attr("title", "Drag to resize")
+		.attr("title", "Drag to resize").attr("data-pinned", "")
 
 		.on("pointerdown", function(e){
 			e.preventDefault();

@@ -84,7 +84,7 @@ export function composer({
 		});
 
 		$note = small.c("chatbox-compose-note muted").text(hint);
-	});
+	}).attr("data-pinned", "");   // stays put on purpose: lint's pinned check skips it
 
 	const $info = mic?.el.querySelector(".ux-dictate-info");
 	const $diag = mic?.el.querySelector(".ux-dictate-diag");

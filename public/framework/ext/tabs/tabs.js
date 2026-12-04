@@ -34,7 +34,7 @@ Page.prototype.tabs = function(names, { home } = {}){
 
 	// placed NOW, while the captor is still ours; filled once the first tab lands
 	const $tabs = div.c("tabs", () => {
-		$bar = div.c("tab-bar");
+		$bar = div.c("tab-bar").attr("data-pinned", "");   // sticky on purpose
 		$panel = div.c("tab-panel");
 	});
 
