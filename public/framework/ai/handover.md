@@ -27,33 +27,28 @@ The file a fresh assistant, mastermind or minion reads before anything else. Kee
 **What fell through, computed daily:** [doc/follow-up.md](doc/follow-up.md) (TaskLoop runs it each day and posts the count to the Inbox).
 
 <!-- NOW:start (written by Server/HandoverNow.mjs; do not edit by hand) -->
-## NOW (computed 2026-12-03 00:00 UTC, last 24 h)
+## NOW (computed 2026-12-04 00:00 UTC, last 24 h)
 
-**Pace:** Week: 64% used · 98% gone · 65% of pace (room to spend, 2 hours 59 minutes left)
+**Pace:** Week: 2% used · 13% gone · 16% of pace (room to spend, 6 days 2 hours left)
 
 **Connector:** servex.lew42.com/mcp/remote/… (changed 2026-10-20 22:42 UTC)
 
-**Landed (3):**
-- [You are a worker, not an executive: do this one job yourself; spawn nothing, open no card, merge nothing. Budg](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/mastermind-jsenv-spike-2/) (mastermind-jsenv-spike-2)
-- [You are a worker, not an executive: do this one job yourself, spawn nothing, open no card. Your brief is at pu](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/mastermind-jsenv-map-model/) (mastermind-jsenv-map-model)
-- [You are a worker, not an executive: do this one job yourself, spawn nothing, open no card. Your brief is at pu](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/mastermind-jsenv-map-devserver/) (mastermind-jsenv-map-devserver)
+**Landed (0):**
+- none
 
-**Open, touched in the window (4):**
-- [You are a worker, not an executive: do this one job yourself; spawn nothing, open no card. Budget $6. Parent: ](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/mastermind-jsenv-map-stores/) (mastermind-jsenv-map-stores)
-- [You are a mastermind for an ARCHITECTURE STUDY. Investigate, run a small throwaway spike if it helps, and PROP](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/) (mastermind-js-env-architecture)
-- [Your brief is at public/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/briefs/map-ser](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/minion-jsenv-map-servex/) (minion-jsenv-map-servex)
-- [You are a worker, not an executive: do this one job yourself, spawn nothing, open no card, merge nothing. Your](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/mastermind-jsenv-spike/) (mastermind-jsenv-spike)
+**Open, touched in the window (0):**
+- none
 
 **Latest commits on this branch:**
 ```
-f619b57ce9 css-dup-lint: brief (static duplicate-rule check in l42-lint)
-e027a88638 css-theme-pairs: brief (one of each kit/framework pair)
-97a541bb2b smoke-preexisting: brief (16 pages failing merge smoke on live)
-b5739d706d servex: log sweep (39 files)
-380745a58d css-theme-phase-5: report, review, answers and the rename manifest
-45747381aa servex: log sweep (23 files)
-1c795c8a33 css-theme-phase-5: brief (delete the duplicates once their readers reach 0)
-a109503916 mastermind improvements: pool reclaims a stopped helper's worktree mid-review
+3911bf604f servex: log sweep (2 files)
+680587e9f6 servex: log sweep (2 files)
+da7c850d26 servex: log sweep (2 files)
+de6ffdc1cf servex: log sweep (2 files)
+3787311bb3 servex: log sweep (3 files)
+8d09267b3c servex: log sweep (2 files)
+7cdb58757c servex: log sweep (2 files)
+8f5199bc9a servex: log sweep (2 files)
 ```
 
 The dated sections below are written by hand and go stale; this block does not.
