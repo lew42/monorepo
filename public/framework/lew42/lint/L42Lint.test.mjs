@@ -16,6 +16,17 @@ const page = await browser.newPage({ viewport: { width: 1000, height: 900 } });
 await page.goto(pathToFileURL(path.join(HERE, "fixture.html")).href);
 await page.addScriptTag({ content: CHECKS_SRC });
 const findings = await page.evaluate(() => new LintChecks().run());
+
+// fold and pinned (2026-12-04): run alone against the real, un-grown viewport L42Lint.mjs loads the
+// page at (1920x880, 3440x1240) — never as part of run(), which only ever sees the grown-to-content
+// page. Tested here at the fixture's own 1000x900 viewport instead; the check itself only ever reads
+// window.innerWidth/Height, so the exact number doesn't matter, only that it's the real one.
+const fold_bad_heading = await page.evaluate(() => new LintChecks().run_fold(document.querySelector(".fold-bad-heading-wrap")));
+const fold_good_heading = await page.evaluate(() => new LintChecks().run_fold(document.querySelector(".fold-good-heading-wrap")));
+const fold_bad_image = await page.evaluate(() => new LintChecks().run_fold(document.querySelector(".fold-bad-image-wrap")));
+const fold_good_image = await page.evaluate(() => new LintChecks().run_fold(document.querySelector(".fold-good-image-wrap")));
+const pinned_findings = await page.evaluate(() => new LintChecks().run_pinned());
+
 await page.close();
 await Browser.close();
 
@@ -67,6 +78,9 @@ const pairs = [
 	// phase 1 (2026-12-01): data-scale is frozen, darken nests at most 3 deep on one opaque floor (law 11)
 	{ check: "data-scale", bad: "bad-data-scale", good: "good-data-scale" },
 	{ check: "darken-depth", bad: "bad-darken-depth", good: "good-darken-depth" },
+	// viewport checks (2026-12-04): voids runs as part of the normal run(), like every other check above
+	{ check: "voids", bad: "voids-bad", good: "voids-good" },               // a flex column-wrap "masonry" column that falls short
+	{ check: "voids", bad: "grid-empty-bad", good: "grid-empty-good" },     // an explicit grid cell nothing was placed in
 ];
 
 for (const p of pairs){
@@ -75,6 +89,16 @@ for (const p of pairs){
 }
 
 t.ok(findings.length > 0, "the fixture produced findings");
+
+const fires_in = (arr, check, needle) => arr.some(f => f.check === check && f.selector.includes(needle));
+
+t.ok(fires_in(fold_bad_heading, "fold", "bad-fold-heading"), "fold fires on a heading that straddles the fold line");
+t.ok(!fires_in(fold_good_heading, "fold", "good-fold-heading"), "fold stays silent on a heading that ends well above the fold");
+t.ok(fires_in(fold_bad_image, "fold", "bad-fold-image"), "fold fires on the largest image when it straddles the fold line");
+t.ok(!fires_in(fold_good_image, "fold", "good-fold-image"), "fold stays silent on an image that ends well above the fold");
+
+t.ok(fires_in(pinned_findings, "pinned", "bad-pinned"), "pinned fires on a fixed element with no data-pinned");
+t.ok(!fires_in(pinned_findings, "pinned", "good-pinned"), "pinned stays silent on the same fixed behaviour once marked data-pinned");
 
 // --site: a tiny local server stands in for a real page; one path is swapped from disk, one isn't.
 // os.tmpdir(), not a repo folder (css-theme-phase-4): the old `rm` only ran on success, so a

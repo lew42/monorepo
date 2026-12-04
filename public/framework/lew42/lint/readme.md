@@ -65,6 +65,13 @@ Each finding's `law` is its number in the [layout law](../../../../../design/doc
 | `raw-color` | 5 | P1 | inside a `.l42` scope: a background/text/border colour that matches no `--l42-*` colour token, resolved at the nearest `[data-mode]` or `[data-prime]` box (a Light section in a Dark scope reads Light tokens). A blend layer (`mix-blend-mode`, `L42Image`'s tint) is skipped: its colour is image data |
 | `raw-space` | 5 | P1 | inside a `.l42` scope: a padding or gap that is not a multiple of a quarter of that element's OWN nearest `--l42-s` (nested cards can sit at a different scale) |
 | `fixed-height` | 4 | P1 | an explicit px height, except on an image/video/canvas/svg, a control, an `.l42-screen`, or a board frame |
+| `fold` | 9 | P0 | at 1920×880 and 3440×1240 only (the real, un-grown viewport a reader sees before scrolling — the same two sizes `design/tools/viewshots.mjs` shoots): the first heading or the biggest image ends past the fold, or less than half the first screen is painted (a coarse 24×14 grid sample, `document.elementFromPoint`) |
+| `pinned` | — | P0 | at the same un-grown viewport: scroll the page's real scroller (found by behaviour — an `overflow:auto`/`scroll` element, or the document) 600px; anything over 40px tall that sits at the exact same spot afterward is hiding whatever just scrolled under it, unless marked `data-pinned` |
+| `voids` | — | P1 | a grid, a flex `column`-wrap, or a CSS multi-column block whose "columns" (direct children sharing a rendered left edge) end more than 25% apart, or — for an explicit CSS grid only — a cell no child's box overlaps |
+
+`fold` and `pinned` run once per page (not per the four checks above), only when the width is 1920 or 3440, through `run_fold()`/`run_pinned()` — separate entry points on `LintChecks`, since both need the viewport as it actually loaded, before `grow_to_content()` resizes it to fit the whole page. `voids` runs inside the normal `run()`, at every width, since it isn't viewport-size-dependent.
+
+**`-top`/`-scrolled` shots:** at 1920 and 3440, `--out` also gets `<slug>-<width>-<mode>-top.png` (the page as loaded, before growing) and `<slug>-<width>-<mode>-scrolled.png` (after scrolling 600px), beside the usual full-page `<slug>-<width>-<mode>.png`. This absorbs `design/tools/viewshots.mjs` and the "Take **viewport** shots..." sentence in `design/docs/process/pages.md` (Layout Law 1) — lint now takes those same shots itself, at the same two sizes, as part of one run.
 
 ## Tuned on real pages (2026-11-30)
 
@@ -75,6 +82,8 @@ Run on `http://design.localhost/system/components/` at 1000×light, the full pag
 - an avatar's centred initials flagged as text riding the edge of its round background — false positive, fixed by exempting text whose box is centred in its painted ancestor (`is_centered`)
 
 Then on all nine `/system/` pages × 500/1000/1920/3440 × light/dark (2026-11-30; [the page](http://design.localhost/system/lint/), built from `design/public/system/lint/{before,after}/summary.json`): P0 1022 → 146 and P1 4324 → 1492 (contrast 648 → 8, raw-space 3008 → 48) on the eight pages both runs share; on 2026-12-01 all nine pages went P0 176 → 0 and raw-color 680 → 0. Most of the drop was the checker measuring wrong, not the components: see the zoom and scope rules below. The real component fixes were `--l42-on-prime` (text on an orange fill) and `--l42-link` (orange text on a page), both in `l42.css`.
+
+**`fold`/`pinned`/`voids` on three real pages (2026-12-04), at 1920/3440:** `http://design.localhost/three/character.html` — P0 0, P1 1 (an unrelated console 404), `voids` 0 — fold and pinned both pass clean, as expected for a working page. `http://design.localhost/models/` and `http://design.localhost/` both came back P0 1 (fold: "0% of the first screen is painted"), and the shot confirms it — a genuinely blank `<body>`, not a false positive. Root cause: `public/framework/ai/rail/DashRow.js` (and five other files) import `../AISession/AgentUrl.js` and `../AISession/AISession.js`, which don't exist anywhere in the repo (404, console P1 on the same run) — `app.js` throws loading that chain and nothing ever renders. This is a pre-existing break unrelated to lint and outside this task's fence (reported, not fixed, here). `voids` found 0 on all three pages (none of them use a grid/flex-column-wrap/multicol layout) — real-page coverage for that check still comes mainly from the fixture.
 
 ## What it does not flag, and why
 
@@ -94,6 +103,8 @@ Then on all nine `/system/` pages × 500/1000/1920/3440 × light/dark (2026-11-3
 ## Add a check
 
 Add a method to `LintChecks`, call it from `run()`, and push findings with `this.add(check, law, level, el, msg, value)`. Add its row to the table above; when the fix repeats, add a Do/Don't row for it to the layout law's own table ([LAYOUT-LAW.md](../../../../../design/docs/ui-kit/LAYOUT-LAW.md), "Fix the component, not the page"). Add one bad/good pair to `fixture.html` and a pair to `L42Lint.test.mjs`'s `pairs` array — a check with no fixture pair is a check nobody is proving still works.
+
+If the check needs the real viewport before `grow_to_content()` resizes it (`fold`, `pinned`), it can't live in `run()` — give it its own `run_x()` entry point (`prepare(root)` then the check, return `this.out`) and call it from `L42Lint.mjs` before `grow_to_content`, like `run_fold`/`run_pinned` above. Test it with its own `page.evaluate(() => new LintChecks().run_x(...))` call, not through the shared `findings` array.
 
 ## Watch out
 

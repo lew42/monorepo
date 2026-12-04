@@ -25,9 +25,13 @@ export default class L42Lint {
 		const results = [];
 		for (const width of widths){
 			for (const mode of modes){
+				// Law 9 (above the fold): 1920x880 and 3440x1240 are the real viewport a reader sees before
+				// scrolling, the same two sizes `design/tools/viewshots.mjs` shoots — every other width keeps
+				// the plain 1000px working height it always had.
+				const foldHeight = width === 1920 ? 880 : width === 3440 ? 1240 : 1000;
 				// colorScheme too, not only ?mode=dark: a site whose mode follows the OS (monorepo mode.js "auto")
 				// ignores the param, so its "dark" runs were light and a dark-only break passed (2026-12-02).
-				const page = await browser.newPage({ viewport: { width, height: 1000 }, colorScheme: mode === "dark" ? "dark" : "light" });
+				const page = await browser.newPage({ viewport: { width, height: foldHeight }, colorScheme: mode === "dark" ? "dark" : "light" });
 				if (opts.overrides){   // {"/url/path.css": {body, type} | null}: serve one version of these files (null = 404); LintGate's base vs head
 					await page.route(u => Object.hasOwn(opts.overrides, new URL(u).pathname), async route => {
 						const hit = opts.overrides[new URL(route.request().url()).pathname];
@@ -77,15 +81,38 @@ export default class L42Lint {
 					await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
 					await page.waitForTimeout(400);
 					await this.wait_fonts_and_images(page);
-					await this.grow_to_content(page, width);
+					// Inject once, here: fold/pinned read the real, un-grown viewport below, and the main
+					// run() reuses the same already-loaded class after grow_to_content resizes it.
 					await page.addScriptTag({ content: CHECKS_SRC });
+					const slug = this.slug(url);
+					let viewportFindings = [];
+					// Law 9 (above the fold): only at the two sizes that mean anything (1920x880, 3440x1240) —
+					// `design/tools/viewshots.mjs`'s own two sizes — never the plain-width runs.
+					if (width === 1920 || width === 3440){
+						if (out) await page.screenshot({ path: path.join(out, `${slug}-${width}-${mode}-top.png`) });
+						const foldFindings = await page.evaluate(() => new LintChecks().run_fold());
+						const pinnedFindings = await page.evaluate(() => new LintChecks().run_pinned());
+						viewportFindings = [...foldFindings, ...pinnedFindings];
+						if (out){
+							await page.evaluate(() => {
+								const lc = new LintChecks(), s = lc.find_scroller();
+								if (s){ window.__lint_scroll_restore = s.scrollTop; s.scrollTop += Math.min(600, Math.max(0, s.scrollHeight - s.clientHeight)); }
+							});
+							await page.screenshot({ path: path.join(out, `${slug}-${width}-${mode}-scrolled.png`) });
+							await page.evaluate(() => {
+								const lc = new LintChecks(), s = lc.find_scroller();
+								if (s && window.__lint_scroll_restore !== undefined) s.scrollTop = window.__lint_scroll_restore;
+							});
+						}
+					}
+					await this.grow_to_content(page, width);
 					const findings = await page.evaluate(() => new LintChecks().run());
+					findings.push(...viewportFindings);
 					for (const s of said) findings.push({ check: "console", law: null, level: s.level, selector: "(console)", rect: { x: 0, y: 0, w: 0, h: 0 }, msg: s.msg, value: null });
 					const count = { P0: findings.filter(f => f.level === "P0").length, P1: findings.filter(f => f.level === "P1").length };
 					let shot = null;
 					if (out){
 						await this.outline(page, findings);
-						const slug = this.slug(url);
 						shot = path.join(out, `${slug}-${width}-${mode}.png`);
 						await page.screenshot({ path: shot });   // the viewport was already grown to the content: not fullPage
 						await this.unoutline(page);
