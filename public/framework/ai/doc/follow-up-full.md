@@ -1,16 +1,20 @@
 # Follow-up: every task of the last 10 days
 
-159 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
+162 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
 
 | task | group | session | model | started | last log | step | state bucket | outcome | branch | agent | flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | [fixes](/framework/ai/sessions/2026/11/30/spawned/mastermind-monorepo-lint/fixes/) | - | - | - | 12-01 06:39 | 12-01 06:50 | 0/0 | stopped | no | merged | unknown | merged-not-landed |
-| [mastermind-design](/framework/ai/sessions/2026/12/01/spawned/mastermind-design/) | - | 5a11c720 | opus-5-5 | 12-01 21:32 | 12-03 05:55 | 0/0 | waiting | yes | branch gone | idle | ok |
-| [minion-minion-outfit-pastwork](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-outfit-pastwork/) | - | 5f7646da | haiku | 12-03 05:05 | 12-03 05:35 | 0/0 | stale | yes | - | stopped | ok |
-| [mastermind-sofia-3d-outfits](/framework/ai/sessions/2026/12/01/session-5a11c720/mastermind-sofia-3d-outfits/) | - | 56e1f2c4 | sonnet | 12-03 05:08 | 12-03 05:33 | 0/0 | stale | yes | - | idle | ok |
-| [session-d4300f68](/framework/ai/sessions/2026/12/01/session-d4300f68/) | - | mastermi | - | 12-01 22:51 | 12-03 05:15 | 0/0 | stale | no | - | unknown | ok |
+| [mastermind-design](/framework/ai/sessions/2026/12/01/spawned/mastermind-design/) | - | 5a11c720 | opus-5-5 | 12-01 21:32 | 12-04 06:00 | 0/0 | idle | yes | branch gone | idle | ok |
+| [mastermind-sofia-blazer](/framework/ai/sessions/2026/12/01/session-5a11c720/mastermind-sofia-blazer/) | - | 9f386a2c | sonnet-5 | 12-04 05:29 | 12-04 05:59 | 0/0 | landed | yes | - | dormant | ok |
+| [minion-panel-fold-review](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-panel-fold-review/) | - | 8e6ea893 | sonnet-5 | 12-04 05:52 | 12-04 05:52 | 0/0 | landed | yes | - | dormant | ok |
+| [minion-character-panel-fold](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-character-panel-fold/) | - | d996b153 | sonnet-5 | 12-04 05:30 | 12-04 05:50 | 0/0 | landed | yes | - | dormant | ok |
+| [minion-outfits-review](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-outfits-review/) | - | 0df3daeb | sonnet-5 | 12-03 06:14 | 12-04 05:45 | 0/0 | stale | yes | - | stopped | ok |
+| [session-d4300f68](/framework/ai/sessions/2026/12/01/session-d4300f68/) | - | mastermi | - | 12-01 22:51 | 12-04 05:15 | 0/0 | stale | no | - | unknown | ok |
+| [session-ea2652ea](/framework/ai/sessions/2026/12/01/session-ea2652ea/) | - | - | - | 12-01 09:37 | 12-04 05:15 | 0/0 | stale | no | - | unknown | ok |
+| [mastermind-sofia-3d-outfits](/framework/ai/sessions/2026/12/01/session-5a11c720/mastermind-sofia-3d-outfits/) | - | 56e1f2c4 | sonnet | 12-03 05:08 | 12-03 06:14 | 0/0 | landed | yes | - | stopped | ok |
+| [minion-minion-outfit-pastwork](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-outfit-pastwork/) | - | 5f7646da | haiku | 12-03 05:05 | 12-03 05:35 | 0/0 | stopped | yes | - | stopped | ok |
 | [minion-minion-outfit-scout](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-outfit-scout/) | - | e04e36f9 | sonnet | 12-03 05:07 | 12-03 05:14 | 0/0 | landed | yes | - | stopped | ok |
-| [session-ea2652ea](/framework/ai/sessions/2026/12/01/session-ea2652ea/) | - | - | - | 12-01 09:37 | 12-03 05:10 | 0/0 | stale | no | - | unknown | ok |
 | [minion-blog-land](/framework/ai/sessions/2026/12/02/spawned/minion-blog-land/) | - | 8f805699 | haiku-5-5 | 12-03 03:01 | 12-03 03:05 | 0/0 | landed | yes | branch gone | stopped | ok |
 | [mastermind-root-fetch-relative](/framework/ai/sessions/2026/11/30/spawned/mastermind-root-fetch-relative/) | - | 9fd18622 | sonnet-5-5 | 12-01 04:34 | 12-03 03:02 | 0/0 | landed | yes | branch gone | dormant | ok |
 | [mastermind-system-polish](/framework/ai/sessions/2026/11/30/spawned/mastermind-system-polish/) | - | a7d35c96 | opus-5-5 | 12-01 05:39 | 12-03 03:02 | 0/0 | landed | yes | branch gone | dormant | ok |
@@ -162,10 +166,10 @@
 | [minion-timeline-check](/framework/ai/sessions/2026/11/24/session-46e93ebe/minion-timeline-check/) | - | ee93ced7 | sonnet-5-5 | 11-24 23:43 | 11-25 00:15 | 0/0 | stopped | yes | - | stopped | ok |
 | [mastermind-worktree-pool](/framework/ai/sessions/2026/11/24/spawned/mastermind-worktree-pool/) | - | fa817660 | sonnet-5-5 | 11-24 23:34 | 11-24 23:45 | 0/0 | landed | yes | - | dormant | ok |
 | [session-7f72bd88](/framework/ai/sessions/2026/11/19/session-7f72bd88/) | - | assistan | - | 11-19 22:37 | 11-24 23:21 | 0/0 | unclosed | no | - | unknown | ok |
-| [cloud-voice-app-20261119](/framework/ai/sessions/2026/11/19/cloud-voice-app-20261119/) | - | - | - | 11-19 20:50 | 11-23 06:01 | 0/0 | unclosed | no | - | unknown | ok |
 
 ## Unworked tasks (open, untouched over 7 days)
 
+- [v-l8bqf7x](/framework/ai/sessions/2026/11/26/v-l8bqf7x/): idle, 2026-11-27
 - [mastermind-figma-pages](/framework/ai/sessions/2026/11/09/spawned/mastermind-figma-pages/): waiting, 2026-11-10
 - [v-yq08i4n](/framework/ai/sessions/2026/11/06/v-yq08i4n/): idle, 2026-11-10
 - [v-z0jonhy](/framework/ai/sessions/2026/11/03/v-z0jonhy/): idle, 2026-11-04
