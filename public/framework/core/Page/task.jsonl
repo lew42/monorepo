@@ -35,3 +35,4 @@
 {"action":{"at":"2026-11-09T18:10:04-06:00","did":"edit","files":["public/framework/core/Page/doc/namespaces.md"]},"by":"ledger","ts":"2026-11-10T00:10:04.376Z"}
 {"action":{"at":"2026-12-02T17:03:41-06:00","did":"edit","files":["public/framework/core/Page/card/doc/system.md"]},"by":"ledger","ts":"2026-12-02T23:03:41.747Z"}
 {"action":{"at":"2026-12-02T17:04:17-06:00","did":"edit","files":["public/framework/core/Page/ext/Inbox/timeline/timeline.css"]},"by":"ledger","ts":"2026-12-02T23:04:17.782Z"}
+{"action":{"at":"2026-12-04T11:18:13-06:00","did":"edit","files":["public/framework/core/Page/parts/doc/one-view-type.md"]},"by":"ledger","ts":"2026-12-04T17:18:13.320Z"}
