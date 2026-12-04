@@ -1,0 +1,55 @@
+diff --git a/three/character.html b/three/character.html
+index e14e82c..8a9d499 100644
+--- a/three/character.html
++++ b/three/character.html
+@@ -56,8 +56,12 @@
+      Flow Body and Face side by side instead of tightening already-compact rows into something harder to
+      read or drag. The panel grows wider to fit two label+track groups side by side; layoutForPanel() in
+      character.js reads the panel's own width and shifts the model left to compensate, so this doesn't
+-     cover more of her than the single-column panel did at a taller viewport. */
+-  @media (min-width: 760px) and (max-height: 960px) {
++     cover more of her than the single-column panel did at a taller viewport.
++     Same split at 2400px+ wide (3440-class screens, the models.css breakpoint), regardless of height: tall
++     enough there that one column never overflows, but a single 36em column left most of the width as empty
++     canvas (law 9, reported 2026-12-04). Two columns need less height AND spend more of the spare width, and
++     layoutForPanel()'s zoom (character.js) uses the rest to read her larger instead of mostly-empty grey. */
++  @media (min-width: 760px) and (max-height: 960px), (min-width: 2400px) {
+     #panel { width: clamp(50em, 46vw, min(56em, calc(100vw - 2 * var(--l42-size-1, 16px)))); }
+     /* One flat 4-column grid (label, track, label, track) rather than two independent ones: with both
+        track columns the same "minmax(140px, 1fr)", the fr-distribution step gives them the SAME leftover
+diff --git a/three/character.js b/three/character.js
+index 1fe0e95..5968e30 100644
+--- a/three/character.js
++++ b/three/character.js
+@@ -55,15 +55,29 @@ controls.enableDamping = true;
+ // own width, converted from screen px to world units at her distance: since she doesn't move, that shifts
+ // her apparent position left on screen, clear of the panel. Recomputed from the same base each time (not
+ // applied incrementally), so repeated resizes never compound the shift.
++//
++// CAM_BASE/TARGET_BASE were framed for 1920x880 (REF_ASPECT): a fixed vertical FOV means a wider aspect
++// alone doesn't shrink her on screen, it only adds empty canvas beside her (3440x1240 reported 2026-12-04,
++// mostly grey either side of a small figure). zoomForAspect() shortens the camera distance as the aspect
++// grows past REF_ASPECT, so she reads larger and that width gets used; capped at 0.92 (~80% of frame height,
++// up from ~74% at zoom 1) so her head and feet stay inside the frame at the widest aspect this is tuned for
++// (WIDE_ASPECT, 3440x1240) and never crop past it (Law 9).
++const REF_ASPECT = 1920 / 880;
++const WIDE_ASPECT = 3440 / 1240;
++function zoomForAspect(aspect) {
++  return THREE.MathUtils.clamp(THREE.MathUtils.mapLinear(aspect, REF_ASPECT, WIDE_ASPECT, 1, 0.92), 0.92, 1);
++}
+ function layoutForPanel() {
+   const panel = document.getElementById("panel");
+   const wide = innerWidth >= 760;
+   const shiftPx = wide ? panel.getBoundingClientRect().width / 2 : 0;
+-  const dist = CAM_BASE.distanceTo(TARGET_BASE);
++  const dir = new THREE.Vector3().subVectors(CAM_BASE, TARGET_BASE);
++  const dist = dir.length() * zoomForAspect(innerWidth / innerHeight);
++  const camPos = TARGET_BASE.clone().addScaledVector(dir.normalize(), dist);
+   const visibleH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist;
+   const worldPerPx = (visibleH * camera.aspect) / innerWidth;
+   const shiftWorld = shiftPx * worldPerPx;
+-  camera.position.set(CAM_BASE.x + shiftWorld, CAM_BASE.y, CAM_BASE.z);
++  camera.position.set(camPos.x + shiftWorld, camPos.y, camPos.z);
+   controls.target.set(TARGET_BASE.x + shiftWorld, TARGET_BASE.y, TARGET_BASE.z);
+   controls.update();
+ }
