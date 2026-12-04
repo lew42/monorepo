@@ -18,6 +18,8 @@ Agents write these with `page_set` / `page_add`; code calls the content list: `p
 - Classes: `PageHeading`, `PageText`, `PageCard`, `PageLink` (a card to a child page; [../doc/part-link.md](../doc/part-link.md)), `PageModule` (`part-view`; it was `PageView.js` until 2026-12-01, renamed because ad blockers block any url containing "pageview"), `PageFile`, each an `Item` with its own `View` (no base class); `Part.js`, `HeadingPart.js`, `TextPart.js`, `CardPart.js` and `Parts.js` (`PartsPage`) are shims for the old names — [doc/architecture.md](doc/architecture.md), [../doc/content.md](../doc/content.md)
 - `MdToParts.mjs` — turns a markdown file into parts lines (`node MdToParts.mjs in.md out.json "Title"`)
 
+- ⬜ Proposal, not built: one `view` type instead of the six parts — [doc/one-view-type.md](doc/one-view-type.md)
+
 ## Watch out
 - The wire name is `part-<kind>`; `Text` and `Card` alone belong to `ext/editor`. [doc/architecture.md](doc/architecture.md)
 - `class` in line 1 resolves against the page's own folder: a child folder needs `../Parts.js`.
