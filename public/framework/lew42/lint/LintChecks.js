@@ -18,12 +18,7 @@ class LintChecks {
 	}
 
 	run(root = document.body){
-		this.out = [];
-		this.root = root;
-		// The dev bar (`.dev-bar`) is tooling bolted onto every page in local dev, deliberately
-		// outside `.l42`/the site's own theme (see framework/dev/DevBar/DevBar.js) — never a
-		// design-system component, so it never belongs in a layout-law report.
-		this.els = [...root.querySelectorAll("*")].filter(el => this.visible(el) && !el.closest(".dev-bar"));
+		this.prepare(root);
 		this.text_edge_and_bg_no_pad();
 		this.pad_no_bg();
 		this.double_pad();
@@ -39,7 +34,37 @@ class LintChecks {
 		this.fixed_height();
 		this.data_scale();
 		this.darken_depth();
+		this.voids();
 		return this.dedupe();
+	}
+
+	/* Shared setup for run() and the standalone run_fold()/run_pinned() entry points below: the
+	 * filtered element list every check walks. The dev bar (`.dev-bar`) is tooling bolted onto
+	 * every page in local dev, deliberately outside `.l42`/the site's own theme (see
+	 * framework/dev/DevBar/DevBar.js) — never a design-system component, so it never belongs in a
+	 * layout-law report. */
+	prepare(root = document.body){
+		this.out = [];
+		this.root = root;
+		this.els = [...root.querySelectorAll("*")].filter(el => this.visible(el) && !el.closest(".dev-bar"));
+	}
+
+	/* fold: called alone, at the real (un-grown) viewport L42Lint.mjs loads the page at — 1920x880
+	 * and 3440x1240, the same two sizes `design/tools/viewshots.mjs` already shoots. Checks the
+	 * same three things a reader glancing at the page would: does the first heading fit above the
+	 * fold, does the biggest (hero) image, and is the screen itself mostly ink rather than blank
+	 * space. `root` scopes the search to a sub-tree, so a test can check one candidate at a time. */
+	run_fold(root = document.body){
+		this.prepare(root);
+		this.fold();
+		return this.out;
+	}
+
+	/* pinned: called alone, at the same un-grown viewport, before the page is scrolled for real. */
+	run_pinned(root = document.body){
+		this.prepare(root);
+		this.pinned();
+		return this.out;
 	}
 
 	/* The same box can earn the same message twice (an overflowing parent sitting inside another
@@ -732,6 +757,174 @@ class LintChecks {
 			// it holds a preview to a set height on purpose (L42Board.js), not a clipped-content bug.
 			if (/l42-screen|l42-board-frame|l42-board-body|l42-icon/.test(cls) || el.closest(LintChecks.FRAME) || this.is_control(el)) continue;
 			this.add("fixed-height", 5, "P1", el, `explicit fixed height (${h})`, h);
+		}
+	}
+
+	/* Law 9 (above the fold): the first heading and the biggest image must land inside the real,
+	 * un-grown viewport — not the screenshot-sized one `grow_to_content()` builds for the other
+	 * checks — and the screen itself must be more ink than blank space. `window.innerWidth/Height`
+	 * is whatever L42Lint.mjs actually sized the page to (1920x880, 3440x1240, or a plain width at
+	 * 1000 for everything else); this never hardcodes a size itself. */
+	fold(){
+		const vw = window.innerWidth, vh = window.innerHeight;
+		const heading = this.els.find(el => /^H[1-6]$/.test(el.tagName));
+		if (heading){
+			const r = heading.getBoundingClientRect();
+			if (r.top < vh && r.bottom > vh) this.add("fold", null, "P0", heading, `the first heading ends at ${Math.round(r.bottom)}px, past the ${vh}px fold`, Math.round(r.bottom));
+		}
+		let largest = null, largestArea = 0;
+		for (const el of this.els){
+			if (el.tagName !== "IMG" && getComputedStyle(el).backgroundImage === "none") continue;
+			const r = el.getBoundingClientRect();
+			const area = r.width * r.height;
+			if (area > largestArea){ largestArea = area; largest = { el, r }; }
+		}
+		if (largest && largest.r.top < vh && largest.r.bottom > vh){
+			this.add("fold", null, "P0", largest.el, `the largest image ends at ${Math.round(largest.r.bottom)}px, past the ${vh}px fold`, Math.round(largest.r.bottom));
+		}
+		// A coarse grid sample (document.elementFromPoint), not a sum of rects: overlapping boxes
+		// would double-count, and an exact outline-area tally would cost far more than this needs.
+		const cols = 24, rows = 14;
+		let painted = 0, total = 0;
+		for (let i = 0; i < cols; i++){
+			for (let j = 0; j < rows; j++){
+				total++;
+				const x = (i + 0.5) * vw / cols, y = (j + 0.5) * vh / rows;
+				const el = document.elementFromPoint(x, y);
+				if (el && this.point_painted(el)) painted++;
+			}
+		}
+		const pct = total ? painted / total : 1;
+		if (pct < 0.5) this.add("fold", null, "P0", document.body, `only ${Math.round(pct * 100)}% of the first screen (${vw}x${vh}) is painted (needs 50%)`, Math.round(pct * 100));
+	}
+
+	/* Is `el`, or anything behind it up the tree, real ink (a fill, an image, a border) rather than
+	 * bare page background — fold()'s "50% painted" sample asks this at each grid point. */
+	point_painted(el){
+		for (let node = el; node && node.tagName; node = node.parentElement){
+			if (this.is_painted(node)) return true;
+			if (["IMG", "CANVAS", "VIDEO", "SVG", "IFRAME"].includes(node.tagName)) return true;
+		}
+		return [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+	}
+
+	/* The element that actually scrolls the page: a div with its own overflow:auto/scroll (this
+	 * app's `.pages`), or the document itself — found by behaviour, same test
+	 * `design/tools/viewshots.mjs` already uses, never a hardcoded selector, so it works on any
+	 * page's own scroll container. */
+	find_scroller(){
+		const all = [document.scrollingElement, ...document.querySelectorAll("*")];
+		const candidates = all.filter(e => e && e.scrollHeight > e.clientHeight + 10 && (e === document.scrollingElement || /auto|scroll/.test(getComputedStyle(e).overflowY)));
+		candidates.sort((a, b) => b.scrollHeight - a.scrollHeight);
+		return candidates[0] ?? null;
+	}
+
+	/* pinned: scroll the real scroller 600px and see what refuses to move. A fixed/sticky header
+	 * or rail is normal UI chrome only when it is marked `data-pinned`; anything else over 40px
+	 * tall that sits at the exact same spot after a real scroll is hiding whatever just scrolled
+	 * under it — but only when it actually sits ON TOP OF the scrolled content. A sidebar nav or a
+	 * side drawer is a separate column next to the scroller, not a cover over it, so it never hid
+	 * anything by staying put; requiring the candidate's rect to overlap the scroller's own rect
+	 * (both axes) is what tells those two cases apart (2026-12-04: without this, every page's
+	 * sidebar and AI drawer fired 100+ false P0s each, found reviewing worktree/qf-3). */
+	pinned(){
+		const scroller = this.find_scroller();
+		if (!scroller) return;
+		const max = scroller.scrollHeight - scroller.clientHeight;
+		if (max < 50) return;   // not enough content to meaningfully scroll
+		const delta = Math.min(600, max);
+		const vh = window.innerHeight;
+		const sr = scroller.getBoundingClientRect();
+		const before = this.els
+			.filter(el => el !== scroller && !el.contains(scroller))
+			.map(el => ({ el, r: el.getBoundingClientRect() }))
+			.filter(({ r }) => r.height > 40 && r.bottom > 0 && r.top < vh
+				&& r.right > sr.left && r.left < sr.right && r.bottom > sr.top && r.top < sr.bottom);
+		const start = scroller.scrollTop;
+		scroller.scrollTop = start + delta;
+		for (const { el, r } of before){
+			if (el.closest("[data-pinned]")) continue;
+			const r2 = el.getBoundingClientRect();
+			if (Math.abs(r2.top - r.top) < 1 && Math.abs(r2.left - r.left) < 1 && Math.abs(r2.height - r.height) < 1){
+				this.add("pinned", null, "P0", el, `stays in place after the page scrolls ${Math.round(delta)}px (not marked data-pinned)`, Math.round(delta));
+			}
+		}
+		scroller.scrollTop = start;
+	}
+
+	/* voids: a grid, a flex column-wrap, or a CSS multi-column block whose "columns" (same box,
+	 * same left edge) end at noticeably different heights — a masonry whose last column fell
+	 * short, leaving a blank gap the law never meant to allow — or a grid cell nothing was placed
+	 * in. Bucketing direct children by their rendered left edge works the same way for all three
+	 * layout mechanisms, without needing to special-case any one of them. */
+	voids(){
+		for (const el of this.els){
+			const cs = getComputedStyle(el);
+			const colCount = parseInt(cs.columnCount) || 0;
+			const isGrid = cs.display === "grid" || cs.display === "inline-grid";
+			const isFlexCol = (cs.display === "flex" || cs.display === "inline-flex") && cs.flexWrap !== "nowrap" && cs.flexDirection.startsWith("column");
+			const isColumns = colCount > 1 || (cs.columnWidth !== "auto" && parseFloat(cs.columnWidth) > 0);
+			if (!isGrid && !isFlexCol && !isColumns) continue;
+			const children = [...el.children].filter(c => this.visible(c));
+			if (children.length < 2) continue;
+			const buckets = new Map();
+			for (const c of children){
+				const r = c.getBoundingClientRect();
+				const key = Math.round(r.left);
+				if (!buckets.has(key)) buckets.set(key, []);
+				buckets.get(key).push(r);
+			}
+			if (buckets.size >= 2){
+				// Relative to the container's own top, never the raw viewport bottom: two columns
+				// starting 3000px down a long page still differ by only a few px from each other, and
+				// comparing their absolute bottoms would swamp that real gap in the shared page offset.
+				const top0 = el.getBoundingClientRect().top;
+				const bottoms = [...buckets.values()].map(rects => Math.max(...rects.map(r => r.bottom)) - top0);
+				const tallest = Math.max(...bottoms), shortest = Math.min(...bottoms);
+				if (tallest > 0 && (tallest - shortest) / tallest > 0.25){
+					this.add("voids", null, "P1", el, `sibling columns end ${Math.round(tallest - shortest)}px apart (${Math.round((tallest - shortest) / tallest * 100)}% of the tallest)`, Math.round(tallest - shortest));
+				}
+			}
+			if (isGrid) this.empty_grid_cells(el);
+		}
+	}
+
+	/* An explicit grid's own template, read back resolved to px by getComputedStyle: any cell no
+	 * child's box overlaps is empty. Skipped on an implicit grid (no resolved template, or only one
+	 * row and one column) — there is no fixed set of cells to check against. */
+	empty_grid_cells(el){
+		const cs = getComputedStyle(el);
+		const cols = cs.gridTemplateColumns.split(" ").filter(Boolean).map(parseFloat);
+		const rows = cs.gridTemplateRows.split(" ").filter(Boolean).map(parseFloat);
+		if (!cols.length || !rows.length || cols.some(Number.isNaN) || rows.some(Number.isNaN)) return;
+		if (cols.length < 2 && rows.length < 2) return;
+		const r0 = el.getBoundingClientRect();
+		const colGap = parseFloat(cs.columnGap) || 0, rowGap = parseFloat(cs.rowGap) || 0;
+		const colSpans = []; let x = r0.left + parseFloat(cs.paddingLeft);
+		for (const w of cols){ colSpans.push([x, x + w]); x += w + colGap; }
+		const rowSpans = []; let y = r0.top + parseFloat(cs.paddingTop);
+		for (const h of rows){ rowSpans.push([y, y + h]); y += h + rowGap; }
+		const children = [...el.children].filter(c => this.visible(c));
+		// Row-major reading order, same as auto-placed grid items flow. A trailing run of empty
+		// cells after the LAST filled one is just unused capacity on a partial final row (a list
+		// that ran out of items) — completely normal, not a hole. Only an empty cell with a filled
+		// one somewhere after it in reading order is a real gap content was placed around.
+		const cells = [];
+		for (let ri = 0; ri < rowSpans.length; ri++){
+			for (let ci = 0; ci < colSpans.length; ci++){
+				const cx = (colSpans[ci][0] + colSpans[ci][1]) / 2, cy = (rowSpans[ri][0] + rowSpans[ri][1]) / 2;
+				const covered = children.some(c => {
+					const r = c.getBoundingClientRect();
+					return r.left <= cx && r.right >= cx && r.top <= cy && r.bottom >= cy;
+				});
+				cells.push({ ri, ci, covered });
+			}
+		}
+		let lastCovered = -1;
+		cells.forEach((c, i) => { if (c.covered) lastCovered = i; });
+		for (let i = 0; i < lastCovered; i++){
+			const c = cells[i];
+			if (!c.covered) this.add("voids", null, "P1", el, `empty grid cell at row ${c.ri + 1}, column ${c.ci + 1}`, `${c.ri + 1},${c.ci + 1}`);
 		}
 	}
 }

@@ -16,6 +16,33 @@ const page = await browser.newPage({ viewport: { width: 1000, height: 900 } });
 await page.goto(pathToFileURL(path.join(HERE, "fixture.html")).href);
 await page.addScriptTag({ content: CHECKS_SRC });
 const findings = await page.evaluate(() => new LintChecks().run());
+
+// fold and pinned (2026-12-04): run alone against the real, un-grown viewport L42Lint.mjs loads the
+// page at (1920x880, 3440x1240) — never as part of run(), which only ever sees the grown-to-content
+// page. Tested here at the fixture's own 1000x900 viewport instead; the check itself only ever reads
+// window.innerWidth/Height, so the exact number doesn't matter, only that it's the real one.
+const fold_bad_heading = await page.evaluate(() => new LintChecks().run_fold(document.querySelector(".fold-bad-heading-wrap")));
+const fold_good_heading = await page.evaluate(() => new LintChecks().run_fold(document.querySelector(".fold-good-heading-wrap")));
+const fold_bad_image = await page.evaluate(() => new LintChecks().run_fold(document.querySelector(".fold-bad-image-wrap")));
+const fold_good_image = await page.evaluate(() => new LintChecks().run_fold(document.querySelector(".fold-good-image-wrap")));
+const pinned_findings = await page.evaluate(() => new LintChecks().run_pinned());
+
+// pinned + a side column (2026-12-04): a sidebar/drawer next to the scroller, not over it, never
+// hid anything by staying still — reviewing worktree/qf-3 found this firing 100+ false P0s per
+// real page (every sidebar nav and AI drawer, on every page that has one). A second, isolated page
+// because its own scroller (".side-scroller") must win find_scroller() over the fixture page above.
+const side_page = await browser.newPage({ viewport: { width: 600, height: 300 } });
+await side_page.setContent(`<!doctype html><html><body style="margin:0">
+	<div class="side-sidebar" style="position:fixed; left:0; top:0; width:200px; height:300px; background:#333"></div>
+	<div class="side-scroller" style="position:absolute; left:220px; top:0; width:300px; height:300px; overflow:auto">
+		<div class="side-sticky" style="position:sticky; top:0; height:50px; background:#333">sticky header</div>
+		<div style="height:2000px"></div>
+	</div>
+</body></html>`);
+await side_page.addScriptTag({ content: CHECKS_SRC });
+const side_pinned = await side_page.evaluate(() => new LintChecks().run_pinned());
+await side_page.close();
+
 await page.close();
 await Browser.close();
 
@@ -67,6 +94,9 @@ const pairs = [
 	// phase 1 (2026-12-01): data-scale is frozen, darken nests at most 3 deep on one opaque floor (law 11)
 	{ check: "data-scale", bad: "bad-data-scale", good: "good-data-scale" },
 	{ check: "darken-depth", bad: "bad-darken-depth", good: "good-darken-depth" },
+	// viewport checks (2026-12-04): voids runs as part of the normal run(), like every other check above
+	{ check: "voids", bad: "voids-bad", good: "voids-good" },               // a flex column-wrap "masonry" column that falls short
+	{ check: "voids", bad: "grid-empty-bad", good: "grid-empty-good" },     // an explicit grid cell nothing was placed in
 ];
 
 for (const p of pairs){
@@ -75,6 +105,19 @@ for (const p of pairs){
 }
 
 t.ok(findings.length > 0, "the fixture produced findings");
+
+const fires_in = (arr, check, needle) => arr.some(f => f.check === check && f.selector.includes(needle));
+
+t.ok(fires_in(fold_bad_heading, "fold", "bad-fold-heading"), "fold fires on a heading that straddles the fold line");
+t.ok(!fires_in(fold_good_heading, "fold", "good-fold-heading"), "fold stays silent on a heading that ends well above the fold");
+t.ok(fires_in(fold_bad_image, "fold", "bad-fold-image"), "fold fires on the largest image when it straddles the fold line");
+t.ok(!fires_in(fold_good_image, "fold", "good-fold-image"), "fold stays silent on an image that ends well above the fold");
+
+t.ok(fires_in(pinned_findings, "pinned", "bad-pinned"), "pinned fires on a fixed element with no data-pinned");
+t.ok(!fires_in(pinned_findings, "pinned", "good-pinned"), "pinned stays silent on the same fixed behaviour once marked data-pinned");
+
+t.ok(!fires_in(side_pinned, "pinned", "side-sidebar"), "pinned stays silent on a side column that never overlapped the scroller");
+t.ok(fires_in(side_pinned, "pinned", "side-sticky"), "pinned still fires on a sticky header that overlaps the scrolled content");
 
 // --site: a tiny local server stands in for a real page; one path is swapped from disk, one isn't.
 // os.tmpdir(), not a repo folder (css-theme-phase-4): the old `rm` only ran on success, so a

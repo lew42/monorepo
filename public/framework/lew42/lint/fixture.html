@@ -92,6 +92,39 @@
 	/* phase 1 (2026-12-01): data-scale is frozen, and darken nests at most 3 deep on one opaque floor (law 11). */
 	.bg-opaque { background: #fff; }
 	.bg-darken { background: rgba(0, 0, 0, 0.05); padding: 4px; }
+
+	/* viewport checks (2026-12-04): fold, pinned, voids. position:fixed, so top/left are viewport
+	 * pixels regardless of where in the long fixture page these sit, which is what makes a fixed
+	 * window.innerHeight (the test loads at 1000x900) a reliable thing to assert against. Heading and
+	 * image each get their own wrapper (not stacked together) so each one's straddle is independent. */
+	.fold-good-heading-wrap, .fold-bad-heading-wrap, .fold-good-image-wrap, .fold-bad-image-wrap { position: fixed; left: 10px; }
+	.fold-good-heading-wrap { top: 10px; }
+	.fold-bad-heading-wrap { top: 820px; }    /* heading height 140 -> bottom 960, past the 900px fold */
+	.fold-good-image-wrap { top: 400px; }     /* image height 60 -> bottom 460, well clear */
+	.fold-bad-image-wrap { top: 850px; }      /* image height 160 -> bottom 1010, past the 900px fold */
+	.good-fold-heading, .bad-fold-heading { margin: 0; font-size: 20px; }
+	.bad-fold-heading { height: 140px; line-height: 140px; }
+	.good-fold-image, .bad-fold-image { display: block; }
+	.good-fold-image { width: 60px; height: 60px; }
+	.bad-fold-image { width: 60px; height: 160px; }
+
+	.bad-pinned, .good-pinned { position: fixed; left: 850px; width: 100px; height: 50px; background: #333; color: #fff; }
+	.bad-pinned { top: 100px; }
+	.good-pinned { top: 170px; }   /* marked data-pinned in the body: same fixed behaviour, exempted */
+
+	/* voids: flex column-wrap "masonry" whose last column falls short leaves a blank gap below it.
+	 * Column 1 (void-a1+void-a2, 100px each + 10px margin = 220px) exactly fills the 220px container,
+	 * so void-b1 is forced to wrap into column 2. */
+	.voids-bad, .voids-good { display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; height: 220px; width: 300px; }
+	.voids-bad > div, .voids-good > div { width: 90px; margin: 0 10px 10px 0; }
+	.voids-bad .void-a1, .voids-bad .void-a2, .voids-good .void-a1, .voids-good .void-a2 { height: 100px; }
+	.voids-bad .void-b1 { height: 20px; }
+	.voids-good .void-b1 { height: 95px; }
+	.voids-good .void-b2 { height: 90px; }
+
+	/* voids: an explicit grid with one cell left unfilled on purpose. */
+	.grid-empty-bad, .grid-empty-good { display: grid; grid-template-columns: 80px 80px 80px; grid-template-rows: 60px 60px; gap: 8px; width: 264px; }
+	.grid-empty-bad > div, .grid-empty-good > div { background: #ddd; }
 </style></head>
 <body>
 	<div class="scope l42">
@@ -191,5 +224,22 @@
 
 		<div class="bg-opaque"><div class="bg-darken"><div class="bg-darken"><div class="good-darken-depth bg-darken">3 deep: the floor</div></div></div></div>
 		<div class="bg-opaque"><div class="bg-darken"><div class="bg-darken"><div class="bg-darken"><div class="bad-darken-depth bg-darken">4 deep: one too many</div></div></div></div></div>
+
+		<!-- viewport checks: run_fold()/run_pinned() are called directly against these, at the test's
+		     own 1000x900 viewport; position:fixed makes their on-screen spot independent of how long
+		     the rest of this page is. -->
+		<div class="fold-good-heading-wrap"><h2 class="good-fold-heading">A short heading</h2></div>
+		<div class="fold-bad-heading-wrap"><h2 class="bad-fold-heading">A heading tall enough to straddle the fold line</h2></div>
+		<div class="fold-good-image-wrap"><img class="good-fold-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="></div>
+		<div class="fold-bad-image-wrap"><img class="bad-fold-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="></div>
+
+		<div class="bad-pinned">no data-pinned: a real sticky-header bug</div>
+		<div class="good-pinned" data-pinned>marked on purpose: a real header</div>
+
+		<div class="voids-bad"><div class="void-a1">a1</div><div class="void-a2">a2</div><div class="void-b1">b1 — short column</div></div>
+		<div class="voids-good"><div class="void-a1">a1</div><div class="void-a2">a2</div><div class="void-b1">b1</div><div class="void-b2">b2</div></div>
+
+		<div class="grid-empty-bad"><div>1,1</div><div>1,2</div><div>1,3</div><div>2,1</div><div style="grid-column:3; grid-row:2;">2,3</div></div>
+		<div class="grid-empty-good"><div>1,1</div><div>1,2</div><div>1,3</div><div>2,1</div><div>2,2</div><div>2,3</div></div>
 	</div>
 </body></html>

@@ -7,3 +7,5 @@
 {"file":"readme.md"}
 {"file":"CssDupCheck.mjs"}
 {"file":"CssDupCheck.test.mjs"}
+{"file":"failures.jsonl","gone":true}
+{"file":"failures.jsonl"}
