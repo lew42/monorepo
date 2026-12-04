@@ -1,0 +1,11 @@
+# words (old `ui/words` + `ui/scale` vs new text-scale on `L42Text`/`L42View`/`L42Scope`)
+
+**Verdict: keep old, as a gap to fill, not a merge.** The new side has no equivalent of either old mechanism; it isn't an upgrade, it's a thing that hasn't been built yet.
+
+- **Seen:** `words-500-light-*` and `words-1920-light-*`. Old: default, `ui-compact` and `ui-contrast` all render as visually near-identical cards at this content (compact's pad/gap shrink is subtle on a short card; contrast is a no-op in light mode by design — it bumps the ink/line/wash tokens, which already read fully opaque here). `ui-scale` visibly shrinks the whole 856px-design card into a ~300px box, text and all, proportionally. New: no word classes exist at all — checked `lew42/l42.css` and every `lew42/*.js` for "compact"/"contrast"/"density", none found. What *is* new: `--l42-s` (body text size) follows the **screen** width, not a class — `words-500-*` vs `words-1920-*` on the new side shows body/h3/h4 at genuinely different sizes with zero markup change, which old has no equivalent of either.
+- **Features old has, new lacks:** a density knob (`ui-compact`'s `--density`, scales pad/gap/cell-pad together), a contrast word (`ui-contrast`, retints ink/line/wash for a readability bump), and `ui-scale` (shrink a *fixed-width* design to fit a narrower box, proportionally, via a container-width font-size clamp).
+- **Features new has, old lacks:** the screen-driven type ramp (`--l42-s`'s clamp, independent of any container) — a global, structural default old's words don't attempt.
+- **Edge cases:** long body text wraps identically on both (checked). No icon/selected states apply to this pair.
+- **A11y:** neither mechanism touches semantics; both are pure CSS custom-property plumbing on top of ordinary text elements.
+- **Users:** old: `ui-compact` 15 files, `ui-contrast` 15 files, `ui-scale` 6 files (`git grep -l`, outside each word's own module). New: no comparable class exists to count.
+- **Caveat:** checked dark too (`words-500-dark-old.png`) — same result, all three words read near-identically on this short card; a longer or denser card (a table, a list of rows) would likely show `ui-compact`'s pad/gap shrink more clearly.
