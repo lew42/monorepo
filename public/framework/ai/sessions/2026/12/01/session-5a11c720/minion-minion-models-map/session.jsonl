@@ -188,3 +188,4 @@
 {"log":{"at":"2026-12-04T00:50:21-06:00","heartbeat":"answered","msg":"Task is done and reported. I delivered the world-map view on `task/models-map` (commits `34596ff` and a follow-up `0cd8588` fixing pin visibility per mastermind-design's review), lint is 0 P0 at all f"}}
 {"pid_exit":29432,"ended":"2026-12-04T00:50:30-06:00","code":null,"signal":"SIGKILL","by":"servex"}
 {"log":{"at":"2026-12-04T01:01:14-06:00","heartbeat":"deliberate","msg":"minion-minion-models-map its agent is not running: it was stopped on purpose by mastermind-design at 2026-12-04T00:50:23-06:00; not revived."}}
+{"stop":{"at":"2026-12-04T02:05:42-06:00","why":"dropped: owner minion-minion-models-map is stopped"}}

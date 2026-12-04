@@ -97,3 +97,4 @@
 {"pid_exit":26488,"ended":"2026-12-04T00:49:12-06:00","code":0,"signal":null,"by":"servex"}
 {"log":{"at":"2026-12-04T00:50:23-06:00","msg":"agent stopped with its task still open and no outcome logged; StaleClose will read it unclosed"},"by":"servex-close-loop"}
 {"log":{"at":"2026-12-04T00:56:15-06:00","heartbeat":"deliberate","msg":"minion-minion-models-map-review its agent is not running: it was stopped on purpose by mastermind-design at 2026-12-04T00:50:23-06:00; not revived."}}
+{"stop":{"at":"2026-12-04T02:00:42-06:00","why":"dropped: owner minion-minion-models-map-review is stopped"}}
