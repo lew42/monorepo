@@ -822,7 +822,11 @@ class LintChecks {
 	/* pinned: scroll the real scroller 600px and see what refuses to move. A fixed/sticky header
 	 * or rail is normal UI chrome only when it is marked `data-pinned`; anything else over 40px
 	 * tall that sits at the exact same spot after a real scroll is hiding whatever just scrolled
-	 * under it. */
+	 * under it — but only when it actually sits ON TOP OF the scrolled content. A sidebar nav or a
+	 * side drawer is a separate column next to the scroller, not a cover over it, so it never hid
+	 * anything by staying put; requiring the candidate's rect to overlap the scroller's own rect
+	 * (both axes) is what tells those two cases apart (2026-12-04: without this, every page's
+	 * sidebar and AI drawer fired 100+ false P0s each, found reviewing worktree/qf-3). */
 	pinned(){
 		const scroller = this.find_scroller();
 		if (!scroller) return;
@@ -830,10 +834,12 @@ class LintChecks {
 		if (max < 50) return;   // not enough content to meaningfully scroll
 		const delta = Math.min(600, max);
 		const vh = window.innerHeight;
+		const sr = scroller.getBoundingClientRect();
 		const before = this.els
 			.filter(el => el !== scroller && !el.contains(scroller))
 			.map(el => ({ el, r: el.getBoundingClientRect() }))
-			.filter(({ r }) => r.height > 40 && r.bottom > 0 && r.top < vh);
+			.filter(({ r }) => r.height > 40 && r.bottom > 0 && r.top < vh
+				&& r.right > sr.left && r.left < sr.right && r.bottom > sr.top && r.top < sr.bottom);
 		const start = scroller.scrollTop;
 		scroller.scrollTop = start + delta;
 		for (const { el, r } of before){

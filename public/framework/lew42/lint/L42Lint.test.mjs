@@ -27,6 +27,22 @@ const fold_bad_image = await page.evaluate(() => new LintChecks().run_fold(docum
 const fold_good_image = await page.evaluate(() => new LintChecks().run_fold(document.querySelector(".fold-good-image-wrap")));
 const pinned_findings = await page.evaluate(() => new LintChecks().run_pinned());
 
+// pinned + a side column (2026-12-04): a sidebar/drawer next to the scroller, not over it, never
+// hid anything by staying still — reviewing worktree/qf-3 found this firing 100+ false P0s per
+// real page (every sidebar nav and AI drawer, on every page that has one). A second, isolated page
+// because its own scroller (".side-scroller") must win find_scroller() over the fixture page above.
+const side_page = await browser.newPage({ viewport: { width: 600, height: 300 } });
+await side_page.setContent(`<!doctype html><html><body style="margin:0">
+	<div class="side-sidebar" style="position:fixed; left:0; top:0; width:200px; height:300px; background:#333"></div>
+	<div class="side-scroller" style="position:absolute; left:220px; top:0; width:300px; height:300px; overflow:auto">
+		<div class="side-sticky" style="position:sticky; top:0; height:50px; background:#333">sticky header</div>
+		<div style="height:2000px"></div>
+	</div>
+</body></html>`);
+await side_page.addScriptTag({ content: CHECKS_SRC });
+const side_pinned = await side_page.evaluate(() => new LintChecks().run_pinned());
+await side_page.close();
+
 await page.close();
 await Browser.close();
 
@@ -99,6 +115,9 @@ t.ok(!fires_in(fold_good_image, "fold", "good-fold-image"), "fold stays silent o
 
 t.ok(fires_in(pinned_findings, "pinned", "bad-pinned"), "pinned fires on a fixed element with no data-pinned");
 t.ok(!fires_in(pinned_findings, "pinned", "good-pinned"), "pinned stays silent on the same fixed behaviour once marked data-pinned");
+
+t.ok(!fires_in(side_pinned, "pinned", "side-sidebar"), "pinned stays silent on a side column that never overlapped the scroller");
+t.ok(fires_in(side_pinned, "pinned", "side-sticky"), "pinned still fires on a sticky header that overlaps the scrolled content");
 
 // --site: a tiny local server stands in for a real page; one path is swapped from disk, one isn't.
 // os.tmpdir(), not a repo folder (css-theme-phase-4): the old `rm` only ran on success, so a
