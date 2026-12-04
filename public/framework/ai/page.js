@@ -72,7 +72,7 @@ export default new Page({
 			div.c("doc-well", () => h1.c("doc-title h2", () => self(a.c("inbox-head-home").href(this.url).attr("title", "Back to the AI home"))
 				.append(() => { icon(this.icon); span(this.title ?? "AI"); })));
 			div.c("tabs block stick", () => {
-				const $bar = div.c("tab-bar", () => { self(a.c("tab tab-default").href(this.url).text("Home")); });
+				const $bar = div.c("tab-bar", () => { self(a.c("tab tab-default").href(this.url).text("Home")); }).attr("data-pinned", "");   // .stick: stays put on purpose
 				// Tabs are detected by AIOverview.detectTabs() and render after mark(). Doc: doc/ai-page-notes.md.
 				AIOverview.detectTabs(this).then(tabs => {
 					$bar.append(() => tabs.forEach(({ name }) => {
