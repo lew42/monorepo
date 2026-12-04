@@ -144,3 +144,9 @@
 {"inbox_card":{"upto":144,"lines":2,"at":"2026-12-04T04:55:39-06:00"}}
 {"read_upto":144,"at":"2026-12-04T05:05:39-06:00","by":"servex-task-loop"}
 {"at":"2026-12-04T05:36:29-06:00","from":"minion-character-3440","kind":"done","text":"Reported to mastermind-design. Summary: made the camera in `three/character.js` zoom in on wide aspects (capped so head/feet stay in frame) so the figure reads larger at 3440x1240, and extended the panel's existing two-column split to kick in past 2400px wide (not just short viewports) so it uses width instead of height. 1920x880 and the mobile layout are untouched. Lint P0 is 0 everywhere; work is committed on `task/character-3440` in the worktree, not merged."}
+{"read_upto":146,"at":"2026-12-04T05:40:39-06:00","by":"servex-task-loop"}
+{"at":"2026-12-04T05:43:01-06:00","from":"minion-character-3440","kind":"done","text":"Numeric solver is running in the background to find the exact camera distance and vertical offset needed. I'll continue once it finishes."}
+{"read_upto":148,"at":"2026-12-04T05:45:39-06:00","by":"servex-task-loop"}
+{"at":"2026-12-04T05:46:04-06:00","from":"minion-character-3440","kind":"done","text":"Follow-up complete and reported. Summary: added a numerically-solved vertical pan (`yShiftForAspect()`) alongside the existing zoom, so at 3440x1240 she now fills ~90% of the frame height, centered with 5% clear above her head and below her feet (was 83%, sitting low with 13%/4% margins). 1920x880 and the mobile view remain pixel-identical. Lint stays P0 0 at both widths, light and dark. Everything is committed on `task/character-3440` (not merged), and logged to both the task's `task.jsonl` and the session log."}
+{"inbox_card":{"upto":151,"lines":1,"at":"2026-12-04T05:50:39-06:00"}}
+{"read_upto":151,"at":"2026-12-04T06:00:39-06:00","by":"servex-task-loop"}

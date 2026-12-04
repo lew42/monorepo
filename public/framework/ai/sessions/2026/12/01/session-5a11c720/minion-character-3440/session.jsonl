@@ -145,3 +145,4 @@
 {"pid_exit":26444,"ended":"2026-12-04T05:45:51-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"log":{"at":"2026-12-04T05:45:55-06:00","msg":"Follow-up (vertical recentring) committed a66a8bf on task/character-3440. 3440x1240 now 90% frame height, centred (topFrac 0.050, botFrac 0.950, measured via bounding-box projection, not eyeballed). 1920x880/under-760px confirmed pixel-identical. Lint P0 0 at 1920/3440 light+dark. Logged to mastermind-character-3440/task.jsonl and reported to mastermind-design."},"by":"minion-character-3440","session":"ee66b9ca-dd03-475e-b33b-94c840c24e94"}
 {"pid_exit":51504,"ended":"2026-12-04T05:46:04-06:00","code":0,"signal":null,"by":"servex"}
+{"log":{"at":"2026-12-04T05:51:27-06:00","heartbeat":"deliberate","msg":"minion-character-3440 its agent is not running: it was stopped on purpose by mastermind-design at 2026-12-04T05:46:16-06:00; not revived."}}
