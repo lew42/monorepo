@@ -73,7 +73,7 @@ Neither changes. Both are doors into the one save function from the study's phas
 
 **Figma/Webflow inside the framework** is a good long-term reason for JSONL-first design, but it is premature now. It needs `ViewItem`, an editor and page compaction first, and none of it serves the end-of-December goal.
 
-**Today's calls**, both checked on 2026-12-04:
+**Today's calls** (the read was run on 2026-12-04; the add was not run, but its line shape is the one live on /results/):
 - Add a block with a class and some text. There is no plain-div type; the nearest is an L42 `text` node (a `<p>`), drawn through `part-view`. The shape is live on /results/.
   `item({path: "/results/x/", call: "content.add", args: {id: "note", type: "part-view", class: "/framework/lew42/L42Part.js", data: {node: {is: "text", text: "Hello", class: "my-note"}}}})`
 - Read the page's current state top to bottom (the replayed state, not the history):
