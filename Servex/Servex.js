@@ -483,10 +483,11 @@ export default class Servex extends Events {
      * desktop and the phone reach ONE server (http://10.0.0.135:3104/); the owner approved this
      * 2026-10-04. A worktree waiting for its merge whose task asked for a preview does too
      * (Worktrees.serve_previews keeps the list and restarts the server; build F, 2026-10-28).
+     * The design site answers the Wi-Fi too, so the phone can open it at :3121 (owner, 2026-12-04).
      * Every other worktree stays loopback. Exec/write routes keep their own loopback guards, and a
      * LAN socket is push-only (public/framework/dev/Socket/doc/lan.md). */
     host(name){
-        return name === "monorepo" || this.worktrees?.lan?.has(name) ? "0.0.0.0" : "127.0.0.1";
+        return name === "monorepo" || name === "design" || this.worktrees?.lan?.has(name) ? "0.0.0.0" : "127.0.0.1";
     }
 
     async command(name, verb){
