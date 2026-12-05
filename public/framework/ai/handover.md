@@ -27,28 +27,30 @@ The file a fresh assistant, mastermind or minion reads before anything else. Kee
 **What fell through, computed daily:** [doc/follow-up.md](doc/follow-up.md) (TaskLoop runs it each day and posts the count to the Inbox).
 
 <!-- NOW:start (written by Server/HandoverNow.mjs; do not edit by hand) -->
-## NOW (computed 2026-12-04 00:00 UTC, last 24 h)
+## NOW (computed 2026-12-05 00:00 UTC, last 24 h)
 
-**Pace:** Week: 2% used · 13% gone · 16% of pace (room to spend, 6 days 2 hours left)
+**Pace:** Week: 6% used · 27% gone · 22% of pace (room to spend, 5 days 2 hours left)
 
 **Connector:** servex.lew42.com/mcp/remote/… (changed 2026-10-20 22:42 UTC)
 
-**Landed (0):**
-- none
+**Landed (1):**
+- [Study only; move or delete nothing. The owner is confused about where components live in public/framework: ui/](/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/) (mastermind-component-homes)
 
-**Open, touched in the window (0):**
-- none
+**Open, touched in the window (3):**
+- [Read C:/Code/lew42/monorepo/public/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/side-by](/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/minion-minion-sbs-e/) (minion-minion-sbs-e)
+- [Use absolute paths only: your cwd is a pool worktree but the work is in the MAIN tree. Folder: C:/Code/lew42/m](/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/minion-minion-sbs-b/) (minion-minion-sbs-b)
+- [Read public/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/side-by-side/brief.md and do i](/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/minion-minion-sbs-a/) (minion-minion-sbs-a)
 
 **Latest commits on this branch:**
 ```
-3911bf604f servex: log sweep (2 files)
-680587e9f6 servex: log sweep (2 files)
-da7c850d26 servex: log sweep (2 files)
-de6ffdc1cf servex: log sweep (2 files)
-3787311bb3 servex: log sweep (3 files)
-8d09267b3c servex: log sweep (2 files)
-7cdb58757c servex: log sweep (2 files)
-8f5199bc9a servex: log sweep (2 files)
+8d63ef6953 servex: log sweep (1 files)
+2e35285fd6 servex: log sweep (1 files)
+ef979c7cc8 servex: log sweep (1 files)
+d4e1404ee0 servex: log sweep (1 files)
+018fd589e5 servex: log sweep (6 files)
+e7b71cd130 servex: log sweep (5 files)
+9d96d00bb4 servex: log sweep (7 files)
+58a1fea146 component-homes: old ui/ against new L42 side-by-side study (review page, verdicts, report)
 ```
 
 The dated sections below are written by hand and go stale; this block does not.
