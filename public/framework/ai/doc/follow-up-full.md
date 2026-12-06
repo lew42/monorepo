@@ -1,6 +1,6 @@
 # Follow-up: every task of the last 10 days
 
-170 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
+157 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
 
 | task | group | session | model | started | last log | step | state bucket | outcome | branch | agent | flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -161,19 +161,6 @@
 | [session-352bac31](/framework/ai/sessions/2026/11/24/session-352bac31/) | - | assistan | - | 11-24 23:35 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
 | [mastermind-forms](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/) | - | 3f42bd09 | opus-5-5 | 11-25 23:58 | 11-28 05:02 | 0/0 | waiting | yes | merged | dormant | ok |
 | [v-l8bqf7x](/framework/ai/sessions/2026/11/26/v-l8bqf7x/) | - | - | - | 11-27 02:14 | 11-27 02:14 | 0/0 | idle | no | - | unknown | ok |
-| [mastermind-forms-inapp](/framework/ai/sessions/2026/11/25/session-3f42bd09/mastermind-forms-inapp/) | - | 6d9f77ad | sonnet-5-5 | 11-26 00:31 | 11-26 05:00 | 0/0 | stopped | yes | - | stopped | ok |
-| [funnel](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/funnel/) | - | 93f16aed | sonnet-5 | 11-26 01:33 | 11-26 02:04 | 7/0 | landed | yes | - | stopped | ok |
-| [mastermind-timeline](/framework/ai/sessions/2026/11/24/spawned/mastermind-timeline/) | - | 46e93ebe | opus-5-5 | 11-24 23:41 | 11-26 01:39 | 0/0 | landed | yes | branch gone | dormant | ok |
-| [signin-demo](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/signin-demo/) | - | - | - | 11-26 00:47 | 11-26 01:34 | 0/0 | landed | yes | - | stopped | ok |
-| [minion-forms-signin-fix](/framework/ai/sessions/2026/11/25/session-3f42bd09/minion-forms-signin-fix/) | - | dbbe8497 | sonnet-5-5 | 11-26 01:04 | 11-26 01:12 | 0/0 | landed | yes | - | stopped | ok |
-| [auth](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/auth/) | - | 7e424ecb | sonnet-5-5 | 11-26 00:06 | 11-26 01:04 | 0/0 | landed | yes | - | stopped | ok |
-| [mastermind-forms-signin-join](/framework/ai/sessions/2026/11/25/session-3f42bd09/mastermind-forms-signin-join/) | - | 2b3c5f67 | sonnet-5-5 | 11-26 00:46 | 11-26 01:02 | 0/0 | landed | yes | - | stopped | ok |
-| [mastermind-forms-signin-api](/framework/ai/sessions/2026/11/25/session-3f42bd09/mastermind-forms-signin-api/) | - | 2b1d8428 | sonnet-5-5 | 11-26 00:46 | 11-26 00:55 | 0/0 | landed | yes | - | stopped | ok |
-| [mastermind-mastermind-timeline-shapes-figma](/framework/ai/sessions/2026/11/24/session-46e93ebe/mastermind-mastermind-timeline-shapes-figma/) | - | 1af59748 | sonnet-5 | 11-26 00:19 | 11-26 00:46 | 0/0 | landed | yes | - | stopped | ok |
-| [mastermind-forms-figma15](/framework/ai/sessions/2026/11/25/session-3f42bd09/mastermind-forms-figma15/) | - | d840d3c4 | sonnet-5-5 | 11-26 00:31 | 11-26 00:41 | 0/0 | landed | yes | - | stopped | ok |
-| [kit](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/kit/) | - | cb965147 | sonnet-5-5 | 11-26 00:05 | 11-26 00:32 | 0/0 | landed | yes | - | stopped | ok |
-| [signin](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/signin/) | - | bcbb1b2c | sonnet-5-5 | 11-26 00:05 | 11-26 00:15 | 0/0 | landed | yes | - | stopped | ok |
-| [measure](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/measure/) | - | 9e4c3cc3 | sonnet-5-5 | 11-26 00:01 | 11-26 00:05 | 0/0 | landed | yes | - | stopped | ok |
 
 ## Unworked tasks (open, untouched over 7 days)
 
