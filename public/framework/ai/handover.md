@@ -27,30 +27,28 @@ The file a fresh assistant, mastermind or minion reads before anything else. Kee
 **What fell through, computed daily:** [doc/follow-up.md](doc/follow-up.md) (TaskLoop runs it each day and posts the count to the Inbox).
 
 <!-- NOW:start (written by Server/HandoverNow.mjs; do not edit by hand) -->
-## NOW (computed 2026-12-05 00:00 UTC, last 24 h)
+## NOW (computed 2026-12-06 00:02 UTC, last 24 h)
 
-**Pace:** Week: 6% used · 27% gone · 22% of pace (room to spend, 5 days 2 hours left)
+**Pace:** Week: 7% used · 41% gone · 17% of pace (room to spend, 4 days 2 hours left)
 
 **Connector:** servex.lew42.com/mcp/remote/… (changed 2026-10-20 22:42 UTC)
 
-**Landed (1):**
-- [Study only; move or delete nothing. The owner is confused about where components live in public/framework: ui/](/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/) (mastermind-component-homes)
+**Landed (0):**
+- none
 
-**Open, touched in the window (3):**
-- [Read C:/Code/lew42/monorepo/public/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/side-by](/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/minion-minion-sbs-e/) (minion-minion-sbs-e)
-- [Use absolute paths only: your cwd is a pool worktree but the work is in the MAIN tree. Folder: C:/Code/lew42/m](/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/minion-minion-sbs-b/) (minion-minion-sbs-b)
-- [Read public/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/side-by-side/brief.md and do i](/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/minion-minion-sbs-a/) (minion-minion-sbs-a)
+**Open, touched in the window (0):**
+- none
 
 **Latest commits on this branch:**
 ```
-8d63ef6953 servex: log sweep (1 files)
-2e35285fd6 servex: log sweep (1 files)
-ef979c7cc8 servex: log sweep (1 files)
-d4e1404ee0 servex: log sweep (1 files)
-018fd589e5 servex: log sweep (6 files)
-e7b71cd130 servex: log sweep (5 files)
-9d96d00bb4 servex: log sweep (7 files)
-58a1fea146 component-homes: old ui/ against new L42 side-by-side study (review page, verdicts, report)
+ee9d5ffc26 servex: log sweep (2 files)
+1787ce9d19 servex: log sweep (1 files)
+0c80ca66ff servex: log sweep (1 files)
+b04618a120 servex: log sweep (1 files)
+efac77b266 servex: log sweep (1 files)
+d239d4dcb4 servex: log sweep (1 files)
+7f1837f2ad servex: log sweep (2 files)
+df86d18b4f servex: log sweep (1 files)
 ```
 
 The dated sections below are written by hand and go stale; this block does not.
