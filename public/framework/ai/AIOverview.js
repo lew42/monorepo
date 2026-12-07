@@ -280,7 +280,7 @@ export class AIOverview {
 		/* THE INSTRUCTIONS MAP (2026-12-07): where each kind of agent gets its instructions, kept by the system architect. */
 		pages.instructions = {
 			title: "Instructions", icon: "menu_book",
-			content(){ return md.file(import.meta, "system/instructions/readme.md"); },
+			content(){ return md.file(import.meta, "system/instructions/readme.md", { h1: false }); },
 		};
 		pages["claude-md"] = {
 			title: "CLAUDE.md", icon: "description",
