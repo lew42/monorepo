@@ -26,7 +26,8 @@ after every navigation; `dev/Focus.js` sets that hook on import (a side-effect i
 shape as `ext/demo/app.js`), and `public/app.js` imports it for that effect. On a plain
 click it also listens for `[data-focus-id]` (optional `data-focus-label`) — no existing
 "this is the selected card" convention was found to piggyback on, so this is the fallback
-convention the brief allowed. Either event is a fire-and-forget `POST /api/focus` to
+convention the brief allowed. With no `data-focus-id`, a click inside any card (`.card` or a
+class containing `card`) reports that card, its title as the id ("SM2-06 · Classic" → `SM2-06`). Either event is a fire-and-forget `POST /api/focus` to
 Servex (`http://servex.localhost/api/focus`; swallowed on any error — no server, no
 network, production). Both monorepo.localhost and design.localhost get this for free:
 design's `public/framework` is a directory junction onto the monorepo's, so `Router.js` and

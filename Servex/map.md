@@ -11,6 +11,7 @@ Every file at the top level of `Servex/`, one line each. Subfolders are one row,
 | [CrumbsWatch.js](./CrumbsWatch.js) | the `worker_threads` half of `Crumbs.js` |
 | [Dropped.js](./Dropped.js) | run every `TaskLoop` tick: open tasks nobody is working, red-flagged sessions, completed asks with no proof ([doc/task-loop.md](./doc/task-loop.md)) |
 | [ErrorLine.js](./ErrorLine.js) | a tool call that throws writes `{error, where, tool, agent}` into the calling agent's session log ([doc/tool-process.md](./doc/tool-process.md)) |
+| [Focus.js](./Focus.js) | `class Focus`: the owner's last page and selected item, in memory only, read with the `focus` tool; test `Focus.test.mjs` ([doc/focus.md](./doc/focus.md)) |
 | [Follow.js](./Follow.js) | `class Follow`: watches a file and tells an agent what changed ([doc/follow.md](./doc/follow.md)) |
 | [Games.js](./Games.js) | `class Games`: closes an idle window or process gracefully (`CloseMainWindow`), force-kills by PID only after 60 s still alive; `decide({idle_min, free_mb, running})` picks when |
 | [Heartbeat.js](./Heartbeat.js) | status check → triage → escalate (the readme's "The class" row) |

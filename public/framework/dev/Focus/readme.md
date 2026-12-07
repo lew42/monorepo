@@ -15,7 +15,8 @@ import "./framework/dev/Focus/Focus.js";
 ```
 
 Mark a clickable element as a selectable "item" with `data-focus-id` (and optionally
-`data-focus-label`); one delegated listener here does the rest.
+`data-focus-label`); one delegated listener here does the rest. Without it, a click inside any
+card reports that card, its title as the id, so most pages need no markup.
 
 ## Watch out
 

@@ -37,12 +37,17 @@ export default class Focus {
 	}
 
 	// a click on `[data-focus-id]` — the explicit "selected this" the owner's ask (1) names
+	// …or, with no `data-focus-id` (no page sets one yet; review 2026-12-07), the nearest card of ANY kind (part-card,
+	// the lew42 `card`, a dashboard card): its title is the id ("SM2-06 · Classic rectangular" → "SM2-06").
 	static click(e){
-		const el = e.target.closest?.("[data-focus-id]");
+		const el = e.target.closest?.("[data-focus-id]") ?? e.target.closest?.('.card, [class*="card"]:not([class*="cards"])');
 		if (!el) return;
+		const title = el.dataset.focusId ? null : (el.querySelector('h1,h2,h3,h4,h5,h6,[class*="title"]')?.textContent ?? "").trim();
+		const id = el.dataset.focusId || title.split(" · ")[0].trim();
+		if (!id) return;
 		Focus.post({
 			site: Focus.site(), page: location.pathname,
-			item: { id: el.dataset.focusId, label: el.dataset.focusLabel || el.textContent?.trim().slice(0, 80) || null }
+			item: { id, label: el.dataset.focusLabel || title || el.textContent?.trim().slice(0, 80) || null }
 		});
 	}
 
