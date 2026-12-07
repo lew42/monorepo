@@ -30,6 +30,8 @@ Columns: **CLAUDE.md** = the SDK loads it (`setting_sources` unset, so Claude Co
 | `claude -p` / CLI minion — Servex unreachable only, never on a `spawn_agent`/`take_worktree` refusal (retry/queue instead) | per flag | none | yes | no | project MCP; needs `--permission-mode bypassPermissions` | process cwd |
 | Cloud agent (voice or text, `/mcp/remote`) | the app's | `RemoteMCP.INSTRUCTIONS` (`RemoteMCP.js:24`): "If you are a cloud voice agent … read `cloud-voice-agent.md` … you relay: the work is done by Servex agents on the owner's PC." | no (not on this machine) | no | the one tunnel list at `/mcp/remote` | MCP `instructions` field (`:127`) |
 
+**Cloud agents are three layers, all speaking as "Claude"** (measured by voice-app, 2026-12-07): (1) the claude.ai **voice model**, whose one agent tool, `message_agent`, forwards the owner's words to (2) the cloud **session agent**, the one calling Servex as `voice-app`, which has its own cloud shell, file tools and cloud subagents (they run in parallel and report back by push); (3) the **Servex agents** on the PC. Only the voice model cannot be woken. The session agent's Servex calls run one at a time and drop after about 2 minutes, so it waits with `updates({wait_s})` (at most 45 s) and runs parallel work in its own shell or subagents.
+
 **True of every Servex spawn:** `Agents.whoami()` (`:345`, "[You are Servex agent …]" + its session's one dated folder), the task line (`:267`), and `past-work.md` beside the brief (`PastWork.task`, `:335`). A **role reminder** also rides every `UserPromptSubmit`/`PostToolUse` as `additionalContext`, injected directly by the SDK `hooks` option the Agent class builds (`:1411-1443`, `role_reminder()` in `roles.js:232`) — title, top bold rules, section heads, from the same role readme, independent of `.claude/settings.json`.
 
 ## Where loading is fragile when files move
@@ -59,10 +61,10 @@ Columns: **CLAUDE.md** = the SDK loads it (`setting_sources` unset, so Claude Co
 
 ## Does every kind of agent get "read the folder's readme"?
 
-- **Mastermind/minion/page-mastermind, task-dir or path spawn:** yes — the chain or `path-readmes` block, computed and verified by code.
-- **Reviewer, checker, clarity, voter:** no — one-pass roles get no chain; they rely on the role readme alone.
-- **`directory-mastermind`:** yes, a different way — `directory.js opening(dir)` hands it that folder's own files as its first message, not the generic chain.
-- **master-assistant, page-assistant, every voice seat:** no — `setting_sources:[]` and no chain; whatever their own brief states is all they get.
-- **VS Code tab:** no automatic chain — `agents.md` tells it to read root-down by hand; nothing enforces it.
-- **Design-repo agent:** no — its own CLAUDE.md names three files, not a chain, and never reaches this repo's rule at all.
-- **Cloud agent (`/mcp/remote`):** no — `RemoteMCP.INSTRUCTIONS` is the whole brief; no filesystem chain exists for it (it is not on this machine).
+Two layers since 2026-12-07: the **chain at start** (what the agent is handed), and the **readme nudge** (`Servex/agents/ReadmeNudge.js`): before a Read, Edit, Write, Glob or Grep touches a folder whose readme the agent has not seen, a hook names it once (at most 3, nearest first).
+
+- **Every Servex spawn (mastermind, minion, reviewer, clarity, voter, …), in any repo:** yes. The chain or `path-readmes` at start, then the nudge from its SDK hooks (`Agents.js` `readme_nudge()`, seeded with what the system prompt already holds). Off with `SERVEX_README_NUDGE=0`.
+- **Agents with their own `system` brief (the voice seats, `fixer`) and one-shot forks:** no nudge, by design: they answer, they don't work in folders.
+- **VS Code tab in this repo:** yes. `agents.md` says it, and `.claude/hooks/readme-nudge.mjs` (PreToolUse in `.claude/settings.json`) nudges; it stays silent when `SERVEX_MCP` is set, so a Servex agent is not told twice.
+- **VS Code tab in the design repo:** no hook (that repo has its own settings); its CLAUDE.md names three files. A Servex agent spawned with `repo` = design does get the nudge.
+- **Cloud agent (`/mcp/remote`):** no. `RemoteMCP.INSTRUCTIONS` is its whole brief; it reads files only through Servex tools, which no hook sees.
