@@ -63,11 +63,12 @@ export default class External {
 	}
 
 	// a NEW inbox line for `id` just landed: wake whichever updates({wait_s}) call is waiting on it
-	wake(id){ this.events.emit(id); }
+	wake(id){ this.events?.emit(id); }   // `?.`: an External built without install() (tests) has nobody waiting
 
 	// resolves on the next wake(id), or after `ms` — whichever first; a wake after timeout fires into the void (no listener left)
 	wait(id, ms){
 		if (!ms) return Promise.resolve();
+		this.events ??= new EventEmitter().setMaxListeners(0);
 		return new Promise(resolve => {
 			const done = () => { clearTimeout(timer); this.events.off(id, done); resolve(); };
 			const timer = setTimeout(done, ms);
