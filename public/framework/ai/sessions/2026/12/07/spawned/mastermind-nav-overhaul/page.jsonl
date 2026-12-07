@@ -1,3 +1,7 @@
 {"inbox":{"id":"n-tmxbwpjc","from":"servex-task-loop","text":"2 unread line(s) in public/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/inbox.jsonl, and minion-nav-figma is stopped or gone. Look at them.","at":"2026-12-07T16:07:45.980-06:00"}}
 {"file":"inbox.jsonl"}
 {"file":"session.jsonl"}
+{"file":"generations/"}
+{"file":"minion-minion-generations-figma/"}
+{"file":"brief-start-here.md"}
+{"file":"minion-nav-start-here/"}
