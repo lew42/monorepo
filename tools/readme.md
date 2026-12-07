@@ -63,3 +63,7 @@ node tools/relative-imports.mjs              # writes Server/moves/<date>-relati
 | `imports-check.test.mjs`, `move.test.mjs`, `relative-imports.test.mjs` | core tests (a temp site, a temp git repo); run with `node public/framework/core/Test/TestRunner.mjs tools` |
 
 The moving engine is [Server/ModuleMove.mjs](../Server/ModuleMove.mjs) (also used by the dev server's Files tab, unchanged); [Server/ModuleMoveJson.mjs](../Server/ModuleMoveJson.mjs) extends it for the json values above. Tests: [core/Test](../public/framework/core/Test/readme.md).
+
+## Open
+
+- ⬜ `move.mjs` misses bare same-folder markdown links: moving `public/framework/ai/doc/agent-context.md` (2026-12-07) left `[x](agent-context.md)` in its `doc/` siblings and `[x](doc/agent-context.md)` in `ai/priority.md` unchanged; they were fixed by hand.
