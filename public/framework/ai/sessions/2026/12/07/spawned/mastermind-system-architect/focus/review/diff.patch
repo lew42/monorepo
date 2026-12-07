@@ -1,0 +1,616 @@
+diff --git a/Servex/Focus.js b/Servex/Focus.js
+new file mode 100644
+index 0000000000..debbf8f6bc
+--- /dev/null
++++ b/Servex/Focus.js
+@@ -0,0 +1,70 @@
++import { stamp } from "./home.js";
++
++/* FOCUS — Servex/doc/focus.md. A LAST-VALUE channel, IN MEMORY ONLY (the owner said no files, and
++ * "keep it simple" cut this back to exactly that): where the owner is right now in the browser (one
++ * owner today) — the last page they navigated to, and the last item they clicked, if any. A cloud
++ * voice agent that cannot poll reads it with one call, `call({tool:"focus"})`, and no cursor.
++ *
++ * Browser -> here: `set()`, called by the HTTP route (below), which the framework's shared page code
++ * posts to on every route change and every click on a `[data-focus-id]` element
++ * (public/framework/dev/Focus/Focus.js, core/Router/Router.js's `Router.on_navigate` hook). A later
++ * `set()` before anyone has read the one before it just REPLACES it — coalesced, never a backlog.
++ *
++ * here -> agent: `get()` — the current value, always, no cursor. (An earlier draft also attached it
++ * to `updates()` and to RemoteMCP's hint line, each the first time a caller had not yet seen a change;
++ * cut back to this one call on 2026-12-07, "keep it simple" — the per-key cursor logic that made that
++ * safe is not needed for a single `get()`.) */
++export default class Focus {
++
++	constructor(...args){ this.assign(...args); }
++	assign(...args){ return Object.assign(this, ...args); }
++
++	install(){
++		this.servex.focus = this;
++		this.value = null;   // {site, page, title, item, at} | null
++		this.tool();
++		return this;
++	}
++
++	/* Browser -> here. `site` and `page` are required (which site, which url); `title` and `item`
++	 * are optional. `item` is `{id, label?}` — a click on a `[data-focus-id]` element. */
++	set({ site, page, title = null, item = null } = {}){
++		if (!site || typeof site !== "string") throw new Error("focus.set needs `site` (a string)");
++		if (!page || typeof page !== "string") throw new Error("focus.set needs `page` (a string)");
++		this.value = {
++			site, page,
++			title: title ? String(title) : null,
++			item: item && item.id ? { id: String(item.id), label: item.label ? String(item.label) : null } : null,
++			at: stamp()
++		};
++		return this.value;
++	}
++
++	// the current value, always — no cursor, nothing consumed
++	get(){ return this.value ?? null; }
++
++	tool(){
++		this.servex.mcp.tool({
++			name: "focus",
++			description: "Where the owner is right now in the browser: {site, page, title, item, at} — the LAST place they navigated"
++				+ " or clicked, not a history, and `null` when nothing has been reported yet (no page open, or production). No cursor —"
++				+ " call it any time you want to know right now, such as when the owner says \"this\" or \"here\".",
++			inputSchema: { type: "object", properties: {} },
++			handler: () => JSON.stringify({ ok: true, focus: this.get() })
++		});
++	}
++
++	/* THE BROWSER'S DOOR — mounted by Servex.js's routes() beside its other `cors`-guarded routes.
++	 * POST {site, page, title?, item?} sets it; GET reads it (debugging, never called by an agent —
++	 * agents use the `focus` tool, which is the SAME `get()` this calls). `guard()` (Servex.js) already
++	 * refused every non-loopback caller before this router is reached, so `cors`'s `Access-Control-Allow-Origin: *`
++	 * is safe here for the same reason it already is on `/log/:name` and `/api/item`. */
++	routes(router, cors, json){
++		router.options("/api/focus", cors, (req, res) => res.status(204).end());
++		router.post("/api/focus", cors, json, (req, res) => {
++			try { res.json({ ok: true, focus: this.set(req.body ?? {}) }); }
++			catch (e){ res.status(400).json({ ok: false, error: String(e.message || e) }); }
++		});
++		router.get("/api/focus", cors, (req, res) => res.json({ ok: true, focus: this.get() }));
++	}
++}
+diff --git a/Servex/Focus.test.mjs b/Servex/Focus.test.mjs
+new file mode 100644
+index 0000000000..97b25f8727
+--- /dev/null
++++ b/Servex/Focus.test.mjs
+@@ -0,0 +1,30 @@
++/* node Servex/Focus.test.mjs — one instance: set() validates and coalesces, get() always answers the
++ * latest, and the `focus` tool reads the same value with no cursor. */
++import assert from "node:assert/strict";
++import Focus from "./Focus.js";
++
++const tools = new Map();
++const servex = { mcp: { tool: spec => tools.set(spec.name, spec) } };
++const focus = new Focus({ servex }).install();
++
++assert.equal(focus.get(), null, "nothing reported yet");
++
++focus.set({ site: "design", page: "/system/mouse/", item: { id: "SM2-06" } });
++focus.set({ site: "design", page: "/system/mouse/", item: { id: "SM2-07", label: "Exospine" } });   // coalesced: replaces, not queued
++
++const got = focus.get();
++assert.equal(got.item.id, "SM2-07", "get() is always the LATEST value, the first set() never leaked through");
++assert.equal(got.item.label, "Exospine");
++assert.ok(got.at, "stamped");
++
++focus.set({ site: "monorepo", page: "/framework/core/Router/" });   // no item: a plain navigation
++assert.equal(focus.get().item, null, "a navigation with no click clears the previous item, not carries it over");
++
++assert.throws(() => focus.set({ page: "/x/" }), /site/, "set() refuses with no site");
++assert.throws(() => focus.set({ site: "design" }), /page/, "set() refuses with no page");
++
++const tool = tools.get("focus");
++assert.ok(tool, "the `focus` MCP tool was registered");
++assert.deepEqual(JSON.parse(tool.handler()), { ok: true, focus: focus.get() }, "the tool answers the same value get() does, with no cursor");
++
++console.log("PASS Focus: set() validates and coalesces, get() is always the latest, the focus tool matches it");
+diff --git a/Servex/Servex.js b/Servex/Servex.js
+index da967820c5..1a6ecc4c07 100644
+--- a/Servex/Servex.js
++++ b/Servex/Servex.js
+@@ -53,6 +53,7 @@ import Sessions from "./agents/Sessions.js";
+ import Global, { claude_processes } from "./agents/Global.js";
+ import { alive } from "./agents/Registry.js";
+ import External from "./agents/External.js";
++import Focus from "./Focus.js";
+ import agent_tools from "./agents/tools.js";
+ import { directory_tools } from "./agents/directory.js";
+ import tidy from "./agents/tidy.js";
+@@ -233,6 +234,11 @@ export default class Servex extends Events {
+          * messageable, and forwarded the owner's words on any card it creates. */
+         this.external = new this.constructor.External({ servex: this }).install();
+ 
++        /* FOCUS (ui-focus, 2026-12-07) — the owner's last navigation/selection, in memory only (no
++         * file write): a last-value channel a cloud voice agent reads with one
++         * call, `call({tool: "focus"})`. Servex/doc/focus.md. */
++        this.focus = new this.constructor.Focus({ servex: this }).install();
++
+         /* THE FAST ASSISTANT — one Sonnet session, always up, whose only job is
+          * to turn each sentence the owner speaks into a name, a card and a
+          * refined reading within seconds. `install()` puts its tool on /mcp and
+@@ -724,6 +730,7 @@ export default class Servex extends Events {
+         });
+         this.cards.routes(router, cors, local_cors);
+         this.inbox.routes(router, cors, express.json({ limit: "64kb" }));   // POST /api/inbox/drop|clear, GET /api/inbox
++        this.focus.routes(router, cors, express.json({ limit: "4kb" }));   // POST/GET /api/focus — the browser's own door onto Focus.js
+ 
+         /* THE FAST TIDY CALL (dictation-playground, 2026-09-28) — one no-tools
+          * model call that cleans up a chunk of dictated text near-verbatim
+@@ -1843,6 +1850,7 @@ Servex.Layers = Layers;
+ Servex.Sessions = Sessions;
+ Servex.Global = Global;
+ Servex.External = External;
++Servex.Focus = Focus;
+ Servex.MCP = MCP;
+ Servex.Monitor = Monitor;
+ Servex.Processes = Processes;
+diff --git a/Servex/agents/External.js b/Servex/agents/External.js
+index b35d183bc5..686423975f 100644
+--- a/Servex/agents/External.js
++++ b/Servex/agents/External.js
+@@ -1,6 +1,7 @@
+ import fs from "node:fs";
+ import path from "node:path";
+ import { fileURLToPath } from "node:url";
++import { EventEmitter } from "node:events";
+ import { place, stamp } from "../home.js";
+ import Follow from "../Follow.js";
+ 
+@@ -48,17 +49,32 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
+  * a new habit. Not needed for this task's proof, which never restarts Servex
+  * mid-run; left for whichever task next opens `revive()`. */
+ export default class External {
++	static MAX_WAIT_S = 45;   // a claude.ai tool call can time out near 60 s
+ 
+ 	constructor(...args){ this.assign(...args); }
+ 	assign(...args){ return Object.assign(this, ...args); }
+ 
+ 	install(){
+ 		this.servex.agents.external = this;   // Agents.send()'s one new branch reaches back here
++		this.events = new EventEmitter().setMaxListeners(0);   // long-poll updates({wait_s}): one id can have several waiters (several conversations)
+ 		this.tool();
+ 		this.listen_cards();
+ 		return this;
+ 	}
+ 
++	// a NEW inbox line for `id` just landed: wake whichever updates({wait_s}) call is waiting on it
++	wake(id){ this.events.emit(id); }
++
++	// resolves on the next wake(id), or after `ms` — whichever first; a wake after timeout fires into the void (no listener left)
++	wait(id, ms){
++		if (!ms) return Promise.resolve();
++		return new Promise(resolve => {
++			const done = () => { clearTimeout(timer); this.events.off(id, done); resolve(); };
++			const timer = setTimeout(done, ms);
++			this.events.once(id, done);
++		});
++	}
++
+ 	// ── the registry row ─────────────────────────────────────────────────
+ 
+ 	reg(){ return this.servex.agents.reg(); }
+@@ -113,6 +129,7 @@ export default class External {
+ 		const line = { from: note.from ?? null, text, reply_to: note.reply_to ?? null, at: stamp() };
+ 		fs.appendFileSync(this.file(id), JSON.stringify(line) + "\n");
+ 		this.touch(id);
++		this.wake(id);   // long-poll updates({wait_s}) waiting on this id: stop waiting, re-read now
+ 		const card = { id, kind: "external", state: "external", ok: true, delivered_to: `the inbox of the VS Code tab ${id} (logs/inbox/${id}.jsonl)`, note: "Delivered. A tab is not a running agent, so it will not answer in this call: it reads its inbox on its next turn.", delivered: line };
+ 		return { id, state: "external", delivered: line, card: () => card };
+ 	}
+@@ -266,8 +283,11 @@ export default class External {
+ 	 *
+ 	 * By default the return is a DIGEST (catch-up.md, "Not built" item 1): `updates` holds the latest line per
+ 	 * sender, and `digest` lists every sender with its count and latest line — so hundreds of repeated "done,
+-	 * idle" lines from one agent cost one row, not one line each. `raw: true` returns every line, as before. */
+-	updates(id, { peek = false, cap = 50, conversation = null, raw = false } = {}){
++	 * idle" lines from one agent cost one row, not one line each. `raw: true` returns every line, as before.
++	 *
++	 * This is the SYNCHRONOUS read `updates()` (below) wraps; `pending()` also calls it directly, since a peek
++	 * never waits. */
++	read(id, { peek = false, cap = 50, conversation = null, raw = false } = {}){
+ 		const key = conversation || id, file = this.file(id);
+ 		let buf = Buffer.alloc(0); try { buf = fs.readFileSync(file); } catch {}
+ 		const end = buf.lastIndexOf(10) + 1;   // only complete lines
+@@ -303,6 +323,19 @@ export default class External {
+ 		return result;
+ 	}
+ 
++	/* THE `updates` TOOL (long-poll, 2026-12-07): same as `read()` above, plus `wait_s` — when the first read
++	 * finds nothing new, hold the call open until `deliver()` wakes this id (a line actually landed) or
++	 * `wait_s` runs out, then read once more and return that, empty or not. Capped at `MAX_WAIT_S` (45 s — a
++	 * claude.ai tool call can time out near 60 s); `wait_s: 0` (default) is today's behaviour, no wait at all.
++	 * Never waits on a peek — a peek is the fast "is there anything?" check `pending()` uses on every hint. */
++	async updates(id, opts = {}){
++		const result = this.read(id, opts);
++		const ms = Math.min(Math.max(0, Number(opts.wait_s) || 0), External.MAX_WAIT_S) * 1000;
++		if (opts.peek || result.count > 0 || !ms) return result;
++		await this.wait(id, ms);
++		return this.read(id, opts);
++	}
++
+ 	// every complete line between two byte offsets, parsed; `cap` stops early (used for the live read, not `missed`, which wants them all within 24h)
+ 	read_range(buf, from, to, cap = Infinity){
+ 		const lines = [];
+@@ -337,7 +370,7 @@ export default class External {
+ 	}
+ 
+ 	/* How many events (inbox + followed) sit after this key's cursor (the "N new updates" hint). */
+-	pending(id, conversation = null){ return this.updates(id, { peek: true, cap: Infinity, conversation }).count; }
++	pending(id, conversation = null){ return this.read(id, { peek: true, cap: Infinity, conversation }).count; }
+ 
+ 	// the first line of a file, without reading the whole thing (fix D) — grows its read window only as far as it needs to find a newline
+ 	first_line(file){
+@@ -434,18 +467,19 @@ export default class External {
+ 	tool(){
+ 		this.servex.mcp.tool({
+ 			name: "updates",
+-			description: "What arrived for you since your last call: a digest (one row per sender — agent messages, follow deltas, the owner's notes — with its latest line and how many arrived), oldest change first, at most 50 senders (`more: true` means call again). Call it at the start of nearly every turn. A cloud agent (claude.ai voice or text, via /mcp/remote) gets NO push and has no message queue: this is the only way it hears that a child agent finished, so call it every turn and never block waiting on an agent (a Servex SDK agent is woken by message and does not need this). `peek: true` reads without moving your place. `raw: true` returns every line instead of the digest. Pass your claude.ai conversation id as `conversation` on EVERY call so your own place is kept separately from any other conversation reading the same inbox. Subscribe to a log with `follow({path, agent: \"<your id>\"})` — its lines are read here too, not pushed to your inbox.",
++			description: "What arrived for you since your last call: a digest (one row per sender — agent messages, follow deltas, the owner's notes — with its latest line and how many arrived), oldest change first, at most 50 senders (`more: true` means call again). Call it at the start of nearly every turn. A cloud agent (claude.ai voice or text, via /mcp/remote) gets NO push and has no message queue: this is the only way it hears that a child agent finished, so call it every turn and never block waiting on an agent (a Servex SDK agent is woken by message and does not need this). `peek: true` reads without moving your place. `raw: true` returns every line instead of the digest. Pass your claude.ai conversation id as `conversation` on EVERY call so your own place is kept separately from any other conversation reading the same inbox. Subscribe to a log with `follow({path, agent: \"<your id>\"})` — its lines are read here too, not pushed to your inbox. `wait_s` (0-45, default 0): when there is nothing new, hold the call open and return the moment something arrives, or after `wait_s` seconds, empty — say a sentence, then call `updates({wait_s: 30})` to wait for the next result instead of guessing when to check again.",
+ 			inputSchema: { type: "object", properties: {
+ 				peek: { type: "boolean", description: "Read without marking the lines as seen." },
+ 				raw: { type: "boolean", description: "Every line instead of the one-per-sender digest." },
+ 				conversation: { type: "string", description: "Your claude.ai conversation id, if you know it: keeps your own place separate from any other conversation calling as the same agent." },
+-				cap: { type: "number", description: "At most this many events this call. Default 50." }
++				cap: { type: "number", description: "At most this many events this call. Default 50." },
++				wait_s: { type: "number", description: "Hold the call open up to this many seconds (max 45) waiting for something new, instead of returning empty at once. Default 0 (today's behaviour)." }
+ 			} },
+-			handler: (args = {}, ctx = {}) => {
++			handler: async (args = {}, ctx = {}) => {
+ 				if (!ctx.caller) return JSON.stringify({ ok: false, error: "updates needs a caller" });
+ 				try {
+ 					this.ensure(ctx.caller);
+-					return JSON.stringify(this.updates(ctx.caller, { peek: !!args.peek, raw: !!args.raw, conversation: args.conversation || ctx.session?.id || null, ...(Number.isFinite(args.cap) ? { cap: args.cap } : {}) }));
++					return JSON.stringify(await this.updates(ctx.caller, { peek: !!args.peek, raw: !!args.raw, conversation: args.conversation || ctx.session?.id || null, wait_s: args.wait_s, ...(Number.isFinite(args.cap) ? { cap: args.cap } : {}) }));
+ 				} catch (e){ return JSON.stringify({ ok: false, error: String(e.message || e) }); }
+ 			}
+ 		});
+diff --git a/Servex/agents/External.wait.test.mjs b/Servex/agents/External.wait.test.mjs
+new file mode 100644
+index 0000000000..a18c919942
+--- /dev/null
++++ b/Servex/agents/External.wait.test.mjs
+@@ -0,0 +1,62 @@
++/* node Servex/agents/External.wait.test.mjs — the long-poll: updates({wait_s}) holds the call open when
++ * there is nothing new, and returns the moment deliver() wakes it — well under wait_s, and well under
++ * the timeout path too. Fakes only what External.js touches (no real Agents/Cards — External.test.mjs
++ * already covers those through the real Agents host). */
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import os from "node:os";
++import path from "node:path";
++
++const dir = fs.mkdtempSync(path.join(os.tmpdir(), "external-wait-test-"));
++process.env.SERVEX_HOME = dir;   // home.js's place() reads this BEFORE External.js is ever imported — same rule as External.test.mjs
++const { default: External } = await import("./External.js");
++
++let rows = {};
++const registry = { read: () => rows, save: v => { rows = v; } };
++const servex = { agents: { reg: () => registry }, cards: { on(){ return () => {}; } }, mcp: { tool(){} } };
++const external = new External({ servex }).install();
++external.register({ id: "voice-app", session_id: "s-voice" });
++
++// ── nothing new: times out at wait_s, not before, and the result is the same empty shape as wait_s:0 ──
++{
++	const t0 = Date.now();
++	const r = await external.updates("voice-app", { wait_s: 0.2 });
++	const ms = Date.now() - t0;
++	assert.equal(r.count, 0);
++	assert.ok(ms >= 190, `waited out the full 200ms (took ${ms}ms)`);
++	assert.ok(ms < 1000, `did not overrun (took ${ms}ms)`);
++}
++
++// ── a line delivered 200ms into the wait wakes it at once, well under wait_s and well under 1s ──
++{
++	const t0 = Date.now();
++	const waiting = external.updates("voice-app", { wait_s: 45 });
++	setTimeout(() => external.deliver("voice-app", "hello", { from: "mastermind-x" }), 200);
++	const r = await waiting;
++	const ms = Date.now() - t0;
++	assert.equal(r.count, 1, "the delivered line is in this very call's result — no second updates() needed");
++	assert.equal(r.digest[0].from, "mastermind-x");
++	assert.ok(ms < 1000, `woke well before the 45s cap (took ${ms}ms)`);
++	assert.ok(ms >= 190, `did not return before the line actually landed (took ${ms}ms)`);
++}
++
++// ── already something new: returns at once, never waits ──
++{
++	external.deliver("voice-app", "second", { from: "mastermind-x" });
++	const t0 = Date.now();
++	const r = await external.updates("voice-app", { wait_s: 45 });
++	assert.equal(r.count, 1);
++	assert.ok(Date.now() - t0 < 100, "no wait when there is already something to return");
++}
++
++// ── peek never waits, even with wait_s set, and wait_s is capped at 45 ──
++{
++	const t0 = Date.now();
++	await external.updates("voice-app", { peek: true, wait_s: 45 });
++	assert.ok(Date.now() - t0 < 100, "a peek returns at once regardless of wait_s");
++	assert.equal(External.MAX_WAIT_S, 45);
++}
++
++console.log("PASS External long-poll: waits out an empty call, wakes at once on deliver(), never waits when something is already there or on a peek");
++fs.rmSync(dir, { recursive: true, force: true });
++delete process.env.SERVEX_HOME;
+diff --git a/Servex/doc/focus.md b/Servex/doc/focus.md
+new file mode 100644
+index 0000000000..11a2f95a58
+--- /dev/null
++++ b/Servex/doc/focus.md
+@@ -0,0 +1,77 @@
++# Focus — where the owner is right now in the browser, in memory only
++
++A cloud voice agent (`voice-app`, the Claude app, `/mcp/remote`) only runs when the owner
++speaks and cannot poll the site. This answers "the owner is on /system/mouse/, selected
++SM2-06" with one call, so "this mouse" needs no question.
++
++## What it is
++
++One class, [`Servex/Focus.js`](../Focus.js): a LAST-VALUE store, nothing more. `set()`
++replaces whatever was there; a burst of navigations collapses to the one value an agent
++sees next. There is no history and no per-caller cursor — every caller reading it at the
++same moment sees the same thing.
++
++## On-disk structure: none
++
++**Nothing is written to a file.** `this.value` lives in Servex's own process memory and is
++gone on restart. The owner said no files for this (2026-12-07); the alternatives considered,
++and rejected, are below.
++
++## Who writes
++
++The browser, through [`public/framework/dev/Focus/Focus.js`](../../public/framework/dev/Focus/Focus.js) —
++one shared module, not per-site code. It is wired in from a single place:
++`core/Router/Router.js`'s `activate()` calls a static hook, `Router.on_navigate?.(page, from)`,
++after every navigation; `dev/Focus.js` sets that hook on import (a side-effect import, same
++shape as `ext/demo/app.js`), and `public/app.js` imports it for that effect. On a plain
++click it also listens for `[data-focus-id]` (optional `data-focus-label`) — no existing
++"this is the selected card" convention was found to piggyback on, so this is the fallback
++convention the brief allowed. Either event is a fire-and-forget `POST /api/focus` to
++Servex (`http://servex.localhost/api/focus`; swallowed on any error — no server, no
++network, production). Both monorepo.localhost and design.localhost get this for free:
++design's `public/framework` is a directory junction onto the monorepo's, so `Router.js` and
++`dev/Focus.js` are the same file on disk for both. **Follow-up, not built here:** design's
++own `public/app.js` (a separate repo, outside this worktree) needs the matching one-line
++side-effect import added — nothing here reaches it automatically.
++
++## Who reads
++
++A cloud voice agent calls `call({tool: "focus"})` — `Servex/Focus.js`'s `tool()`, reached
++through the generic dispatcher. It answers `{ok: true, focus: {site, page, title, item, at}}`
++or `{ok: true, focus: null}` when nothing has been reported yet. No cursor: call it any
++time, such as when the owner says "this" or "here".
++
++## Alternatives rejected
++
++- **A line in a session file**, the way the local voice seats already record navigation
++  (`Servex/agents/Sessions.js`'s `nav()`) — refused: the owner said no files for this.
++- **A `follow` on a log** — same reason; it would need the line to exist on disk first.
++- **Attaching `focus` to `updates()`'s own result, and to the "N new updates" hint line**,
++  each the first time a caller had seen a change (a per-key cursor, `since()`/`hint_line()`)
++  — built, then cut on "keep it simple" (2026-12-07 22:40): one plain `get()` is enough: a
++  single value, read on demand, needs no cursor to tell "new" from "already seen".
++
++## The long poll: `updates({wait_s})`
++
++Unrelated to Focus itself, but asked for the same day: `External.updates()`
++(`Servex/agents/External.js`) now takes `wait_s` (0-45, default 0 = today's behaviour).
++When there is nothing new, it holds the call open until `External.deliver()` wakes it (a
++line actually landed in that id's inbox) or `wait_s` runs out, then reads once more and
++returns that, empty or not. The wake is one in-memory `EventEmitter` per `External`
++instance (`this.events`, keyed by caller id) — never a poll loop over the file, and no
++request ids or job plumbing. A `peek` call never waits (it is the fast "is there anything?"
++check `pending()` uses on every hint). Say a sentence, then `updates({wait_s: 30})` instead
++of guessing when to check again.
++
++## Proof
++
++- `node Servex/Focus.test.mjs` — `set()` validates and coalesces, `get()` is always the
++  latest, the `focus` tool matches it.
++- `node Servex/agents/External.wait.test.mjs` — an empty `updates({wait_s})` waits out the
++  full window; a `deliver()` 200ms into a 45s wait wakes it at once; something already
++  pending, or a `peek`, never waits.
++- Headless (Playwright, scratch, not committed): a page load and a synthetic
++  `[data-focus-id]` click produced the exact `{site,page,title}` then `{site,page,item}`
++  POSTs to `/api/focus`; a scratch express server mounting `Focus.routes()` answered the
++  `focus` tool with the clicked item, and `updates({wait_s:10})` on an empty inbox returned
++  a delivered line about 210ms later.
+diff --git a/Servex/ext/remote/RemoteMCP.js b/Servex/ext/remote/RemoteMCP.js
+index f93349234f..aba6e97fd9 100644
+--- a/Servex/ext/remote/RemoteMCP.js
++++ b/Servex/ext/remote/RemoteMCP.js
+@@ -34,6 +34,8 @@ export default class RemoteMCP {
+         "One question at a time. Relay open items (things waiting on the owner) before the call ends.",
+         "YOU GET NO PUSH (cloud agents only; a local Servex SDK agent is woken by message and differs). Nothing tells you when an agent you spawned finishes: its last message lands in your inbox, and `updates` is the only way to read it. So: after spawn_agent or send_to_agent, say in one sentence that it is running, and keep talking. Call `updates` at the start of nearly every turn, and pass `conversation` on every call. Never block on an agent (wait_for_agent, ask_mastermind with wait): the call is cut when the owner speaks, the owner hears silence, and nothing wakes you afterwards. A wait of a few seconds at most.",
+         "Call `updates` at the start of nearly every turn: it returns only what arrived for you since your last call (agent messages, the owner's notes, changes to logs you follow). Subscribe to a log with follow({path, agent: \"voice-app\"}). Pass your claude.ai conversation id as `conversation` on `updates` and `register_session` — it keeps your own place separate from any other conversation reading the same shared inbox, and a FIRST call with a conversation id Servex has not seen gets `missed`, a digest of what happened before you joined.",
++        "Where the owner is in the browser: `call({tool:\"focus\"})` answers {site, page, title, item} — the last page they navigated to and the last thing they clicked, not a history — so \"this mouse\" or \"here\" usually needs no question.",
++        "Waiting on an agent: say a sentence, then call `updates({wait_s: 30})` instead of guessing when to check again — it holds the call open and returns the moment something new arrives (an agent message, a note from the owner), or empty after 30 s (max 45).",
+     ].join("\n");
+     // The bridge's listening tool (voice-bridge, 2026-11-01): a short long-poll on one ask's ticket. Remote route only.
+     static HEAR = {
+diff --git a/Servex/ext/remote/doc/cloud-voice-agent.md b/Servex/ext/remote/doc/cloud-voice-agent.md
+index 1a70a230e5..f7aea1397a 100644
+--- a/Servex/ext/remote/doc/cloud-voice-agent.md
++++ b/Servex/ext/remote/doc/cloud-voice-agent.md
+@@ -19,6 +19,8 @@ A cloud agent (you) has no message queue. Nothing wakes you when an agent you st
+ - **Never block on an agent for more than a few seconds** (`wait_for_agent` with `timeout_s` 5–10 at most; no `ask_mastermind` wait). The app cuts a long call when the owner speaks, the owner hears silence meanwhile, and nothing wakes you afterwards. A `wake_me` does not help you either: for a cloud agent it only writes the inbox.
+ - **A new `conversation` id starts at "now"** and its first call gets `missed`, a digest of the last 24 h, instead of every old line. `peek: true` on a brand-new id does not fix its place, so the next call is still "first". `updates` shows only each sender's latest line; pass `raw: true` for every line.
+ - If a long job is running and the owner is quiet, a nothing-new answer is the normal outcome: say "still running" and move on.
++- **Waiting a little, instead of guessing when to check again (2026-12-07):** `updates({wait_s: 30})` holds the call open and returns the moment something new arrives, or empty after 30 s (cap 45). Say a sentence first, then call it, rather than firing plain `updates` in a tight loop.
++- **Where the owner is in the browser:** `call({tool: "focus"})` answers `{site, page, title, item, at}` — the last page they navigated to and the last thing they clicked, not a history, `null` if nothing has been reported yet. No cursor. [Servex/doc/focus.md](../../doc/focus.md).
+ 
+ ## Which kind of caller am I
+ 
+diff --git a/Servex/readme.md b/Servex/readme.md
+index f33ca0818d..a81805c246 100644
+--- a/Servex/readme.md
++++ b/Servex/readme.md
+@@ -93,7 +93,7 @@ Every file, one line each: [map.md](./map.md).
+ - remote: `/mcp/remote` (`Servex.js:358`, `this.remote = new RemoteMCP(...)`) → `ext/remote/RemoteMCP.js` → `voice_session()` (`RemoteMCP.js:209`, called from `:184` and `:261`)
+ - `Agents.door()` (`agents/Agents.js:1497`) → every spawned agent's own `/mcp?as=<id>` door, so a tool call always knows its caller
+ 
+-**Design:** [doc/architecture.md](doc/architecture.md) (first), [doc/sdk.md](doc/sdk.md), [doc/lifecycle.md](doc/lifecycle.md), [doc/dormant.md](doc/dormant.md), [doc/processes.md](doc/processes.md), [doc/pool.md](doc/pool.md), [doc/worktree-preview.md](doc/worktree-preview.md), [doc/steps.md](doc/steps.md), [doc/task-loop.md](doc/task-loop.md) (+ its picture, [doc/task-loop.svg](doc/task-loop.svg)), [doc/landing.md](doc/landing.md), [doc/skills.md](doc/skills.md), [doc/module-inbox.md](doc/module-inbox.md), [doc/restart.md](doc/restart.md), [doc/budget.md](doc/budget.md) (pace bands), [doc/follow.md](doc/follow.md) (`Follow.js`), [doc/echo.md](doc/echo.md), [doc/fixer.md](doc/fixer.md), [doc/item-tool.md](doc/item-tool.md), [doc/tools-map.md](doc/tools-map.md), [doc/tool-process.md](doc/tool-process.md), [doc/readme-chain.md](doc/readme-chain.md), [doc/never-lose-a-wake.md](doc/never-lose-a-wake.md), [doc/skills-and-roles.md](doc/skills-and-roles.md) (+ the data and the tool that builds it, [doc/skills-and-roles.json](doc/skills-and-roles.json), [doc/skills-and-roles.mjs](doc/skills-and-roles.mjs)), [doc/pool-stuck-2026-10-09.md](doc/pool-stuck-2026-10-09.md) (history), [doc/owner-2026-10-16-tools.md](doc/owner-2026-10-16-tools.md) (dictated notes).
++**Design:** [doc/architecture.md](doc/architecture.md) (first), [doc/sdk.md](doc/sdk.md), [doc/lifecycle.md](doc/lifecycle.md), [doc/dormant.md](doc/dormant.md), [doc/processes.md](doc/processes.md), [doc/pool.md](doc/pool.md), [doc/worktree-preview.md](doc/worktree-preview.md), [doc/steps.md](doc/steps.md), [doc/task-loop.md](doc/task-loop.md) (+ its picture, [doc/task-loop.svg](doc/task-loop.svg)), [doc/landing.md](doc/landing.md), [doc/skills.md](doc/skills.md), [doc/module-inbox.md](doc/module-inbox.md), [doc/restart.md](doc/restart.md), [doc/budget.md](doc/budget.md) (pace bands), [doc/follow.md](doc/follow.md) (`Follow.js`), [doc/focus.md](doc/focus.md) (where the owner is in the browser, in memory only; `updates({wait_s})`'s long poll), [doc/echo.md](doc/echo.md), [doc/fixer.md](doc/fixer.md), [doc/item-tool.md](doc/item-tool.md), [doc/tools-map.md](doc/tools-map.md), [doc/tool-process.md](doc/tool-process.md), [doc/readme-chain.md](doc/readme-chain.md), [doc/never-lose-a-wake.md](doc/never-lose-a-wake.md), [doc/skills-and-roles.md](doc/skills-and-roles.md) (+ the data and the tool that builds it, [doc/skills-and-roles.json](doc/skills-and-roles.json), [doc/skills-and-roles.mjs](doc/skills-and-roles.mjs)), [doc/pool-stuck-2026-10-09.md](doc/pool-stuck-2026-10-09.md) (history), [doc/owner-2026-10-16-tools.md](doc/owner-2026-10-16-tools.md) (dictated notes).
+ 
+ ## Search terms
+ 
+diff --git a/public/app.js b/public/app.js
+index 2f70290a0d..bd488af58d 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -5,6 +5,7 @@ import devbar from "./framework/dev/DevBar/DevBar.js";
+ import devshell from "./framework/dev/DevShell/DevShell.js";
+ import push_to_talk from "./framework/ux/Dictate/push-to-talk.js";
+ import { use_v1 } from "./framework/dev/DevShell/pref.js";
++import "./framework/dev/Focus/Focus.js";   // side effect: reports navigation + [data-focus-id] clicks to Servex (Servex/doc/focus.md)
+ import mode from "./framework/core/App/mode.js";
+ import "./framework/ext/Classify/Classify.js";
+ 
+diff --git a/public/framework/core/Router/Router.js b/public/framework/core/Router/Router.js
+index 0a22bcc886..b4f4f9b923 100644
+--- a/public/framework/core/Router/Router.js
++++ b/public/framework/core/Router/Router.js
+@@ -128,6 +128,12 @@ export class Router {
+ 
+ 		// Duck-typed, so it costs nothing until a site defines it. doc/navigated.md.
+ 		this.app.navigated?.(page, from);
++
++		// Duck-typed the SAME way, but a static on the CLASS rather than a per-app hook: `dev/Focus`
++		// (imported once, for the side effect, by whichever site's app.js wants it — never by core
++		// itself) sets `Router.on_navigate` so BOTH monorepo.localhost and design.localhost report
++		// the owner's navigation to Servex from this one shared place, with no per-site code to repeat.
++		Router.on_navigate?.(page, from);
+ 	}
+ 
+ 	chain(){ return this.active ? this.active.chain() : []; }
+diff --git a/public/framework/dev/Focus/Focus.js b/public/framework/dev/Focus/Focus.js
+new file mode 100644
+index 0000000000..13c8b1439b
+--- /dev/null
++++ b/public/framework/dev/Focus/Focus.js
+@@ -0,0 +1,58 @@
++import { Router } from "../../core/Router/Router.js";
++
++/* dev/Focus — reports the owner's navigation and selection to Servex's Focus channel (Servex/Focus.js,
++ * Servex/doc/focus.md), so a cloud voice agent can answer "this mouse" with `call({tool:"focus"})`.
++ * DEV ONLY, and NOTHING IS WRITTEN TO DISK by this path: a plain `fetch` to Servex's in-memory `Focus`,
++ * fire-and-forget, swallowed on any error (no server, no network, production).
++ *
++ * Wired from ONE shared place, not per site: `core/Router/Router.js`'s `activate()` calls the static
++ * hook `Router.on_navigate?.(page, from)` after every navigation — this module sets that hook on
++ * import, so importing it for the side effect (as `public/app.js` does) is the only wiring a site
++ * needs. Both monorepo.localhost and design.localhost get it for free: design's `public/framework` is
++ * a directory junction onto the monorepo's (its own `server.js` says so), so this file IS the same
++ * file there too — design's own `public/app.js` just needs the same one-line side-effect import added
++ * (outside this repo; left as a follow-up, Servex/doc/focus.md).
++ *
++ * SELECTION: no existing "this is the selected card" convention was found across the framework
++ * (ui/, ux/, library/) to piggyback on — so this is the fallback the brief allowed: any element with a
++ * `data-focus-id` attribute (and optional `data-focus-label`) is reported on click, through ONE
++ * delegated listener here, never one per component. */
++export default class Focus {
++	static ENDPOINT = "http://servex.localhost/api/focus";
++
++	// the SAME "is this dev" check `audio/Whisper/Whisper.js` already uses — localhost, 127.0.0.1, or
++	// any *.localhost (monorepo.localhost, design.localhost, a worktree's own) — never a real visitor.
++	static dev(){ const h = location.hostname; return h === "localhost" || h === "127.0.0.1" || h?.endsWith(".localhost"); }
++
++	static site(){ return location.hostname.replace(/\.localhost$/i, "") || "monorepo"; }
++
++	static post(body){
++		if (!Focus.dev()) return;
++		fetch(Focus.ENDPOINT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => {});
++	}
++
++	// Router.on_navigate(page) — a route change. No item: a fresh page has no selection yet.
++	static navigated(page){
++		Focus.post({ site: Focus.site(), page: page.url ?? location.pathname, title: document.title || null });
++	}
++
++	// a click on `[data-focus-id]` — the explicit "selected this" the owner's ask (1) names
++	static click(e){
++		const el = e.target.closest?.("[data-focus-id]");
++		if (!el) return;
++		Focus.post({
++			site: Focus.site(), page: location.pathname,
++			item: { id: el.dataset.focusId, label: el.dataset.focusLabel || el.textContent?.trim().slice(0, 80) || null }
++		});
++	}
++
++	static install(){
++		if (Focus.installed) return;
++		Focus.installed = true;
++		Router.on_navigate = Focus.navigated;
++		document.addEventListener("click", Focus.click);
++	}
++}
++
++// Side effect (same shape as ext/demo/app.js, ext/tabs/tabs.js): importing this file IS the install.
++Focus.install();
+diff --git a/public/framework/dev/Focus/files.jsonl b/public/framework/dev/Focus/files.jsonl
+new file mode 100644
+index 0000000000..2c842ce411
+--- /dev/null
++++ b/public/framework/dev/Focus/files.jsonl
+@@ -0,0 +1,2 @@
++{"file":"Focus.js"}
++{"file":"readme.md"}
+diff --git a/public/framework/dev/Focus/readme.md b/public/framework/dev/Focus/readme.md
+new file mode 100644
+index 0000000000..9e20c6316b
+--- /dev/null
++++ b/public/framework/dev/Focus/readme.md
+@@ -0,0 +1,25 @@
++# Focus — reports the owner's navigation and selection to Servex, in memory only
++
++Dev-only, like everything in this tier: inert off `localhost`/`*.localhost` (the one rule
++in [dev's own readme](../readme.md)). One file, [`Focus.js`](./Focus.js): a `fetch` to
++Servex's `Focus` store on every route change and every click on a `[data-focus-id]`
++element, so a cloud voice agent reading `call({tool:"focus"})` knows where the owner is —
++"the owner is on /system/mouse/, selected SM2-06" — without the owner saying so out loud.
++
++## Use
++
++Imported once, for the side effect, the same shape as `ext/demo/app.js`:
++
++```js /app.js
++import "./framework/dev/Focus/Focus.js";
++```
++
++Mark a clickable element as a selectable "item" with `data-focus-id` (and optionally
++`data-focus-label`); one delegated listener here does the rest.
++
++## Watch out
++
++- Nothing is written to a file — a fire-and-forget POST, swallowed on any error.
++- Wired through one shared hook, `Router.on_navigate` (`core/Router/Router.js`'s
++  `activate()`), not per-site code — see [Servex/doc/focus.md](../../../../Servex/doc/focus.md)
++  for the full design, who writes, who reads, and the alternatives rejected.
+diff --git a/public/framework/dev/files.jsonl b/public/framework/dev/files.jsonl
+index 969e3d1a5d..61041f45c3 100644
+--- a/public/framework/dev/files.jsonl
++++ b/public/framework/dev/files.jsonl
+@@ -16,3 +16,5 @@
+ {"file":"DevShell/page.js","nav":{"title":"DevShell","icon":"dark_mode","description":"Ctrl + \\ opens a dark shell around the whole site — page tree and route on the left, the dev bar's own tabs on the right."}}
+ {"file":"mobile/page.jsonl","nav":{"title":"Mobile","icon":"smartphone","description":"How to open this site on a phone, why the microphone and the socket behave differently there, and what is hard-coded to localhost."}}
+ {"file":"Socket/page.js","nav":{"title":"Socket","icon":"cable","description":"One WebSocket to the dev server, and the reload it pushes."}}
++{"file":"Focus/"}
++{"file":"Focus/","nav":{"title":"Focus","description":"reports the owner's navigation and selection to Servex, in memory only"}}
+diff --git a/public/framework/dev/readme.md b/public/framework/dev/readme.md
+index 10cc9fcb70..cce419906d 100644
+--- a/public/framework/dev/readme.md
++++ b/public/framework/dev/readme.md
+@@ -4,6 +4,7 @@
+ [Claim](./Claim/) — a ring and label around a browser tab an agent has claimed, so you can see which tab is theirs
+ [DevBar](./DevBar/) — the right-hand rail of dev chrome (log, history, hold, ask), opened with Ctrl + backslash
+ [Socket](./Socket/) — the one WebSocket to the dev server that live reload and every dev-only feature ride on
++[Focus](./Focus/) — reports the owner's navigation and selection to Servex's Focus store, in memory only
+ 
+ 
+ ## Use

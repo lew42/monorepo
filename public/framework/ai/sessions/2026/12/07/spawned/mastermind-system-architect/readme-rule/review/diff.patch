@@ -1,0 +1,404 @@
+diff --git a/.claude/hooks/readme-nudge.mjs b/.claude/hooks/readme-nudge.mjs
+new file mode 100644
+index 0000000000..107f1caae0
+--- /dev/null
++++ b/.claude/hooks/readme-nudge.mjs
+@@ -0,0 +1,41 @@
++/* README NUDGE HOOK (2026-12-07): a PreToolUse hook for Read|Edit|Write|MultiEdit|NotebookEdit|Glob|Grep
++ * that brings `Servex/agents/ReadmeNudge.js` to a VS Code tab (a plain Claude Code CLI session, which never
++ * runs through Agents.js). Same class, same rule as the Servex-agent wiring (Agents.js `readme_nudge()`):
++ * before touching a file or folder whose readme chain has an unseen readme, say so once as additionalContext.
++ *
++ * STATE lives in `os.tmpdir()`, keyed by this session's own id — never the repo (agents.md: "never the repo"
++ * for per-session scratch state) — one JSON file holding the readmes already seen this session. A CLI hook is
++ * a fresh process per call, so the running `ReadmeNudge` instance from the SDK wiring can't be reused here;
++ * this persists just the one Set it needs and rebuilds a throwaway instance from it each time.
++ *
++ * Never throws, never blocks: any error exits 0 with no output, same promise as every other hook in this
++ * folder (server-guard.mjs, step-prompt.mjs). */
++import fs from "node:fs";
++import os from "node:os";
++import path from "node:path";
++import { fileURLToPath, pathToFileURL } from "node:url";
++
++const HERE = path.dirname(fileURLToPath(import.meta.url));
++
++async function main(){
++	const input = JSON.parse(fs.readFileSync(0, "utf8") || "{}");
++	const tool_name = input.tool_name;
++	if (!["Read", "Edit", "Write", "MultiEdit", "NotebookEdit", "Glob", "Grep"].includes(tool_name)) return;
++	const session_id = input.session_id;
++	if (!session_id) return;
++
++	const { ReadmeNudge } = await import(pathToFileURL(path.join(HERE, "..", "..", "Servex", "agents", "ReadmeNudge.js")));
++	const stamp = path.join(os.tmpdir(), `readme-nudge-${session_id}.json`);
++	let seen = [];
++	try { seen = JSON.parse(fs.readFileSync(stamp, "utf8")); } catch {}
++
++	const nudge = new ReadmeNudge();
++	nudge.seen = new Set(seen);
++	const out = nudge.hook(tool_name, input.tool_input ?? {});
++
++	fs.writeFileSync(stamp, JSON.stringify([...nudge.seen]));
++	if (out.hookSpecificOutput) process.stdout.write(JSON.stringify(out));
++}
++
++try { await main(); } catch {}
++process.exit(0);
+diff --git a/.claude/hooks/readme.md b/.claude/hooks/readme.md
+index 244119e71d..01f8490472 100644
+--- a/.claude/hooks/readme.md
++++ b/.claude/hooks/readme.md
+@@ -243,3 +243,42 @@ Proof (three real runs against the live `Server/hold.mjs` lock file, `RELOAD_HOL
+ that file's own header): a lapsed hold gets renewed and says so; a write with no hold on record is
+ silent; a write while the hold is genuinely still live is silent and the lock file is untouched.
+ Full transcript: `public/framework/ai/sessions/2026/09/19/hold-guard/`.
++
++## readme-nudge.mjs — "when you work in a folder, read its readme" for a plain VS Code tab
++
++**Not wired yet** (2026-12-07) — add the JSON below to `.claude/settings.json`'s own `hooks.PreToolUse`
++array yourself; this is the owner's file, never edited by an agent.
++
++A Servex-spawned agent already gets this from `Agents.js`'s `readme_nudge()` (`Servex/agents/readme.md`,
++"The readme chain above is only the agent's opening context"). A plain VS Code tab runs no such host, so
++this script brings the SAME class, `Servex/agents/ReadmeNudge.js`, to it: before a `Read`/`Edit`/`Write`/
++`MultiEdit`/`NotebookEdit`/`Glob`/`Grep` touches a path, it says once per session which readme in that
++path's chain (repo root down to its folder) is still unseen — nearest first, capped at 3. The repo root is
++found fresh per path (nearest ancestor holding a `.git`), so this also covers a worktree or a sibling repo
++like `design/` with no change.
++
++State lives in `os.tmpdir()`, one JSON file per `session_id` (never the repo — a CLI hook is a fresh
++process every call, so there is nowhere else to remember what has already been nudged).
++
++Measured against two real, recent, long transcripts (`~/.claude/projects/C--Code-lew42-monorepo/`): 196
++tracked tool calls → 12 nudges (1768 chars total); 279 tracked calls → 3 nudges. Both well under the ~15
++mark that would call for tightening (e.g. Edit/Write only), so all seven tools stay watched.
++
++Add to `.claude/settings.json`'s `hooks.PreToolUse` array:
++
++```json
++{
++  "matcher": "Read|Edit|Write|MultiEdit|NotebookEdit|Glob|Grep",
++  "hooks": [
++    {
++      "type": "command",
++      "command": "node",
++      "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/readme-nudge.mjs"],
++      "timeout": 10
++    }
++  ]
++}
++```
++
++Test: `node Servex/agents/ReadmeNudge.test.mjs` (the class itself; the hook script is a thin stdin/stdout
++wrapper around it, proven by hand against real stdin JSON — no fixture suite of its own yet).
+diff --git a/.claude/skills/minion/improvements.md b/.claude/skills/minion/improvements.md
+index 6afc7c0a31..ab0426e41f 100644
+--- a/.claude/skills/minion/improvements.md
++++ b/.claude/skills/minion/improvements.md
+@@ -54,3 +54,5 @@ A recurring line is a rule waiting to be written; the owner promotes.
+ - 2026-10-13 (mastermind): two merge commits today were titled "x" (50cbf6911 by deploy-cap, 01bdd37b8 by assistant-chain): the agents fell back to `git merge` when merge.mjs exited silently on a dirty main tree and typed a placeholder. Add to the never-list: a commit message is the task name and what it does; never a placeholder; and merge.mjs must not exit silently (Server/merge.mjs: say why it refused).
+ - 2026-10-17 (voice-wake, minion): two gaps. (1) `merge.mjs`'s review gate only scans task dirs dated in the last 3 days (`ai/sessions/YYYY/MM/DD` for today back to 3 days ago), so a minion whose task dir lives under an older parent session (here 2026/10/13) is told "has no review" right after a paid, answered review; the only way through was `--no-review "<why>"`. Fix the gate to also match `review.branch` anywhere, or say in this skill to pass `--no-review` with the reason when the task dir is older. (2) `take_worktree` can say all are taken; `node Server/worktree-up.mjs <slug>` works, but a Servex change also needs `npm ci` inside the worktree's `Servex/` (it has its own package.json), which this skill does not mention.
+ - 2026-11-02 (mastermind-item-phase1): minion-item-reset reported "done" and was stopped, but never ran `complete` on its own task (`item-phase1/reset-epoch`), so the parent task kept reading "running" after its landing line and servex-landing-nag fired. The skill should say: when a minion's brief says "don't merge", it still completes its task (`item({path, call: "complete", args: {outcome, evidence, confidence, caveats}})`) once the mastermind has merged, or hands that step to the mastermind in its last message in so many words.
++
++- 2026-12-07 (readme-rule, minion): `mcp__servex__log` / `item` with `path` given as a repo-relative string that already starts with "public/" (the exact address shown in a task's own requirements.md/session.jsonl header, e.g. "public/framework/ai/sessions/2026/12/07/.../") silently writes to a STRAY "public/public/.../task.jsonl" instead of the real session.jsonl — no error, `{ok:true}` comes back, so nothing looks wrong. The fix: pass the site-URL form instead, a leading slash and no "public/" prefix ("/framework/ai/sessions/2026/12/07/.../"); that resolves to the real file every time. Check your first log line's returned `file` actually matches the task folder you expect before trusting it logged anywhere real.
+diff --git a/Servex/agents/Agents.js b/Servex/agents/Agents.js
+index 5dfd357a74..239a932117 100644
+--- a/Servex/agents/Agents.js
++++ b/Servex/agents/Agents.js
+@@ -16,6 +16,7 @@ import Registry, { alive } from "./Registry.js";
+ import { defaults as role_defaults, opening, injected, compact_after as role_compact_after, role_system, role_reminder, role_readme_path, alias_path, path_check, path_note } from "./roles.js";
+ import AgentLocation from "./AgentLocation.js";
+ import { first_prompt } from "./readme-chain.js";
++import ReadmeNudge from "./ReadmeNudge.js";
+ import Task from "../../public/framework/core/Task/Task.js";
+ import Session from "../../public/framework/core/Session/Session.js";
+ import TaskDirs from "../../Server/TaskDirs.mjs";
+@@ -1412,6 +1413,23 @@ Agents.Agent = class Agent {
+ 		return text && !this.role_prompt() ? text.replace("Your full role text is in your system prompt and at", "Your full role text is at") : text;
+ 	}
+ 
++	/* THE README NUDGE (the owner, 2026-12-07; public/framework/ai/agents.md "Read, in this order", item 3): a
++	 * PreToolUse hook that surfaces an unseen readme in the chain of whatever file or folder the agent is about
++	 * to touch — see Servex/agents/ReadmeNudge.js. Skipped for a one-shot fork (answering one question, never
++	 * "working in a folder") and an agent with its own `system` prompt (no `path` chain to seed it from) — the
++	 * same two exclusions `reminder_text()` makes above. The readmes the system prompt's own chain already
++	 * carries (`this.path`, via `role_prompt()`/`readme-chain.js`) start seeded as already seen. */
++	readme_nudge(){
++		if (this.one_shot || this.system) return null;
++		if (!this._readme_nudge){
++			this._readme_nudge = new ReadmeNudge();
++			const repo = [this.repo, this.cwd].find(d => d && fs.existsSync(d));
++			const dir = this.path && repo ? path.join(repo, this.path) : (repo ?? this.cwd);
++			if (dir) this._readme_nudge.seed(dir);
++		}
++		return this._readme_nudge;
++	}
++
+ 	live_context(){
+ 		const c = this.last_usage;
+ 		return c ? (c.input_tokens ?? 0) + (c.cache_read_input_tokens ?? 0) + (c.cache_creation_input_tokens ?? 0) + (c.output_tokens ?? 0) : (this.context ?? 0);
+@@ -1435,12 +1453,14 @@ Agents.Agent = class Agent {
+ 		return { hookSpecificOutput: { hookEventName: event, additionalContext: this.reminder_text() } };
+ 	}
+ 
+-	/* The SDK hooks: the spec's own, the role reminder's two, and a fork's refusal. */
++	/* The SDK hooks: the spec's own, the role reminder's two, the readme nudge's PreToolUse, and a fork's refusal. */
+ 	sdk_hooks(){
+ 		let h = this.sdk?.hooks ?? {};
+ 		if (this.reminder_text()) h = { ...h,
+ 			UserPromptSubmit: [...(h.UserPromptSubmit ?? []), { hooks: [async input => this.remind_hook("UserPromptSubmit", input)] }],
+ 			PostToolUse: [...(h.PostToolUse ?? []), { hooks: [async input => this.remind_hook("PostToolUse", input)] }] };
++		if (this.readme_nudge()) h = { ...h,
++			PreToolUse: [...(h.PreToolUse ?? []), { hooks: [async input => this.readme_nudge().hook(input.tool_name, input.tool_input ?? {})] }] };
+ 		return this.one_shot ? this.refusal(h).hooks : h;
+ 	}
+ 
+diff --git a/Servex/agents/ReadmeNudge.js b/Servex/agents/ReadmeNudge.js
+new file mode 100644
+index 0000000000..df919d14f6
+--- /dev/null
++++ b/Servex/agents/ReadmeNudge.js
+@@ -0,0 +1,107 @@
++/* README NUDGE — "when you work in a folder, always read its readme" (the owner, 2026-12-07;
++ * public/framework/ai/agents.md "Read, in this order", item 3). A PreToolUse hook that fires once per unseen
++ * readme: before an agent touches a file (or Globs/Greps a folder) it has never been told to read, this
++ * returns the readmes in that file's chain — repo root down to its folder — that it hasn't seen yet, nearest
++ * first, at most 3, or nothing.
++ *
++ * "Seen": a readme already in the agent's system prompt (readme-chain.js's own walk; seeded once with
++ * `seed(dir)`) counts as read; so does any `Read` tool call on a readme.md itself. Once a readme has been
++ * NUDGED (returned from `for_tool`/`hook`) it also counts as seen — one nudge per readme per session, never
++ * a repeat.
++ *
++ * The repo root is found fresh per path — the nearest ancestor holding a `.git` entry (a plain folder for the
++ * main checkout, a FILE for a worktree) — not assumed, so the same instance works for a worktree, the design
++ * repo, or any sibling repo an agent reaches into. Skips `node_modules`, `.git`, and the session store
++ * (`public/framework/ai/sessions/`: records, not modules).
++ *
++ * Plain class, no throw: every lookup is wrapped by `readme_chain()` itself or guarded here; a path that
++ * can't be read or resolved just yields no nudge, the same as a folder with nothing new to say. */
++import fs from "node:fs";
++import path from "node:path";
++import { readme_chain } from "./readme-chain.js";
++
++const FILE_TOOLS = new Set(["Read", "Edit", "Write", "MultiEdit", "NotebookEdit"]);
++const DIR_TOOLS = new Set(["Glob", "Grep"]);
++const SKIP_DIR_NAMES = new Set(["node_modules", ".git"]);
++const SKIP_PREFIX = "public/framework/ai/sessions/";
++const MAX_NUDGE = 3;
++
++export class ReadmeNudge {
++	constructor(){
++		this.seen = new Set();     // repo-relative readme paths already read or nudged
++		this._roots = new Map();   // absolute dir -> its repo root (or null), cached
++	}
++
++	/* The nearest ancestor of `start` holding a `.git` entry; null when `start` is outside any repo. */
++	repo_root(start){
++		if (this._roots.has(start)) return this._roots.get(start);
++		let dir = start, root = null;
++		for (;;){
++			try { if (fs.existsSync(path.join(dir, ".git"))) { root = dir; break; } } catch {}
++			const up = path.dirname(dir);
++			if (up === dir) break;
++			dir = up;
++		}
++		this._roots.set(start, root);
++		return root;
++	}
++
++	rel(repo, abs){ return path.relative(repo, abs).split(path.sep).join("/"); }
++
++	/* Mark every readme in `dir`'s own chain as already seen — what a Servex agent's system prompt already
++	 * carries (the `path` chain: `Servex/agents/roles.js` `role_system`). Call once, at spawn. */
++	seed(dir){
++		if (!dir) return;
++		const abs = path.resolve(dir);
++		const repo = this.repo_root(abs);
++		if (!repo) return;
++		for (const r of readme_chain(abs, { repo })) this.seen.add(r.path);
++	}
++
++	skip(rel_dir){
++		if (rel_dir.startsWith(SKIP_PREFIX)) return true;
++		return rel_dir.split("/").some(seg => SKIP_DIR_NAMES.has(seg));
++	}
++
++	/* The folder a tool call is "working in": a file tool's own folder, a Glob/Grep's `path` as given (already
++	 * a folder). Any other tool, or a call with no path, has nothing to check. */
++	target_dir(tool_name, input = {}){
++		if (FILE_TOOLS.has(tool_name)){
++			const fp = input.file_path ?? input.notebook_path;
++			return fp ? path.dirname(path.resolve(fp)) : null;
++		}
++		if (DIR_TOOLS.has(tool_name)) return input.path ? path.resolve(input.path) : null;
++		return null;
++	}
++
++	/* The readmes to nudge for one tool call: unseen, nearest first, at most 3; [] when there is nothing new.
++	 * Marks what it returns as seen, so the same readme is never nudged twice. */
++	for_tool(tool_name, input = {}){
++		if (tool_name === "Read" && input.file_path && /readme\.md$/i.test(path.basename(input.file_path))){
++			const abs = path.resolve(input.file_path);
++			const repo = this.repo_root(abs);
++			if (repo) this.seen.add(this.rel(repo, abs));
++		}
++		const dir = this.target_dir(tool_name, input);
++		if (!dir) return [];
++		const repo = this.repo_root(dir);
++		if (!repo) return [];
++		if (this.skip(this.rel(repo, dir))) return [];
++		const chain = readme_chain(dir, { repo });
++		const unseen = chain.filter(r => !this.seen.has(r.path)).reverse().slice(0, MAX_NUDGE);
++		for (const r of unseen) this.seen.add(r.path);
++		return unseen.map(r => r.path);
++	}
++
++	nudge_text(paths){
++		return paths.length ? `[Readme rule: this folder has a readme you have not read: ${paths.join(", ")}. Read it before you work here.]` : null;
++	}
++
++	/* The PreToolUse hook shape (never denies, never blocks): `{}` when there is nothing to say. */
++	hook(tool_name, input = {}){
++		const text = this.nudge_text(this.for_tool(tool_name, input));
++		return text ? { hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: text } } : {};
++	}
++}
++
++export default ReadmeNudge;
+diff --git a/Servex/agents/ReadmeNudge.test.mjs b/Servex/agents/ReadmeNudge.test.mjs
+new file mode 100644
+index 0000000000..bc1ff4214d
+--- /dev/null
++++ b/Servex/agents/ReadmeNudge.test.mjs
+@@ -0,0 +1,89 @@
++// The readme-rule nudge. Plain node: `node Servex/agents/ReadmeNudge.test.mjs`
++import assert from "node:assert";
++import fs from "node:fs";
++import os from "node:os";
++import path from "node:path";
++import { ReadmeNudge } from "./ReadmeNudge.js";
++
++let checks = 0;
++const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
++
++// A throwaway repo (its own `.git`, so repo_root() finds it) with four nested readmes and a
++// node_modules/ and a sessions/ folder to prove the skips. Not under this repo's public/ —
++// Server/health.mjs watches that tree, and a test fixture should never fire a live reload.
++const root = fs.mkdtempSync(path.join(os.tmpdir(), "readme-nudge-"));
++fs.mkdirSync(path.join(root, ".git"));
++fs.writeFileSync(path.join(root, "readme.md"), "# root\n");
++fs.mkdirSync(path.join(root, "a", "b", "c", "d"), { recursive: true });
++fs.writeFileSync(path.join(root, "a", "readme.md"), "# a\n");
++fs.writeFileSync(path.join(root, "a", "b", "readme.md"), "# a/b\n");
++fs.writeFileSync(path.join(root, "a", "b", "c", "readme.md"), "# a/b/c\n");
++fs.writeFileSync(path.join(root, "a", "b", "c", "d", "file.js"), "export {};\n");
++fs.mkdirSync(path.join(root, "node_modules", "pkg"), { recursive: true });
++fs.writeFileSync(path.join(root, "node_modules", "pkg", "file.js"), "export {};\n");
++fs.mkdirSync(path.join(root, "public", "framework", "ai", "sessions", "2026"), { recursive: true });
++fs.writeFileSync(path.join(root, "public", "framework", "ai", "sessions", "2026", "file.js"), "export {};\n");
++fs.mkdirSync(path.join(root, "x"), { recursive: true });
++fs.writeFileSync(path.join(root, "x", "readme.md"), "# x\n");
++fs.mkdirSync(path.join(root, "x", "y"), { recursive: true });
++fs.writeFileSync(path.join(root, "x", "y", "file.js"), "export {};\n");
++
++const deep = path.join(root, "a", "b", "c", "d", "file.js");
++
++{
++	const nudge = new ReadmeNudge();
++	const paths = nudge.for_tool("Edit", { file_path: deep });
++	assert.deepStrictEqual(paths, ["a/b/c/readme.md", "a/b/readme.md", "a/readme.md"],
++		"nearest three, nearest first; the farthest (root) readme is capped out");
++	ok(nudge.nudge_text(paths).startsWith("[Readme rule:"), "the nudge text has the owner's exact wording");
++
++	// the cap only deferred the root readme — it's still unseen, so it surfaces on the very next call...
++	const again = nudge.for_tool("Edit", { file_path: deep });
++	assert.deepStrictEqual(again, ["readme.md"], "the capped-out root readme nudges once it's the nearest unseen one left");
++	// ...and after that, nothing in this chain is left to nudge.
++	assert.deepStrictEqual(nudge.hook("Edit", { file_path: deep }), {}, "every readme in the chain is now seen: no repeat nudge");
++}
++
++{
++	// Reading a readme.md directly marks it seen without ever nudging for it (it may still nudge for an
++	// ancestor readme above it that is still unseen — here, the root's).
++	const nudge = new ReadmeNudge();
++	const read = nudge.hook("Read", { file_path: path.join(root, "x", "readme.md") });
++	ok(!read.hookSpecificOutput?.additionalContext?.includes("x/readme.md"), "reading a readme does not nudge about itself");
++	const sibling = nudge.hook("Edit", { file_path: path.join(root, "x", "y", "file.js") });
++	ok(!sibling.hookSpecificOutput?.additionalContext?.includes("x/readme.md"), "x/readme.md was already marked seen by the direct Read");
++}
++
++{
++	// seed(dir): what the system prompt's own readme chain already gave the agent — root, a/, a/b/, but not
++	// a/b/c/ (one level deeper than the seeded dir), which still nudges.
++	const nudge = new ReadmeNudge();
++	nudge.seed(path.join(root, "a", "b"));
++	const after_seed = nudge.for_tool("Edit", { file_path: path.join(root, "a", "b", "c", "file.js") });
++	assert.deepStrictEqual(after_seed, ["a/b/c/readme.md"], "only the one level the system prompt didn't already carry nudges");
++}
++
++{
++	// Skips: node_modules and the session store never nudge, even with unseen readmes above them.
++	const nudge = new ReadmeNudge();
++	ok(Object.keys(nudge.hook("Edit", { file_path: path.join(root, "node_modules", "pkg", "file.js") })).length === 0, "node_modules is skipped");
++	ok(Object.keys(nudge.hook("Edit", { file_path: path.join(root, "public", "framework", "ai", "sessions", "2026", "file.js") })).length === 0, "the session store is skipped");
++}
++
++{
++	// Glob/Grep take `path` as the folder itself, not a file inside it.
++	const nudge = new ReadmeNudge();
++	const grep = nudge.hook("Grep", { path: path.join(root, "x") });
++	ok(grep.hookSpecificOutput?.additionalContext?.includes("x/readme.md"), "Grep's `path` is read as a folder");
++}
++
++{
++	// A tool this class does not track (Bash) and a file-tool call with no path: never throws, never nudges.
++	const nudge = new ReadmeNudge();
++	assert.deepStrictEqual(nudge.hook("Bash", { command: "ls" }), {}, "an untracked tool is a no-op");
++	assert.deepStrictEqual(nudge.hook("Edit", {}), {}, "a call with no file_path is a no-op");
++}
++
++fs.rmSync(root, { recursive: true, force: true });
++
++console.log(`ReadmeNudge.test.mjs: ${checks} checks ok`);
+diff --git a/Servex/agents/readme.md b/Servex/agents/readme.md
+index d2f305b10b..c01badc1c1 100644
+--- a/Servex/agents/readme.md
++++ b/Servex/agents/readme.md
+@@ -57,6 +57,15 @@ one: `AgentLocation.js` + `AgentLocation.test.mjs`; how to pass them:
+ Since 2026-10-18 the same spawn also writes `<task dir>/past-work.md` (what already exists on the
+ brief's title, `Agents.past_work()` calling `PastWork.task()`) and tells the agent to read it first. No title: skipped, one log line.
+ 
++**The readme chain above is only the agent's OPENING context — it goes stale the moment the agent wanders into a
++folder it never started in.** `ReadmeNudge.js` (the owner, 2026-12-07; `public/framework/ai/agents.md` "Read, in
++this order", item 3) is the PreToolUse hook that keeps the rule alive for the rest of the session: before a
++`Read`/`Edit`/`Write`/`MultiEdit`/`NotebookEdit`/`Glob`/`Grep` touches a path, it says which readme in that path's
++chain is still unseen (nearest first, capped at 3, each one nudged once). `Agent.readme_nudge()` wires it into
++`sdk_hooks()`, seeded from the same `path` chain above so nothing already shown is repeated; skipped for a
++one-shot fork or an agent with its own `system` prompt, same as the role reminder. The same class also runs
++outside Servex, in a plain VS Code tab: [`../../.claude/hooks/readme.md`](../../.claude/hooks/readme.md#readme-nudgemjs).
++
+ Every spawn has a task dir since 2026-10-18: a bare prompt gets `ai/sessions/<day>/<caller's session folder, else spawned>/<agent id>/` from `Agents.default_task()`; `task: false` is the one opt-out, and a one-pass role (reviewer, clarity, checker) never gets a dir (its output goes in the task it reviews) (`decision` in `ai/sessions/2026/10/13/session-730e8a7b/mastermind-repo-slim/spawn-always-task/task.jsonl`).
+ The clarity hook (`Server/clarity.mjs`, `ClarityGate.skip`, test `Server/clarity.test.mjs`) skips an agent in the one-pass roles or whose id starts with `clarity-`: no reviewer of a reviewer, one log line per agent in `.claude/skills/clarity/flags.jsonl`.
+ 
+@@ -132,6 +141,7 @@ Test: `node Servex/agents/close-loop.test.mjs` (temp task dirs, no live Servex).
+ `Experts.js` (module experts: a checkpoint per module, `ask_expert`, `load_module` — [`doc/experts.md`](./doc/experts.md)) ·
+ `readme-chain.js` + `readme-chain.test.mjs` (a fresh, directory-bound agent's opening context,
+ [`doc/readme-chain.md`](../doc/readme-chain.md)) ·
++`ReadmeNudge.js` + `ReadmeNudge.test.mjs` (the PreToolUse nudge toward an unseen readme, for the rest of the session) ·
+ `demo.mjs` · `fork-proof.mjs` · `experts-proof.mjs` · `revive-proof.mjs` · `revive-guard-proof.mjs` · `queue-proof.mjs` · `wake-proof.mjs` · `jobs-proof.mjs` (the proofs) ·
+ `doc/traps.md` (what the SDK does not tell you) · `doc/jobs.md` · `doc/names.md` · `doc/task-mastermind-long-form.md` (file name kept; the long form of the one-task section in `roles/mastermind.md`)
+ 
+diff --git a/public/framework/ai/doc/context-drift.md b/public/framework/ai/doc/context-drift.md
+index d3e0867b49..0d37ed35f8 100644
+--- a/public/framework/ai/doc/context-drift.md
++++ b/public/framework/ai/doc/context-drift.md
+@@ -9,6 +9,7 @@ This page lists what Servex does about it and the factors that make it hard. Its
+ 1. **The role text lives in the system prompt.** A plain spawn now passes `systemPrompt: {type: "preset", preset: "claude_code", append: <role text>}`. The role text is the role readme plus the skills the role carries (`roles.js` `role_system()`). The first message only says where it is. The system prompt survives compaction, and the CLI re-renders it from the same options after each one. CLAUDE.md still loads the way it did before (`setting_sources` unchanged). Code: `Agent.role_prompt()`.
+ 2. **A short role reminder** is added after each compaction, and each time the context grows another 100k tokens (`SERVEX_REMIND_TOKENS`). It holds the readme's path, its top rules (the bold lead of each top paragraph) and its section headings, about 1,000 characters (`roles.js` `role_reminder()`). It is never the whole readme. It rides on the next prompt or main-thread tool call as SDK hook context (`UserPromptSubmit` / `PostToolUse` `additionalContext`), so it also reaches a long turn that no new message interrupts. Code: `Agent.sdk_hooks()`, `Agent.remind_hook()`.
+ 3. **Off switches:** `SERVEX_ROLE_IN_SYSTEM=0` (role text back in the first message) and `SERVEX_ROLE_REMINDER=0`.
++4. **The readme chain fades the same way the role does, folder by folder.** `ReadmeNudge.js` (`Servex/agents/ReadmeNudge.js`) is a PreToolUse hook that adds `additionalContext` naming an unseen readme when the agent touches a file or folder outside the chain it started with — the same seam `remind_hook()` uses, a separate, per-folder reminder rather than a per-token one. Wired in `Agent.readme_nudge()`/`sdk_hooks()`, and (no system prompt to seed it from) `.claude/hooks/readme-nudge.mjs` for a plain VS Code tab.
+ 
+ [Live proof](../sessions/2026/10/20/session-e00f55c9/sessions-and-tasks/compact-before-sleep/role-system-proof.txt), Haiku: a codeword in the preset's `append` was still answered after a resume and after a `/compact` (25,885 → 1,334 tokens), and a hook reminder word arrived on the next prompt. Test: `node Servex/agents/role-system.test.mjs`.
+ 

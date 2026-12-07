@@ -1,0 +1,651 @@
+diff --git a/Server/moves/2026-12-07-agent-context.md-to-ai-system-instructions-readme.md.json b/Server/moves/2026-12-07-agent-context.md-to-ai-system-instructions-readme.md.json
+new file mode 100644
+index 0000000000..60185be315
+--- /dev/null
++++ b/Server/moves/2026-12-07-agent-context.md-to-ai-system-instructions-readme.md.json
+@@ -0,0 +1,64 @@
++{
++	"at": "2026-12-07T22:41:42.873Z",
++	"kind": "file",
++	"from": "public/framework/ai/doc/agent-context.md",
++	"to": "public/framework/ai/system/instructions/readme.md",
++	"status": "done",
++	"files": [
++		{
++			"file": "Servex/agents/roles/readme.md",
++			"now": "Servex/agents/roles/readme.md",
++			"edits": [
++				{
++					"line": 2,
++					"col": 473,
++					"from": "../../../public/framework/ai/doc/agent-context.md",
++					"to": "../../../public/framework/ai/system/instructions/readme.md"
++				}
++			]
++		},
++		{
++			"file": "Servex/doc/tools-map.md",
++			"now": "Servex/doc/tools-map.md",
++			"edits": [
++				{
++					"line": 6,
++					"col": 443,
++					"from": "ai/doc/agent-context.md",
++					"to": "ai/system/instructions/readme.md"
++				},
++				{
++					"line": 6,
++					"col": 477,
++					"from": "/framework/ai/doc/agent-context.md",
++					"to": "/framework/ai/system/instructions/readme.md"
++				}
++			]
++		},
++		{
++			"file": "Servex/readme.md",
++			"now": "Servex/readme.md",
++			"edits": [
++				{
++					"line": 67,
++					"col": 292,
++					"from": "/framework/ai/doc/agent-context.md",
++					"to": "/framework/ai/system/instructions/readme.md"
++				}
++			]
++		},
++		{
++			"file": "public/framework/ai/doc/files.jsonl",
++			"now": "public/framework/ai/doc/files.jsonl",
++			"edits": [
++				{
++					"line": 120,
++					"col": 9,
++					"from": "agent-context.md",
++					"to": "../system/instructions/readme.md"
++				}
++			]
++		}
++	],
++	"how": "git"
++}
+diff --git a/Servex/agents/Agents.js b/Servex/agents/Agents.js
+index 5dfd357a74..96dafbddb3 100644
+--- a/Servex/agents/Agents.js
++++ b/Servex/agents/Agents.js
+@@ -1408,8 +1408,11 @@ Agents.Agent = class Agent {
+ 	reminder_text(){
+ 		/* An agent with its own system prompt (the voice pair, the directory mastermind) has no role text to point back to. */
+ 		if (process.env.SERVEX_ROLE_REMINDER === "0" || this.one_shot || this.system) return null;
+-		const text = role_reminder(this.role);
+-		return text && !this.role_prompt() ? text.replace("Your full role text is in your system prompt and at", "Your full role text is at") : text;
++		let text = role_reminder(this.role);
++		if (text && !this.role_prompt()) text = text.replace("Your full role text is in your system prompt and at", "Your full role text is at");
++		/* The brief rides in the first message, which /compact summarizes (context-drift.md): point back at the file. */
++		if (text && this.task?.brief) text += `\nYour brief: ${this.task.brief}${this.task.dir ? `; your task log is in ${this.task.dir}` : ""}. Re-read it after a compaction.`;
++		return text;
+ 	}
+ 
+ 	live_context(){
+diff --git a/Servex/agents/compact-before-sleep.test.mjs b/Servex/agents/compact-before-sleep.test.mjs
+index e3de206e17..1cad92a9bb 100644
+--- a/Servex/agents/compact-before-sleep.test.mjs
++++ b/Servex/agents/compact-before-sleep.test.mjs
+@@ -34,20 +34,20 @@ t(SLEEP_COMPACT_TOKENS === 100000, "the default sleep line is 100k");
+ 	t(a.sleep("idle") === true && a.state === "dormant" && turns.length === 0, "90k: straight to dormant");
+ }
+ { // over the line: /compact first, then dormant
+-	const { a, turns, events, logs, slept } = fake({ context: 120000 });
+-	t(a.sleep_compact() === true, "120k mastermind: compact before sleep");
++	const { a, turns, events, logs, slept } = fake({ context: 320000 });
++	t(a.sleep_compact() === true, "320k mastermind: compact before sleep");
+ 	t(a.sleep("idle") === false, "sleep() refuses while it compacts");
+ 	t(a.state === "working" && turns[0] === "/compact" && a.compacting?.why === "sleep", "queued /compact, why=sleep");
+-	t(events.some(e => e.type === "compacting" && e.why === "sleep" && e.context === 120000), "logged compacting with the size before");
++	t(events.some(e => e.type === "compacting" && e.why === "sleep" && e.context === 320000), "logged compacting with the size before");
+ 	a.context = 15000;   // what the compaction left
+ 	a.compact_done({ queued_turn_count: 0 });
+-	t(logs.some(l => l.type === "compact" && l.why === "sleep" && l.before === 120000 && l.after === 15000), "compact line: before and after");
++	t(logs.some(l => l.type === "compact" && l.why === "sleep" && l.before === 320000 && l.after === 15000), "compact line: before and after");
+ 	t(a.state === "dormant", "then it sleeps");
+ 	t(slept.length === 1 && slept[0][0] === "mastermind-x", "the dormant line goes through Global.mark_slept");
+ 	t(events.filter(e => e.type === "dormant").length === 1, "exactly one sleep");
+ }
+ { // a message that arrived during the compaction: it stays awake for that turn
+-	const { a } = fake({ context: 120000 });
++	const { a } = fake({ context: 320000 });
+ 	a.sleep("idle");
+ 	a.compact_done({ queued_turn_count: 1 });
+ 	t(a.state === "working", "a queued message keeps it awake");
+diff --git a/Servex/agents/compact-nudge.test.mjs b/Servex/agents/compact-nudge.test.mjs
+index 5344b39646..d98556996f 100644
+--- a/Servex/agents/compact-nudge.test.mjs
++++ b/Servex/agents/compact-nudge.test.mjs
+@@ -20,27 +20,27 @@ function fake(over = {}){
+ 	return { a, sent, events };
+ }
+ 
+-{ // below the role line (150k): nothing
+-	const { a } = fake({ context: 149000 });
+-	t(a.nudge() === null && a.oversized() === null, "under 150k: no nudge, no compact");
++{ // below the role line (300k): nothing
++	const { a } = fake({ context: 299000 });
++	t(a.nudge() === null && a.oversized() === null, "under 300k: no nudge, no compact");
+ }
+ { // over the role line: the nudge, never an auto /compact
+-	const { a, sent, events } = fake({ context: 160000 });
+-	t(a.oversized() === null, "160k is not a reason to auto-compact");
+-	t(a.nudge_send() === true, "160k idle: nudged");
++	const { a, sent, events } = fake({ context: 310000 });
++	t(a.oversized() === null, "310k is not a reason to auto-compact");
++	t(a.nudge_send() === true, "310k idle: nudged");
+ 	t(sent.length === 1 && sent[0].note.from === "servex-compact-nudge", "sent through send() with a servex-* from");
+-	t(/160,000 tokens \(16% of the window\), cache warm \(last turn 0 minutes ago\)\. You are idle\. Compact at your next natural break/.test(sent[0].text), sent[0].text);
+-	t(events[0].type === "compact_nudge" && events[0].context === 160000 && events[0].cache === "warm", "logged {type:compact_nudge, context, cache}");
++	t(/310,000 tokens \(31% of the window\), cache warm \(last turn 0 minutes ago\)\. You are idle\. Compact at your next natural break/.test(sent[0].text), sent[0].text);
++	t(events[0].type === "compact_nudge" && events[0].context === 310000 && events[0].cache === "warm", "logged {type:compact_nudge, context, cache}");
+ 	a.state = "idle";   // the nudge turn ends, context barely moved
+-	a.context = 163000;
++	a.context = 313000;
+ 	t(a.nudge() === null, "once per idle period: +3k does not re-nudge");
+-	a.context = 160000 + NUDGE_GROWTH;
++	a.context = 310000 + NUDGE_GROWTH;
+ 	t(a.nudge() === null, "grew by 20k: not yet, the step is 5% of the window (50k on 1M)");
+-	a.context = 210000;
++	a.context = 360000;
+ 	t(a.nudge() !== null, "grew by 50k: the next step reminder");
+ }
+ { // cold cache
+-	const { a } = fake({ context: 300000, turn_ended_at: Date.now() - 12 * 60000 });
++	const { a } = fake({ context: 330000, turn_ended_at: Date.now() - 12 * 60000 });
+ 	t(/cache cold \(last turn 12 minutes ago\)/.test(a.nudge()), "12 minutes ago reads cold");
+ }
+ { // age is not a reason
+@@ -69,7 +69,7 @@ function fake(over = {}){
+ 	t(fake({ context: 500000, one_shot: true }).a.nudge() === null, "fork: never nudged");
+ }
+ { // the nudge turn's own result wakes no parent
+-	const { a } = fake({ context: 160000, parent: "boss", host: { watch(){}, wake_parent(){ woke.push(1); } }, log(){} });
++	const { a } = fake({ context: 310000, parent: "boss", host: { watch(){}, wake_parent(){ woke.push(1); } }, log(){} });
+ 	const woke = [];
+ 	a.nudge_send();
+ 	a.emit = Agents.Agent.prototype.emit;
+diff --git a/Servex/agents/doc/jobs.md b/Servex/agents/doc/jobs.md
+index ecf4967fbf..4ba396a21a 100644
+--- a/Servex/agents/doc/jobs.md
++++ b/Servex/agents/doc/jobs.md
+@@ -47,3 +47,5 @@ Every `start_job` returned in 0–2 ms ([`jobs-proof.mjs`](../jobs-proof.mjs), a
+ - A job never writes to repo files, never starts another job, and never starts an agent.
+ - `args` is an object. `tools.js`'s `server()` maps anything that is not a number, a boolean or an array to a string. So to register these tools in-process, that mapping needs an object case first.
+ - Wiring: `for (const t of job_tools(servex.agents)) servex.mcp.tool(t)` — not done yet (`MCP.js` is outside this fence).
++
++⬜ Parked (2026-12-07, the owner via voice-app: "keep it simple"): deliver a finished job into an outside caller's inbox so `updates` carries it. The 3-line change and its test are in commit 01f3356057 (reverted). Until then, a cloud caller runs parallel work as one shell call with `&` and `wait`.
+diff --git a/Servex/agents/roles.js b/Servex/agents/roles.js
+index 2631d29fbb..1e32a7aec3 100644
+--- a/Servex/agents/roles.js
++++ b/Servex/agents/roles.js
+@@ -31,7 +31,7 @@ import { capped_chain } from "./readme-chain.js";
+  * Everyone (but minions and the front desk) is auto-compacted at turn end only past the safety ceiling (400k) or memory.
+  * `sleep` (the owner, 2026-10-23): an agent about to go dormant with more context than this compacts first, then sleeps,
+  * so it wakes small. Default SERVEX_SLEEP_COMPACT_TOKENS (100k), never above half the window (Agent.sleep_compact). */
+-export const MASTERMIND_COMPACT = { tokens: 150000, sleep: 100000 };
++export const MASTERMIND_COMPACT = { tokens: 300000, sleep: 300000 };   // 2026-12-07: was 150k/100k; agents.md "compact around 300k", context loss is the bigger risk (roles/mastermind.md)
+ export function compact_after(role){ const r = ROLES[canonical(role)]; return r && "compact_after" in r ? r.compact_after : undefined; }
+ 
+ export const ROLES = {
+diff --git a/Servex/agents/roles/readme.md b/Servex/agents/roles/readme.md
+index 56a4ffe35a..6560cbf4f3 100644
+--- a/Servex/agents/roles/readme.md
++++ b/Servex/agents/roles/readme.md
+@@ -1,49 +1,55 @@
+-# Roles — one readme per agent role
++# Roles: one readme per agent role, and the procedure they all share
+ 
+-**Two homes for agent docs (to be merged into `framework/ai`).** This folder holds each role's readme, as Servex hands it to a spawned agent. What every agent reads, and how readmes work, is in [`public/framework/ai/agents.md`](../../../public/framework/ai/agents.md) and [`ai/doc/readme-system.md`](../../../public/framework/ai/doc/readme-system.md). Finding past work: [`ai/indexing-past-work.md`](../../../public/framework/ai/indexing-past-work.md).
++A **role** is the job an agent is started for: a minion does one narrow job, a mastermind decides and splits work, a voice agent talks with the owner and relays. Each role has one readme in this folder, and that readme is everything the agent is told about its job. What every agent reads first, whatever its role, is [`agents.md`](../../../public/framework/ai/agents.md); where each kind of agent gets its instructions, checked against the code, is the [instructions map](../../../public/framework/ai/system/instructions/readme.md).
+ 
+-A **role** is the job an agent is started for: a minion does one narrow job, a mastermind decides and splits work. Each role has one readme in this folder, and that readme is everything the agent is told about its job.
++**How an agent gets its readme.** The role's row in [`../roles.js`](../roles.js) names it (`readme: "minion"`). When Servex spawns the agent, the readme and the role's skills go into its **system prompt** (`roles.js role_system()`, `Agent.role_prompt()`), so they survive compaction; a mastermind spawned at a `path` also gets that path's readme chain and its `mastermind.md` there. A short role reminder (the path, the top rules, the brief) follows each compaction ([context-drift.md](../../../public/framework/ai/doc/context-drift.md)). A VS Code tab reads its readme by hand; `/minion`, `/mastermind` in a tab load a skill that points here.
+ 
+-**How an agent gets it.** The role's row in [`../roles.js`](../roles.js) names its readme (`readme: "minion"`). When Servex spawns the agent, it puts the whole file into the agent's first message, before the task (a mastermind spawned at a `path` also gets that path's readme chain and `mastermind.md` in its system prompt). A VS Code tab reads it by hand: CLAUDE.md says "read your role's readme". The old skill (`.claude/skills/minion/SKILL.md`) is now one line pointing here, so `/minion` in a tab still works, and `skill_text()` in `roles.js` follows the pointer.
++## The procedure every working role shares
+ 
+-**Why here, beside `roles.js`.** The role table and the role text sit together, so the one switch and what it switches to are found in the same folder. The skills stay where Claude Code looks for them, as pointers.
++One line each; the rule lives where the link points, never restated in a role readme.
+ 
+-## The roles
++1. **Read before you work:** agents.md, then the readme of every folder you work in, root down to leaf ([agents.md](../../../public/framework/ai/agents.md), "Read, in this order"; a hook names an unread readme when you touch its folder).
++2. **Look before you build:** the `past-work.md` beside your brief, or `node Server/PastWork.mjs <topic>` ([past-work skill](../../../public/framework/ai/skills/past-work/readme.md)).
++3. **Work as a task:** your task is open (or open one), log a line at least every ~5 minutes, findings in the log ([task-buckets.md](../../../public/framework/ai/doc/task-buckets.md)).
++4. **Build in a worktree, commit by exact path after each working step**; never push, never stash, never restart the dev server or Servex by hand ([agent-rules.md](../../../public/framework/ai/doc/agent-rules.md)).
++5. **Check it:** `node --check`, the class's core test, `lint.mjs` for web work, screenshots for a page.
++6. **Docs in the same commit:** the readme or doc your change makes stale ([documentation skill](../../../.claude/skills/documentation/SKILL.md)).
++7. **Review and merge** (a mastermind does this, never the builder): a fresh reviewer for a big or page change, then `merge.mjs` ([mastermind.md](mastermind.md), "Reviewing and landing").
++8. **Close the task with an outcome and evidence** (`close_task`); `git status` clean of your files.
++9. **Never wait on the owner:** decide, say the alternative, keep going (agents.md law 5); tell the owner through a card or `owner_note`, not chat.
++
++Voice and front-desk roles do steps 1, 3 and 9 and hand everything else to a mastermind.
+ 
+-| Role (`spawn_agent({role})`) | Readme | Does | Tier (model today) | Use it when |
+-|---|---|---|---|---|
+-| `mastermind` with a `path` (old words `ai-system-mastermind`, `servex-mastermind`: `mastermind` at `public/framework/ai/`) | [mastermind.md](mastermind.md), "Spawned at a path"; the path's own text is its `mastermind.md` (the AI system's: [public/framework/ai/mastermind.md](../../../public/framework/ai/mastermind.md)) | owns sessions, tasks, roles, skills and spawning when spawned at `public/framework/ai/`; fixes the system, not pages | architect (high) | the path's readme chain and `mastermind.md` ride in the system prompt; a normal mastermind, parented to its spawner |
+-| `core-page-mastermind` (subject mastermind; ids `mastermind-page`, `-2`) | [core-page-mastermind.md](core-page-mastermind.md) | architect of the page system: `core/Page`, `core/Item`, `core/Router`, `ext/JSONL`; reads the Item readme first; works its own queue | architect (high) | any change to pages, routing, parts or the log that streams them |
+-| `mastermind` (Servex spawn) | [mastermind.md](mastermind.md) | the executive: picks the top work, spawns minions | architect (high) | a mastermind spawned on Servex |
+-| (the owner's VS Code sidebar tab) | [vscode-mastermind.md](vscode-mastermind.md) | answers the owner fast, relays the essence of each dictation to a deputy, hands off all investigating, building, reviewing and merging | the tab's own model | the tab the owner dictates to |
+-| (VS Code tab, `/mastermind`) | [mastermind.md](mastermind.md) | the executive: governs the budget, picks the top work, spawns minions | the tab's own model | the owner says "you are the mastermind" |
+-| `page-mastermind`, `directory-mastermind` (the old words `task-mastermind` and `sub-mastermind` are now aliases of `mastermind`, so an old caller using those words gets its architect/high posture) | [mastermind.md](mastermind.md), "Owning one task end to end" + the `page` skill | owns one task end to end: splits it, spawns minions, judges, lands | manager (Sonnet, medium) | one task with several parts |
+-| `minion` | [minion.md](minion.md) | one narrow job from a brief: a scan, a fix, a build | scan (Haiku, low); pass Sonnet for UI or class code | one job a brief can describe |
+-| `reviewer`, `checker` | [reviewer.md](reviewer.md) | fresh-eyes review of finished work against the owner's asks and every design system | manager (Sonnet, medium) | before a merge (`Server/review.mjs` starts it) |
+-| `clarity` | [clarity.md](clarity.md) | checks what a landed task wrote for the owner is clear; sends rewrites | manager (Sonnet, medium) | woken per landing by `Server/clarity.mjs` |
++## The roles
+ 
+-The model column is today's: the tier decides the model, in [`../tiers.js`](../tiers.js). Spend per role over the last week: [ai/doc/readme-system.md](../../../public/framework/ai/doc/readme-system.md).
++| Role | Readme or brief | Does | Model (tier in [`../tiers.js`](../tiers.js)) |
++|---|---|---|---|
++| `mastermind` (Servex spawn, or a tab after `/mastermind`; words `task-mastermind`, `sub-mastermind`, `ai-system-mastermind`, `servex-mastermind` mean it too) | [mastermind.md](mastermind.md); at a `path`, also that folder's `mastermind.md` (the AI system's: [ai/mastermind.md](../../../public/framework/ai/mastermind.md)) | decides, briefs and spawns workers, reviews, merges; owns one project or one folder | architect (Opus, high) |
++| `core-page-mastermind` | [core-page-mastermind.md](core-page-mastermind.md) | the page system: `core/Page`, `core/Item`, `core/Router`, `ext/JSONL` | architect (high) |
++| `minion` | [minion.md](minion.md) | one narrow job from a brief: a scan, a fix, a build | scan (Haiku, low); Sonnet for UI or class code |
++| `reviewer`, `checker` | [reviewer.md](reviewer.md) | fresh-eyes review before a merge (`Server/review.mjs`) | manager (Sonnet, medium) |
++| `clarity` | [clarity.md](clarity.md) | checks what a brief or landing says to the owner is clear | manager (Sonnet, medium) |
++| the owner's VS Code tab | [vscode-mastermind.md](vscode-mastermind.md) | answers fast, files each ask, hands the work to a deputy mastermind | the tab's own |
++| **cloud voice agent** (Claude app on the phone, caller `voice-app`) | [cloud-voice-agent.md](../../ext/remote/doc/cloud-voice-agent.md) + the `/mcp/remote` server instructions (`RemoteMCP.js`) | talks with the owner, relays asks to masterminds, reads replies through `updates`, shows the topic on `/live/` | the app's |
++| **cloud text agent** (claude.ai chat, Claude Code on the web) | the same guide and door; Servex cannot tell it from voice yet | the same relay, in text | the app's |
++| **local voice seats** (website dictation): `session-fast`, `session-smart`, `voice-assistant`, `single-voice-assistant` | their own briefs: [`../session-fast.md`](../session-fast.md), [`../session-smart.md`](../session-smart.md), [`../single-voice-assistant.md`](../single-voice-assistant.md), skill `voice-assistant`; spawned by `Sessions.js` | answer and refine the owner's dictation in the browser | fast / `voice_smart` / `voice_single` |
++| `master-assistant`, `fixer`, `voter`, `directory-mastermind` | skill `master-assistant` (`Global.js`), [`../fixer.md`](../fixer.md), skill `research`, `directory.js` | the standing supervisor, the quick-fix pool, research votes, one-folder questions | per row in `roles.js` |
++
++Retired rows still in `roles.js` for old callers: `assistant` / `page-assistant` (skill `every-prompt`, replaced by `voice-assistant` 2026-10-17), `manager`. The two files `ai-system-mastermind.md` and `servex-mastermind.md` here are one-line pointers to `mastermind.md`.
+ 
+ ## Subject masterminds: one per system
+ 
+-A **subject mastermind** owns one system end to end: it decides what changes there, keeps that system's readme true, and splits the work. Ask the one that owns the subject; do not decide across systems from a generic mastermind.
++A **subject mastermind** owns one system: it decides what changes there, keeps that system's readme true, and splits the work. Ask the one that owns the subject.
+ 
+ | Subject | Role | Owns |
+ |---|---|---|
+-| The AI system | `mastermind` at `public/framework/ai/` (word: `ai-system-mastermind`) | sessions, tasks, roles, skills, the SDK, spawning, processes |
+-| The page system | `core-page-mastermind` (repeatable) | pages, routing, parts, `core/Item`, the JSONL streaming path |
+-| Figma (the owner's hands in Figma) | `mastermind` at `public/framework/ext/Figma/` (its role text is that folder's [mastermind.md](/framework/ext/Figma/mastermind.md), loaded into the system prompt by the path spawn) | Figma files, the Lew42 v3 kit, the `figma` MCP; compaction proposal in [assistant-compaction.md](/framework/ext/Figma/doc/assistant-compaction.md) |
+-
+-Items, routing and JSONL streaming are part of the page system's mastermind until one of them needs its own role; add a row and a readme here then (a role row in `../roles.js` is what puts the text in the system prompt, so it survives compaction).
+-
+-## Still skills (no role readme yet)
++| The AI system | `mastermind` at `public/framework/ai/` (id `mastermind-ai`, or the standing `mastermind-system-architect`) | sessions, tasks, roles, skills, the SDK, spawning, processes, the maps |
++| The page system | `core-page-mastermind` | pages, routing, parts, `core/Item`, JSONL streaming |
++| Figma | `mastermind` at `public/framework/ext/Figma/` ([its mastermind.md](/framework/ext/Figma/mastermind.md)) | Figma files, the Lew42 v3 kit, the `figma` MCP |
+ 
+-- `single-voice-assistant` (`../single-voice-assistant.md`: its own brief; the one agent of a voice session whose setting is `single`; tier `voice_single`, Sonnet, in `tiers.js`; how it works: [single-voice-assistant](/framework/ux/Dictate/doc/single-voice-assistant.md))
+-- ⬜ `assistant`, `page-assistant` (skill `every-prompt`), `voice-assistant`, `master-assistant`, `log-assistant`
+-- ⬜ `voter` (skill `research`), `fixer` (`../fixer.md`), `session-fast` / `session-smart` (`../session-fast.md`, `../session-smart.md`: their own briefs, no skill; smart runs on the `voice_smart` tier, Opus 5.5 medium, in `tiers.js`)
++A new subject gets a row here and a readme (a row in `../roles.js` is what puts the text in the system prompt).
+ 
+ ## Open
+ 
+-- Which skills and roles exist and which are used (counts from the logs, retire and merge proposals): [../../doc/skills-and-roles.md](../../doc/skills-and-roles.md)
+-- ⬜ Every readme here is over the 400-word target (words, 2026-10-22: mastermind 5,251 · minion 3,048 · reviewer 859 · clarity 689). They were moved whole, unchanged; trimming them is the next pass. Move: [moves.md](../../../public/framework/ai/sessions/2026/10/20/session-e00f55c9/sessions-and-tasks/readme-roles/moves.md).
+-- Improvements to a role still go in its skill folder's `improvements.md`.
++- ⬜ The readmes are long (words, 2026-12-07: mastermind 8,488 · minion 3,150 · reviewer 932 · clarity 709). The mastermind readme rides in every mastermind's system prompt, about 11k tokens; trimming it to the rules a mastermind acts on is the next pass, with the long form one click down.
++- Which skills and roles are used (counts, retire and merge proposals): [../../doc/skills-and-roles.md](../../doc/skills-and-roles.md). Improvements to a role go in its skill folder's `improvements.md`.
+diff --git a/Servex/doc/dormant.md b/Servex/doc/dormant.md
+index 9048b591eb..53faabeaaf 100644
+--- a/Servex/doc/dormant.md
++++ b/Servex/doc/dormant.md
+@@ -12,7 +12,7 @@ for a role that is neither the voice pair nor a one-off worker, is still **3 min
+ At most **5 agents work at once**. A new spawn above that waits in the spawn queue until one
+ of them ends its turn.
+ 
+-An agent about to go dormant with more than **100k tokens** of context **compacts first, then
++An agent about to go dormant with more than **100k tokens** of context (a mastermind: **300k**) **compacts first, then
+ sleeps**, so it wakes small. Past **400k tokens** or **500 MB** it is compacted when its turn ends,
+ whatever happens next. Details: "Compaction", below.
+ 
+@@ -136,10 +136,10 @@ No timer drops a queued spawn: memory, the cap and the monitor only keep it queu
+ 
+ All compaction rules and the factors behind them now live in one place: [`public/framework/ai/doc/compaction.md`](../../public/framework/ai/doc/compaction.md). In short:
+ 
+-- **Compact before sleep** (2026-10-23): an agent about to go dormant with more than 100k tokens (or half the
++- **Compact before sleep** (2026-10-23): an agent about to go dormant with more than 100k tokens (a mastermind 300k, since 2026-12-07; or half the
+   window) compacts first, then sleeps, so it wakes small. `Agent.sleep_compact()`, hooked into `Agent.sleep("idle")`;
+   the line can be set per role as `compact_after.sleep`. One warm compaction of 158k cost $0.24 and left 17k.
+-- **The nudge:** an idle agent past 150k (mastermind) or 200k gets one message and may `compact_self`.
++- **The nudge:** an idle agent past 300k (mastermind) or 200k gets one message and may `compact_self`.
+ - **The ceiling:** past 400k tokens or 500 MB, compacted at turn end; a memory compaction restarts the process.
+ - **Left out:** minions, the standing front desk, forks.
+ - Memory is read every 5 minutes (`Global.measure()`), each claude.exe matched to its agent by session id.
+diff --git a/Servex/doc/tools-map.md b/Servex/doc/tools-map.md
+index d72feb6329..7fd2539876 100644
+--- a/Servex/doc/tools-map.md
++++ b/Servex/doc/tools-map.md
+@@ -4,7 +4,7 @@ Read-only map; nothing here is built. The tools come from `tools(agents)` in `Se
+ 
+ **Listed vs reachable (2026-11-19).** Every tool below is registered and answers `tools/call`, but `tools/list` shows only a few per caller ([Servex/Listed.js](../Listed.js): `item`, `call`, `send_to_agent`, `spawn_agent`, `list_agents`, `stop_agent`, `close_task`, `wake_me`, `log`, plus a voice seat's own two or three; the remote door lists its own ten). The rest are reached by name through `call({tool, args})`; `call({tool: "list"})` lists them all. `SERVEX_LIST_ALL=1` lists everything again.
+ 
+-**How an agent receives them.** A Servex-spawned agent gets the `servex` MCP over HTTP (the listed tools above) plus `mcp__local__item` in-process (its HTTP twin is disallowed; the page tools are reached through `call`): `Agents.js` `door()`. A lean voice or page assistant gets none, or a short `allowed_tools` list (`Layers.js`, `Global.js`). A VS Code tab gets the `servex` MCP from `.mcp.json`, deferred. Roles and what each starts with: [ai/doc/agent-context.md](/framework/ai/doc/agent-context.md).
++**How an agent receives them.** A Servex-spawned agent gets the `servex` MCP over HTTP (the listed tools above) plus `mcp__local__item` in-process (its HTTP twin is disallowed; the page tools are reached through `call`): `Agents.js` `door()`. A lean voice or page assistant gets none, or a short `allowed_tools` list (`Layers.js`, `Global.js`). A VS Code tab gets the `servex` MCP from `.mcp.json`, deferred. Roles and what each starts with: [ai/system/instructions/readme.md](/framework/ai/system/instructions/readme.md).
+ 
+ ## Servex tools (99 names below; the live list varies with the build)
+ 
+diff --git a/Servex/readme.md b/Servex/readme.md
+index f33ca0818d..ddab33ca82 100644
+--- a/Servex/readme.md
++++ b/Servex/readme.md
+@@ -65,7 +65,7 @@ A planned restart and a crash both bring every working or idle agent back: `Serv
+ 
+ ## Overlaps
+ 
+-The local `servex` MCP and the remote door share one tool registry; the remote adds `ask_mastermind`, `call` and `cloud_voice_log` ([MCP](/framework/ai/doc/agents/mcp.md)); every tool, grouped, with a compacted set: [doc/tools-map.md](doc/tools-map.md); what each role loads: [agent-context](/framework/ai/doc/agent-context.md). A task folder is opened by `open_task` here; counted by `Server/AIIndex.mjs` ([ai/tasks](/framework/ai/tasks/)).
++The local `servex` MCP and the remote door share one tool registry; the remote adds `ask_mastermind`, `call` and `cloud_voice_log` ([MCP](/framework/ai/doc/agents/mcp.md)); every tool, grouped, with a compacted set: [doc/tools-map.md](doc/tools-map.md); what each role loads: [agent-context](/framework/ai/system/instructions/readme.md). A task folder is opened by `open_task` here; counted by `Server/AIIndex.mjs` ([ai/tasks](/framework/ai/tasks/)).
+ 
+ ## Probable direction: agents run in the project's dev server (the owner, 2026-11-06; not built)
+ 
+diff --git a/public/framework/ai/doc/agent-context.md b/public/framework/ai/doc/agent-context.md
+deleted file mode 100644
+index cad7e886e1..0000000000
+--- a/public/framework/ai/doc/agent-context.md
++++ /dev/null
+@@ -1,68 +0,0 @@
+-# Agent context: what each agent is given, and what is logged about it (map, 2026-12-07)
+-
+-A map, checked against the code on 2026-12-07; the 2026-10-22 version's "(branch)" notes are gone — that branch (role text in the system prompt) merged and is now the only path. Plan that made it visible: [the plan](/framework/ai/sessions/2026/10/20/session-e00f55c9/sessions-and-tasks/agent-context/plan.md).
+-
+-## 1. Roles and starts → what each loads
+-
+-**Role text is in the system prompt, not the first message (since 2026-10-23).** `Agents.spawn()` builds `role_system(role, {path, repo})` (`Servex/agents/roles.js:182`) — the role's readme (`Servex/agents/roles/<role>.md`, its row's `readme` field) plus each skill the row carries — and passes it as the SDK preset's `append` (`Servex/agents/Agents.js:246`, `:1463`). The first message only points at it (`opening()`, `roles.js:164`). No `readme`/`skill` row falls back to "Load the X skill".
+-
+-**The readme chain** (`first_prompt(dir)`, `readme-chain.js`) rides in the FIRST MESSAGE for a task-dir spawn (`spec.task`, no `spec.path`): root-down whole readmes to the task's dir, capped at 12,000 tokens (`readme-chain.js:31`). **A path-bound spawn** (`spec.path`, "spawned at a path", `roles.js:189`) instead gets `<path-readmes>` and `<path-mastermind>` (`<dir>/mastermind.md` or `<dir>/ai/mastermind.md`) baked into the SYSTEM PROMPT beside the role text (`Agents.js:251`; `path_check`/`path_note` confirm every file landed, or say which did not).
+-
+-Columns: **CLAUDE.md** = the SDK loads it (`setting_sources` unset, so Claude Code's own defaults — user, project, local settings — apply, hooks included).
+-
+-| Start | Model/effort | Role text (system prompt) | CLAUDE.md | Readme chain / path | Tools | How injected |
+-|---|---|---|---|---|---|---|
+-| `mastermind` (+ aliases `ai-system-mastermind`, `servex-mastermind`, `task-mastermind`, `sub-mastermind`) | architect, high | `roles/mastermind.md` (`roles.js:54`) | yes | `path` (default `public/framework/ai` for the two alias words, `:129`) or task dir | listed `servex` tools + `call()` for the rest + `mcp__local__item` | `Agents.spawn` |
+-| `core-page-mastermind` | architect, high | `roles/core-page-mastermind.md` | yes | path or task dir | same | same |
+-| `minion` | scan, low | `roles/minion.md` (`:42`) | yes | task dir (every spawn gets one unless `task:false`, `Agents.js:238`) | same | same |
+-| `page-mastermind` (alias `manager`) | manager, medium | `roles/mastermind.md` + skill `page` | yes | task dir | same | same |
+-| `directory-mastermind` | manager, medium | `roles/mastermind.md` + skill `page` | **no**, `setting_sources:[]` (`directory.js:213`) | none — gets the folder's plain files as its own first message, `directory.js opening(dir)` | same | same |
+-| `reviewer`, `checker` | manager, medium | `roles/reviewer.md` | yes | none (one-pass roles skip `default_task`, `Agents.js:305`) | same | `opening()` |
+-| `clarity` | manager, medium | `roles/clarity.md` | yes | none | same | same |
+-| `voter` | manager, medium | skill `research` | yes | if given a task | same | same |
+-| `master-assistant` (`Global.js`) | architect, plan | skill `master-assistant` | **no**, `setting_sources:[]`, auto-memory off (`Global.js:166`) | no | `allowed_tools: master_tools` only | `Global.js` options |
+-| page-assistant (`Layers.js`, alias `card-assistant`) | fast, low | skill `every-prompt` | **no**, `setting_sources:[]` (`Layers.js:627`) | no | Read/Grep/Glob + a short servex list | `Layers.js` |
+-| `session-smart` (voice) | medium | `session-smart.md` brief, appended to the claude_code preset | **no**, lean on purpose (`Sessions.js:1648`) | no | whole Claude Code preset + servex door | `system:{preset,append}` |
+-| `voice-assistant`, `session-fast`, `single-voice-assistant` | fast/voice, low | own brief (`voice_brief()`/`brief("fast")`/`single_brief()`, `Sessions.js:1580-1627`) | **no**, `setting_sources:[]` | no | `voice-assistant`: item tool only; `session-fast`: no door | `Sessions.js` spec |
+-| `fixer` (quick-fix pool) | Sonnet, medium | `Fixer.js brief()`, a `system` string — no roles.js row (`Fixer.js:88`) | per spec | no | per spec | `Fixer.js` |
+-| **VS Code tab** | owner's choice | skills by hand; role readme read by hand (CLAUDE.md → `agents.md` says where) | yes, + `MEMORY.md` | no chain by default — but `session-page.mjs` (SessionStart) always prints a "[Your session is …]" line, even for a Servex agent, since it skips only WRITING the record, not the `console.log` (`:18-24`) — see "fragile" | `servex`/`site` MCP, deferred behind ToolSearch | Claude Code itself; `.claude/settings.json` hooks |
+-| design repo (`C:/Code/lew42/design`) | owner's choice | its own `CLAUDE.md` → `README.md`, `docs/process/pages.md`, `LAYOUT-LAW.md` | its own only — **does not import this repo's `agents.md`** | no | its own `.mcp.json`, if any | its own settings |
+-| `claude -p` / CLI minion — Servex unreachable only, never on a `spawn_agent`/`take_worktree` refusal (retry/queue instead) | per flag | none | yes | no | project MCP; needs `--permission-mode bypassPermissions` | process cwd |
+-| Cloud agent (voice or text, `/mcp/remote`) | the app's | `RemoteMCP.INSTRUCTIONS` (`RemoteMCP.js:24`): "If you are a cloud voice agent … read `cloud-voice-agent.md` … you relay: the work is done by Servex agents on the owner's PC." | no (not on this machine) | no | the one tunnel list at `/mcp/remote` | MCP `instructions` field (`:127`) |
+-
+-**True of every Servex spawn:** `Agents.whoami()` (`:345`, "[You are Servex agent …]" + its session's one dated folder), the task line (`:267`), and `past-work.md` beside the brief (`PastWork.task`, `:335`). A **role reminder** also rides every `UserPromptSubmit`/`PostToolUse` as `additionalContext`, injected directly by the SDK `hooks` option the Agent class builds (`:1411-1443`, `role_reminder()` in `roles.js:232`) — title, top bold rules, section heads, from the same role readme, independent of `.claude/settings.json`.
+-
+-## Where loading is fragile when files move
+-
+-- **The chain follows the task dir, not the module**, unless `spec.path` is set. The module an agent works on is in the chain only if its task dir sits under it, or the caller passes `path`.
+-- **`session-page.mjs` prints a session line for a Servex agent too**, and it can be wrong: it falls back to a flat `session-<id8>` path (`DatedFiles.sessions.session_dir(id)`) when `SessionFolders.record_of(id)` finds nothing, even though the agent's real folder (from `whoami()`/`open_task()`) is a differently-named task dir. Confirmed live in this session (2026-12-07): the two disagreed.
+-- **`setting_sources:[]` agents** (`directory-mastermind`, `master-assistant`, page-assistant, every voice seat) get no CLAUDE.md or memory; only `opening()`/`system` text reaches them.
+-- **A missing role readme or skill file** falls back to "Load the X skill" in the first message, which the model may skip; `role_system()` has the same risk for the system-prompt path (`roles.js:184`, returns `null` on any missing file).
+-- **The design repo gets none of this repo's rules** — an agent there acting on this repo's muscle memory (role readmes, `agents.md`) is acting on rules that were never loaded.
+-
+-## What is logged today about an agent's context
+-
+-| Event | Logged? | Where |
+-|---|---|---|
+-| Spawn (id, role, model, task dir, parent, role readme path) | yes | `Lifecycle.agent_started`; task's `session.jsonl` line 1 `{assign:{…, role_readme}}` (`Agents.js:242`) |
+-| Role text / skills inlined, where (system vs message) | yes | `skills` stream `{agent, role, injected, where, fallback?}` (`Agents.js:260-263`) |
+-| Path files loaded into the system prompt, or missing | yes, when `spec.path` is set | `path_loaded` emit + the same `skills` stream entry (`Agents.js:287`, `:263`) |
+-| Role reminder fired | yes | `{type:"role_reminder", why, event}` emit (`Agents.js:1434`) |
+-| A readme or file read by the agent | no | only the raw transcript under `~/.claude/projects` |
+-| Cost and tokens | yes | `cache.jsonl`/`index.json`, `AISessionIndex.mjs` |
+-| Commits, task steps | yes | `ledger.mjs` on Edit/Write/Bash, `post-commit.mjs` |
+-| Context size by source (system prompt vs readmes vs tools vs memory) | no | the SDK exposes `SDKContextUsageCategory`; nothing records it |
+-
+-## Our own skills: `.claude/skills/` vs `public/framework/ai/skills/`
+-
+-`.claude/skills/<name>/SKILL.md` is the one set `roles.js` can inline: `skill_text(name)` (`roles.js:290`) reads exactly that path, `SKILLS_DIR` (`roles.js:272`). `public/framework/ai/skills/<name>/<role>.md` (e.g. `past-work/mastermind.md`, `past-work/worker.md`) are role-specific variants a skill's own `SKILL.md` points a reader to once it is already loaded — never read by `roles.js`, never auto-inlined.
+-
+-## Does every kind of agent get "read the folder's readme"?
+-
+-- **Mastermind/minion/page-mastermind, task-dir or path spawn:** yes — the chain or `path-readmes` block, computed and verified by code.
+-- **Reviewer, checker, clarity, voter:** no — one-pass roles get no chain; they rely on the role readme alone.
+-- **`directory-mastermind`:** yes, a different way — `directory.js opening(dir)` hands it that folder's own files as its first message, not the generic chain.
+-- **master-assistant, page-assistant, every voice seat:** no — `setting_sources:[]` and no chain; whatever their own brief states is all they get.
+-- **VS Code tab:** no automatic chain — `agents.md` tells it to read root-down by hand; nothing enforces it.
+-- **Design-repo agent:** no — its own CLAUDE.md names three files, not a chain, and never reaches this repo's rule at all.
+-- **Cloud agent (`/mcp/remote`):** no — `RemoteMCP.INSTRUCTIONS` is the whole brief; no filesystem chain exists for it (it is not on this machine).
+diff --git a/public/framework/ai/doc/compaction.md b/public/framework/ai/doc/compaction.md
+index 37adfcb654..96b4603456 100644
+--- a/public/framework/ai/doc/compaction.md
++++ b/public/framework/ai/doc/compaction.md
+@@ -8,11 +8,12 @@ This page is the one home for Servex's compaction rules and the factors that mak
+ 
+ ## The rules today (the code: `Servex/agents/Agents.js`)
+ 
+-1. **Compact before sleep** (the owner, 2026-10-23). An agent about to go dormant compacts first if its context is over its sleep line, then sleeps. The line is 100k tokens, or half the window if that is lower (`SERVEX_SLEEP_COMPACT_TOKENS`, or per role as `compact_after.sleep` in `roles.js`). The next message then wakes a small agent. Code: `Agent.sleep_compact()`.
+-2. **The nudge** (2026-10-16, with step reminders added 2026-10-22). An idle agent past its role's line (a mastermind at 150k, others at 200k) gets a message with its context size and cache state. It may compact itself with the `compact_self` tool. It is reminded again each time its context grows another 5% of the window. Node only reminds; the agent decides. Code: `Agent.nudge()`.
++1. **Compact before sleep** (the owner, 2026-10-23). An agent about to go dormant compacts first if its context is over its sleep line, then sleeps. The line is 100k tokens (300k for a mastermind, `MASTERMIND_COMPACT` in `roles.js`), or half the window if that is lower (`SERVEX_SLEEP_COMPACT_TOKENS`, or per role as `compact_after.sleep` in `roles.js`). The next message then wakes a small agent. Code: `Agent.sleep_compact()`.
++2. **The nudge** (2026-10-16, with step reminders added 2026-10-22). An idle agent past its role's line (a mastermind at 300k, others at 200k) gets a message with its context size and cache state. It may compact itself with the `compact_self` tool. It is reminded again each time its context grows another 5% of the window. Node only reminds; the agent decides. Code: `Agent.nudge()`.
+ 3. **The safety ceiling.** Past 400k tokens (`SERVEX_COMPACT_TOKENS`) or 500 MB of process memory (`SERVEX_COMPACT_MB`), the agent compacts at the end of its turn, whatever else is going on. A memory compaction also restarts the process, because a process keeps the heap it grew. Code: `Agent.oversized()`.
+ 4. **Who is left out:** minions (`compact_after: null`; they live 10-30 minutes), the standing front desk (`assistant-*`, `manager-*`, `master-assistant`, `session-*`, the Dispatcher; Layers.js restarts these fresh from a checkpoint instead), and forks.
+-5. **After every compaction** a short role reminder is added to the agent's next prompt or tool call. See [context-drift.md](context-drift.md).
++5. **After every compaction** a short role reminder is added to the agent's next prompt or tool call; it also names the agent's brief (`requirements.md`) and task folder, since the first message that carried them was summarized. See [context-drift.md](context-drift.md).
++6. **A mastermind keeps its context to about 300k** (2026-12-07). Its sleep line and nudge were 100k and 150k, which compacted a mastermind every time it slept between child reports and lost what it had investigated; the owner's rule is the other way round ("context loss is the bigger risk", [roles/mastermind.md](/Servex/agents/roles/mastermind.md); agents.md "compact around 300k"). The cost: waking a cold 300k context rewrites it to cache, about $1 on Sonnet. To go back, set `MASTERMIND_COMPACT` in `roles.js`.
+ 
+ Every nudge, compaction and reminder is logged in the agent's Servex log as `compact_nudge`, `compacting` / `compact` (with `why`, the tokens `before` and `after`, `turn_cost`, `duration_ms`) and `role_reminder`.
+ 
+@@ -29,6 +30,12 @@ Every nudge, compaction and reminder is logged in the agent's Servex log as `com
+ - **A compaction holds a working slot** while it runs (the working cap, default 8, [dormant.md](/Servex/doc/dormant.md)).
+ - **The system prompt is recorded once** per session (the SDK's `snapshot`). A changed role readme reaches a running session only at its next compaction.
+ 
++## Agents Servex does not compact
++
++- **VS Code tabs:** Claude Code's own auto-compact near the window, or `/compact` by hand. CLAUDE.md (and so agents.md) and MEMORY.md are reloaded after it; the `SessionStart` hook (`.claude/hooks/session-page.mjs`) re-adds the tab's page line. The role is not re-added: a tab reads its role readme by hand.
++- **Cloud agents (claude.ai voice and text):** claude.ai manages their context; Servex keeps nothing of it. What survives on our side is the `updates` cursor per conversation and the voice session file (`public/ai/v-*.jsonl`); their instructions come back with every connection (the `/mcp/remote` server instructions).
++- **The local voice seats and the front desk** (`Layers.js`, `Sessions.js`): never compacted; they restart fresh from a checkpoint.
++
+ ## History and sources
+ 
+ - The owner's dictation and the decisions taken on it (2026-10-16, step reminders 2026-10-22, compact before sleep 2026-10-23): [Servex/agents/doc/owner-2026-10-16-compaction.md](/Servex/agents/doc/owner-2026-10-16-compaction.md)
+diff --git a/public/framework/ai/doc/context-drift.md b/public/framework/ai/doc/context-drift.md
+index d3e0867b49..20d84d8f7d 100644
+--- a/public/framework/ai/doc/context-drift.md
++++ b/public/framework/ai/doc/context-drift.md
+@@ -15,7 +15,7 @@ This page lists what Servex does about it and the factors that make it hard. Its
+ ## What makes it hard: the complicating factors
+ 
+ - **Before 2026-10-23 there was no system prompt.** A spawn that passed none got an empty custom prompt from the SDK (`"systemPrompt":[""]` in every Servex transcript). Servex agents ran without Claude Code's own prompt too. Moving to the preset changes every spawned agent at once: Claude Code's guidance on tools, git and safety, plus a few thousand cached tokens per agent.
+-- **The first message is not safe.** A role readme, a brief or a readme chain injected into the first message is summarized by `/compact`. The readme chain (`first_prompt(dir)`) and the brief still ride there. After a compaction the reminder points back to the role readme; the brief is the task folder's `requirements.md`, which the agent can re-read.
++- **The first message is not safe.** A role readme, a brief or a readme chain injected into the first message is summarized by `/compact`. The brief still rides there; a spawn with `path` gets its readme chain in the system prompt (since 2026-10-25), a spawn with only a task dir still gets it in the first message. After a compaction the reminder points back to the role readme and names the brief and the task folder (2026-12-07, `Agent.reminder_text()`), so the agent can re-read both.
+ - **The system prompt is recorded once per session** (the SDK's `snapshot`, on by default). A session started before this change keeps its empty prompt until its next compaction, and its role text stays in its first message until then. Where the account has no prompt recording yet, the new prompt applies at once instead: that session's first resume after the restart writes its whole cache once, cold, and it carries the role text twice until its next compaction. A role readme edited mid-session reaches the agent only at its next compaction, while the reminder is computed fresh from the file each time.
+ - **Weight fades even without compaction.** At 300k tokens, a system prompt is still there but far away. That is why the reminder also comes on token growth, not only after a compaction.
+ - **A reminder costs tokens, and too many would be noise.** So it is about 1,000 characters, at most once per 100k tokens, and once after each compaction.
+@@ -27,4 +27,4 @@ This page lists what Servex does about it and the factors that make it hard. Its
+ ## Sources
+ 
+ - The owner's worry, 2026-10-22: [Servex/agents/doc/owner-2026-10-16-compaction.md](/Servex/agents/doc/owner-2026-10-16-compaction.md), "What compaction keeps"
+-- What each role is given at start: [agent-context.md](agent-context.md)
++- What each role is given at start: [the instructions map](../system/instructions/readme.md)
+diff --git a/public/framework/ai/doc/context-loss.md b/public/framework/ai/doc/context-loss.md
+index 42915e6c58..d58d77bc60 100644
+--- a/public/framework/ai/doc/context-loss.md
++++ b/public/framework/ai/doc/context-loss.md
+@@ -28,7 +28,7 @@ A handover file written by an AI depends on that AI remembering to write it, at
+ | What already exists on a topic | `Server/PastWork.mjs` → `past-work.md` beside each brief | every spawned agent, before it plans |
+ | A child's progress | the child's own `session.jsonl`, tailed by its parent | the parent agent |
+ 
+-**Computed state needs a live computer.** On 2026-10-20 the `TaskState.mjs --watch` child that keeps `ai/index.json` current died at a Servex restart (its lock was left from 15:16, its last write 15:31), and the Inbox sat stale for 30 minutes until an agent restarted it by hand. A child a supervisor spawns once and never checks is a view an agent has to refresh, which CLAUDE.md's last law forbids. Fixed: `TaskLoop.watch_state()` respawns it when it exits, at most once a minute. Not covered yet: a watcher that hangs without exiting (a tick that checks `index.json`'s age would catch it).
++**Computed state needs a live computer.** On 2026-10-20 the `TaskState.mjs --watch` child that keeps `ai/index.json` current died at a Servex restart (its lock was left from 15:16, its last write 15:31), and the Inbox sat stale for 30 minutes until an agent restarted it by hand. A child a supervisor spawns once and never checks is a view an agent has to refresh, which agents.md's "Stream, don't poll" forbids. Fixed: `TaskLoop.watch_state()` respawns it when it exits, at most once a minute. Not covered yet: a watcher that hangs without exiting (a tick that checks `index.json`'s age would catch it).
+ 
+ ## The tab prompt log: who reads it, what it costs
+ 
+diff --git a/public/framework/ai/doc/files.jsonl b/public/framework/ai/doc/files.jsonl
+index aabea858c6..613eb41b0e 100644
+--- a/public/framework/ai/doc/files.jsonl
++++ b/public/framework/ai/doc/files.jsonl
+@@ -118,7 +118,7 @@
+ {"file":"audits.md"}
+ {"file":"prompt-audit.md"}
+ {"file":"readme-system.md"}
+-{"file":"agent-context.md"}
++{"file":"../system/instructions/readme.md"}
+ {"file":"records.md"}
+ {"file":"agent-rules.md"}
+ {"file":"code-shape.md"}
+@@ -140,3 +140,4 @@
+ {"file":"built-index.md"}
+ {"file":"past-work-audit-design.md"}
+ {"file":"prompt-refinement-and-tasks.md"}
++{"file":"../page.js","nav":{"title":"AI","icon":"smart_toy","description":"The AI system: who does the work, how it is tracked, and how it lands."}}
+diff --git a/public/framework/ai/doc/readme-system.md b/public/framework/ai/doc/readme-system.md
+index 010f660166..9156ddefa9 100644
+--- a/public/framework/ai/doc/readme-system.md
++++ b/public/framework/ai/doc/readme-system.md
+@@ -68,7 +68,7 @@ Each role names a skill in `roles.js`. The owner prefers a readme to a skill: th
+ 
+ ## Maps and the plan for the direction above (2026-10-22)
+ 
+-- ✅ [agent-context.md](agent-context.md): every role and start, what it loads, what is logged, whether a hook can inject text.
++- ✅ [the instructions map](../system/instructions/readme.md): every role and start, what it loads, what is logged, whether a hook can inject text.
+ - ✅ [Servex/doc/tools-map.md](/Servex/doc/tools-map.md): every tool, and a compacted set. ✅ [core/Item/doc/map.md](/framework/core/Item/doc/map.md): the item system.
+ - ✅ [The plan](/framework/ai/sessions/2026/10/20/session-e00f55c9/sessions-and-tasks/agent-context/plan.md): ten slices, measured chain sizes (median 5,129 tokens, max 10,420; the 12,000 cap never fires).
+ 
+diff --git a/public/framework/ai/doc/readme.md b/public/framework/ai/doc/readme.md
+index 5dd66fe954..85394a3cdd 100644
+--- a/public/framework/ai/doc/readme.md
++++ b/public/framework/ai/doc/readme.md
+@@ -8,7 +8,7 @@ A map lists every piece of one system (each class, tool, writer and file) in one
+ 
+ | Map | What it lists | Read it when |
+ |---|---|---|
+-| [agent-context.md](agent-context.md) | What each role is given to read at start (readme chain, role readme, skills, tools) and what it costs in tokens | you change what an agent reads, or an agent seems not to know something |
++| [the instructions map](../system/instructions/readme.md) | What each role is given to read at start (readme chain, role readme, skills, tools) and what it costs in tokens | you change what an agent reads, or an agent seems not to know something |
+ | [Servex/doc/tools-map.md](/Servex/doc/tools-map.md) | Every Servex tool, grouped, and the compacted set | you add, rename or look for a tool |
+ | [core/Item/doc/map.md](/framework/core/Item/doc/map.md) | Every class, store, tool and writer that makes or saves items | you write or read a JSONL log, page, task or session |
+ | [core/Task/doc/process.md](/framework/core/Task/doc/process.md) | Processes: a task whose phases node runs in order (Process, ProcessRunner, `item` tool) | you run multi-phase work or touch task completion |
+diff --git a/public/framework/ai/priority.md b/public/framework/ai/priority.md
+index 0913f69198..7f2a3233c2 100644
+--- a/public/framework/ai/priority.md
++++ b/public/framework/ai/priority.md
+@@ -25,7 +25,7 @@ Each thing the owner asks for is filed as a task the first time, runs step by st
+ Every agent knows where things go and what was decided, from short readmes it can trust, and the right model does each job.
+ 
+ - **Now:** the documentation rule is written (documentation skill §4: `readme.md` is the index, a sibling `<topic>.md` for an often-read topic, `doc/` for the rest; no dated logs in readmes; the mastermind owns its area's docs). Each agent's role text now sits in its system prompt, so compaction keeps it ([compaction](doc/compaction.md), [context drift](doc/context-drift.md)). Rule: every system shows its live instances on a page ([rules.md](/framework/doc/rules.md)); first up, the Role class: a roles page listing each role with its model, effort and the agents running it, and a "Role" block on every session page showing its role's defaults beside what this session ran on. Merged 2026-10-24: the [roles page](/framework/servex/roles/) and the Role block on a session's Models and tokens tab; each new session records its role after the next Servex restart. The readme audit's first pass is on the [Readmes page](/framework/ai/readmes/) (merged 2026-10-24): each of the 403 readmes' size, the files it never names and its dead links, and for the 164 worst the one change that would most improve it. Pass 2, the fixes, is held: the owner has said not to spend tokens on readme audits, so the owner picks when. The model experiment: one Opus builder designed and built the Work tab for $12.24 against a $25 budget, about three times what each Sonnet builder cost ([models](/framework/ai/models/)). Its record had read $79.58: Servex counted the whole session again on every wake-up, which inflated every agent that ever slept ($4,783 logged, $1,422 real); fixed and merged 2026-10-23. An Opus planner plus Sonnet builders is not measured yet. Legacy sweep merged 2026-10-25: Claude is the default model backend (the `OR_ONLY` switch is gone; OpenRouter still works for a `/` model), and `task-mastermind` and `sub-mastermind` are just words for `mastermind` ([findings](sessions/2026/10/25/session-b7c0a832/legacy-sweep/findings.md)); live after the next Servex restart.
+-- **Inside it:** the readme system ([doc/readme-system.md](doc/readme-system.md)); seeing which readmes, skills and tools each agent got ([agent-context.md](doc/agent-context.md), the readmes page).
++- **Inside it:** the readme system ([doc/readme-system.md](doc/readme-system.md)); seeing which readmes, skills and tools each agent got ([the instructions map](system/instructions/readme.md), the readmes page).
+ 
+ ## Later (logged, not built this week)
+ 
+diff --git a/public/framework/ai/system/instructions/page.jsonl b/public/framework/ai/system/instructions/page.jsonl
+new file mode 100644
+index 0000000000..493295f7e2
+--- /dev/null
++++ b/public/framework/ai/system/instructions/page.jsonl
+@@ -0,0 +1,3 @@
++{"ts":"2026-12-07T16:42:10-06:00","title":"Instructions","icon":"menu_book"}
++{"ts":"2026-12-07T16:42:10-06:00","file":"readme.md"}
++{"ts":"2026-12-07T16:43:38-06:00","place":"readme.md"}
+diff --git a/public/framework/ai/system/instructions/readme.md b/public/framework/ai/system/instructions/readme.md
+new file mode 100644
+index 0000000000..71e4beb7f7
+--- /dev/null
++++ b/public/framework/ai/system/instructions/readme.md
+@@ -0,0 +1,68 @@
++# Instructions: where each kind of agent gets its instructions, and what is logged about it (map, 2026-12-07)
++
++Where each kind of agent gets its instructions, checked against the code on 2026-12-07; every claim cites the `file:line` it was read from. The system architect keeps it true; the procedure all roles share is in [Servex/agents/roles/readme.md](/Servex/agents/roles/readme.md).
++
++## 1. Roles and starts → what each loads
++
++**Role text is in the system prompt, not the first message (since 2026-10-23).** `Agents.spawn()` builds `role_system(role, {path, repo})` (`Servex/agents/roles.js:182`) — the role's readme (`Servex/agents/roles/<role>.md`, its row's `readme` field) plus each skill the row carries — and passes it as the SDK preset's `append` (`Servex/agents/Agents.js:246`, `:1463`). The first message only points at it (`opening()`, `roles.js:164`). No `readme`/`skill` row falls back to "Load the X skill".
++
++**The readme chain** (`first_prompt(dir)`, `readme-chain.js`) rides in the FIRST MESSAGE for a task-dir spawn (`spec.task`, no `spec.path`): root-down whole readmes to the task's dir, capped at 12,000 tokens (`readme-chain.js:31`). **A path-bound spawn** (`spec.path`, "spawned at a path", `roles.js:189`) instead gets `<path-readmes>` and `<path-mastermind>` (`<dir>/mastermind.md` or `<dir>/ai/mastermind.md`) baked into the SYSTEM PROMPT beside the role text (`Agents.js:251`; `path_check`/`path_note` confirm every file landed, or say which did not).
++
++Columns: **CLAUDE.md** = the SDK loads it (`setting_sources` unset, so Claude Code's own defaults — user, project, local settings — apply, hooks included).
++
++| Start | Model/effort | Role text (system prompt) | CLAUDE.md | Readme chain / path | Tools | How injected |
++|---|---|---|---|---|---|---|
++| `mastermind` (+ aliases `ai-system-mastermind`, `servex-mastermind`, `task-mastermind`, `sub-mastermind`) | architect, high | `roles/mastermind.md` (`roles.js:54`) | yes | `path` (default `public/framework/ai` for the two alias words, `:129`) or task dir | listed `servex` tools + `call()` for the rest + `mcp__local__item` | `Agents.spawn` |
++| `core-page-mastermind` | architect, high | `roles/core-page-mastermind.md` | yes | path or task dir | same | same |
++| `minion` | scan, low | `roles/minion.md` (`:42`) | yes | task dir (every spawn gets one unless `task:false`, `Agents.js:238`) | same | same |
++| `page-mastermind` (alias `manager`) | manager, medium | `roles/mastermind.md` + skill `page` | yes | task dir | same | same |
++| `directory-mastermind` | manager, medium | `roles/mastermind.md` + skill `page` | **no**, `setting_sources:[]` (`directory.js:213`) | none — gets the folder's plain files as its own first message, `directory.js opening(dir)` | same | same |
++| `reviewer`, `checker` | manager, medium | `roles/reviewer.md` | yes | none (one-pass roles skip `default_task`, `Agents.js:305`) | same | `opening()` |
++| `clarity` | manager, medium | `roles/clarity.md` | yes | none | same | same |
++| `voter` | manager, medium | skill `research` | yes | if given a task | same | same |
++| `master-assistant` (`Global.js`) | architect, plan | skill `master-assistant` | **no**, `setting_sources:[]`, auto-memory off (`Global.js:166`) | no | `allowed_tools: master_tools` only | `Global.js` options |
++| page-assistant (`Layers.js`, alias `card-assistant`) | fast, low | skill `every-prompt` | **no**, `setting_sources:[]` (`Layers.js:627`) | no | Read/Grep/Glob + a short servex list | `Layers.js` |
++| `session-smart` (voice) | medium | `session-smart.md` brief, appended to the claude_code preset | **no**, lean on purpose (`Sessions.js:1648`) | no | whole Claude Code preset + servex door | `system:{preset,append}` |
++| `voice-assistant`, `session-fast`, `single-voice-assistant` | fast/voice, low | own brief (`voice_brief()`/`brief("fast")`/`single_brief()`, `Sessions.js:1580-1627`) | **no**, `setting_sources:[]` | no | `voice-assistant`: item tool only; `session-fast`: no door | `Sessions.js` spec |
++| `fixer` (quick-fix pool) | Sonnet, medium | `Fixer.js brief()`, a `system` string — no roles.js row (`Fixer.js:88`) | per spec | no | per spec | `Fixer.js` |
++| **VS Code tab** | owner's choice | skills by hand; role readme read by hand (CLAUDE.md → `agents.md` says where) | yes, + `MEMORY.md` | no chain by default — but `session-page.mjs` (SessionStart) always prints a "[Your session is …]" line, even for a Servex agent, since it skips only WRITING the record, not the `console.log` (`:18-24`) — see "fragile" | `servex`/`site` MCP, deferred behind ToolSearch | Claude Code itself; `.claude/settings.json` hooks |
++| design repo (`C:/Code/lew42/design`) | owner's choice | its own `CLAUDE.md` → `README.md`, `docs/process/pages.md`, `LAYOUT-LAW.md` | its own only — **does not import this repo's `agents.md`** | no | its own `.mcp.json`, if any | its own settings |
++| `claude -p` / CLI minion — Servex unreachable only, never on a `spawn_agent`/`take_worktree` refusal (retry/queue instead) | per flag | none | yes | no | project MCP; needs `--permission-mode bypassPermissions` | process cwd |
++| Cloud agent (voice or text, `/mcp/remote`) | the app's | `RemoteMCP.INSTRUCTIONS` (`RemoteMCP.js:24`): "If you are a cloud voice agent … read `cloud-voice-agent.md` … you relay: the work is done by Servex agents on the owner's PC." | no (not on this machine) | no | the one tunnel list at `/mcp/remote` | MCP `instructions` field (`:127`) |
++
++**True of every Servex spawn:** `Agents.whoami()` (`:345`, "[You are Servex agent …]" + its session's one dated folder), the task line (`:267`), and `past-work.md` beside the brief (`PastWork.task`, `:335`). A **role reminder** also rides every `UserPromptSubmit`/`PostToolUse` as `additionalContext`, injected directly by the SDK `hooks` option the Agent class builds (`:1411-1443`, `role_reminder()` in `roles.js:232`) — title, top bold rules, section heads, from the same role readme, independent of `.claude/settings.json`.
++
++## Where loading is fragile when files move
++
++- **The chain follows the task dir, not the module**, unless `spec.path` is set. The module an agent works on is in the chain only if its task dir sits under it, or the caller passes `path`.
++- **`session-page.mjs` prints a session line for a Servex agent too**, and it can be wrong: it falls back to a flat `session-<id8>` path (`DatedFiles.sessions.session_dir(id)`) when `SessionFolders.record_of(id)` finds nothing, even though the agent's real folder (from `whoami()`/`open_task()`) is a differently-named task dir. Confirmed live in this session (2026-12-07): the two disagreed.
++- **`setting_sources:[]` agents** (`directory-mastermind`, `master-assistant`, page-assistant, every voice seat) get no CLAUDE.md or memory; only `opening()`/`system` text reaches them.
++- **A missing role readme or skill file** falls back to "Load the X skill" in the first message, which the model may skip; `role_system()` has the same risk for the system-prompt path (`roles.js:184`, returns `null` on any missing file).
++- **The design repo gets none of this repo's rules** — an agent there acting on this repo's muscle memory (role readmes, `agents.md`) is acting on rules that were never loaded.
++
++## What is logged today about an agent's context
++
++| Event | Logged? | Where |
++|---|---|---|
++| Spawn (id, role, model, task dir, parent, role readme path) | yes | `Lifecycle.agent_started`; task's `session.jsonl` line 1 `{assign:{…, role_readme}}` (`Agents.js:242`) |
++| Role text / skills inlined, where (system vs message) | yes | `skills` stream `{agent, role, injected, where, fallback?}` (`Agents.js:260-263`) |
++| Path files loaded into the system prompt, or missing | yes, when `spec.path` is set | `path_loaded` emit + the same `skills` stream entry (`Agents.js:287`, `:263`) |
++| Role reminder fired | yes | `{type:"role_reminder", why, event}` emit (`Agents.js:1434`) |
++| A readme or file read by the agent | no | only the raw transcript under `~/.claude/projects` |
++| Cost and tokens | yes | `cache.jsonl`/`index.json`, `AISessionIndex.mjs` |
++| Commits, task steps | yes | `ledger.mjs` on Edit/Write/Bash, `post-commit.mjs` |
++| Context size by source (system prompt vs readmes vs tools vs memory) | no | the SDK exposes `SDKContextUsageCategory`; nothing records it |
++
++## Our own skills: `.claude/skills/` vs `public/framework/ai/skills/`
++
++`.claude/skills/<name>/SKILL.md` is the one set `roles.js` can inline: `skill_text(name)` (`roles.js:290`) reads exactly that path, `SKILLS_DIR` (`roles.js:272`). `public/framework/ai/skills/<name>/<role>.md` (e.g. `past-work/mastermind.md`, `past-work/worker.md`) are role-specific variants a skill's own `SKILL.md` points a reader to once it is already loaded — never read by `roles.js`, never auto-inlined.
++
++## Does every kind of agent get "read the folder's readme"?
++
++- **Mastermind/minion/page-mastermind, task-dir or path spawn:** yes — the chain or `path-readmes` block, computed and verified by code.
++- **Reviewer, checker, clarity, voter:** no — one-pass roles get no chain; they rely on the role readme alone.
++- **`directory-mastermind`:** yes, a different way — `directory.js opening(dir)` hands it that folder's own files as its first message, not the generic chain.
++- **master-assistant, page-assistant, every voice seat:** no — `setting_sources:[]` and no chain; whatever their own brief states is all they get.
++- **VS Code tab:** no automatic chain — `agents.md` tells it to read root-down by hand; nothing enforces it.
++- **Design-repo agent:** no — its own CLAUDE.md names three files, not a chain, and never reaches this repo's rule at all.
++- **Cloud agent (`/mcp/remote`):** no — `RemoteMCP.INSTRUCTIONS` is the whole brief; no filesystem chain exists for it (it is not on this machine).
+diff --git a/public/framework/ai/system/page.jsonl b/public/framework/ai/system/page.jsonl
+index 6c6ebb0ffb..5442c67bb0 100644
+--- a/public/framework/ai/system/page.jsonl
++++ b/public/framework/ai/system/page.jsonl
+@@ -4,3 +4,6 @@
+ {"file":"readme.md"}
+ {"file":"tasks/"}
+ {"file":"ai/"}
++{"file":"instructions/page.jsonl","nav":{"title":"Instructions","icon":"menu_book"}}
++{"ts":"2026-12-07T16:42:36-06:00","file":"instructions/"}
++{"file":"instructions/page.jsonl","nav":{"title":"Instructions","icon":"menu_book"}}
+diff --git a/public/framework/ai/system/readme.md b/public/framework/ai/system/readme.md
+index 644f7a29b3..f696ce115e 100644
+--- a/public/framework/ai/system/readme.md
++++ b/public/framework/ai/system/readme.md
+@@ -1,12 +1,12 @@
+-# System tab: what is here, and what is not
++# System tab: the maps of the AI system
+ 
+-The AI page's **System** tab. Today this folder holds one thing:
++The AI page's **System** tab ([/framework/ai/system/](/framework/ai/system/)). Each folder here is one map you can open as a page:
+ 
+-- [`models/`](models/) — `now.json`, which agent runs on which model (computed by `node Server/ModelsNow.mjs --write` from roles, the live registry and spend). It answers *which model for which job*; it does not map the AI systems.
++- [`instructions/`](instructions/readme.md): **where every kind of agent gets its instructions**, checked against the code (VS Code tab, Servex spawn by role, voice seats, cloud agents, the design repo), what is logged about it, and which agents get the readme rule. The system architect keeps it true.
++- [`models/`](models/): `now.json`, which agent runs on which model (computed by `node Server/ModelsNow.mjs --write` from roles, the live registry and spend).
++- `tasks/`, `ai/`: this folder's task and log records.
+ 
+-The map of the AI systems lives elsewhere: [`../systems-map.md`](../systems-map.md) (where each system lives and how fresh its readme is), [`../readme.md`](../readme.md) ("Every system, one line each"), [`../doc/readme.md`](../doc/readme.md) (all docs by subsystem) and [`../concepts.js`](../concepts.js) / [`../AIOverview.js`](../AIOverview.js) (the System tab's text).
+-
+-Open: the tab has no page for Servex agents, sessions or the page system. Until it does, the readme index above is the map.
++Other maps, not yet pages: [`../systems-map.md`](../systems-map.md) (where each system lives, how fresh its readme is), [`../readme.md`](../readme.md) ("Every system, one line each"), [`../doc/readme.md`](../doc/readme.md) (all docs by subsystem, with the [maps](../doc/readme.md#maps-read-one-before-you-dig)), and [`/Servex/agents/roles/readme.md`](/Servex/agents/roles/readme.md) (the roles and the procedure they share). The System tab's own text is [`../concepts.js`](../concepts.js) / [`../AIOverview.js`](../AIOverview.js).
+ 
+ ## Notes from your asks
+ 
