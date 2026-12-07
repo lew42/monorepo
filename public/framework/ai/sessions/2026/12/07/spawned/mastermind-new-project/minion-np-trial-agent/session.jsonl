@@ -33,3 +33,4 @@
 {"pid_exit":24808,"ended":"2026-12-07T15:50:34-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":32880,"ended":"2026-12-07T15:50:34-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":31240,"ended":"2026-12-07T15:54:36-06:00","code":0,"signal":null,"by":"servex"}
+{"log":{"at":"2026-12-07T16:02:22-06:00","heartbeat":"deliberate","msg":"minion-np-trial-agent its agent is not running: it was stopped on purpose by mastermind-new-project at 2026-12-07T15:56:57-06:00; not revived."}}
