@@ -1,0 +1,28 @@
+// Row builders for the Navigation page; pasted after nav-lib.js. Ids from call 1 (2026-12-07).
+const ROOT=await N('315:3'),HS=await N('315:114'),SH=await N('315:115'),ML=await N('315:63');
+const SHH={500:900,1000:720,1920:1000},SW={1000:440,1920:560},NC={500:1,1000:2,1920:3};
+const MD=W=>W===500?'m':W===1000?'d':'x';
+const cols=(parent,n,gap='gap')=>{const r=AL('h',{name:'Columns',gap});add(parent,r,'FILL');r.counterAxisAlignItems='MIN';const cs=[];for(let i=0;i<n;i++){const c=AL('v',{name:'Column '+(i+1),gap});add(r,c,'FILL');cs.push(c);}return cs;};
+const card=async(parent,title,body,o={})=>{const c=AL('v',{name:'Card · '+title,fill:'card-fill',pad:'pad',gap:'text-gap'});add(parent,c,'FILL');if(o.kicker)await tx(c,'h4',o.kicker,{color:'muted'});await tx(c,o.ts||'h3',title);if(body)await tx(c,'body',body,{color:'muted'});return c;};
+const variant=async(num,title,cap)=>{const f=AL('v',{name:num+' · '+title,gap:'pad'});add(ROOT,f);const hd=AL('v',{name:'Heading',gap:'text-gap'});add(f,hd);await tx(hd,'h2',num+' · '+title,{fill:false});await tx(hd,'body',cap,{color:'muted',w:1400});return f;};
+const sub=async(vf,label,widths=[500,1000,1920])=>{const s=AL('v',{name:label,gap:'gap'});add(vf,s);await tx(s,'label',label,{fill:false});const r=AL('h',{name:'Widths',gap:80});add(s,r);r.counterAxisAlignItems='MIN';const cs={};for(const W of widths){const c=AL('v',{name:String(W),gap:'text-gap'});add(r,c);await tx(c,'h4',String(W),{color:'muted',fill:false});cs[W]=c;}return cs;};
+const screen=(c,W,H,name)=>{const s=AL('v',{name:name||'Screen '+W,w:W,h:H||SHH[W],clip:true});add(c,s);mode(s,MD(W));fillV(s,'section-fill');return s;};
+const header=(s,st,title,parent,o={})=>{const v=HS.children.find(c=>c.name==='State='+st);const h=v.createInstance();add(s,h,'FILL');const p={Title:title,'Show parent':!!parent,'Show status':o.status!==false};if(parent)p.Parent=parent;setP(h,p);return h;};
+const pageBody=async(parent,pg,W,o={})=>{const p=AL('v',{name:'Page · '+pg.title,pad:'pad',gap:'gap',clip:true});add(parent,p,'FILL','FILL');p.counterAxisAlignItems='CENTER';if(o.dim)p.opacity=0.35;
+ const inner=AL('v',{name:'Content',gap:'gap'});add(p,inner,'FILL');if(W===1920){try{inner.setBoundVariable('maxWidth',V.squeeze);}catch(e){inner.maxWidth=1600;}}
+ if(!o.from)await tx(inner,'body',pg.intro,{max:800});
+ for(const [h,cs] of pg.secs.slice(o.from||0)){const sec=AL('v',{name:'Section · '+h,gap:'text-gap'});add(inner,sec,'FILL');await tx(sec,'h2',h);const cl=cols(sec,NC[W]);for(let i=0;i<cs.length;i++)await card(cl[i%cl.length],cs[i][0],cs[i][1]);}
+ return p;};
+const sheet=async(parent,items,W,o={})=>{const s=SH.createInstance();add(parent,s,'FILL',o.full?'FILL':null);const sl=s.findAllWithCriteria({types:['SLOT']})[0];for(const c of [...sl.children])c.remove();for(const it of items)await item(sl,it,ML);
+ if(o.full){setP(s,{'Show scroll edge':true,More:o.more||'Scroll for more'});sl.layoutSizingVertical='FILL';sl.clipsContent=true;}
+ if(W===500||o.flat){s.strokeTopWeight=0;s.strokeLeftWeight=0;s.strokeRightWeight=W===500?0:1;s.strokeBottomWeight=W===500?1:0;}return s;};
+const overlay=async(s,W,items,pg,o={})=>{
+ if(W===500){await sheet(s,items,W,o);if(!o.full){const sc=AL('v',{name:'Scrim',fill:'darken'});add(s,sc,'FILL','FILL');await pageBody(sc,pg,W,{dim:true});}return;}
+ const b=AL('h',{name:'Body · menu open',fill:'darken'});add(s,b,'FILL','FILL');const L=AL('v',{name:'Anchored under the header',w:SW[W]});add(b,L,null,'FILL');await sheet(L,items,W,o);await pageBody(b,pg,W,{dim:true});};
+const SITE=[['System',['Tokens','Components','Layouts',{l:'Recipes',m:'10'},'Rules','Index','Index 2','Twins','Parity','Cutouts','Layout / Padding','Lint','Audit']],['Characters',['Models','Sofia 3D','3D viewers',{l:'Owls',m:'8'},'Sofia concepts']],['Results',['Exospine','Review Dec 1','Site audit']],['Proposals',['CSS and theme','Agents and app state']],['Docs',['Docs index','Every doc']]];
+const siteItems=(cur)=>{const a=[];for(const [t,ps] of SITE){a.push('#'+t);for(let p of ps){if(typeof p==='string')p={l:p};a.push(p.l===cur?{...p,sel:1}:p);}}a.push('-',{l:'Status',i:'insights'});return a;};
+const P={
+ tokens:{title:'Tokens',parent:'System',intro:'Figma variables are the source of truth. The web copy in l42.css is generated from them; nothing in it is edited by hand.',secs:[['Color',[['text','Body text and icons; flips in Dark.'],['card-fill','White cards, sidebars and panels.'],['section-fill','The base behind cards.']]],['Scale',[['pad','Padding for cards and sections.'],['gap','Space between blocks.'],['text-gap','Label to field, lines in a stack.']]],['Text styles',[['h1 to h4','Montserrat, bound to Scale.'],['body and label','Running text and controls.'],['small and code','Meta lines and code.']]],['Figma and web',[['Export','One read-only call.'],['Diff','Lists each token that drifted.'],['Gen','Rewrites the token block.']]]]},
+ exospine:{title:'Exospine',parent:'Results',intro:'XS1 images from the Exospine generation session.',secs:[['XS1 images',[['Front','Full figure.'],['Side','Profile.'],['Back','The spine plates.']]],['Notes',[['Model','The generator and its settings.'],['Cost','What the round cost.'],['Next','What to try next.']]]]},
+ owls:{title:'Owls',parent:'Characters',intro:'Orrin and the other owls: images and voice lines by round, a page per character, and the treehouse.',secs:[['Characters',[['Orrin','The lead owl.'],['Lumi','Character page.'],['Mira','Character page.'],['Kib','Character page.'],['Rook','Character page.'],['Vessa','Character page.']]],['Rounds',[['Round 1','First images.'],['Round 2','Retagged foot studies.'],['Voice lines','By character.']]]]},
+};
