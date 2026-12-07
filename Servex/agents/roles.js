@@ -31,7 +31,7 @@ import { capped_chain } from "./readme-chain.js";
  * Everyone (but minions and the front desk) is auto-compacted at turn end only past the safety ceiling (400k) or memory.
  * `sleep` (the owner, 2026-10-23): an agent about to go dormant with more context than this compacts first, then sleeps,
  * so it wakes small. Default SERVEX_SLEEP_COMPACT_TOKENS (100k), never above half the window (Agent.sleep_compact). */
-export const MASTERMIND_COMPACT = { tokens: 150000, sleep: 100000 };
+export const MASTERMIND_COMPACT = { tokens: 300000, sleep: 300000 };   // 2026-12-07: was 150k/100k; agents.md "compact around 300k", context loss is the bigger risk (roles/mastermind.md)
 export function compact_after(role){ const r = ROLES[canonical(role)]; return r && "compact_after" in r ? r.compact_after : undefined; }
 
 export const ROLES = {

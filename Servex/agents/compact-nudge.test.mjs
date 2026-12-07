@@ -20,27 +20,27 @@ function fake(over = {}){
 	return { a, sent, events };
 }
 
-{ // below the role line (150k): nothing
-	const { a } = fake({ context: 149000 });
-	t(a.nudge() === null && a.oversized() === null, "under 150k: no nudge, no compact");
+{ // below the role line (300k): nothing
+	const { a } = fake({ context: 299000 });
+	t(a.nudge() === null && a.oversized() === null, "under 300k: no nudge, no compact");
 }
 { // over the role line: the nudge, never an auto /compact
-	const { a, sent, events } = fake({ context: 160000 });
-	t(a.oversized() === null, "160k is not a reason to auto-compact");
-	t(a.nudge_send() === true, "160k idle: nudged");
+	const { a, sent, events } = fake({ context: 310000 });
+	t(a.oversized() === null, "310k is not a reason to auto-compact");
+	t(a.nudge_send() === true, "310k idle: nudged");
 	t(sent.length === 1 && sent[0].note.from === "servex-compact-nudge", "sent through send() with a servex-* from");
-	t(/160,000 tokens \(16% of the window\), cache warm \(last turn 0 minutes ago\)\. You are idle\. Compact at your next natural break/.test(sent[0].text), sent[0].text);
-	t(events[0].type === "compact_nudge" && events[0].context === 160000 && events[0].cache === "warm", "logged {type:compact_nudge, context, cache}");
+	t(/310,000 tokens \(31% of the window\), cache warm \(last turn 0 minutes ago\)\. You are idle\. Compact at your next natural break/.test(sent[0].text), sent[0].text);
+	t(events[0].type === "compact_nudge" && events[0].context === 310000 && events[0].cache === "warm", "logged {type:compact_nudge, context, cache}");
 	a.state = "idle";   // the nudge turn ends, context barely moved
-	a.context = 163000;
+	a.context = 313000;
 	t(a.nudge() === null, "once per idle period: +3k does not re-nudge");
-	a.context = 160000 + NUDGE_GROWTH;
+	a.context = 310000 + NUDGE_GROWTH;
 	t(a.nudge() === null, "grew by 20k: not yet, the step is 5% of the window (50k on 1M)");
-	a.context = 210000;
+	a.context = 360000;
 	t(a.nudge() !== null, "grew by 50k: the next step reminder");
 }
 { // cold cache
-	const { a } = fake({ context: 300000, turn_ended_at: Date.now() - 12 * 60000 });
+	const { a } = fake({ context: 330000, turn_ended_at: Date.now() - 12 * 60000 });
 	t(/cache cold \(last turn 12 minutes ago\)/.test(a.nudge()), "12 minutes ago reads cold");
 }
 { // age is not a reason
@@ -69,7 +69,7 @@ function fake(over = {}){
 	t(fake({ context: 500000, one_shot: true }).a.nudge() === null, "fork: never nudged");
 }
 { // the nudge turn's own result wakes no parent
-	const { a } = fake({ context: 160000, parent: "boss", host: { watch(){}, wake_parent(){ woke.push(1); } }, log(){} });
+	const { a } = fake({ context: 310000, parent: "boss", host: { watch(){}, wake_parent(){ woke.push(1); } }, log(){} });
 	const woke = [];
 	a.nudge_send();
 	a.emit = Agents.Agent.prototype.emit;
