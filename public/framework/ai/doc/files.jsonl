@@ -118,7 +118,7 @@
 {"file":"audits.md"}
 {"file":"prompt-audit.md"}
 {"file":"readme-system.md"}
-{"file":"agent-context.md"}
+{"file":"../system/instructions/readme.md"}
 {"file":"records.md"}
 {"file":"agent-rules.md"}
 {"file":"code-shape.md"}
@@ -140,3 +140,4 @@
 {"file":"built-index.md"}
 {"file":"past-work-audit-design.md"}
 {"file":"prompt-refinement-and-tasks.md"}
+{"file":"../page.js","nav":{"title":"AI","icon":"smart_toy","description":"The AI system: who does the work, how it is tracked, and how it lands."}}

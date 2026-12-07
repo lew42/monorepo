@@ -8,7 +8,7 @@ A map lists every piece of one system (each class, tool, writer and file) in one
 
 | Map | What it lists | Read it when |
 |---|---|---|
-| [agent-context.md](agent-context.md) | What each role is given to read at start (readme chain, role readme, skills, tools) and what it costs in tokens | you change what an agent reads, or an agent seems not to know something |
+| [the instructions map](../system/instructions/readme.md) | What each role is given to read at start (readme chain, role readme, skills, tools) and what it costs in tokens | you change what an agent reads, or an agent seems not to know something |
 | [Servex/doc/tools-map.md](/Servex/doc/tools-map.md) | Every Servex tool, grouped, and the compacted set | you add, rename or look for a tool |
 | [core/Item/doc/map.md](/framework/core/Item/doc/map.md) | Every class, store, tool and writer that makes or saves items | you write or read a JSONL log, page, task or session |
 | [core/Task/doc/process.md](/framework/core/Task/doc/process.md) | Processes: a task whose phases node runs in order (Process, ProcessRunner, `item` tool) | you run multi-phase work or touch task completion |

@@ -1,4 +1,4 @@
-# Agent context: what each agent is given, and what is logged about it (map, 2026-12-07)
+# Instructions: where each kind of agent gets its instructions, and what is logged about it (map, 2026-12-07)
 
 A map, checked against the code on 2026-12-07; the 2026-10-22 version's "(branch)" notes are gone — that branch (role text in the system prompt) merged and is now the only path. Plan that made it visible: [the plan](/framework/ai/sessions/2026/10/20/session-e00f55c9/sessions-and-tasks/agent-context/plan.md).
 

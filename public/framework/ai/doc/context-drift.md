@@ -27,4 +27,4 @@ This page lists what Servex does about it and the factors that make it hard. Its
 ## Sources
 
 - The owner's worry, 2026-10-22: [Servex/agents/doc/owner-2026-10-16-compaction.md](/Servex/agents/doc/owner-2026-10-16-compaction.md), "What compaction keeps"
-- What each role is given at start: [agent-context.md](agent-context.md)
+- What each role is given at start: [the instructions map](../system/instructions/readme.md)

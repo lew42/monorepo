@@ -1,12 +1,12 @@
-# System tab: what is here, and what is not
+# System tab: the maps of the AI system
 
-The AI page's **System** tab. Today this folder holds one thing:
+The AI page's **System** tab ([/framework/ai/system/](/framework/ai/system/)). Each folder here is one map you can open as a page:
 
-- [`models/`](models/) — `now.json`, which agent runs on which model (computed by `node Server/ModelsNow.mjs --write` from roles, the live registry and spend). It answers *which model for which job*; it does not map the AI systems.
+- [`instructions/`](instructions/readme.md): **where every kind of agent gets its instructions**, checked against the code (VS Code tab, Servex spawn by role, voice seats, cloud agents, the design repo), what is logged about it, and which agents get the readme rule. The system architect keeps it true.
+- [`models/`](models/): `now.json`, which agent runs on which model (computed by `node Server/ModelsNow.mjs --write` from roles, the live registry and spend).
+- `tasks/`, `ai/`: this folder's task and log records.
 
-The map of the AI systems lives elsewhere: [`../systems-map.md`](../systems-map.md) (where each system lives and how fresh its readme is), [`../readme.md`](../readme.md) ("Every system, one line each"), [`../doc/readme.md`](../doc/readme.md) (all docs by subsystem) and [`../concepts.js`](../concepts.js) / [`../AIOverview.js`](../AIOverview.js) (the System tab's text).
-
-Open: the tab has no page for Servex agents, sessions or the page system. Until it does, the readme index above is the map.
+Other maps, not yet pages: [`../systems-map.md`](../systems-map.md) (where each system lives, how fresh its readme is), [`../readme.md`](../readme.md) ("Every system, one line each"), [`../doc/readme.md`](../doc/readme.md) (all docs by subsystem, with the [maps](../doc/readme.md#maps-read-one-before-you-dig)), and [`/Servex/agents/roles/readme.md`](/Servex/agents/roles/readme.md) (the roles and the procedure they share). The System tab's own text is [`../concepts.js`](../concepts.js) / [`../AIOverview.js`](../AIOverview.js).
 
 ## Notes from your asks
 
