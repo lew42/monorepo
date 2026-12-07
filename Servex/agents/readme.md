@@ -57,6 +57,16 @@ one: `AgentLocation.js` + `AgentLocation.test.mjs`; how to pass them:
 Since 2026-10-18 the same spawn also writes `<task dir>/past-work.md` (what already exists on the
 brief's title, `Agents.past_work()` calling `PastWork.task()`) and tells the agent to read it first. No title: skipped, one log line.
 
+**The readme chain above is only the agent's OPENING context — it goes stale the moment the agent wanders into a
+folder it never started in.** `ReadmeNudge.js` (the owner, 2026-12-07; `public/framework/ai/agents.md` "Read, in
+this order", item 3) is the PreToolUse hook that keeps the rule alive for the rest of the session: before a
+`Read`/`Edit`/`Write`/`MultiEdit`/`NotebookEdit`/`Glob`/`Grep` touches a path, it says which readme in that path's
+chain is still unseen (nearest first, capped at 3, each one nudged once). `Agent.readme_nudge()` wires it into
+`sdk_hooks()`, seeded with exactly the readmes `role_prompt()` put in the system prompt (`path_parts`' kept files for
+`path ?? alias_path(role)`; no path, nothing seeded); skipped for a one-shot fork or an agent with its own `system`
+prompt, same as the role reminder; off with `SERVEX_README_NUDGE=0`. A `Glob`/`Grep` with no `path` does not nudge. The same class also runs
+outside Servex, in a plain VS Code tab: [`../../.claude/hooks/readme.md`](../../.claude/hooks/readme.md#readme-nudgemjs).
+
 Every spawn has a task dir since 2026-10-18: a bare prompt gets `ai/sessions/<day>/<caller's session folder, else spawned>/<agent id>/` from `Agents.default_task()`; `task: false` is the one opt-out, and a one-pass role (reviewer, clarity, checker) never gets a dir (its output goes in the task it reviews) (`decision` in `ai/sessions/2026/10/13/session-730e8a7b/mastermind-repo-slim/spawn-always-task/task.jsonl`).
 The clarity hook (`Server/clarity.mjs`, `ClarityGate.skip`, test `Server/clarity.test.mjs`) skips an agent in the one-pass roles or whose id starts with `clarity-`: no reviewer of a reviewer, one log line per agent in `.claude/skills/clarity/flags.jsonl`.
 
@@ -132,6 +142,7 @@ Test: `node Servex/agents/close-loop.test.mjs` (temp task dirs, no live Servex).
 `Experts.js` (module experts: a checkpoint per module, `ask_expert`, `load_module` — [`doc/experts.md`](./doc/experts.md)) ·
 `readme-chain.js` + `readme-chain.test.mjs` (a fresh, directory-bound agent's opening context,
 [`doc/readme-chain.md`](../doc/readme-chain.md)) ·
+`ReadmeNudge.js` + `ReadmeNudge.test.mjs` (the PreToolUse nudge toward an unseen readme, for the rest of the session) ·
 `demo.mjs` · `fork-proof.mjs` · `experts-proof.mjs` · `revive-proof.mjs` · `revive-guard-proof.mjs` · `queue-proof.mjs` · `wake-proof.mjs` · `jobs-proof.mjs` (the proofs) ·
 `doc/traps.md` (what the SDK does not tell you) · `doc/jobs.md` · `doc/names.md` · `doc/task-mastermind-long-form.md` (file name kept; the long form of the one-task section in `roles/mastermind.md`)
 

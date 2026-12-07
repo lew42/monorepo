@@ -13,9 +13,10 @@ import Log from "../Log.js";
 import { stamp, place } from "../home.js";
 import SpawnLog from "../SpawnLog.js";
 import Registry, { alive } from "./Registry.js";
-import { defaults as role_defaults, opening, injected, compact_after as role_compact_after, role_system, role_reminder, role_readme_path, alias_path, path_check, path_note } from "./roles.js";
+import { defaults as role_defaults, opening, injected, compact_after as role_compact_after, role_system, role_reminder, role_readme_path, alias_path, path_check, path_note, path_parts } from "./roles.js";
 import AgentLocation from "./AgentLocation.js";
 import { first_prompt } from "./readme-chain.js";
+import ReadmeNudge from "./ReadmeNudge.js";
 import Task from "../../public/framework/core/Task/Task.js";
 import Session from "../../public/framework/core/Session/Session.js";
 import TaskDirs from "../../Server/TaskDirs.mjs";
@@ -1412,6 +1413,25 @@ Agents.Agent = class Agent {
 		return text && !this.role_prompt() ? text.replace("Your full role text is in your system prompt and at", "Your full role text is at") : text;
 	}
 
+	/* THE README NUDGE (the owner, 2026-12-07; public/framework/ai/agents.md "Read, in this order", item 3): a
+	 * PreToolUse hook that surfaces an unseen readme in the chain of whatever file or folder the agent is about
+	 * to touch — see Servex/agents/ReadmeNudge.js. Skipped for a one-shot fork (answering one question, never
+	 * "working in a folder") and an agent with its own `system` prompt (no `path` chain to seed it from) — the
+	 * same two exclusions `reminder_text()` makes above. The readmes the system prompt's own chain already
+	 * carries (`this.path`, via `role_prompt()`/`readme-chain.js`) start seeded as already seen. */
+	readme_nudge(){
+		if (this.one_shot || this.system || process.env.SERVEX_README_NUDGE === "0") return null;
+		if (!this._readme_nudge){
+			this._readme_nudge = new ReadmeNudge();
+			/* Seed exactly what role_prompt() put in the system prompt: path_parts' kept readmes for the same dir (a readme
+			 * dropped over the size cap was never shown, so it can still be nudged); no path, nothing seeded (review, 2026-12-07). */
+			const repo = [this.repo, this.cwd].find(d => d && fs.existsSync(d));
+			const dir = this.path ?? alias_path(this.role);
+			if (dir != null && repo) for (const f of path_parts(dir, { repo }).files) if (f.kind === "readme") this._readme_nudge.seen.add(f.file);
+		}
+		return this._readme_nudge;
+	}
+
 	live_context(){
 		const c = this.last_usage;
 		return c ? (c.input_tokens ?? 0) + (c.cache_read_input_tokens ?? 0) + (c.cache_creation_input_tokens ?? 0) + (c.output_tokens ?? 0) : (this.context ?? 0);
@@ -1435,12 +1455,14 @@ Agents.Agent = class Agent {
 		return { hookSpecificOutput: { hookEventName: event, additionalContext: this.reminder_text() } };
 	}
 
-	/* The SDK hooks: the spec's own, the role reminder's two, and a fork's refusal. */
+	/* The SDK hooks: the spec's own, the role reminder's two, the readme nudge's PreToolUse, and a fork's refusal. */
 	sdk_hooks(){
 		let h = this.sdk?.hooks ?? {};
 		if (this.reminder_text()) h = { ...h,
 			UserPromptSubmit: [...(h.UserPromptSubmit ?? []), { hooks: [async input => this.remind_hook("UserPromptSubmit", input)] }],
 			PostToolUse: [...(h.PostToolUse ?? []), { hooks: [async input => this.remind_hook("PostToolUse", input)] }] };
+		if (this.readme_nudge()) h = { ...h,
+			PreToolUse: [...(h.PreToolUse ?? []), { hooks: [async input => this.readme_nudge().hook(input.tool_name, input.tool_input ?? {})] }] };
 		return this.one_shot ? this.refusal(h).hooks : h;
 	}
 
