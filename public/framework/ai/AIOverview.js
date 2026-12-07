@@ -24,7 +24,7 @@ import DataGrid from "../ext/DataGrid/DataGrid.js";
 const VIRTUAL_TABS = ["inbox", "log", "system"];
 // The System tab's own pages (/framework/ai/system/<name>/). Each still answers at its old
 // url, /framework/ai/<name>/, so no link breaks (ai/page.js route()).
-const SYSTEM_PARTS = ["skills", "claude-md", "objects", "authoring", "models", "thinking", "data", "saving"];
+const SYSTEM_PARTS = ["instructions", "skills", "claude-md", "objects", "authoring", "models", "thinking", "data", "saving"];
 
 /* THE REST OF THE TAB BAR IS DETECTED, NOT HAND-LISTED (the owner, relayed 2026-10-01): a
    child joins the strip when its OWN page.jsonl says `{"settings":{"tab":true}}` — optionally
@@ -163,6 +163,7 @@ export class AIOverview {
 						details(() => { summary("Servex also watches itself"); SystemClasses.cards(["Heartbeat", "TaskLoop", "Worktrees", "Monitor", "Assistant"]); });
 					});
 					AIOverview.section("Documentation and readmes", "How agents and you find what is true: readmes are the index, doc/ holds the detail, skills say how to write both.", () => cards([
+						{ name: "Instructions", icon: "menu_book", gist: "Where each kind of agent gets its instructions, checked against the code.", href: url + "instructions/" },
 						{ name: "Readmes", icon: "menu_book", gist: "Every folder's index, and the chain a fresh agent reads root first.", href: base + "readmes/" },
 						{ name: "Documentation skill", icon: "school", gist: "How to keep a module's readme, page and doc/ true before a task lands.", href: url + "skills/documentation/" },
 						{ name: "Skills", icon: "school", gist: "How to do one kind of job well, one page per skill.", href: url + "skills/" },
@@ -175,7 +176,7 @@ export class AIOverview {
 						{ name: "Servex", icon: "hub", gist: "The process that runs the agents. Its own docs.", href: "/framework/servex/" },
 						{ name: "Design system", icon: "palette", gist: "How a page looks: layout, spacing, colour, controls, content.", href: "/framework/design/" },
 						{ name: "Code system", icon: "code", gist: "How the code is written: objects, pages, views, the traps.", href: "/framework/code/" },
-						{ name: "Per-module ai/ folders", icon: "folder_special", gist: "What writes log.jsonl and the voice transcripts beside each module.", href: file_link("public/framework/ai/doc/design/module-ai-dirs.md") },
+						{ name: "Per-module ai/ folders", icon: "folder_special", gist: "What writes log.jsonl and the voice transcripts beside each module.", href: base + "doc/design/module-ai-dirs.md" },
 					]));
 					AIOverview.section("Running now", "The agents this Servex holds right now.", () => SystemClasses.liveAgents());
 					AIOverview.section("Where each piece lives", "Agents start through the Claude Agent SDK; models come from Anthropic, OpenRouter or a local server.", () => cards([
@@ -275,6 +276,11 @@ export class AIOverview {
 					]);
 				},
 			},
+		};
+		/* THE INSTRUCTIONS MAP (2026-12-07): where each kind of agent gets its instructions, kept by the system architect. */
+		pages.instructions = {
+			title: "Instructions", icon: "menu_book",
+			content(){ return md.file(import.meta, "system/instructions/readme.md", { h1: false }); },
 		};
 		pages["claude-md"] = {
 			title: "CLAUDE.md", icon: "description",

@@ -85,5 +85,7 @@ function fake(over = {}){
 	const r = fake().a.reminder_text();
 	t(r && !/in your system prompt/.test(r) && r.includes("Your full role text is at Servex/agents/roles/minion.md"), "off switch: the reminder names only the file");
 	delete process.env.SERVEX_ROLE_IN_SYSTEM;
+	const b = fake({ task: { brief: "x/requirements.md", dir: "x" } }).a.reminder_text();
+	t(b?.includes("Your brief: x/requirements.md; your task log is in x. Re-read it after a compaction."), "a task with a brief: the reminder names it");
 }
 console.log(`role-system: ${n} checks passed`);

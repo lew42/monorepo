@@ -28,7 +28,7 @@ A handover file written by an AI depends on that AI remembering to write it, at 
 | What already exists on a topic | `Server/PastWork.mjs` → `past-work.md` beside each brief | every spawned agent, before it plans |
 | A child's progress | the child's own `session.jsonl`, tailed by its parent | the parent agent |
 
-**Computed state needs a live computer.** On 2026-10-20 the `TaskState.mjs --watch` child that keeps `ai/index.json` current died at a Servex restart (its lock was left from 15:16, its last write 15:31), and the Inbox sat stale for 30 minutes until an agent restarted it by hand. A child a supervisor spawns once and never checks is a view an agent has to refresh, which CLAUDE.md's last law forbids. Fixed: `TaskLoop.watch_state()` respawns it when it exits, at most once a minute. Not covered yet: a watcher that hangs without exiting (a tick that checks `index.json`'s age would catch it).
+**Computed state needs a live computer.** On 2026-10-20 the `TaskState.mjs --watch` child that keeps `ai/index.json` current died at a Servex restart (its lock was left from 15:16, its last write 15:31), and the Inbox sat stale for 30 minutes until an agent restarted it by hand. A child a supervisor spawns once and never checks is a view an agent has to refresh, which agents.md's "Stream, don't poll" forbids. Fixed: `TaskLoop.watch_state()` respawns it when it exits, at most once a minute. Not covered yet: a watcher that hangs without exiting (a tick that checks `index.json`'s age would catch it).
 
 ## The tab prompt log: who reads it, what it costs
 

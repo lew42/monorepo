@@ -12,7 +12,7 @@ for a role that is neither the voice pair nor a one-off worker, is still **3 min
 At most **5 agents work at once**. A new spawn above that waits in the spawn queue until one
 of them ends its turn.
 
-An agent about to go dormant with more than **100k tokens** of context **compacts first, then
+An agent about to go dormant with more than **100k tokens** of context (a mastermind: **300k**) **compacts first, then
 sleeps**, so it wakes small. Past **400k tokens** or **500 MB** it is compacted when its turn ends,
 whatever happens next. Details: "Compaction", below.
 
@@ -136,10 +136,10 @@ No timer drops a queued spawn: memory, the cap and the monitor only keep it queu
 
 All compaction rules and the factors behind them now live in one place: [`public/framework/ai/doc/compaction.md`](../../public/framework/ai/doc/compaction.md). In short:
 
-- **Compact before sleep** (2026-10-23): an agent about to go dormant with more than 100k tokens (or half the
+- **Compact before sleep** (2026-10-23): an agent about to go dormant with more than 100k tokens (a mastermind 300k, since 2026-12-07; or half the
   window) compacts first, then sleeps, so it wakes small. `Agent.sleep_compact()`, hooked into `Agent.sleep("idle")`;
   the line can be set per role as `compact_after.sleep`. One warm compaction of 158k cost $0.24 and left 17k.
-- **The nudge:** an idle agent past 150k (mastermind) or 200k gets one message and may `compact_self`.
+- **The nudge:** an idle agent past 300k (mastermind) or 200k gets one message and may `compact_self`.
 - **The ceiling:** past 400k tokens or 500 MB, compacted at turn end; a memory compaction restarts the process.
 - **Left out:** minions, the standing front desk, forks.
 - Memory is read every 5 minutes (`Global.measure()`), each claude.exe matched to its agent by session id.

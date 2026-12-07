@@ -68,7 +68,7 @@ Each role names a skill in `roles.js`. The owner prefers a readme to a skill: th
 
 ## Maps and the plan for the direction above (2026-10-22)
 
-- ✅ [agent-context.md](agent-context.md): every role and start, what it loads, what is logged, whether a hook can inject text.
+- ✅ [the instructions map](../system/instructions/readme.md): every role and start, what it loads, what is logged, whether a hook can inject text.
 - ✅ [Servex/doc/tools-map.md](/Servex/doc/tools-map.md): every tool, and a compacted set. ✅ [core/Item/doc/map.md](/framework/core/Item/doc/map.md): the item system.
 - ✅ [The plan](/framework/ai/sessions/2026/10/20/session-e00f55c9/sessions-and-tasks/agent-context/plan.md): ten slices, measured chain sizes (median 5,129 tokens, max 10,420; the 12,000 cap never fires).
 

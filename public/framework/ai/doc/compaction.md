@@ -8,11 +8,12 @@ This page is the one home for Servex's compaction rules and the factors that mak
 
 ## The rules today (the code: `Servex/agents/Agents.js`)
 
-1. **Compact before sleep** (the owner, 2026-10-23). An agent about to go dormant compacts first if its context is over its sleep line, then sleeps. The line is 100k tokens, or half the window if that is lower (`SERVEX_SLEEP_COMPACT_TOKENS`, or per role as `compact_after.sleep` in `roles.js`). The next message then wakes a small agent. Code: `Agent.sleep_compact()`.
-2. **The nudge** (2026-10-16, with step reminders added 2026-10-22). An idle agent past its role's line (a mastermind at 150k, others at 200k) gets a message with its context size and cache state. It may compact itself with the `compact_self` tool. It is reminded again each time its context grows another 5% of the window. Node only reminds; the agent decides. Code: `Agent.nudge()`.
+1. **Compact before sleep** (the owner, 2026-10-23). An agent about to go dormant compacts first if its context is over its sleep line, then sleeps. The line is 100k tokens (300k for a mastermind, `MASTERMIND_COMPACT` in `roles.js`), or half the window if that is lower (`SERVEX_SLEEP_COMPACT_TOKENS`, or per role as `compact_after.sleep` in `roles.js`). The next message then wakes a small agent. Code: `Agent.sleep_compact()`.
+2. **The nudge** (2026-10-16, with step reminders added 2026-10-22). An idle agent past its role's line (a mastermind at 300k, others at 200k) gets a message with its context size and cache state. It may compact itself with the `compact_self` tool. It is reminded again each time its context grows another 5% of the window. Node only reminds; the agent decides. Code: `Agent.nudge()`.
 3. **The safety ceiling.** Past 400k tokens (`SERVEX_COMPACT_TOKENS`) or 500 MB of process memory (`SERVEX_COMPACT_MB`), the agent compacts at the end of its turn, whatever else is going on. A memory compaction also restarts the process, because a process keeps the heap it grew. Code: `Agent.oversized()`.
 4. **Who is left out:** minions (`compact_after: null`; they live 10-30 minutes), the standing front desk (`assistant-*`, `manager-*`, `master-assistant`, `session-*`, the Dispatcher; Layers.js restarts these fresh from a checkpoint instead), and forks.
-5. **After every compaction** a short role reminder is added to the agent's next prompt or tool call. See [context-drift.md](context-drift.md).
+5. **After every compaction** a short role reminder is added to the agent's next prompt or tool call; it also names the agent's brief (`requirements.md`) and task folder, since the first message that carried them was summarized. See [context-drift.md](context-drift.md).
+6. **A mastermind keeps its context to about 300k** (2026-12-07). Its sleep line and nudge were 100k and 150k, which compacted a mastermind every time it slept between child reports and lost what it had investigated; the owner's rule is the other way round ("context loss is the bigger risk", [roles/mastermind.md](/Servex/agents/roles/mastermind.md); agents.md "compact around 300k"). The cost: waking a cold 300k context rewrites it to cache, about $1 on Sonnet and more on Opus, which masterminds run on; a compaction plus the work lost to it is the larger cost. To go back, set `MASTERMIND_COMPACT` in `roles.js`.
 
 Every nudge, compaction and reminder is logged in the agent's Servex log as `compact_nudge`, `compacting` / `compact` (with `why`, the tokens `before` and `after`, `turn_cost`, `duration_ms`) and `role_reminder`.
 
@@ -28,6 +29,12 @@ Every nudge, compaction and reminder is logged in the agent's Servex log as `com
 - **The CLI's own auto-compact** (`autoCompactEnabled`, `trigger: "auto"`) can still fire near the model window. Servex never turns it off.
 - **A compaction holds a working slot** while it runs (the working cap, default 8, [dormant.md](/Servex/doc/dormant.md)).
 - **The system prompt is recorded once** per session (the SDK's `snapshot`). A changed role readme reaches a running session only at its next compaction.
+
+## Agents Servex does not compact
+
+- **VS Code tabs:** Claude Code's own auto-compact near the window, or `/compact` by hand. CLAUDE.md (and so agents.md) and MEMORY.md are reloaded after it; the `SessionStart` hook (`.claude/hooks/session-page.mjs`) re-adds the tab's page line. The role is not re-added: a tab reads its role readme by hand.
+- **Cloud agents (claude.ai voice and text):** claude.ai manages their context; Servex keeps nothing of it. What survives on our side is the `updates` cursor per conversation and the voice session file (`public/ai/v-*.jsonl`); their instructions come back with every connection (the `/mcp/remote` server instructions).
+- **The local voice seats and the front desk** (`Layers.js`, `Sessions.js`): never compacted; they restart fresh from a checkpoint.
 
 ## History and sources
 

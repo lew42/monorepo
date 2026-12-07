@@ -47,3 +47,5 @@ Every `start_job` returned in 0–2 ms ([`jobs-proof.mjs`](../jobs-proof.mjs), a
 - A job never writes to repo files, never starts another job, and never starts an agent.
 - `args` is an object. `tools.js`'s `server()` maps anything that is not a number, a boolean or an array to a string. So to register these tools in-process, that mapping needs an object case first.
 - Wiring: `for (const t of job_tools(servex.agents)) servex.mcp.tool(t)` — not done yet (`MCP.js` is outside this fence).
+
+⬜ Parked (2026-12-07, the owner via voice-app: "keep it simple"): deliver a finished job into an outside caller's inbox so `updates` carries it. The 3-line change and its test are in commit 01f3356057 (reverted). Until then, a cloud caller runs parallel work as one shell call with `&` and `wait`.

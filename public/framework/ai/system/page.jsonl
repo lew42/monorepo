@@ -4,3 +4,5 @@
 {"file":"readme.md"}
 {"file":"tasks/"}
 {"file":"ai/"}
+{"file":"instructions/page.jsonl","nav":{"title":"Instructions","icon":"menu_book"}}
+{"file":"instructions/","nav":{"title":"Instructions: where each kind of agent gets its instructions, and what is logged about it (map, 2026-12-07)"}}

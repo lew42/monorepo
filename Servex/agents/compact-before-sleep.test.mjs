@@ -34,20 +34,20 @@ t(SLEEP_COMPACT_TOKENS === 100000, "the default sleep line is 100k");
 	t(a.sleep("idle") === true && a.state === "dormant" && turns.length === 0, "90k: straight to dormant");
 }
 { // over the line: /compact first, then dormant
-	const { a, turns, events, logs, slept } = fake({ context: 120000 });
-	t(a.sleep_compact() === true, "120k mastermind: compact before sleep");
+	const { a, turns, events, logs, slept } = fake({ context: 320000 });
+	t(a.sleep_compact() === true, "320k mastermind: compact before sleep");
 	t(a.sleep("idle") === false, "sleep() refuses while it compacts");
 	t(a.state === "working" && turns[0] === "/compact" && a.compacting?.why === "sleep", "queued /compact, why=sleep");
-	t(events.some(e => e.type === "compacting" && e.why === "sleep" && e.context === 120000), "logged compacting with the size before");
+	t(events.some(e => e.type === "compacting" && e.why === "sleep" && e.context === 320000), "logged compacting with the size before");
 	a.context = 15000;   // what the compaction left
 	a.compact_done({ queued_turn_count: 0 });
-	t(logs.some(l => l.type === "compact" && l.why === "sleep" && l.before === 120000 && l.after === 15000), "compact line: before and after");
+	t(logs.some(l => l.type === "compact" && l.why === "sleep" && l.before === 320000 && l.after === 15000), "compact line: before and after");
 	t(a.state === "dormant", "then it sleeps");
 	t(slept.length === 1 && slept[0][0] === "mastermind-x", "the dormant line goes through Global.mark_slept");
 	t(events.filter(e => e.type === "dormant").length === 1, "exactly one sleep");
 }
 { // a message that arrived during the compaction: it stays awake for that turn
-	const { a } = fake({ context: 120000 });
+	const { a } = fake({ context: 320000 });
 	a.sleep("idle");
 	a.compact_done({ queued_turn_count: 1 });
 	t(a.state === "working", "a queued message keeps it awake");

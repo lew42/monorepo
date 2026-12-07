@@ -1,0 +1,64 @@
+{
+	"at": "2026-12-07T22:41:42.873Z",
+	"kind": "file",
+	"from": "public/framework/ai/doc/agent-context.md",
+	"to": "public/framework/ai/system/instructions/readme.md",
+	"status": "done",
+	"files": [
+		{
+			"file": "Servex/agents/roles/readme.md",
+			"now": "Servex/agents/roles/readme.md",
+			"edits": [
+				{
+					"line": 2,
+					"col": 473,
+					"from": "../../../public/framework/ai/doc/agent-context.md",
+					"to": "../../../public/framework/ai/system/instructions/readme.md"
+				}
+			]
+		},
+		{
+			"file": "Servex/doc/tools-map.md",
+			"now": "Servex/doc/tools-map.md",
+			"edits": [
+				{
+					"line": 6,
+					"col": 443,
+					"from": "ai/doc/agent-context.md",
+					"to": "ai/system/instructions/readme.md"
+				},
+				{
+					"line": 6,
+					"col": 477,
+					"from": "/framework/ai/doc/agent-context.md",
+					"to": "/framework/ai/system/instructions/readme.md"
+				}
+			]
+		},
+		{
+			"file": "Servex/readme.md",
+			"now": "Servex/readme.md",
+			"edits": [
+				{
+					"line": 67,
+					"col": 292,
+					"from": "/framework/ai/doc/agent-context.md",
+					"to": "/framework/ai/system/instructions/readme.md"
+				}
+			]
+		},
+		{
+			"file": "public/framework/ai/doc/files.jsonl",
+			"now": "public/framework/ai/doc/files.jsonl",
+			"edits": [
+				{
+					"line": 120,
+					"col": 9,
+					"from": "agent-context.md",
+					"to": "../system/instructions/readme.md"
+				}
+			]
+		}
+	],
+	"how": "git"
+}

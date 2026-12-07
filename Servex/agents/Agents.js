@@ -1409,8 +1409,11 @@ Agents.Agent = class Agent {
 	reminder_text(){
 		/* An agent with its own system prompt (the voice pair, the directory mastermind) has no role text to point back to. */
 		if (process.env.SERVEX_ROLE_REMINDER === "0" || this.one_shot || this.system) return null;
-		const text = role_reminder(this.role);
-		return text && !this.role_prompt() ? text.replace("Your full role text is in your system prompt and at", "Your full role text is at") : text;
+		let text = role_reminder(this.role);
+		if (text && !this.role_prompt()) text = text.replace("Your full role text is in your system prompt and at", "Your full role text is at");
+		/* The brief rides in the first message, which /compact summarizes (context-drift.md): point back at the file. */
+		if (text && this.task?.brief) text += `\nYour brief: ${this.task.brief}${this.task.dir ? `; your task log is in ${this.task.dir}` : ""}. Re-read it after a compaction.`;
+		return text;
 	}
 
 	/* THE README NUDGE (the owner, 2026-12-07; public/framework/ai/agents.md "Read, in this order", item 3): a
