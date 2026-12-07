@@ -230,3 +230,7 @@
 {"pid_exit":49892,"ended":"2026-12-07T15:40:47-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":29500,"ended":"2026-12-07T15:40:48-06:00","code":0,"signal":null,"by":"servex"}
 {"log":{"at":"2026-12-07T15:43:26-06:00","msg":"agent stopped with its task still open and no outcome logged; StaleClose will read it unclosed"},"by":"servex-close-loop"}
+{"log":{"at":"2026-12-07T15:49:16-06:00","heartbeat":"deliberate","msg":"minion-exospine-page its agent is not running: it was stopped on purpose by in-process at 2026-12-07T15:43:26-06:00; not revived."}}
+{"log":{"at":"2026-12-07T15:57:45-06:00","msg":"task-loop status ask 1: minion-exospine-page was stopped on purpose; not woken","ask":1}}
+{"log":{"at":"2026-12-07T16:02:45-06:00","msg":"task-loop status ask 2: minion-exospine-page was stopped on purpose; not woken","ask":2}}
+{"log":{"at":"2026-12-07T16:07:46-06:00","msg":"task-loop status ask 3: minion-exospine-page was stopped on purpose; not woken","ask":3}}
