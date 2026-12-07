@@ -1,6 +1,6 @@
 # Brief: a "Start here" frame on the Navigation page (one batched push)
 
-Budget: $5. You built this page (`315:2`, root `315:3`); the owner looked at it and said "there's a lot of stuff, and it's not really clear what I'm looking at." Make the page self-explaining. ONE batched `use_figma` push (figma.md batch rule), screenshot inside it, a second push only if the shot shows a defect.
+Budget: $6. Model Opus, effort high. Load the `minion` skill, then `figma-use` (mandatory before any `use_figma`); read design `docs/figma/figma.md`. Claim the file (`call({tool:"claim_topic", args:{thing:"figma:JYGQX0WaBO4HcGMZTkL2rx"}})`) and `create_session` first. Before you write, read the page once: its row headings, the master components and the row ids below (one read script). The page is `315:2`, root `315:3`, file Lew42 v3 `JYGQX0WaBO4HcGMZTkL2rx`; an earlier builder made all of it; the owner looked at it and said "there's a lot of stuff, and it's not really clear what I'm looking at." Make the page self-explaining. ONE batched `use_figma` push (figma.md batch rule), screenshot inside it, a second push only if the shot shows a defect.
 
 Another builder (`minion-minion-generations-figma`) is working on a different page of the same file ("Generations") and may hold the `figma:` claim. Do not wait for it: touch only page `315:2`. Never `setCurrentPageAsync`. Before you edit, list root's children and check none are the owner's hand-made nodes (anything you didn't create): never move or delete those.
 
@@ -28,6 +28,10 @@ Rename each row's heading text (keep the old label as a small caption if useful)
 | Site outline `315:146` | What are the top sections? | four topics (A) |
 
 Collapse the Open questions band (`315:7`) to one line "All four questions are answered; the answers are marked in the rows below", or leave it if shorter is not cleaner; your call.
+
+## 3. In the same script: delete the page "Generations"
+
+The owner moved that work to the web (Dec 7). A builder made the page today, and only agents have touched it; version history keeps it. Find it with `figma.root.children.find(p => p.name === "Generations")` and call `remove()` on it. Skip the delete and report if the page isn't there, or if anything on it looks older than today. Never call `setCurrentPageAsync`. If `remove()` fails because the owner is viewing that page, report it.
 
 ## Check and report
 
