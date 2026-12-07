@@ -243,3 +243,42 @@ Proof (three real runs against the live `Server/hold.mjs` lock file, `RELOAD_HOL
 that file's own header): a lapsed hold gets renewed and says so; a write with no hold on record is
 silent; a write while the hold is genuinely still live is silent and the lock file is untouched.
 Full transcript: `public/framework/ai/sessions/2026/09/19/hold-guard/`.
+
+## readme-nudge.mjs — "when you work in a folder, read its readme" for a plain VS Code tab
+
+**Not wired yet** (2026-12-07) — add the JSON below to `.claude/settings.json`'s own `hooks.PreToolUse`
+array yourself; this is the owner's file, never edited by an agent.
+
+A Servex-spawned agent already gets this from `Agents.js`'s `readme_nudge()` (`Servex/agents/readme.md`,
+"The readme chain above is only the agent's opening context"). A plain VS Code tab runs no such host, so
+this script brings the SAME class, `Servex/agents/ReadmeNudge.js`, to it: before a `Read`/`Edit`/`Write`/
+`MultiEdit`/`NotebookEdit`/`Glob`/`Grep` touches a path, it says once per session which readme in that
+path's chain (repo root down to its folder) is still unseen — nearest first, capped at 3. The repo root is
+found fresh per path (nearest ancestor holding a `.git`), so this also covers a worktree or a sibling repo
+like `design/` with no change.
+
+State lives in `os.tmpdir()`, one JSON file per `session_id` (never the repo — a CLI hook is a fresh
+process every call, so there is nowhere else to remember what has already been nudged).
+
+Measured against two real, recent, long transcripts (`~/.claude/projects/C--Code-lew42-monorepo/`): 196
+tracked tool calls → 12 nudges (1768 chars total); 279 tracked calls → 3 nudges. Both well under the ~15
+mark that would call for tightening (e.g. Edit/Write only), so all seven tools stay watched.
+
+Add to `.claude/settings.json`'s `hooks.PreToolUse` array:
+
+```json
+{
+  "matcher": "Read|Edit|Write|MultiEdit|NotebookEdit|Glob|Grep",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "node",
+      "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/readme-nudge.mjs"],
+      "timeout": 10
+    }
+  ]
+}
+```
+
+Test: `node Servex/agents/ReadmeNudge.test.mjs` (the class itself; the hook script is a thin stdin/stdout
+wrapper around it, proven by hand against real stdin JSON — no fixture suite of its own yet).
