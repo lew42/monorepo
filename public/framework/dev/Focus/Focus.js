@@ -42,7 +42,10 @@ export default class Focus {
 	static click(e){
 		const el = e.target.closest?.("[data-focus-id]") ?? e.target.closest?.('.card, [class*="card"]:not([class*="cards"])');
 		if (!el) return;
-		const title = el.dataset.focusId ? null : (el.querySelector('h1,h2,h3,h4,h5,h6,[class*="title"]')?.textContent ?? "").trim();
+		// an icon's ligature ("school") is text too: skip it
+		const icons = new Set([...el.querySelectorAll('[class*="icon"], [class*="material"], i')].map(i => i.textContent.trim()));
+		const title = el.dataset.focusId ? null : (el.querySelector('h1,h2,h3,h4,h5,h6,[class*="title"],[class*="name"],strong')?.textContent
+			?? el.innerText?.split("\n").map(l => l.trim()).find(l => l && !icons.has(l)) ?? "").trim();
 		const id = el.dataset.focusId || title.split(" · ")[0].trim();
 		if (!id) return;
 		Focus.post({
