@@ -26,7 +26,8 @@ export default class Focus {
 	install(){
 		this.servex.focus = this;
 		this.value = null;      // {site, page, title, item, at} | null
-		this.seen = new Map();  // key ("conversation || id") -> the `at` of the value that key has already been shown
+		this.version = 0;       // bumped on every set() — `stamp()` is second-resolution, too coarse to tell two changes apart
+		this.seen = new Map();  // key ("conversation || id") -> the `version` of the value that key has already been shown
 		this.tool();
 		return this;
 	}
@@ -42,6 +43,7 @@ export default class Focus {
 			item: item && item.id ? { id: String(item.id), label: item.label ? String(item.label) : null } : null,
 			at: stamp()
 		};
+		this.version++;
 		return this.value;
 	}
 
@@ -49,14 +51,14 @@ export default class Focus {
 	get(){ return this.value ?? null; }
 
 	// true the first time `key` asks after the value last changed (or there has never been a value)
-	changed_for(key){ return !!this.value && this.seen.get(key) !== this.value.at; }
+	changed_for(key){ return !!this.value && this.seen.get(key) !== this.version; }
 
 	/* The value, only if `key` has not already been shown this exact one — `null` otherwise, same
 	 * shape as `External.followed_lines`'s per-key cursor. `peek: true` reads without marking it seen,
 	 * the same meaning `updates({peek:true})` already gives that word. */
 	since(key, { peek = false } = {}){
 		if (!this.changed_for(key)) return null;
-		if (!peek) this.seen.set(key, this.value.at);
+		if (!peek) this.seen.set(key, this.version);
 		return this.value;
 	}
 
