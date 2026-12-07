@@ -52,6 +52,8 @@ Moves are proposals; nothing on the site changes until the owner approves.
 
 1. ~~Sticky header or not.~~ **Answered (owner, 2026-12-07): a per-page setting, default pinned.** The header carries a small pin/unpin icon: tap it to unpin (the header scrolls away), tap again to re-pin.
 1b. **Answered (owner, 2026-12-07): the header reads like a breadcrumb with the logo in place of "Home": [logo] › [page title].** The logo is on every page and opens the site menu; the title opens the page's dropdown. Layouts explored in row 1c (separator, caret, logo size, deep-page parent, truncation at 500).
-2. On a topic page, does tapping the title open the page's TOC or a jump-anywhere menu (both shown)?
+3. **Q3 decided (mastermind, 2026-12-07, under the owner's "decide, don't wait" rule): page menu = children + a way up;** siblings are one tap away through the parent in the header. Siblings-only and both stay beside it in row 7. Source: research.md recommendation 1.
+4. **Q4 decided: four topics, System · Characters · Results · Docs** (Proposals a group inside Results, Status the utility); the five-topic outline is shown beside it. Why: fewer topics fit the small dropdown; five wins once proposals are many.
+2. (kept for the record) On a topic page, does tapping the title open the page's TOC or a jump-anywhere menu (both shown)?
 3. Page menu: siblings, children or both?
 4. The outline above: are these the right five topics?
