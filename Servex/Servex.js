@@ -235,8 +235,8 @@ export default class Servex extends Events {
         this.external = new this.constructor.External({ servex: this }).install();
 
         /* FOCUS (ui-focus, 2026-12-07) — the owner's last navigation/selection, in memory only (no
-         * file write): a last-value channel a cloud voice agent reads through the `focus` tool, or
-         * finds riding along in `updates` and the "N new updates" hint. Servex/doc/focus.md. */
+         * file write): a last-value channel a cloud voice agent reads with one
+         * call, `call({tool: "focus"})`. Servex/doc/focus.md. */
         this.focus = new this.constructor.Focus({ servex: this }).install();
 
         /* THE FAST ASSISTANT — one Sonnet session, always up, whose only job is
