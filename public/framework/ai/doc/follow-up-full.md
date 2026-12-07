@@ -1,11 +1,11 @@
 # Follow-up: every task of the last 10 days
 
-157 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
+156 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
 
 | task | group | session | model | started | last log | step | state bucket | outcome | branch | agent | flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | [fixes](/framework/ai/sessions/2026/11/30/spawned/mastermind-monorepo-lint/fixes/) | - | - | - | 12-01 06:39 | 12-01 06:50 | 0/0 | stopped | no | merged | unknown | merged-not-landed |
-| [mastermind-character-3440](/framework/ai/sessions/2026/12/01/session-5a11c720/mastermind-character-3440/) | - | - | - | 12-04 11:45 | 12-04 11:45 | 0/0 | stale | no | - | unknown | quiet |
+| [mastermind-character-3440](/framework/ai/sessions/2026/12/01/session-5a11c720/mastermind-character-3440/) | - | - | - | 12-04 11:45 | 12-06 06:02 | 0/0 | stopped | no | - | unknown | ok |
 | [session-ea2652ea](/framework/ai/sessions/2026/12/01/session-ea2652ea/) | - | - | - | 12-01 09:37 | 12-05 06:02 | 0/0 | unclosed | no | - | unknown | ok |
 | [session-d4300f68](/framework/ai/sessions/2026/12/01/session-d4300f68/) | - | mastermi | - | 12-01 22:51 | 12-05 06:02 | 0/0 | unclosed | no | - | unknown | ok |
 | [mastermind-orrin-pages](/framework/ai/sessions/2026/12/04/spawned/mastermind-orrin-pages/) | - | 566e1d4d | sonnet-5-5 | 12-05 02:57 | 12-05 03:48 | 0/0 | landed | yes | merged | dormant | ok |
@@ -160,7 +160,6 @@
 | [session-4eb5136d](/framework/ai/sessions/2026/11/24/session-4eb5136d/) | - | - | - | 11-24 23:35 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
 | [session-352bac31](/framework/ai/sessions/2026/11/24/session-352bac31/) | - | assistan | - | 11-24 23:35 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
 | [mastermind-forms](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/) | - | 3f42bd09 | opus-5-5 | 11-25 23:58 | 11-28 05:02 | 0/0 | waiting | yes | merged | dormant | ok |
-| [v-l8bqf7x](/framework/ai/sessions/2026/11/26/v-l8bqf7x/) | - | - | - | 11-27 02:14 | 11-27 02:14 | 0/0 | idle | no | - | unknown | ok |
 
 ## Unworked tasks (open, untouched over 7 days)
 
