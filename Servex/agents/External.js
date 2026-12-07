@@ -300,6 +300,11 @@ export default class External {
 		const result = { count: events.length, more, updates: raw ? events : this.latest_per_sender(events) };
 		if (!raw) result.digest = this.digest(events);
 		if (missed) result.missed = missed;
+		// FOCUS (ui-focus, 2026-12-07): the owner's last navigation/selection, the first time THIS key sees
+		// it changed — same `peek` meaning as the cursor above, same key, so this never disagrees with the
+		// `focus` tool or the hint line (Servex/Focus.js, Servex/doc/focus.md).
+		const focus = this.servex.focus?.since(key, { peek });
+		if (focus) result.focus = focus;
 		return result;
 	}
 

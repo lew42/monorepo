@@ -34,6 +34,7 @@ export default class RemoteMCP {
         "One question at a time. Relay open items (things waiting on the owner) before the call ends.",
         "YOU GET NO PUSH (cloud agents only; a local Servex SDK agent is woken by message and differs). Nothing tells you when an agent you spawned finishes: its last message lands in your inbox, and `updates` is the only way to read it. So: after spawn_agent or send_to_agent, say in one sentence that it is running, and keep talking. Call `updates` at the start of nearly every turn, and pass `conversation` on every call. Never block on an agent (wait_for_agent, ask_mastermind with wait): the call is cut when the owner speaks, the owner hears silence, and nothing wakes you afterwards. A wait of a few seconds at most.",
         "Call `updates` at the start of nearly every turn: it returns only what arrived for you since your last call (agent messages, the owner's notes, changes to logs you follow). Subscribe to a log with follow({path, agent: \"voice-app\"}). Pass your claude.ai conversation id as `conversation` on `updates` and `register_session` — it keeps your own place separate from any other conversation reading the same shared inbox, and a FIRST call with a conversation id Servex has not seen gets `missed`, a digest of what happened before you joined.",
+        "Where the owner is in the browser rides along for free: `updates`'s own `focus` field and the hint line after any other tool call say \"Owner is on <page> (selected <item>)\" the first time it changed — so \"this mouse\" or \"here\" usually needs no question. `call({tool:\"focus\"})` reads it any time, with no cursor to move.",
     ].join("\n");
     // The bridge's listening tool (voice-bridge, 2026-11-01): a short long-poll on one ask's ticket. Remote route only.
     static HEAR = {
@@ -294,8 +295,15 @@ export default class RemoteMCP {
             if (tool === "updates" || !result?.content) return result;
             result = this.ride(result, sid);
             let v = null; try { v = this.voice_session(sid); } catch {}
+            const key = v?.id || RemoteMCP.CALLER;   // the SAME key External.updates() would default to with this conversation (step 1, 2026-11-09)
             const n = this.servex.external?.ensure?.(RemoteMCP.CALLER)?.pending?.(RemoteMCP.CALLER, v?.id ?? null) ?? 0;
-            if (n > 0) return { ...result, content: [...result.content, { type: "text", text: `${n} new update${n === 1 ? "" : "s"} for you: call updates.` }] };
+            const lines = [];
+            if (n > 0) lines.push(`${n} new update${n === 1 ? "" : "s"} for you: call updates.`);
+            // FOCUS (ui-focus, 2026-12-07): the owner's last navigation/selection, the first time it is new for
+            // this key — consumes (Focus.hint_line), so it rides this line ONCE per change, not every call.
+            const focus_line = this.servex.focus?.hint_line?.(key);
+            if (focus_line) lines.push(focus_line);
+            if (lines.length) return { ...result, content: [...result.content, { type: "text", text: lines.join(" ") }] };
         } catch {}
         return result;
     }
