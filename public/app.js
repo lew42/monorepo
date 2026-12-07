@@ -5,6 +5,7 @@ import devbar from "./framework/dev/DevBar/DevBar.js";
 import devshell from "./framework/dev/DevShell/DevShell.js";
 import push_to_talk from "./framework/ux/Dictate/push-to-talk.js";
 import { use_v1 } from "./framework/dev/DevShell/pref.js";
+import "./framework/dev/Focus/Focus.js";   // side effect: reports navigation + [data-focus-id] clicks to Servex (Servex/doc/focus.md)
 import mode from "./framework/core/App/mode.js";
 import "./framework/ext/Classify/Classify.js";
 

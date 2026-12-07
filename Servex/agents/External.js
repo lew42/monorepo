@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { EventEmitter } from "node:events";
 import { place, stamp } from "../home.js";
 import Follow from "../Follow.js";
 
@@ -48,15 +49,31 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
  * a new habit. Not needed for this task's proof, which never restarts Servex
  * mid-run; left for whichever task next opens `revive()`. */
 export default class External {
+	static MAX_WAIT_S = 45;   // a claude.ai tool call can time out near 60 s
 
 	constructor(...args){ this.assign(...args); }
 	assign(...args){ return Object.assign(this, ...args); }
 
 	install(){
 		this.servex.agents.external = this;   // Agents.send()'s one new branch reaches back here
+		this.events = new EventEmitter().setMaxListeners(0);   // long-poll updates({wait_s}): one id can have several waiters (several conversations)
 		this.tool();
 		this.listen_cards();
 		return this;
+	}
+
+	// a NEW inbox line for `id` just landed: wake whichever updates({wait_s}) call is waiting on it
+	wake(id){ this.events?.emit(id); }   // `?.`: an External built without install() (tests) has nobody waiting
+
+	// resolves on the next wake(id), or after `ms` — whichever first; a wake after timeout fires into the void (no listener left)
+	wait(id, ms){
+		if (!ms) return Promise.resolve();
+		this.events ??= new EventEmitter().setMaxListeners(0);
+		return new Promise(resolve => {
+			const done = () => { clearTimeout(timer); this.events.off(id, done); resolve(); };
+			const timer = setTimeout(done, ms);
+			this.events.once(id, done);
+		});
 	}
 
 	// ── the registry row ─────────────────────────────────────────────────
@@ -113,6 +130,7 @@ export default class External {
 		const line = { from: note.from ?? null, text, reply_to: note.reply_to ?? null, at: stamp() };
 		fs.appendFileSync(this.file(id), JSON.stringify(line) + "\n");
 		this.touch(id);
+		this.wake(id);   // long-poll updates({wait_s}) waiting on this id: stop waiting, re-read now
 		const card = { id, kind: "external", state: "external", ok: true, delivered_to: `the inbox of the VS Code tab ${id} (logs/inbox/${id}.jsonl)`, note: "Delivered. A tab is not a running agent, so it will not answer in this call: it reads its inbox on its next turn.", delivered: line };
 		return { id, state: "external", delivered: line, card: () => card };
 	}
@@ -266,8 +284,11 @@ export default class External {
 	 *
 	 * By default the return is a DIGEST (catch-up.md, "Not built" item 1): `updates` holds the latest line per
 	 * sender, and `digest` lists every sender with its count and latest line — so hundreds of repeated "done,
-	 * idle" lines from one agent cost one row, not one line each. `raw: true` returns every line, as before. */
-	updates(id, { peek = false, cap = 50, conversation = null, raw = false } = {}){
+	 * idle" lines from one agent cost one row, not one line each. `raw: true` returns every line, as before.
+	 *
+	 * This is the SYNCHRONOUS read `updates()` (below) wraps; `pending()` also calls it directly, since a peek
+	 * never waits. */
+	read(id, { peek = false, cap = 50, conversation = null, raw = false } = {}){
 		const key = conversation || id, file = this.file(id);
 		let buf = Buffer.alloc(0); try { buf = fs.readFileSync(file); } catch {}
 		const end = buf.lastIndexOf(10) + 1;   // only complete lines
@@ -301,6 +322,19 @@ export default class External {
 		if (!raw) result.digest = this.digest(events);
 		if (missed) result.missed = missed;
 		return result;
+	}
+
+	/* THE `updates` TOOL (long-poll, 2026-12-07): same as `read()` above, plus `wait_s` — when the first read
+	 * finds nothing new, hold the call open until `deliver()` wakes this id (a line actually landed) or
+	 * `wait_s` runs out, then read once more and return that, empty or not. Capped at `MAX_WAIT_S` (45 s — a
+	 * claude.ai tool call can time out near 60 s); `wait_s: 0` (default) is today's behaviour, no wait at all.
+	 * Never waits on a peek — a peek is the fast "is there anything?" check `pending()` uses on every hint. */
+	async updates(id, opts = {}){
+		const result = this.read(id, opts);
+		const ms = Math.min(Math.max(0, Number(opts.wait_s) || 0), External.MAX_WAIT_S) * 1000;
+		if (opts.peek || result.count > 0 || !ms) return result;
+		await this.wait(id, ms);
+		return this.read(id, opts);
 	}
 
 	// every complete line between two byte offsets, parsed; `cap` stops early (used for the live read, not `missed`, which wants them all within 24h)
@@ -337,7 +371,7 @@ export default class External {
 	}
 
 	/* How many events (inbox + followed) sit after this key's cursor (the "N new updates" hint). */
-	pending(id, conversation = null){ return this.updates(id, { peek: true, cap: Infinity, conversation }).count; }
+	pending(id, conversation = null){ return this.read(id, { peek: true, cap: Infinity, conversation }).count; }
 
 	// the first line of a file, without reading the whole thing (fix D) — grows its read window only as far as it needs to find a newline
 	first_line(file){
@@ -434,18 +468,19 @@ export default class External {
 	tool(){
 		this.servex.mcp.tool({
 			name: "updates",
-			description: "What arrived for you since your last call: a digest (one row per sender — agent messages, follow deltas, the owner's notes — with its latest line and how many arrived), oldest change first, at most 50 senders (`more: true` means call again). Call it at the start of nearly every turn. A cloud agent (claude.ai voice or text, via /mcp/remote) gets NO push and has no message queue: this is the only way it hears that a child agent finished, so call it every turn and never block waiting on an agent (a Servex SDK agent is woken by message and does not need this). `peek: true` reads without moving your place. `raw: true` returns every line instead of the digest. Pass your claude.ai conversation id as `conversation` on EVERY call so your own place is kept separately from any other conversation reading the same inbox. Subscribe to a log with `follow({path, agent: \"<your id>\"})` — its lines are read here too, not pushed to your inbox.",
+			description: "What arrived for you since your last call: a digest (one row per sender — agent messages, follow deltas, the owner's notes — with its latest line and how many arrived), oldest change first, at most 50 senders (`more: true` means call again). Call it at the start of nearly every turn. A cloud agent (claude.ai voice or text, via /mcp/remote) gets NO push and has no message queue: this is the only way it hears that a child agent finished, so call it every turn and never block waiting on an agent (a Servex SDK agent is woken by message and does not need this). `peek: true` reads without moving your place. `raw: true` returns every line instead of the digest. Pass your claude.ai conversation id as `conversation` on EVERY call so your own place is kept separately from any other conversation reading the same inbox. Subscribe to a log with `follow({path, agent: \"<your id>\"})` — its lines are read here too, not pushed to your inbox. `wait_s` (0-45, default 0): when there is nothing new, hold the call open and return the moment something arrives, or after `wait_s` seconds, empty — say a sentence, then call `updates({wait_s: 30})` to wait for the next result instead of guessing when to check again.",
 			inputSchema: { type: "object", properties: {
 				peek: { type: "boolean", description: "Read without marking the lines as seen." },
 				raw: { type: "boolean", description: "Every line instead of the one-per-sender digest." },
 				conversation: { type: "string", description: "Your claude.ai conversation id, if you know it: keeps your own place separate from any other conversation calling as the same agent." },
-				cap: { type: "number", description: "At most this many events this call. Default 50." }
+				cap: { type: "number", description: "At most this many events this call. Default 50." },
+				wait_s: { type: "number", description: "Hold the call open up to this many seconds (max 45) waiting for something new, instead of returning empty at once. Default 0 (today's behaviour)." }
 			} },
-			handler: (args = {}, ctx = {}) => {
+			handler: async (args = {}, ctx = {}) => {
 				if (!ctx.caller) return JSON.stringify({ ok: false, error: "updates needs a caller" });
 				try {
 					this.ensure(ctx.caller);
-					return JSON.stringify(this.updates(ctx.caller, { peek: !!args.peek, raw: !!args.raw, conversation: args.conversation || ctx.session?.id || null, ...(Number.isFinite(args.cap) ? { cap: args.cap } : {}) }));
+					return JSON.stringify(await this.updates(ctx.caller, { peek: !!args.peek, raw: !!args.raw, conversation: args.conversation || ctx.session?.id || null, wait_s: args.wait_s, ...(Number.isFinite(args.cap) ? { cap: args.cap } : {}) }));
 				} catch (e){ return JSON.stringify({ ok: false, error: String(e.message || e) }); }
 			}
 		});

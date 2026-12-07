@@ -128,6 +128,12 @@ export class Router {
 
 		// Duck-typed, so it costs nothing until a site defines it. doc/navigated.md.
 		this.app.navigated?.(page, from);
+
+		// Duck-typed the SAME way, but a static on the CLASS rather than a per-app hook: `dev/Focus`
+		// (imported once, for the side effect, by whichever site's app.js wants it — never by core
+		// itself) sets `Router.on_navigate` so BOTH monorepo.localhost and design.localhost report
+		// the owner's navigation to Servex from this one shared place, with no per-site code to repeat.
+		Router.on_navigate?.(page, from);
 	}
 
 	chain(){ return this.active ? this.active.chain() : []; }

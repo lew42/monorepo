@@ -12,13 +12,15 @@ If you are reading this through `read_file`, you are probably a **cloud voice ag
 
 ## You get no push: pull `updates` every turn (the owner, 2026-11-19)
 
-A cloud agent (you) has no message queue. Nothing wakes you when an agent you started finishes; the one thing you can do is ask. A local Servex SDK agent is different: its child's end arrives as a message and wakes it, so this section is for you only.
+A cloud agent is three layers, all speaking as "Claude" (measured 2026-12-07): the claude.ai **voice model**, whose one agent tool (`message_agent`) forwards the owner's words to the cloud **session agent** (the one calling Servex as `voice-app`), which then hands work to **Servex agents** on the PC. Only the voice model cannot be woken. The session agent has its own cloud shell and cloud subagents, which run in parallel and report back to it by push; its Servex calls, though, run one at a time and drop after about 2 minutes. Nothing from Servex is pushed to it: a Servex agent's reply lands in its inbox, and `updates` reads it. A local Servex SDK agent is different: its child's end arrives as a message and wakes it, so this section is for cloud agents only.
 
 - **Call `updates` at the start of nearly every turn**, before you answer, and pass your claude.ai conversation id as `conversation` on every call (your place is kept per conversation). The child's final message ("done: …") arrives there. Verified 2026-11-19 through `/mcp/remote`: a throwaway child's `done: pong3` reached `updates` 11 s after the spawn, then the next call returned nothing new.
 - **After `spawn_agent` or `send_to_agent`, tell the owner in one sentence that it is running, then keep talking.** Do not wait.
-- **Never block on an agent for more than a few seconds** (`wait_for_agent` with `timeout_s` 5–10 at most; no `ask_mastermind` wait). The app cuts a long call when the owner speaks, the owner hears silence meanwhile, and nothing wakes you afterwards. A `wake_me` does not help you either: for a cloud agent it only writes the inbox.
+- **Never block on an agent** (`wait_for_agent` with `timeout_s` 5–10 at most; no `ask_mastermind` wait). The one wait that is fine is `updates({wait_s})` below: it ends the moment anything arrives. The app cuts a long call when the owner speaks, the owner hears silence meanwhile, and nothing wakes you afterwards. A `wake_me` does not help you either: for a cloud agent it only writes the inbox.
 - **A new `conversation` id starts at "now"** and its first call gets `missed`, a digest of the last 24 h, instead of every old line. `peek: true` on a brand-new id does not fix its place, so the next call is still "first". `updates` shows only each sender's latest line; pass `raw: true` for every line.
 - If a long job is running and the owner is quiet, a nothing-new answer is the normal outcome: say "still running" and move on.
+- **Waiting a little, instead of guessing when to check again (2026-12-07):** `updates({wait_s: 30})` holds the call open and returns the moment something new arrives, or empty after 30 s (cap 45). Say a sentence first, then call it, rather than firing plain `updates` in a tight loop.
+- **Where the owner is in the browser:** `call({tool: "focus"})` answers `{site, page, title, item, at}` — the last page they navigated to and the last thing they clicked, not a history, `null` if nothing has been reported yet. No cursor. [Servex/doc/focus.md](../../doc/focus.md).
 
 ## Which kind of caller am I
 

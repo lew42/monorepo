@@ -22,6 +22,7 @@ Every file at the top level of `Servex/agents/`, one line each. Model: [core/Ite
 | [Wakeups.js](./Wakeups.js) | wake-ups that survive a restart: the `wake_me` tool, instead of a sleep/background shell alive in the agent's own process |
 | [Respawn.js](./Respawn.js) | the standing system architect gets a fresh session about once a day, never mid-task, same id ([doc/lifecycle.md](../doc/lifecycle.md)) |
 | [External.js](./External.js) | registers a VS Code tab or a cloud voice chat (`kind: "external"`); `send_to_agent` appends to its inbox file; `updates(id, {conversation, raw})` reads it back with one cursor per conversation, a digest by default, followed `.jsonl` lines merged in (not pushed), and monthly rotation ([doc/external.md](./doc/external.md)) |
+| [External.wait.test.mjs](./External.wait.test.mjs) | the `updates({wait_s})` long poll: waits out an empty call, wakes at once on `deliver()` |
 | [mark-strip.js](./mark-strip.js) | `strip_marks(text)`: blanks timestamps/uuids/hex ids so `Agents.wake_parent` can tell a REPEATED "done" report from a new one; its own file so it tests without the Claude SDK import `Agents.js` needs |
 | [Fixer.js](./Fixer.js) (+ [fixer.md](./fixer.md)) | the fast path from "fix this" to a live edit; never edits a page itself — the actual edit/commit is elsewhere |
 | [Echo.js](./Echo.js) (+ [echo.md](./echo.md)) | the prompt-refinement pipeline |

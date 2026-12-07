@@ -53,6 +53,7 @@ import Sessions from "./agents/Sessions.js";
 import Global, { claude_processes } from "./agents/Global.js";
 import { alive } from "./agents/Registry.js";
 import External from "./agents/External.js";
+import Focus from "./Focus.js";
 import agent_tools from "./agents/tools.js";
 import { directory_tools } from "./agents/directory.js";
 import tidy from "./agents/tidy.js";
@@ -232,6 +233,11 @@ export default class Servex extends Events {
          * lets any Claude session outside this process become addressable: listed,
          * messageable, and forwarded the owner's words on any card it creates. */
         this.external = new this.constructor.External({ servex: this }).install();
+
+        /* FOCUS (ui-focus, 2026-12-07) — the owner's last navigation/selection, in memory only (no
+         * file write): a last-value channel a cloud voice agent reads with one
+         * call, `call({tool: "focus"})`. Servex/doc/focus.md. */
+        this.focus = new this.constructor.Focus({ servex: this }).install();
 
         /* THE FAST ASSISTANT — one Sonnet session, always up, whose only job is
          * to turn each sentence the owner speaks into a name, a card and a
@@ -724,6 +730,7 @@ export default class Servex extends Events {
         });
         this.cards.routes(router, cors, local_cors);
         this.inbox.routes(router, cors, express.json({ limit: "64kb" }));   // POST /api/inbox/drop|clear, GET /api/inbox
+        this.focus.routes(router, cors, express.json({ limit: "4kb" }));   // POST/GET /api/focus — the browser's own door onto Focus.js
 
         /* THE FAST TIDY CALL (dictation-playground, 2026-09-28) — one no-tools
          * model call that cleans up a chunk of dictated text near-verbatim
@@ -1843,6 +1850,7 @@ Servex.Layers = Layers;
 Servex.Sessions = Sessions;
 Servex.Global = Global;
 Servex.External = External;
+Servex.Focus = Focus;
 Servex.MCP = MCP;
 Servex.Monitor = Monitor;
 Servex.Processes = Processes;
