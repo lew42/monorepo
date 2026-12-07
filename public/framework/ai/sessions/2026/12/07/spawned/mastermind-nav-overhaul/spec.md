@@ -50,7 +50,8 @@ Moves are proposals; nothing on the site changes until the owner approves.
 
 ## Open questions (only the owner can answer)
 
-1. Sticky header or not (both shown).
+1. ~~Sticky header or not.~~ **Answered (owner, 2026-12-07): a per-page setting, default pinned.** The header carries a small pin/unpin icon: tap it to unpin (the header scrolls away), tap again to re-pin.
+1b. **Answered (owner, 2026-12-07): the header reads like a breadcrumb with the logo in place of "Home": [logo] › [page title].** The logo is on every page and opens the site menu; the title opens the page's dropdown. Layouts explored in row 1c (separator, caret, logo size, deep-page parent, truncation at 500).
 2. On a topic page, does tapping the title open the page's TOC or a jump-anywhere menu (both shown)?
 3. Page menu: siblings, children or both?
 4. The outline above: are these the right five topics?
