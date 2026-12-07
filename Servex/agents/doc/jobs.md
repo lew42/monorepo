@@ -12,11 +12,8 @@ holding the full result.
 done: check: all 5 file(s) pass node --check (no page loads) · full: …/servex/logs/job-7.jsonl
 ```
 
-A caller that is not a Servex agent but has an inbox (the cloud voice agent `voice-app`, a VS Code
-tab that ran `register_session`) gets the same line in its inbox, so its next `updates` call
-carries it: fire several jobs, keep talking, read each result as it lands (2026-12-07). Any other
-caller calls `job_result({job_id, wait_s})`, which waits up to `wait_s` seconds for the job to finish.
-Test: `node Servex/agents/Jobs.test.mjs`.
+A caller that is not a Servex agent (a VS Code tab, for example) gets no message. It calls
+`job_result({job_id, wait_s})` instead, which waits up to `wait_s` seconds for the job to finish.
 
 ## The kinds
 
