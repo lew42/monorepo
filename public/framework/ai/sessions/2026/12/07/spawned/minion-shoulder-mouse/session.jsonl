@@ -124,3 +124,4 @@
 {"log":{"at":"2026-12-07T16:27:35-06:00","msg":"task-loop status ask 1: minion-shoulder-mouse was stopped on purpose; not woken","ask":1}}
 {"log":{"at":"2026-12-07T16:37:42-06:00","msg":"task-loop status ask 2: minion-shoulder-mouse was stopped on purpose; not woken","ask":2}}
 {"log":{"at":"2026-12-07T16:42:42-06:00","msg":"task-loop status ask 3: minion-shoulder-mouse was stopped on purpose; not woken","ask":3}}
+{"log":{"at":"2026-12-07T16:47:54-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}

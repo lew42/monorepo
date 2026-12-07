@@ -198,3 +198,4 @@
 {"file":"framework-pin-test/"}
 {"file":"results/"}
 {"file":"tools/"}
+{"file":"tools/","gone":true}

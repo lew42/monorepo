@@ -248,3 +248,4 @@
 {"log":{"at":"2026-12-07T16:34:50-06:00","heartbeat":"deliberate","msg":"minion-exospine-page its agent is not running: it was stopped on purpose by in-process at 2026-12-07T16:23:53-06:00; not revived."}}
 {"log":{"at":"2026-12-07T16:37:42-06:00","msg":"task-loop status ask 2: minion-exospine-page was stopped on purpose; not woken","ask":2}}
 {"log":{"at":"2026-12-07T16:42:42-06:00","msg":"task-loop status ask 3: minion-exospine-page was stopped on purpose; not woken","ask":3}}
+{"log":{"at":"2026-12-07T16:47:54-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}

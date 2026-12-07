@@ -75,3 +75,4 @@
 {"pid_exit":36392,"ended":"2026-12-07T16:17:15-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"log":{"at":"2026-12-07T16:18:34-06:00","heartbeat":"skipped","msg":"heartbeat: skipped, landed"}}
 {"pid_exit":32580,"ended":"2026-12-07T22:17:27.683Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"log":{"at":"2026-12-07T16:47:54-06:00","msg":"dropped: Your brief: C:/Code/lew42/monorepo/public/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/brief-researc: owner minion-nav-research is stopped","dropped":"/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/minion-nav-research/","reason":"owner-stopped"}}
