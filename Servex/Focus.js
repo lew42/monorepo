@@ -1,23 +1,19 @@
 import { stamp } from "./home.js";
 
-/* FOCUS — Servex/doc/focus.md. A LAST-VALUE channel, IN MEMORY ONLY (the owner said no files):
- * where the owner is right now in the browser (one owner today), so a cloud voice agent that
- * cannot poll still knows "the owner is on /system/mouse/, selected SM2-06" without the owner
- * saying so out loud.
+/* FOCUS — Servex/doc/focus.md. A LAST-VALUE channel, IN MEMORY ONLY (the owner said no files, and
+ * "keep it simple" cut this back to exactly that): where the owner is right now in the browser (one
+ * owner today) — the last page they navigated to, and the last item they clicked, if any. A cloud
+ * voice agent that cannot poll reads it with one call, `call({tool:"focus"})`, and no cursor.
  *
- * Browser -> here: `set()`, called by the HTTP route (below) a page's framework code posts to on
- * every route change and every click on a `[data-focus-id]` element (public/framework/dev/Focus/Focus.js).
- * A later `set()` before anyone has read the one before it just REPLACES it — a burst of navigations
- * during one page load coalesces to the one value an agent sees next, never a backlog to replay.
+ * Browser -> here: `set()`, called by the HTTP route (below), which the framework's shared page code
+ * posts to on every route change and every click on a `[data-focus-id]` element
+ * (public/framework/dev/Focus/Focus.js, core/Router/Router.js's `Router.on_navigate` hook). A later
+ * `set()` before anyone has read the one before it just REPLACES it — coalesced, never a backlog.
  *
- * here -> agent: three doors, all reading the SAME `value`:
- *   - the `focus` tool: the current value, always, no cursor (`call({tool:"focus"})`).
- *   - `since(key, {peek})`: the value, but ONLY THE FIRST TIME `key` asks after it last changed —
- *     `External.updates()` attaches it to its own result under this same rule, keyed exactly the
- *     way `updates()` already keys its own cursor (`conversation || id`), so the two never disagree
- *     about what "new" means.
- *   - `hint_line(key)`: the one line RemoteMCP's existing "N new updates" hint also carries, the
- *     first time a change has not yet been shown to that key (consumes — see hint_line itself). */
+ * here -> agent: `get()` — the current value, always, no cursor. (An earlier draft also attached it
+ * to `updates()` and to RemoteMCP's hint line, each the first time a caller had not yet seen a change;
+ * cut back to this one call on 2026-12-07, "keep it simple" — the per-key cursor logic that made that
+ * safe is not needed for a single `get()`.) */
 export default class Focus {
 
 	constructor(...args){ this.assign(...args); }
@@ -25,9 +21,7 @@ export default class Focus {
 
 	install(){
 		this.servex.focus = this;
-		this.value = null;      // {site, page, title, item, at} | null
-		this.version = 0;       // bumped on every set() — `stamp()` is second-resolution, too coarse to tell two changes apart
-		this.seen = new Map();  // key ("conversation || id") -> the `version` of the value that key has already been shown
+		this.value = null;   // {site, page, title, item, at} | null
 		this.tool();
 		return this;
 	}
@@ -43,41 +37,18 @@ export default class Focus {
 			item: item && item.id ? { id: String(item.id), label: item.label ? String(item.label) : null } : null,
 			at: stamp()
 		};
-		this.version++;
 		return this.value;
 	}
 
 	// the current value, always — no cursor, nothing consumed
 	get(){ return this.value ?? null; }
 
-	// true the first time `key` asks after the value last changed (or there has never been a value)
-	changed_for(key){ return !!this.value && this.seen.get(key) !== this.version; }
-
-	/* The value, only if `key` has not already been shown this exact one — `null` otherwise, same
-	 * shape as `External.followed_lines`'s per-key cursor. `peek: true` reads without marking it seen,
-	 * the same meaning `updates({peek:true})` already gives that word. */
-	since(key, { peek = false } = {}){
-		if (!this.changed_for(key)) return null;
-		if (!peek) this.seen.set(key, this.version);
-		return this.value;
-	}
-
-	/* ONE SENTENCE for RemoteMCP's "N new updates" hint, the first time `key` has not been shown this
-	 * change — consumes (same reason as above: shown once, not repeated on every later tool call until
-	 * the owner moves again). `null` when there is nothing new to say. */
-	hint_line(key){
-		const v = this.since(key);
-		if (!v) return null;
-		return `Owner is on ${v.page}${v.item ? ` (selected ${v.item.label ?? v.item.id})` : ""}.`;
-	}
-
 	tool(){
 		this.servex.mcp.tool({
 			name: "focus",
 			description: "Where the owner is right now in the browser: {site, page, title, item, at} — the LAST place they navigated"
-				+ " or clicked, not a history, and `null` when nothing has been reported yet (no page open, or production). The same value"
-				+ " also rides along in `updates`'s own `focus` field and in the hint line after any other tool call, each the first time"
-				+ " it has changed for you. Call this one when you just want to know right now, with no cursor to move.",
+				+ " or clicked, not a history, and `null` when nothing has been reported yet (no page open, or production). No cursor —"
+				+ " call it any time you want to know right now, such as when the owner says \"this\" or \"here\".",
 			inputSchema: { type: "object", properties: {} },
 			handler: () => JSON.stringify({ ok: true, focus: this.get() })
 		});
