@@ -1,0 +1,2 @@
+{"tasks":{"add":{"type":"Task","title":"move.mjs: relink bare same-folder markdown links","why":"Moving public/framework/ai/doc/agent-context.md (2026-12-07) left 4 links of the form [x](agent-context.md) in doc/ siblings and ../ (priority.md: doc/agent-context.md) untouched; only links with a path prefix were rewritten.","id":"move-mjs-relink-bare-same-folder-markdow"}},"by":"mastermind-system-architect","ts":"2026-12-07T22:47:26.891Z"}
+{"sessions":[{"id":"mastermind-system-architect","task":"/tools/"}],"by":"mastermind-system-architect","ts":"2026-12-07T22:47:26.917Z"}

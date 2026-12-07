@@ -120,3 +120,7 @@
 {"pid_exit":46180,"ended":"2026-12-07T16:16:04-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":43044,"ended":"2026-12-07T16:16:04-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":23812,"ended":"2026-12-07T16:16:08-06:00","code":0,"signal":null,"by":"servex"}
+{"log":{"at":"2026-12-07T16:21:47-06:00","heartbeat":"deliberate","msg":"minion-shoulder-mouse its agent is not running: it was stopped on purpose by lifecycle at 2026-12-07T16:17:56-06:00; not revived."}}
+{"log":{"at":"2026-12-07T16:27:35-06:00","msg":"task-loop status ask 1: minion-shoulder-mouse was stopped on purpose; not woken","ask":1}}
+{"log":{"at":"2026-12-07T16:37:42-06:00","msg":"task-loop status ask 2: minion-shoulder-mouse was stopped on purpose; not woken","ask":2}}
+{"log":{"at":"2026-12-07T16:42:42-06:00","msg":"task-loop status ask 3: minion-shoulder-mouse was stopped on purpose; not woken","ask":3}}
