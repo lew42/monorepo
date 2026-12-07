@@ -104,6 +104,19 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Read|Edit|Write|MultiEdit|NotebookEdit|Glob|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/readme-nudge.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SessionStart": [

@@ -246,8 +246,7 @@ Full transcript: `public/framework/ai/sessions/2026/09/19/hold-guard/`.
 
 ## readme-nudge.mjs — "when you work in a folder, read its readme" for a plain VS Code tab
 
-**Not wired yet** (2026-12-07) — add the JSON below to `.claude/settings.json`'s own `hooks.PreToolUse`
-array yourself; this is the owner's file, never edited by an agent.
+**Wired 2026-12-07** in `.claude/settings.json`'s `hooks.PreToolUse` (the owner asked for a tab hook that day); the block is below. It does nothing when `SERVEX_MCP` is set, because a Servex agent loads these project hooks too and would hear each readme twice.
 
 A Servex-spawned agent already gets this from `Agents.js`'s `readme_nudge()` (`Servex/agents/readme.md`,
 "The readme chain above is only the agent's opening context"). A plain VS Code tab runs no such host, so

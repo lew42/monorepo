@@ -18,6 +18,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 async function main(){
+	// A Servex agent loads these project hooks too, but already has the nudge in its SDK hooks (Agents.js readme_nudge()): skip, or it hears each readme twice.
+	if (process.env.SERVEX_MCP) return;
 	const input = JSON.parse(fs.readFileSync(0, "utf8") || "{}");
 	const tool_name = input.tool_name;
 	if (!["Read", "Edit", "Write", "MultiEdit", "NotebookEdit", "Glob", "Grep"].includes(tool_name)) return;
