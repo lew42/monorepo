@@ -1,53 +1,68 @@
-# Agent context: what each agent is given, and what is logged about it (map, 2026-10-22)
+# Agent context: what each agent is given, and what is logged about it (map, 2026-12-07)
 
-A map, checked against the code on 2026-10-22; nothing changed. Plan to make it visible: [the plan](/framework/ai/sessions/2026/10/20/session-e00f55c9/sessions-and-tasks/agent-context/plan.md). Owner direction and the proposals this feeds: [readme-system.md](readme-system.md). The branch `task/readme-roles` (not merged) moves role text from skills to `Servex/agents/roles/<role>.md`; its effect is marked **(branch)**.
+A map, checked against the code on 2026-12-07; the 2026-10-22 version's "(branch)" notes are gone — that branch (role text in the system prompt) merged and is now the only path. Plan that made it visible: [the plan](/framework/ai/sessions/2026/10/20/session-e00f55c9/sessions-and-tasks/agent-context/plan.md).
 
 ## 1. Roles and starts → what each loads
 
-Columns: **CLAUDE.md** = the SDK loads it (`setting_sources` unset). **Chain** = `first_prompt(dir)` from `readme-chain.js`, whole readmes root to `dir`, only for a fresh spawn with `spec.task.dir` or `spec.page` and no `spec.system` (`Agents.spawn`, `directory_of`). **Role text** = `opening(role, prompt)` in `roles.js` inlines `.claude/skills/<skill>/SKILL.md` before the task. **Since 2026-10-23** the role text (role readme plus skills) goes into the system prompt instead (`systemPrompt: {preset: "claude_code", append}`, `Agent.role_prompt()`), and the first message only points at it: [context-drift.md](context-drift.md).
+**Role text is in the system prompt, not the first message (since 2026-10-23).** `Agents.spawn()` builds `role_system(role, {path, repo})` (`Servex/agents/roles.js:182`) — the role's readme (`Servex/agents/roles/<role>.md`, its row's `readme` field) plus each skill the row carries — and passes it as the SDK preset's `append` (`Servex/agents/Agents.js:246`, `:1463`). The first message only points at it (`opening()`, `roles.js:164`). No `readme`/`skill` row falls back to "Load the X skill".
 
-| Start | Model | Role text | CLAUDE.md | Chain | Tools | How injected |
+**The readme chain** (`first_prompt(dir)`, `readme-chain.js`) rides in the FIRST MESSAGE for a task-dir spawn (`spec.task`, no `spec.path`): root-down whole readmes to the task's dir, capped at 12,000 tokens (`readme-chain.js:31`). **A path-bound spawn** (`spec.path`, "spawned at a path", `roles.js:189`) instead gets `<path-readmes>` and `<path-mastermind>` (`<dir>/mastermind.md` or `<dir>/ai/mastermind.md`) baked into the SYSTEM PROMPT beside the role text (`Agents.js:251`; `path_check`/`path_note` confirm every file landed, or say which did not).
+
+Columns: **CLAUDE.md** = the SDK loads it (`setting_sources` unset, so Claude Code's own defaults — user, project, local settings — apply, hooks included).
+
+| Start | Model/effort | Role text (system prompt) | CLAUDE.md | Readme chain / path | Tools | How injected |
 |---|---|---|---|---|---|---|
-| `mastermind` | architect, high | skill `servex-mastermind` **(branch: `roles/servex-mastermind.md`)** | yes | yes (its task dir) | the listed `servex` tools (HTTP: `call`, `send_to_agent`, `spawn_agent`, `list_agents`, `stop_agent`, `close_task`, `wake_me`, `log`; every other tool through `call`, [Servex/Listed.js](../../../../Servex/Listed.js), since 2026-11-19) + `mcp__local__item` in-process | `Agents.spawn`: `first_prompt(dir)` + `whoami` + `opening()` + the task line |
-| `page-mastermind` (the Dispatcher's one-task spawn; `task-mastermind` is now an alias of `mastermind`) | manager, medium | skill `page` **(branch: `roles/mastermind.md` + `page`)** | yes | yes | same | same |
-| `minion` | scan (Haiku), low | skill `minion` **(branch: `roles/minion.md`)** | yes | only if spawned with `task`/`page`; a bare minion gets a default task dir (since 2026-10-18), so usually yes | same | same |
-| `reviewer`, `checker`, `clarity` | manager, medium | skills `review` / `clarity` | yes | no (one-pass roles get no task dir) | same | `opening()` |
-| `voter` | manager | skill `research` | yes | if given a task | same | `opening()` |
-| `directory-mastermind` (`ask_directory`) | manager, plan | skill `page` (with `roles/mastermind.md`), inlined by `directory.js` `opening(dir)` with the folder's plain files | **no** (`setting_sources: []`; CLAUDE.md and skills arrive as text) | its own, inside `opening(dir)` | `Edit/Write/NotebookEdit` disallowed | `spec.system` is set, so `spawn` sends `prompt` as is |
-| `master-assistant` (`Global.js`) | architect, plan | skill `master-assistant` | no | no | `allowed_tools: master_tools`; every other servex tool disallowed | `Global.js` options |
-| page-assistant (`Layers.js`) | fast, low | skill `every-prompt` | no | the page's chain (`Layers.js`) | `allowed_tools`: Read, Grep, Glob + a short servex list | `Layers.js` |
-| `session-smart` (voice, `Sessions.js`) | manager | brief `session-smart.md`, appended to the claude_code preset | no (no memory, no claude.ai connectors) | no | whole Claude Code preset + servex door | `system` option |
-| `voice-assistant`, `session-fast` | fast, low | brief in `system`; the role's skill is **not** inlined (`system` bypasses `opening()`) | no | no | `voice-assistant`: `sdk.tools: []`, the item tool only; `session-fast`: no door | `Sessions.js` spec |
-| `fixer` (quick-fix pool) | Sonnet | `Servex/agents/fixer.md` | per spec | no | per spec | `Fixer.js` |
-| **VS Code tab** | Fable / Opus, the owner's choice | skills by hand (`/mastermind`); **(branch)** CLAUDE.md says "read your role's readme" | yes, plus `MEMORY.md` (auto memory) | **no** (CLAUDE.md says read it by hand) | `servex` and `site` MCP via `.mcp.json`, all deferred behind ToolSearch | Claude Code itself; hooks in `.claude/settings.json` |
-| `claude -p` / CLI minion (`ext/Ask`, older launchers) — only when Servex is unreachable; never on a `spawn_agent`/`take_worktree` refusal, which should retry or queue instead | per flag | none | yes | no | project MCP; needs `--permission-mode bypassPermissions` or it writes nothing | the process's own cwd |
-| Cloud voice (Claude app, `ask_mastermind`) | the app's | `RemoteMCP.INSTRUCTIONS` (MCP server instructions) | no (not on this machine) | no | the one tunnel list at `/mcp/remote` | [cloud-voice-agent.md](/Servex/ext/remote/doc/cloud-voice-agent.md) |
+| `mastermind` (+ aliases `ai-system-mastermind`, `servex-mastermind`, `task-mastermind`, `sub-mastermind`) | architect, high | `roles/mastermind.md` (`roles.js:54`) | yes | `path` (default `public/framework/ai` for the two alias words, `:129`) or task dir | listed `servex` tools + `call()` for the rest + `mcp__local__item` | `Agents.spawn` |
+| `core-page-mastermind` | architect, high | `roles/core-page-mastermind.md` | yes | path or task dir | same | same |
+| `minion` | scan, low | `roles/minion.md` (`:42`) | yes | task dir (every spawn gets one unless `task:false`, `Agents.js:238`) | same | same |
+| `page-mastermind` (alias `manager`) | manager, medium | `roles/mastermind.md` + skill `page` | yes | task dir | same | same |
+| `directory-mastermind` | manager, medium | `roles/mastermind.md` + skill `page` | **no**, `setting_sources:[]` (`directory.js:213`) | none — gets the folder's plain files as its own first message, `directory.js opening(dir)` | same | same |
+| `reviewer`, `checker` | manager, medium | `roles/reviewer.md` | yes | none (one-pass roles skip `default_task`, `Agents.js:305`) | same | `opening()` |
+| `clarity` | manager, medium | `roles/clarity.md` | yes | none | same | same |
+| `voter` | manager, medium | skill `research` | yes | if given a task | same | same |
+| `master-assistant` (`Global.js`) | architect, plan | skill `master-assistant` | **no**, `setting_sources:[]`, auto-memory off (`Global.js:166`) | no | `allowed_tools: master_tools` only | `Global.js` options |
+| page-assistant (`Layers.js`, alias `card-assistant`) | fast, low | skill `every-prompt` | **no**, `setting_sources:[]` (`Layers.js:627`) | no | Read/Grep/Glob + a short servex list | `Layers.js` |
+| `session-smart` (voice) | medium | `session-smart.md` brief, appended to the claude_code preset | **no**, lean on purpose (`Sessions.js:1648`) | no | whole Claude Code preset + servex door | `system:{preset,append}` |
+| `voice-assistant`, `session-fast`, `single-voice-assistant` | fast/voice, low | own brief (`voice_brief()`/`brief("fast")`/`single_brief()`, `Sessions.js:1580-1627`) | **no**, `setting_sources:[]` | no | `voice-assistant`: item tool only; `session-fast`: no door | `Sessions.js` spec |
+| `fixer` (quick-fix pool) | Sonnet, medium | `Fixer.js brief()`, a `system` string — no roles.js row (`Fixer.js:88`) | per spec | no | per spec | `Fixer.js` |
+| **VS Code tab** | owner's choice | skills by hand; role readme read by hand (CLAUDE.md → `agents.md` says where) | yes, + `MEMORY.md` | no chain by default — but `session-page.mjs` (SessionStart) always prints a "[Your session is …]" line, even for a Servex agent, since it skips only WRITING the record, not the `console.log` (`:18-24`) — see "fragile" | `servex`/`site` MCP, deferred behind ToolSearch | Claude Code itself; `.claude/settings.json` hooks |
+| design repo (`C:/Code/lew42/design`) | owner's choice | its own `CLAUDE.md` → `README.md`, `docs/process/pages.md`, `LAYOUT-LAW.md` | its own only — **does not import this repo's `agents.md`** | no | its own `.mcp.json`, if any | its own settings |
+| `claude -p` / CLI minion — Servex unreachable only, never on a `spawn_agent`/`take_worktree` refusal (retry/queue instead) | per flag | none | yes | no | project MCP; needs `--permission-mode bypassPermissions` | process cwd |
+| Cloud agent (voice or text, `/mcp/remote`) | the app's | `RemoteMCP.INSTRUCTIONS` (`RemoteMCP.js:24`): "If you are a cloud voice agent … read `cloud-voice-agent.md` … you relay: the work is done by Servex agents on the owner's PC." | no (not on this machine) | no | the one tunnel list at `/mcp/remote` | MCP `instructions` field (`:127`) |
 
-**True of every Servex spawn:** `whoami` (its id and its session's one dated folder, `/framework/ai/sessions/YYYY/MM/DD/<folder>/`), the task line ("your task is already open at …"), and `past-work.md` beside the brief. Spawn defaults (model, effort, permission) come from the role row and the tier table (`tiers.js`); a caller's own field wins.
+**True of every Servex spawn:** `Agents.whoami()` (`:345`, "[You are Servex agent …]" + its session's one dated folder), the task line (`:267`), and `past-work.md` beside the brief (`PastWork.task`, `:335`). A **role reminder** also rides every `UserPromptSubmit`/`PostToolUse` as `additionalContext`, injected directly by the SDK `hooks` option the Agent class builds (`:1411-1443`, `role_reminder()` in `roles.js:232`) — title, top bold rules, section heads, from the same role readme, independent of `.claude/settings.json`.
 
 ## Where loading is fragile when files move
 
-- **The chain follows the task dir, not the module.** A task agent's `dir` is its dated session folder, so its chain is root, `public/`, `framework/`, `ai/`, `ai/sessions/`, then year/month/day folders that have no readme. The readme of the module it works on is never in the chain unless the spawner names it (the proposal in the plan). Proof: this agent's chain was `readme.md`, `framework/readme.md`, `ai/readme.md`, `ai/sessions/readme.md`: 8,149 tokens, none about `Servex/agents`.
-- **`TaskDirs` moved folders in 2026-10 (session folders).** Anything keyed on the path (`spawn_agent` `task.dir`, `directory_of`) follows the new place; a stale `ai/<date>/<slug>` path gives a chain with only the top levels.
-- **`SKILLS_DIR` is `.claude/skills`, found from `roles.js`'s own location.** `skill_text()` returns null for a missing file and `opening()` falls back to "Load the X skill", which the model may skip (2 of 518 loaded one on their own, 2026-10-12). **(branch)** the same fallback applies to a missing `roles/<role>.md`.
-- **A running Servex keeps old code.** `readme-chain.js` was changed on 2026-10-22 to give whole readmes; agents spawned before `node Servex/sustain.mjs --restart` still got readmes cut at 40 lines ("truncated — read the rest at this path" appeared in this agent's first message).
-- **`setting_sources: []` agents** (directory-mastermind, voice, master) get no CLAUDE.md from the SDK, so a rule moved into CLAUDE.md never reaches them; only `opening()` text does.
-- **The 12,000-token cap** (`readme-chain.js` `TOKEN_CAP`) never fires today: largest chain 10,420 tokens, median 5,129 ([plan](/framework/ai/sessions/2026/10/20/session-e00f55c9/sessions-and-tasks/agent-context/plan.md), script `chain-sizes.mjs` beside it).
+- **The chain follows the task dir, not the module**, unless `spec.path` is set. The module an agent works on is in the chain only if its task dir sits under it, or the caller passes `path`.
+- **`session-page.mjs` prints a session line for a Servex agent too**, and it can be wrong: it falls back to a flat `session-<id8>` path (`DatedFiles.sessions.session_dir(id)`) when `SessionFolders.record_of(id)` finds nothing, even though the agent's real folder (from `whoami()`/`open_task()`) is a differently-named task dir. Confirmed live in this session (2026-12-07): the two disagreed.
+- **`setting_sources:[]` agents** (`directory-mastermind`, `master-assistant`, page-assistant, every voice seat) get no CLAUDE.md or memory; only `opening()`/`system` text reaches them.
+- **A missing role readme or skill file** falls back to "Load the X skill" in the first message, which the model may skip; `role_system()` has the same risk for the system-prompt path (`roles.js:184`, returns `null` on any missing file).
+- **The design repo gets none of this repo's rules** — an agent there acting on this repo's muscle memory (role readmes, `agents.md`) is acting on rules that were never loaded.
 
-## 4. What is logged today about an agent's context
+## What is logged today about an agent's context
 
-| Event | Logged? | Where, by whom |
+| Event | Logged? | Where |
 |---|---|---|
-| Spawn (id, role, model, task dir, parent) | yes | `lifecycle` stream (`Lifecycle.agent_started`); line 1 of the task's `session.jsonl`/`task.jsonl` `{assign:{session_id, agent, title, model, …}}` (`open_task`, `Agents.spawn`) |
-| Skills inlined at spawn | yes | `skills` stream `{agent, role, injected:[names], fallback?}` (`Agents.spawn`); not in the session record |
-| Skill tool called | tabs only | `ledger.mjs`, hook matcher `Skill` |
-| Readme chain given | **no** (not even the paths) | — |
-| A readme or file read by the agent | **no** | the raw transcript under `~/.claude/projects` has every `Read` call; nothing in `session.jsonl` |
-| Tool calls | the live event only | `emit({type:"tool", name, input})` to the dashboard; the SDK transcript keeps them; `session.jsonl` gets only what the agent logs by hand |
-| Cost and tokens | yes | `cache.jsonl`/`index.json` by `AISessionIndex.mjs` |
-| Commits, task steps | yes | `ledger.mjs` on Edit/Write/Bash, `post-commit.mjs` via `SERVEX_TASK` |
-| Context size over time, share by source (system prompt, CLAUDE.md, readmes, tools, memory) | **no** | the SDK has `SDKContextUsageCategory` (`sdk.d.ts`); nothing records it |
+| Spawn (id, role, model, task dir, parent, role readme path) | yes | `Lifecycle.agent_started`; task's `session.jsonl` line 1 `{assign:{…, role_readme}}` (`Agents.js:242`) |
+| Role text / skills inlined, where (system vs message) | yes | `skills` stream `{agent, role, injected, where, fallback?}` (`Agents.js:260-263`) |
+| Path files loaded into the system prompt, or missing | yes, when `spec.path` is set | `path_loaded` emit + the same `skills` stream entry (`Agents.js:287`, `:263`) |
+| Role reminder fired | yes | `{type:"role_reminder", why, event}` emit (`Agents.js:1434`) |
+| A readme or file read by the agent | no | only the raw transcript under `~/.claude/projects` |
+| Cost and tokens | yes | `cache.jsonl`/`index.json`, `AISessionIndex.mjs` |
+| Commits, task steps | yes | `ledger.mjs` on Edit/Write/Bash, `post-commit.mjs` |
+| Context size by source (system prompt vs readmes vs tools vs memory) | no | the SDK exposes `SDKContextUsageCategory`; nothing records it |
 
-## Can a hook inject text before or after a tool runs?
+## Our own skills: `.claude/skills/` vs `public/framework/ai/skills/`
 
-Yes, by the SDK's own types (`Servex/node_modules/@anthropic-ai/claude-agent-sdk/sdk.d.ts`): `PreToolUseHookSpecificOutput` has `additionalContext?: string` beside `permissionDecision` and `updatedInput`; the PostToolUse, SessionStart, UserPromptSubmit and Stop outputs have it too. Servex already runs a `PreToolUse` hook in `Agents.refusal()`; it only denies today. Not tested end to end here (plan slice 6 is a 10-minute scratch test). A tab's hooks in `.claude/settings.json` use the same fields.
+`.claude/skills/<name>/SKILL.md` is the one set `roles.js` can inline: `skill_text(name)` (`roles.js:290`) reads exactly that path, `SKILLS_DIR` (`roles.js:272`). `public/framework/ai/skills/<name>/<role>.md` (e.g. `past-work/mastermind.md`, `past-work/worker.md`) are role-specific variants a skill's own `SKILL.md` points a reader to once it is already loaded — never read by `roles.js`, never auto-inlined.
+
+## Does every kind of agent get "read the folder's readme"?
+
+- **Mastermind/minion/page-mastermind, task-dir or path spawn:** yes — the chain or `path-readmes` block, computed and verified by code.
+- **Reviewer, checker, clarity, voter:** no — one-pass roles get no chain; they rely on the role readme alone.
+- **`directory-mastermind`:** yes, a different way — `directory.js opening(dir)` hands it that folder's own files as its first message, not the generic chain.
+- **master-assistant, page-assistant, every voice seat:** no — `setting_sources:[]` and no chain; whatever their own brief states is all they get.
+- **VS Code tab:** no automatic chain — `agents.md` tells it to read root-down by hand; nothing enforces it.
+- **Design-repo agent:** no — its own CLAUDE.md names three files, not a chain, and never reaches this repo's rule at all.
+- **Cloud agent (`/mcp/remote`):** no — `RemoteMCP.INSTRUCTIONS` is the whole brief; no filesystem chain exists for it (it is not on this machine).
