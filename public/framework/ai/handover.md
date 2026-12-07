@@ -27,9 +27,9 @@ The file a fresh assistant, mastermind or minion reads before anything else. Kee
 **What fell through, computed daily:** [doc/follow-up.md](doc/follow-up.md) (TaskLoop runs it each day and posts the count to the Inbox).
 
 <!-- NOW:start (written by Server/HandoverNow.mjs; do not edit by hand) -->
-## NOW (computed 2026-12-06 00:02 UTC, last 24 h)
+## NOW (computed 2026-12-07 00:02 UTC, last 24 h)
 
-**Pace:** Week: 7% used · 41% gone · 17% of pace (room to spend, 4 days 2 hours left)
+**Pace:** Week: 7% used · 55% gone · 13% of pace (room to spend, 3 days 2 hours left)
 
 **Connector:** servex.lew42.com/mcp/remote/… (changed 2026-10-20 22:42 UTC)
 
@@ -41,14 +41,14 @@ The file a fresh assistant, mastermind or minion reads before anything else. Kee
 
 **Latest commits on this branch:**
 ```
+796ab036c5 servex: log sweep (9 files)
+5512ee4077 servex: log sweep (2 files)
 ee9d5ffc26 servex: log sweep (2 files)
 1787ce9d19 servex: log sweep (1 files)
 0c80ca66ff servex: log sweep (1 files)
 b04618a120 servex: log sweep (1 files)
 efac77b266 servex: log sweep (1 files)
 d239d4dcb4 servex: log sweep (1 files)
-7f1837f2ad servex: log sweep (2 files)
-df86d18b4f servex: log sweep (1 files)
 ```
 
 The dated sections below are written by hand and go stale; this block does not.
