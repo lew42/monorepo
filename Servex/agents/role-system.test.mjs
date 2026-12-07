@@ -73,7 +73,10 @@ function fake(over = {}){
 	const fork = fake({ one_shot: true, fork_tools: [] }).a.sdk_hooks();
 	t(fork.PreToolUse?.length === 1 && !fork.UserPromptSubmit, "a fork: the refusal, no reminder");
 	process.env.SERVEX_ROLE_REMINDER = "0";
-	t(Object.keys(fake().a.sdk_hooks()).length === 0, "SERVEX_ROLE_REMINDER=0: no hooks");
+	t(Object.keys(fake().a.sdk_hooks()).join() === "PreToolUse", "SERVEX_ROLE_REMINDER=0: only the readme nudge's PreToolUse");
+	process.env.SERVEX_README_NUDGE = "0";
+	t(Object.keys(fake().a.sdk_hooks()).length === 0, "and SERVEX_README_NUDGE=0: no hooks");
+	delete process.env.SERVEX_README_NUDGE;
 	delete process.env.SERVEX_ROLE_REMINDER;
 }
 { // the reminder tells the truth about where the role text is

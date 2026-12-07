@@ -62,8 +62,9 @@ folder it never started in.** `ReadmeNudge.js` (the owner, 2026-12-07; `public/f
 this order", item 3) is the PreToolUse hook that keeps the rule alive for the rest of the session: before a
 `Read`/`Edit`/`Write`/`MultiEdit`/`NotebookEdit`/`Glob`/`Grep` touches a path, it says which readme in that path's
 chain is still unseen (nearest first, capped at 3, each one nudged once). `Agent.readme_nudge()` wires it into
-`sdk_hooks()`, seeded from the same `path` chain above so nothing already shown is repeated; skipped for a
-one-shot fork or an agent with its own `system` prompt, same as the role reminder. The same class also runs
+`sdk_hooks()`, seeded with exactly the readmes `role_prompt()` put in the system prompt (`path_parts`' kept files for
+`path ?? alias_path(role)`; no path, nothing seeded); skipped for a one-shot fork or an agent with its own `system`
+prompt, same as the role reminder; off with `SERVEX_README_NUDGE=0`. A `Glob`/`Grep` with no `path` does not nudge. The same class also runs
 outside Servex, in a plain VS Code tab: [`../../.claude/hooks/readme.md`](../../.claude/hooks/readme.md#readme-nudgemjs).
 
 Every spawn has a task dir since 2026-10-18: a bare prompt gets `ai/sessions/<day>/<caller's session folder, else spawned>/<agent id>/` from `Agents.default_task()`; `task: false` is the one opt-out, and a one-pass role (reviewer, clarity, checker) never gets a dir (its output goes in the task it reviews) (`decision` in `ai/sessions/2026/10/13/session-730e8a7b/mastermind-repo-slim/spawn-always-task/task.jsonl`).
