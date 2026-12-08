@@ -1,12 +1,14 @@
-/* Proof (updates-fix ask 2, round 2/3, 2026-12-07): ONE NAME PER CALLER through the REAL /mcp/remote door,
- * bearer token and all — not a fake harness. Two distinct connections (sids), no `as`: each mints its own
- * name, told once. A message to one name reaches only that name's `updates`. A brand-new connection passing
- * `as: <name>` (round 2's "reconnect") picks up the same inbox and place. A THIRD, unrelated connection
- * acting `as: <name>` (round 3: "`as` from ANY connection is honoured, no sid check") sees the same place
- * too — exactly what a doorbell helper needs. (The "a spawned child reports into its caller's own inbox"
- * case — `point_caller`/`parent` resolution — is proven deterministically in RemoteMCP.test.mjs's own
- * mocked-spawn block instead of here: a REAL spawn_agent call on this machine goes through the live
- * worktree-pool gate, shared state this proof has no business touching.)
+/* Proof (updates-fix ask 2, fixed shape 2026-12-07): ONE NAME PER CALLER through the REAL /mcp/remote door,
+ * bearer token and all — not a fake harness. A name is minted ONLY by `register_session` called with no
+ * `id` (never by a bare call on an unseen connection, which stays `voice-app`): two distinct connections
+ * each register and mint their OWN name, told once in the response. A message to one name reaches only that
+ * name's `updates`. A brand-new connection passing `as: <name>` (the "reconnect") picks up the same inbox
+ * and place. A THIRD, unrelated connection acting `as: <name>` (round 3: "`as` from ANY connection is
+ * honoured, no sid check") sees the same place too — exactly what a cloud helper needs. (The "a spawned
+ * child reports into its caller's own inbox" case — `point_caller`/`parent` resolution — is proven
+ * deterministically in RemoteMCP.test.mjs's own mocked-spawn block instead of here: a REAL spawn_agent call
+ * on this machine goes through the live worktree-pool gate, shared state this proof has no business
+ * touching.)
  *
  * Run: node Servex/proof/caller-name-proof.mjs */
 import { spawn } from "node:child_process";
@@ -37,20 +39,19 @@ try {
 	};
 	const updates = (args, sid) => remote("updates", args, sid).then(r => JSON.parse(r.content[0].text));
 
-	// 1) two distinct connections, no `as`: each mints its own name, told once
+	// 1) a bare call on a never-registered connection stays voice-app; register_session with no id, on two
+	// distinct connections, mints two DIFFERENT names, each told in that call's own response
 	const sidA = sid_of(), sidB = sid_of();
-	const mint_re = /you are (voice-[a-z0-9]{4}): pass as:/;
-	const firstA = await remote("list_agents", {}, sidA);
-	const nameA = mint_re.exec(firstA.content.at(-1).text)?.[1];
-	console.log("A minted:", nameA);
-	const secondA = await remote("list_agents", {}, sidA);
-	const repeat_hint = mint_re.test(secondA.content.at(-1)?.text ?? "");
-	console.log("A's second call repeats the hint?", repeat_hint, "(should be false)");
-	const firstB = await remote("list_agents", {}, sidB);
-	const nameB = mint_re.exec(firstB.content.at(-1).text)?.[1];
-	console.log("B minted:", nameB);
-	const two_names_ok = !!nameA && !!nameB && nameA !== nameB && !repeat_hint;
-	console.log(two_names_ok ? "PASS 1: two distinct connections mint two distinct names, told once each" : "FAIL 1");
+	const bare_who = await remote("list_agents", {}, sidA);
+	const stays_app = !/you are voice-/.test(bare_who.content.at(-1)?.text ?? "");
+	const regA = JSON.parse((await remote("register_session", {}, sidA)).content[0].text);
+	const nameA = regA.caller;
+	const regA2 = JSON.parse((await remote("register_session", {}, sidA)).content[0].text);   // same sid, already minted: no re-mint, same name
+	const regB = JSON.parse((await remote("register_session", {}, sidB)).content[0].text);
+	const nameB = regB.caller;
+	console.log("A minted:", nameA, "A again:", regA2.caller, "B minted:", nameB, "stays voice-app before registering:", stays_app);
+	const two_names_ok = stays_app && /^voice-[a-z0-9]{4}$/.test(nameA ?? "") && regA2.caller === nameA && !!nameB && nameB !== nameA;
+	console.log(two_names_ok ? "PASS 1: register_session mints a name per connection, stable across later bare calls, never from a bare call alone" : "FAIL 1");
 
 	// warm each name's updates cursor (a brand-new key starts at "now", not the backlog)
 	await updates({}, sidA); await updates({}, sidB);

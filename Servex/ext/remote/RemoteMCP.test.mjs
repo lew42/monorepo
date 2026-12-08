@@ -629,11 +629,13 @@ assert.ok(!JSON.stringify(log).includes(gw.token), "token never logged");
     const bad = await view({ path: path.join(root, "secret.txt") });
     assert.ok(bad.isError && !JSON.stringify(bad).includes("TOPSECRET"), "a non-image file is refused and never echoed");
 }
-// ASK 2 (round 2/3, 2026-12-07): one name per caller. A fresh connection with no `as` mints its own id (told
-// once, in the hint); the SAME sid reuses it; two different sids get two DIFFERENT names with separate
-// inboxes; a brand-new connection can adopt an earlier name via `as` (a reconnect); and (round 3) any OTHER
-// connection may act `as` that name too, with no check it ever minted or was told it — exactly what a
-// doorbell helper, calling on its own connection, needs to watch the session agent's own inbox.
+// ASK 2 (round 2/3, fixed shape 2026-12-07): one name per caller, minted ONLY by `register_session` called
+// with no `id` (never by a bare call on an unseen connection — that stays `voice-app`, unchanged; minting on
+// every unseen sid made ~65 empty names a day, one per connection, not per conversation). The SAME sid then
+// reuses the minted name on a later bare call; two different sids that each register mint two DIFFERENT
+// names with separate inboxes; a brand-new connection can adopt an earlier name via `as` (a reconnect); and
+// (round 3) any OTHER connection may act `as` that name too, with no check it ever minted or was told it —
+// exactly what a cloud helper, calling on its own connection, needs to watch the session agent's own inbox.
 {
     const ext2 = servex.external;   // the same External instance the `updates` block above wired onto servex
     const sid_of = () => "sidtest-" + Math.random().toString(36).slice(2) + Date.now();
@@ -641,18 +643,23 @@ assert.ok(!JSON.stringify(log).includes(gw.token), "token never logged");
     const up2 = async (args, sid) => JSON.parse((await call2("updates", args, sid)).content[0].text);
 
     const sidA = sid_of(), sidB = sid_of();
-    const first = await call2("whoami_test", {}, sidA);
-    const mint_re = /you are (voice-[a-z0-9]{4}): pass as:/;
-    const nameA = mint_re.exec(first.content.at(-1).text)?.[1];
-    assert.ok(nameA, "a fresh connection with no `as` is told its minted name: " + JSON.stringify(first));
-    assert.equal(first.content[0].text, `caller=${nameA}`, "whoami_test itself sees the minted name as ctx.caller");
-    const second = await call2("whoami_test", {}, sidA);
-    assert.deepEqual(second.content, [{ type: "text", text: `caller=${nameA}` }], "the SAME sid reuses the same name — told only once, no repeat hint");
+    const bare_before = await call2("whoami_test", {}, sidA);
+    assert.equal(bare_before.content[0].text, "caller=voice-app", "a bare call on a never-registered connection stays voice-app, unchanged");
 
-    const bResult = await call2("whoami_test", {}, sidB);
-    const nameB = mint_re.exec(bResult.content.at(-1).text)?.[1];
-    assert.ok(nameB && nameB !== nameA, "a different connection mints a DIFFERENT name");
-    assert.ok(ext2.has(nameA) && ext2.has(nameB), "both minted names are registered External ids, exactly like register_session");
+    const regA = JSON.parse((await call2("register_session", {}, sidA)).content[0].text);
+    const nameA = regA.caller;
+    assert.match(nameA, /^voice-[a-z0-9]{4}$/, "register_session with no id, no explicit as, mints a name: " + JSON.stringify(regA));
+    assert.match(regA.note, new RegExp(`You are ${nameA}: pass as: "${nameA}"`), "the hint is in register_session's own note, once");
+    const second = await call2("whoami_test", {}, sidA);
+    assert.equal(second.content[0].text, `caller=${nameA}`, "the SAME sid, still no `as`, reuses the minted name on a later bare call");
+
+    const regB = JSON.parse((await call2("register_session", {}, sidB)).content[0].text);
+    const nameB = regB.caller;
+    assert.ok(nameB && nameB !== nameA, "a different connection's register_session mints a DIFFERENT name");
+    assert.ok(ext2.has(nameA) && ext2.has(nameB), "both minted names are registered External ids, exactly like a plain register_session({id}) call");
+
+    const explicit_app = JSON.parse((await call2("register_session", { as: "voice-app" }, sid_of())).content[0].text);
+    assert.equal(explicit_app.caller, "voice-app", "an explicit as: \"voice-app\" on a never-seen connection's register_session does NOT mint — it gets exactly what it asked for");
 
     // warm each key's cursor first (a BRAND NEW key starts at "now", not the backlog — same rule STEP 1 above tests for "voice-app")
     await up2({}, sidA); await up2({}, sidB);

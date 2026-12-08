@@ -119,21 +119,21 @@ export default class RemoteMCP {
 
     /* ASK 2: which caller THIS call belongs to. `explicit` (the `as` argument, already stripped from the
      * tool's own arguments by the caller in `post()`) always wins, with no check against `sid` at all — a
-     * doorbell helper calling on its OWN connection, with the session agent's name as `as`, is honoured the
+     * cloud helper calling on its OWN connection, with the session agent's name as `as`, is honoured the
      * same as the session agent's own reconnect (round 3, 2026-12-07: "`as` from ANY connection is
-     * honoured"). With no `as`, the small sid→name map picks (or mints) this connection's own name, exactly
-     * as `register_session` would, so `list_agents`/`send_to_agent`/everything else already built for an
-     * External id just works. `fresh: true` only the instant a name is minted — the ONE time its caller is
-     * told what it is (`post()`'s `hinted()`). */
+     * honoured"). With no `as`: the small sid→name map's own entry for this sid, if `register_session` has
+     * already minted one for it — so a later bare call on the SAME connection keeps that name. Otherwise
+     * `voice-app`, the one shared default, UNCHANGED from before this date.
+     *
+     * FIXED SHAPE (parent review, 2026-12-07): a name is minted ONLY by `register_session` called with no
+     * `id` (`intercept()`, below) — never by a bare call on an unseen sid. Minting on every unseen sid (the
+     * first version of this) made ~65 new names a day (one per sid — 3,411 since 10/15 — not per
+     * conversation), each opening its own External row AND its own cloud-voice session folder: hundreds of
+     * empty records. A cloud caller already calls `register_session` once at the start, so that is the one
+     * place a name is born. */
     caller_for(sid, explicit){
         if (this.valid_name(explicit)) return { name: explicit, fresh: false };
-        const row = this.callers[sid];
-        if (row) return { name: row.name, fresh: false };
-        const name = this.mint_name();
-        this.callers[sid] = { name, at: new Date().toISOString() };
-        this.save_callers();
-        try { this.servex.external?.register?.({ id: name, session_id: sid }); } catch (e) { console.error("remote-mcp: caller register:", e.message); }
-        return { name, fresh: true };
+        return { name: this.callers[sid]?.name ?? RemoteMCP.CALLER, fresh: false };
     }
 
     mount(router){
@@ -173,30 +173,27 @@ export default class RemoteMCP {
         if (method === "tools/list") return ok({ tools: this.tools() });
         if (method === "tools/call"){
             const header_sid = req.headers["mcp-session-id"] || `voice-${TaskDirs.day(new Date())}`;
-            /* ASK 2 (round 2, 2026-12-07): ONE NAME PER CALLER, not every claude.ai chat sharing "voice-app".
-             * A top-level `as` (beside `tool`/`args` on the `call` wrapper, or beside a direct tool's own
-             * arguments) names this caller and always wins; stripped here so it never reaches a tool's real
-             * arguments. With none: the connection's own `sid` picks its name from a small map, minting
-             * `voice-<4 chars>` the first time an sid is seen at all (confirmed: sid is per-CONNECTION, not
-             * per-conversation — 3,411 sids since 10/15 vs 2 real conversations — so a caller that wants one
-             * name for a whole conversation must adopt the minted name via `as` on every later call). A call
-             * with NO `Mcp-Session-Id` header at all (never even called `initialize`) falls back to the one
-             * shared `voice-app` identity, same as every caller before this date — only a real, distinct
-             * connection ever mints its own name. */
+            /* ASK 2 (round 2/3, fixed 2026-12-07): ONE NAME PER CALLER, not every claude.ai chat sharing
+             * "voice-app" — but minted ONLY by `register_session` (inside `intercept()`), never by a bare
+             * call on an unseen connection (that stays `voice-app`, unchanged). A top-level `as` (beside
+             * `tool`/`args` on the `call` wrapper, or beside a direct tool's own arguments) names this caller
+             * and always wins, from ANY connection, with no check it was ever told that name (round 3 — a
+             * cloud helper watching the session agent's own inbox needs exactly this); stripped here so it
+             * never reaches a tool's real arguments. With no `as`: the sid→name map's own entry, if
+             * `register_session` already minted one for this connection, else `voice-app`. */
             const as = typeof params?.arguments?.as === "string" ? params.arguments.as : null;
             if (params?.arguments && "as" in params.arguments){ params = { ...params, arguments: { ...params.arguments } }; delete params.arguments.as; }
-            const { name: caller, fresh } = this.caller_for(header_sid, as);
-            const hinted = result => fresh && result?.content ? { ...result, content: [...result.content, { type: "text", text: `you are ${caller}: pass as: "${caller}" on every later call (it keeps your inbox, place and record if you reconnect)` }] } : result;
+            const { name: caller } = this.caller_for(header_sid, as);
 
-            params = this.intercept(params, header_sid, caller);
-            if (params.done) return ok(hinted(this.ride(params.done, header_sid)));
+            params = this.intercept(params, header_sid, caller, as);
+            if (params.done) return ok(this.ride(params.done, header_sid));
             if (params?.name === RemoteMCP.CALL.name){
                 const { tool, args } = params.arguments ?? {};
                 if (tool === "list" || !tool) return ok({ content: [{ type: "text", text: this.catalog(args?.name ?? args?.names) }] });
                 if (tool === RemoteMCP.TOOL.name || tool === RemoteMCP.HEAR.name) params = { name: tool, arguments: args };
                 // through the shared dispatcher (MCP.js dispatch), so bad args answer with the tool's own schema.
                 // `gone`: same check voice_hear already uses — updates's wait_s stopgap reads it (ask 1, 2026-12-07).
-                else try { return ok(hinted(this.after(tool, header_sid, await this.servex.mcp.call(RemoteMCP.CALL.name, { tool, args: args ?? {} }, { caller, session: params[RemoteMCP.SESSION], gone: () => res.destroyed || !!res.socket?.destroyed }), args, caller))); }
+                else try { return ok(this.after(tool, header_sid, await this.servex.mcp.call(RemoteMCP.CALL.name, { tool, args: args ?? {} }, { caller, session: params[RemoteMCP.SESSION], gone: () => res.destroyed || !!res.socket?.destroyed }), args, caller)); }
                 catch (e) { return bad(e.code ?? -32603, String(e.message || e)); }
             }
             if (params?.name === RemoteMCP.HEAR.name){
@@ -204,7 +201,7 @@ export default class RemoteMCP {
             }
             if (params?.name !== RemoteMCP.TOOL.name){
                 // every other tool is the servex registry's own handler; the caller is this app, so writes say who made them
-                try { return ok(hinted(this.after(params?.name, header_sid, await this.servex.mcp.call(params?.name, params?.arguments ?? {}, { caller, session: params[RemoteMCP.SESSION], gone: () => res.destroyed || !!res.socket?.destroyed }), params?.arguments, caller))); }
+                try { return ok(this.after(params?.name, header_sid, await this.servex.mcp.call(params?.name, params?.arguments ?? {}, { caller, session: params[RemoteMCP.SESSION], gone: () => res.destroyed || !!res.socket?.destroyed }), params?.arguments, caller)); }
                 catch (e) { return bad(e.code ?? -32603, String(e.message || e)); }
             }
             const question = String(params.arguments?.question ?? "").trim().slice(0, 4000);
@@ -261,13 +258,26 @@ export default class RemoteMCP {
 
     /* Voice logging (doc/voice-logging.md): file cloud_voice_log words, log every call, and give a cloud
      * caller a session to write summaries to. Returns the params to dispatch, or { done } when the call is answered here. */
-    intercept(params, sid, caller = RemoteMCP.CALLER){
+    intercept(params, sid, caller = RemoteMCP.CALLER, explicit = null){
         const name = params?.name;
         let args = { ...(params?.arguments ?? {}) };
         const inner = name === RemoteMCP.CALL.name ? args.tool : name;
         const target = name === RemoteMCP.CALL.name ? (args.args ??= {}) : args;
         let v = null;
         const registering = inner === "register_session" && !target.id;   // a cloud caller names its session here; a local agent passes an id
+        /* ASK 2, the one place a name is MINTED (parent review, 2026-12-07): a cloud caller's own
+         * register_session call, with NO explicit `as` at all (an `as: "voice-app"` on purpose stays
+         * voice-app — it must not also mint) and no earlier mint already on file for this sid. Remembered
+         * by sid, so a later bare call on the SAME connection (still no `as`) keeps using it
+         * (`caller_for()`, above). */
+        let minted = null;
+        if (registering && !explicit && !this.callers[sid]){
+            minted = this.mint_name();
+            this.callers[sid] = { name: minted, at: new Date().toISOString() };
+            this.save_callers();
+            try { this.servex.external?.register?.({ id: minted, session_id: sid }); } catch (e) { console.error("remote-mcp: caller register:", e.message); }
+            caller = minted;
+        }
         if (registering && typeof target.title === "string" && target.title.trim()) (this.sessions[sid] ??= { agent: null, dir: null, started: new Date().toISOString(), last: null }).voice_name = target.title, this.save_sessions();
         if (registering && typeof target.conversation === "string" && target.conversation.trim()) (this.sessions[sid] ??= { agent: null, dir: null, started: new Date().toISOString(), last: null }).conversation = target.conversation.trim(), this.save_sessions();
         try { v = this.voice_session(sid, caller); } catch (e) { console.error("remote-mcp: voice session:", e.message); }
@@ -276,7 +286,10 @@ export default class RemoteMCP {
         if (inner === RemoteMCP.LOG.name) return { done: { content: [{ type: "text", text: JSON.stringify({ ok: !!v && !!String(target.words ?? "").trim(), session: v?.id ?? null }) }] } };
         if (v && /^(session_summary|session_line|quick_fix)$/.test(inner) && !this.servex.sessions?.map?.[target.session]) target.session = v.id;
         if (v && registering){
-            return { done: { content: [{ type: "text", text: JSON.stringify({ ok: true, session: v.id, file: v.file, note: "You are a cloud voice agent: use this session id for session_summary and session_line. Call cloud_voice_log with the owner's exact words first on every turn. Guide: Servex/ext/remote/doc/cloud-voice-agent.md" }) }] } };
+            const note = minted
+                ? `You are a cloud voice agent: use this session id for session_summary and session_line. Call cloud_voice_log with the owner's exact words first on every turn. You are ${minted}: pass as: "${minted}" on every later call — including to any cloud helper you spawn — so it keeps your inbox, place and record together. Guide: Servex/ext/remote/doc/cloud-voice-agent.md`
+                : "You are a cloud voice agent: use this session id for session_summary and session_line. Call cloud_voice_log with the owner's exact words first on every turn. Guide: Servex/ext/remote/doc/cloud-voice-agent.md";
+            return { done: { content: [{ type: "text", text: JSON.stringify({ ok: true, session: v.id, file: v.file, caller, note }) }] } };
         }
         // the record this call belongs to, in the tool's context (never its arguments, which the caller writes): a commit made through
         // the shell lands on it (Servex/files.js env_of, Server/git-hooks/CommitLog.mjs shell_caller). A symbol, so no JSON body can set it.
