@@ -92,7 +92,7 @@ L42.build({ is: "tile", src, head: ["strength 0.45", "$0.04"], foot: ["PV7-07", 
 
 ## More
 
-- [`lint/`](lint/readme.md) — `l42-lint`: a headless checker for the [layout law](../../../../design/docs/ui-kit/LAYOUT-LAW.md); `node public/framework/lew42/lint/lint.mjs <url>` lists every violation as JSON plus an outlined screenshot.
+- [`lint/`](lint/readme.md) — `l42-lint`: a headless checker for the layout law (the design repo's `docs/ui-kit/LAYOUT-LAW.md`); `node public/framework/lew42/lint/lint.mjs <url>` lists every violation as JSON plus an outlined screenshot.
 
 - The Figma source and rules: design repo `docs/ui-kit/lew42-v3.md` and `docs/ui-kit/rules.md`.
 - Shots of every page at 500, 1000 and 1920, light and dark: design repo `tools/system-shots.mjs`.
