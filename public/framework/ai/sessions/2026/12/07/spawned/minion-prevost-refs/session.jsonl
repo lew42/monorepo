@@ -89,3 +89,17 @@
 {"pid_exit":28256,"ended":"2026-12-07T19:41:02-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"log":{"at":"2026-12-07T19:47:14-06:00","msg":"task-loop status ask 1: minion-prevost-refs was stopped on purpose; not woken","ask":1}}
 {"log":{"at":"2026-12-07T19:51:26-06:00","heartbeat":"deliberate","msg":"minion-prevost-refs its agent is not running: it was stopped on purpose by in-process at 2026-12-07T19:45:35-06:00; not revived."}}
+{"log":{"at":"2026-12-07T19:52:14-06:00","msg":"task-loop status ask 2: minion-prevost-refs was stopped on purpose; not woken","ask":2}}
+{"log":{"at":"2026-12-07T19:57:14-06:00","msg":"task-loop status ask 3: minion-prevost-refs was stopped on purpose; not woken","ask":3}}
+{"log":{"at":"2026-12-07T20:02:20-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"log":{"at":"2026-12-07T20:07:49-06:00","heartbeat":"revive-queued","msg":"minion-prevost-refs its agent is not running; a revive is queued"}}
+{"pid":22892,"cmd":"C:\\Code\\lew42\\monorepo\\Servex\\node_modules\\@anthropic-ai\\claude-agent-sdk-win32-x64\\claude.exe --output-format stream-json --verbose --input-format stream-json --effort medium --model claude-sonnet-5-5 --resume=0510e595-a0ed-4d64-9418-f213485b0c6b --disallowedTools mcp__servex__item,mcp__claude_ai_S","why":"claude.exe","agent":"minion-prevost-refs","session":"0510e595-a0ed-4d64-9418-f213485b0c6b","started":"2026-12-07T20:08:50-06:00","by":"servex"}
+{"pid":40496,"cmd":"C:\\Code\\lew42\\monorepo\\Servex\\node_modules\\@anthropic-ai\\claude-agent-sdk-win32-x64\\claude.exe --output-format stream-json --verbose --input-format stream-json --effort medium --model claude-sonnet-5-5 --resume=0510e595-a0ed-4d64-9418-f213485b0c6b --disallowedTools mcp__servex__item,mcp__claude_ai_S","why":"claude.exe","agent":"minion-prevost-refs","session":"0510e595-a0ed-4d64-9418-f213485b0c6b","started":"2026-12-07T20:08:50-06:00","by":"servex"}
+{"log":{"at":"2026-12-07T20:08:50-06:00","heartbeat":"revive","msg":"revived minion-prevost-refs from session 0510e595-a0ed-4d64-9418-f213485b0c6b"}}
+{"pid_exit":22892,"ended":"2026-12-07T20:08:51-06:00","code":0,"signal":null,"by":"servex"}
+{"log":{"at":"2026-12-07T20:08:55-06:00","heartbeat":"answered","msg":"I'm mid-way through the feet job. I have the Commons licence data for about 17 candidate squirrel photos, and I was downloading them to `assets/shoulder-mouse/refs/feet/` when that command was interru"}}
+{"pid_exit":40496,"ended":"2026-12-07T20:09:56-06:00","code":0,"signal":null,"by":"servex"}
+{"log":{"at":"2026-12-07T20:18:48-06:00","msg":"task-loop status ask 1: minion-prevost-refs was stopped on purpose; not woken","ask":1}}
+{"log":{"at":"2026-12-07T20:20:52-06:00","heartbeat":"deliberate","msg":"minion-prevost-refs its agent is not running: it was stopped on purpose by in-process at 2026-12-07T20:09:56-06:00; not revived."}}
+{"log":{"at":"2026-12-07T20:23:48-06:00","msg":"task-loop status ask 2: minion-prevost-refs was stopped on purpose; not woken","ask":2}}
+{"log":{"at":"2026-12-07T20:28:49-06:00","msg":"task-loop status ask 3: minion-prevost-refs was stopped on purpose; not woken","ask":3}}
