@@ -16,3 +16,7 @@
 {"log":{"at":"2026-12-08T17:09:38-06:00","msg":"landed eca7fe9 (design-ui 363ba6c): batch collapse, knob spans, lint P0 22@400 7@1200 1@1920/3440; shots tools/.shots/live2/"},"by":"mastermind-generations","session":"995b9ebd-a889-456c-a051-d242fccc284f"}
 {"log":{"at":"2026-12-08T17:18:17-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
 {"log":{"at":"2026-12-08T17:22:55-06:00","msg":"landed 6cdf07d (caption), b695472/29da3c8/a4eee8c (image page 7-9, task closed), 1505bc4 (row groups side by side). Live lint 10/22/70/41: simv vertical pad + tile-foot 2px spill, back to minion-board with d9f968f (sidebar scroll row); tags v1 approved +$6. Week 38% used, 45% of pace."},"by":"mastermind-generations","session":"995b9ebd-a889-456c-a051-d242fccc284f"}
+{"log":{"at":"2026-12-08T17:28:17-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-08T17:33:17-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
+{"log":{"at":"2026-12-08T17:38:21-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
+{"log":{"at":"2026-12-08T17:48:19-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
