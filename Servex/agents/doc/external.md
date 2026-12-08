@@ -79,6 +79,19 @@ conversation, not one shared cursor:
   `logs/inbox/archive/<id>-<YYYY-MM>.jsonl` (appended, never overwritten); the live file keeps only
   what some fresh cursor has not read, and every cursor rebases to the shorter file.
 
+- **At-least-once (ask 1, 2026-12-07).** Every `updates`/`read()` answer carries `next` — an opaque
+  token of `{offset, follows}` (`encode_pos`/`decode_pos`, base64) for the position right after the
+  last line returned. With no `after`, the stored cursor still moves on read, same as always (fine
+  for a caller that is still there). Passing `after: <next from your previous call>` acknowledges
+  everything up to there: the stored cursor is set to `after` FIRST, then the read runs against a
+  disposable copy and never advances the stored cursor itself — the same lines come back until a
+  later `after` acks them, so a repeat is harmless and a loss is not. `updates()`'s `opts.gone?.()`
+  check is the stopgap for the no-`after` path: if the caller's connection is already closed when the
+  `wait_s` wait ends, the second `read()` is skipped outright, so a line that landed during the wait
+  is never consumed by a read nobody can receive. `gone` is wired in by the caller's door
+  (`Servex/MCP.js`'s `post()`, `RemoteMCP.js`'s two `tools/call` paths), not by `External.js` itself.
+  Proof: `node Servex/proof/updates-ack-proof.mjs`.
+
 Tests: `RemoteMCP.test.mjs`'s "updates" block (steps 1, 2, 3, 5 and the budget/staleness fixes), and
 `mark-strip.test.mjs` for step 4 below.
 

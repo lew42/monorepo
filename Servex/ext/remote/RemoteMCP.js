@@ -35,7 +35,7 @@ export default class RemoteMCP {
         "YOU GET NO PUSH (cloud agents only; a local Servex SDK agent is woken by message and differs). Nothing tells you when an agent you spawned finishes: its last message lands in your inbox, and `updates` is the only way to read it. So: after spawn_agent or send_to_agent, say in one sentence that it is running, and keep talking. Call `updates` at the start of nearly every turn, and pass `conversation` on every call. Never block on an agent (wait_for_agent, ask_mastermind with wait): the call is cut when the owner speaks, the owner hears silence, and nothing wakes you afterwards. A wait of a few seconds at most, except `updates({wait_s})`, which ends the moment anything arrives.",
         "Call `updates` at the start of nearly every turn: it returns only what arrived for you since your last call (agent messages, the owner's notes, changes to logs you follow). Subscribe to a log with follow({path, agent: \"voice-app\"}). Pass your claude.ai conversation id as `conversation` on `updates` and `register_session` — it keeps your own place separate from any other conversation reading the same shared inbox, and a FIRST call with a conversation id Servex has not seen gets `missed`, a digest of what happened before you joined.",
         "Where the owner is in the browser: `call({tool:\"focus\"})` answers {site, page, title, item} — the last page they navigated to and the last thing they clicked, not a history — so \"this mouse\" or \"here\" usually needs no question.",
-        "Waiting on an agent: say a sentence, then call `updates({wait_s: 30})` instead of guessing when to check again — it holds the call open and returns the moment something new arrives (an agent message, a note from the owner), or empty after 30 s (max 45).",
+        "Waiting on an agent: say a sentence, then call `updates({wait_s: 30})` instead of guessing when to check again — it holds the call open and returns the moment something new arrives (an agent message, a note from the owner), or empty after 30 s (max 45). ALWAYS pass `after` (the `next` value from your previous updates call): without it, a call cut off right as a line arrives can lose that line forever; with `after`, the same line may repeat (harmless) but is never lost.",
     ].join("\n");
     // The bridge's listening tool (voice-bridge, 2026-11-01): a short long-poll on one ask's ticket. Remote route only.
     static HEAR = {
@@ -137,8 +137,9 @@ export default class RemoteMCP {
                 const { tool, args } = params.arguments ?? {};
                 if (tool === "list" || !tool) return ok({ content: [{ type: "text", text: this.catalog(args?.name ?? args?.names) }] });
                 if (tool === RemoteMCP.TOOL.name || tool === RemoteMCP.HEAR.name) params = { name: tool, arguments: args };
-                // through the shared dispatcher (MCP.js dispatch), so bad args answer with the tool's own schema
-                else try { return ok(this.after(tool, header_sid, await this.servex.mcp.call(RemoteMCP.CALL.name, { tool, args: args ?? {} }, { caller: RemoteMCP.CALLER, session: params[RemoteMCP.SESSION] }), args)); }
+                // through the shared dispatcher (MCP.js dispatch), so bad args answer with the tool's own schema.
+                // `gone`: same check voice_hear already uses — updates's wait_s stopgap reads it (ask 1, 2026-12-07).
+                else try { return ok(this.after(tool, header_sid, await this.servex.mcp.call(RemoteMCP.CALL.name, { tool, args: args ?? {} }, { caller: RemoteMCP.CALLER, session: params[RemoteMCP.SESSION], gone: () => res.destroyed || !!res.socket?.destroyed }), args)); }
                 catch (e) { return bad(e.code ?? -32603, String(e.message || e)); }
             }
             if (params?.name === RemoteMCP.HEAR.name){
@@ -146,7 +147,7 @@ export default class RemoteMCP {
             }
             if (params?.name !== RemoteMCP.TOOL.name){
                 // every other tool is the servex registry's own handler; the caller is this app, so writes say who made them
-                try { return ok(this.after(params?.name, header_sid, await this.servex.mcp.call(params?.name, params?.arguments ?? {}, { caller: RemoteMCP.CALLER, session: params[RemoteMCP.SESSION] }), params?.arguments)); }
+                try { return ok(this.after(params?.name, header_sid, await this.servex.mcp.call(params?.name, params?.arguments ?? {}, { caller: RemoteMCP.CALLER, session: params[RemoteMCP.SESSION], gone: () => res.destroyed || !!res.socket?.destroyed }), params?.arguments)); }
                 catch (e) { return bad(e.code ?? -32603, String(e.message || e)); }
             }
             const question = String(params.arguments?.question ?? "").trim().slice(0, 4000);
