@@ -70,3 +70,4 @@
 {"pid_exit":15172,"ended":"2026-12-08T15:38:04-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":49084,"ended":"2026-12-08T15:38:44-06:00","code":0,"signal":null,"by":"servex"}
 {"log":{"at":"2026-12-08T15:44:02-06:00","heartbeat":"deliberate","msg":"minion-explorer-app its agent is not running: it was stopped on purpose by mastermind-generations at 2026-12-08T15:38:38-06:00; not revived."}}
+{"stop":{"at":"2026-12-08T16:48:17-06:00","why":"dropped: owner minion-explorer-app is stopped"}}

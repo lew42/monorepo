@@ -1,2 +1,4 @@
 {"inbox":{"id":"n-8u9173gc","from":"servex-heartbeat","text":"minion-new-project-status its agent is not running; Servex revived it and asked where it is at.","at":"2026-12-08T16:01:08.155-06:00"}}
 {"file":"session.jsonl"}
+{"inbox":{"id":"n-9vsete83","from":"servex-heartbeat","text":"minion-new-project-status its agent is not running: it was stopped on purpose by voice-app at 2026-12-08T16:24:36-06:00; not revived.","at":"2026-12-08T16:30:19.541-06:00"}}
+{"inbox":{"id":"n-apbp99il","from":"servex-task-loop","text":"spawned/minion-new-project-status is started but silent: 3 status asks went unanswered. Close it, or keep chasing?","at":"2026-12-08T16:53:17.565-06:00"}}
