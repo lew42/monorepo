@@ -256,7 +256,7 @@ public/framework/ai/sessions/session-folders.json.tmp-*
 **/layout-check/
 # root scratch from agents; scratch belongs in the session scratchpad (CLAUDE.md, "Where to look")
 /Temp_*
-# a path-join bug doubles the prefix and writes here; the writer is being fixed
+# a path-join bug doubled the prefix and wrote here (the log tool, fixed 2026-12-07 in Servex/agents/tools.js resolve_log_path); kept so old strays stay out of git
 public/public/
 # per-run debug fixtures
 public/framework/ext/Chat/v2/fixture/dbg-*.jsonl

@@ -336,8 +336,9 @@ export function resolve_log_path(p){
 	const raw = String(p ?? "").trim();
 	if (!raw) throw new Error("`path` is required");
 	const rel = raw.replace(/^\/+/, "");
-	const cands = path.isAbsolute(raw) && fs.existsSync(raw) ? [raw] : [path.join(ROOT, "public", rel), path.join(ROOT, rel), path.join(ROOT, raw)];
-	const abs = path.resolve(cands.find(c => fs.existsSync(c)) ?? (/\.jsonl$/.test(raw) ? cands[1] : cands[0]));
+	// a repo path that already starts with public/ is never prefixed again: public/public/ held stray copies, and once one existed it won (2026-12-07)
+	const cands = path.isAbsolute(raw) && fs.existsSync(raw) ? [raw] : /^public[\\/]/.test(rel) ? [path.join(ROOT, rel)] : [path.join(ROOT, "public", rel), path.join(ROOT, rel), path.join(ROOT, raw)];
+	const abs = path.resolve(cands.find(c => fs.existsSync(c)) ?? (/\.jsonl$/.test(raw) ? cands[1] ?? cands[0] : cands[0]));
 	if (path.relative(ROOT, abs).startsWith("..") || path.isAbsolute(path.relative(ROOT, abs))) throw new Error(`"${p}" is outside the repo`);
 	if (!fs.existsSync(abs) && !/\.jsonl$/.test(abs)) throw new Error(`no such folder or file: "${p}". \`log\` writes to a log that exists (a .jsonl file, an existing folder, or a site url); to message an agent use send_to_agent.`);
 	let dir = false; try { dir = fs.statSync(abs).isDirectory(); } catch {}
