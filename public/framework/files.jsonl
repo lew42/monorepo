@@ -223,3 +223,6 @@
 {"file":"failures.jsonl"}
 {"file":"lew42/"}
 {"file":"lew42/","nav":{"title":"lew42","description":"the Lew42 v3 design system as framework Views: tokens, 23 components, and JSON a page.jsonl can hold"}}
+{"file":"failures.jsonl","gone":true}
+{"file":"lew42/page.js","nav":{"title":"lew42","icon":"palette","description":"The Lew42 v3 design system as framework Views: tokens, components, and JSON a page.jsonl can hold."}}
+{"file":"failures.jsonl"}

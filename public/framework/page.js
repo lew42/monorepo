@@ -163,7 +163,7 @@ export default new Page({
 	// Inert: /styles.css decides what the class means, and Router.mark() unsets it.
 	classes: "",   // no class word: not "standard" (a dead nav word was removed here 2026-10-17)
 
-	children: "start ai research faq versus core styles ui ux audio ext util dev servex audit sources design code sandbox lab old library catalog",
+	children: "start ai research faq versus core styles ui ux audio ext util dev servex audit sources design code sandbox lab old library catalog lew42",
 
 	/* A LAYOUT, not a content page. Three things an override owes, all silent when
 	 * missed (core/Page/readme.md): set `this.view`, carry `.page`, never nest a
