@@ -21,12 +21,18 @@ export default class Registry {
 		return path.join(this.dir, name);
 	}
 
+	/* Cached after the first read: this file's own header says Servex is the only writer, so a
+	 * second whole-file read before every write is a needless disk round-trip — on a busy machine,
+	 * one more synchronous read of a multi-MB file stacked onto the write below (now-bad-gateway,
+	 * 2026-12-07/08: registry.json reached 8.4 MB / 5073 rows, and `register()` calls `write()` on
+	 * every agent state change — read-modify-write was paying for the read twice). */
 	read(){
-		try { return JSON.parse(fs.readFileSync(this.file(), "utf8")); }
-		catch { return {}; }
+		if (this._cache) return this._cache;
+		try { return this._cache = JSON.parse(fs.readFileSync(this.file(), "utf8")); }
+		catch { return this._cache = {}; }
 	}
 
-	save(rows){ fs.writeFileSync(this.file(), JSON.stringify(rows, null, 2)); }
+	save(rows){ this._cache = rows; fs.writeFileSync(this.file(), JSON.stringify(rows, null, 2)); }
 
 	/* Straight off the live Agent — a new field an agent starts carrying needs
 	 * only a wider destructure here. Three groups:
