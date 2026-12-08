@@ -359,3 +359,4 @@
 {"pid_exit":38480,"ended":"2026-12-07T21:29:14-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":38332,"ended":"2026-12-07T21:29:14-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":20180,"ended":"2026-12-07T21:29:14-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"stop":{"at":"2026-12-07T22:30:15-06:00","why":"dropped: owner minion-gen-details is stopped"}}
