@@ -53,3 +53,4 @@
 {"pid_exit":30380,"ended":"2026-12-07T20:35:25-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":39752,"ended":"2026-12-07T20:35:25-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":36260,"ended":"2026-12-07T20:35:25-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"stop":{"at":"2026-12-07T21:37:38-06:00","why":"dropped: owner minion-fal-knobs is stopped"}}

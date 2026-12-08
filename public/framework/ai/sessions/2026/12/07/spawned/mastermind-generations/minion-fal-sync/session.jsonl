@@ -123,3 +123,4 @@
 {"pid_exit":41060,"ended":"2026-12-07T20:25:07-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":30096,"ended":"2026-12-07T20:25:07-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":47648,"ended":"2026-12-07T20:25:43-06:00","code":0,"signal":null,"by":"servex"}
+{"stop":{"at":"2026-12-07T21:27:35-06:00","why":"dropped: owner minion-fal-sync is stopped"}}
