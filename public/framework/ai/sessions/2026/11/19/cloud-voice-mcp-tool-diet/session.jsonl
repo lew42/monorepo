@@ -2047,3 +2047,11 @@
 {"refined":{"at":"2026-12-08T14:28:38.282-06:00","re":"2026-12-08T20:28:38.282Z","sentences":[{"n":1,"text":"All right, well, let's test it."},{"n":2,"text":"Make sure."},{"n":3,"text":"Well, okay, so tell him the secret word is banana."}],"sections":[],"via":"voice","by":"code","v":2}}
 {"tool_call":{"at":"2026-12-08T20:28:38.282Z","tool":"cloud_voice_log","args_hash":"bd8fe6704203","caller":"voice-app"}}
 {"refined":{"at":"2026-12-08T14:28:43.449-06:00","re":"2026-12-08T20:28:38.282Z","sentences":[{"n":1,"text":"All right, well, let's test it."},{"n":2,"text":"Make sure."},{"n":3,"text":"Well, okay, so tell him the secret word is banana."}],"sections":[{"heading":"","items":[{"id":"p1","text":"Let's test it, make sure.","cites":[1,2]},{"id":"p2","text":"Tell him the secret word is banana.","cites":[3]}]}],"cost_usd":0.00891,"via":"voice","by":"parts","v":2}}
+{"tool_call":{"at":"2026-12-08T21:03:21.489Z","tool":"shell","args_hash":"b0878ae27912","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-08T21:03:31.617Z","tool":"shell","args_hash":"073f0a14d3ae","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-08T21:03:38.994Z","tool":"shell","args_hash":"d8c918b9dbba","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-08T21:05:20.525Z","tool":"read_file","args_hash":"2707ce0f9324","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-08T21:05:27.034Z","tool":"edit_file","args_hash":"99498398c082","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-08T21:05:29.071Z","tool":"edit_file","args_hash":"beb4b1c88dbd","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-08T21:05:32.825Z","tool":"shell","args_hash":"5b1801c9603c","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-08T21:05:41.528Z","tool":"shell","args_hash":"69ae99e181b1","caller":"voice-app"}}
