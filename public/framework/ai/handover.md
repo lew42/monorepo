@@ -27,28 +27,42 @@ The file a fresh assistant, mastermind or minion reads before anything else. Kee
 **What fell through, computed daily:** [doc/follow-up.md](doc/follow-up.md) (TaskLoop runs it each day and posts the count to the Inbox).
 
 <!-- NOW:start (written by Server/HandoverNow.mjs; do not edit by hand) -->
-## NOW (computed 2026-12-07 00:02 UTC, last 24 h)
+## NOW (computed 2026-12-08 00:02 UTC, last 24 h)
 
-**Pace:** Week: 7% used · 55% gone · 13% of pace (room to spend, 3 days 2 hours left)
+**Pace:** Week: 14% used · 70% gone · 20% of pace (room to spend, 2 days 2 hours left)
 
 **Connector:** servex.lew42.com/mcp/remote/… (changed 2026-10-20 22:42 UTC)
 
-**Landed (0):**
-- none
+**Landed (11):**
+- [Your brief: C:/Code/lew42/monorepo/public/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/bri](/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/minion-nav-start-here/) (minion-nav-start-here)
+- [Build a results page for a new concept, the "Exospine", on design.localhost, from 8 images already generated a](/framework/ai/sessions/2026/12/07/spawned/minion-exospine-page/) (minion-exospine-page)
+- [System architect: instructions map, readme rule, roles SOP, compaction, focus + long poll](/framework/ai/sessions/2026/12/07/spawned/mastermind-system-architect/) (mastermind-system-architect)
+- [focus](/framework/ai/sessions/2026/12/07/spawned/mastermind-system-architect/focus/) (minion-minion-ui-focus)
+- [readme-rule](/framework/ai/sessions/2026/12/07/spawned/mastermind-system-architect/readme-rule/) (minion-minion-readme-rule)
+- [map](/framework/ai/sessions/2026/12/07/spawned/mastermind-system-architect/map/) (minion-minion-instruction-map)
+- [Make design.localhost result pages work as full-width "exploration artboards". Read README.md, docs/process/pa](/framework/ai/sessions/2026/12/07/spawned/minion-artboard-layout/) (minion-artboard-layout)
+- [Investigate, and then streamline, how Mike creates a new project repo. Goal (Mike, voice, Dec 7 2026): new pro](/framework/ai/sessions/2026/12/07/spawned/mastermind-new-project/) (mastermind-new-project)
+- [Fix the layout of design.localhost/results/ (public/results/page.jsonl). Read README.md, docs/process/pages.md](/framework/ai/sessions/2026/12/07/spawned/minion-results-cards/) (minion-results-cards)
+- [You are the mastermind for a navigation overhaul of design.localhost and a Navigation exploration in Figma. Wo](/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/) (mastermind-nav-overhaul)
+- [Your brief: C:/Code/lew42/monorepo/public/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/bri](/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/minion-nav-figma/) (minion-nav-figma)
 
-**Open, touched in the window (0):**
-- none
+**Open, touched in the window (5):**
+- [Document and visualize a new content idea from Mike (voice, Dec 7 2026) as a page on design.localhost. Read RE](/framework/ai/sessions/2026/12/07/spawned/minion-shoulder-mouse/) (minion-shoulder-mouse)
+- [Character work for "Claude the mouse", Mike's shoulder-sidekick character (it IS Claude; see /results/shoulder](/framework/ai/sessions/2026/12/07/spawned/minion-mouse-species/) (minion-mouse-species)
+- [Your brief: C:/Code/lew42/monorepo/public/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/gen](/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/minion-minion-generations-figma/) (minion-minion-generations-figma)
+- [Budget: $0.30. Throwaway trial: you are the first agent ever started in a brand-new repo, to prove agents work](/framework/ai/sessions/2026/12/07/spawned/mastermind-new-project/minion-np-trial-agent/) (minion-np-trial-agent)
+- [Your brief: C:/Code/lew42/monorepo/public/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/bri](/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/minion-nav-research/) (minion-nav-research)
 
 **Latest commits on this branch:**
 ```
-796ab036c5 servex: log sweep (9 files)
-5512ee4077 servex: log sweep (2 files)
-ee9d5ffc26 servex: log sweep (2 files)
-1787ce9d19 servex: log sweep (1 files)
-0c80ca66ff servex: log sweep (1 files)
-b04618a120 servex: log sweep (1 files)
-efac77b266 servex: log sweep (1 files)
-d239d4dcb4 servex: log sweep (1 files)
+ee8916cfe0 servex: log sweep (20 files)
+7b422e4d77 nav-overhaul: Start here landed; child logs
+4b0d82a3f8 nav-overhaul: Start here brief takes the Generations page delete; fresh builder
+5664cca2b6 nav-overhaul: brief for the Start here frame
+e0db045aa9 nav-overhaul: brief for the Generations Figma page
+0fd231e984 system architect: task record (briefs, reviews, log)
+846cfb3191 system architect: asks ticked with proof
+36bdd0bc66 Merge qf-2: External: wake/wait safe without install() (RemoteMCP.test builds it bare)
 ```
 
 The dated sections below are written by hand and go stale; this block does not.

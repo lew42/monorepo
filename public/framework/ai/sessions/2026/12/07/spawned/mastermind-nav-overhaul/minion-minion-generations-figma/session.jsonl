@@ -84,3 +84,4 @@
 {"pid_exit":40408,"ended":"2026-12-07T17:51:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":50680,"ended":"2026-12-07T17:51:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
 {"pid_exit":41644,"ended":"2026-12-07T17:51:32-06:00","code":null,"signal":null,"seen":"sample","by":"servex"}
+{"pid_exit":33524,"ended":"2026-12-07T17:52:55-06:00","code":null,"signal":"SIGKILL","by":"servex"}
