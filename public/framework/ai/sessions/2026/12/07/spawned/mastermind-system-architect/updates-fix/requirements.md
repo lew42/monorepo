@@ -147,3 +147,12 @@ Decided shape (no new read mode):
 - Put the pattern in `cloud-voice-agent.md` (one section, "Getting news back during a call").
 
 (The `priority: "now"` Bad Gateway through /mcp/remote is a separate investigation, not yours.)
+
+## Left open
+
+One line each: what, why it is open, where the code is, the next step. Kept current until the task closes.
+
+- **Servex can still freeze during the reaper sweep.** Bad Gateway on `priority: "now"` was Servex's event loop blocked ~8 s in the Lifecycle reaper sweep; the Registry read/save half is fixed (89809efba, registry cached in memory), but `recent_tasks()` still walks task folders synchronously. Code: `Servex/Servex.js` ~1663-1680, Lifecycle `recent_tasks()`. Next: make the walk async or cache it, then profile one sweep. Brief: [../now-bad-gateway/requirements.md](../now-bad-gateway/requirements.md).
+- **Which half took the 8 s is unproven.** No CPU profile was taken during a freeze. Next: run one sweep under `--cpu-prof` (or time each step into `servex.jsonl`) before more work on it.
+- **The agent registry is never trimmed.** `registry.json` is 8.4 MB, 5,073 rows, 845+ dormant; every save rewrites all of it. Code: `Servex/agents/Registry.js`. Next: move stopped rows older than N days to a side file (never delete), keeping the live file small.
+- **Test leftovers kept on purpose.** Two inbox lines labelled TEST and the four stopped probe rows (mastermind-t4-probe, -t4v-probe, -steer-a, -steer-b) stay, because logs are never deleted; the stale cursor keys were removed (backup `voice-app.cursors.json.bak-2026-12-07`). Nothing to do.
