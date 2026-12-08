@@ -57,6 +57,10 @@ under `id: "sidebar"` for the same reason (its own `Sidebar.Store` was deleted w
 gained the `id:` seam, 2026-09-18). `Shell` does the same thing under `id: "shell:" + this.name`
 — one key per named shell, nothing saved at all for an unnamed one.
 
+## The rail width lives on the COLUMN, not the box (2026-12-08)
+
+`.core-shell-left`/`-right` used to carry `width: clamp(12rem, var(--core-shell-left-w, 18rem), 50%)` inside an `auto` grid track. An `auto` track sizes from its item's content first, and the item's 50% is a percentage of that same track, so the track followed the content instead: a short list gave a 99px track under a 192px box that spilled over `main`, and a long paragraph ballooned the track (measured on [lew42/primitives](/framework/lew42/primitives/)). The clamp now sits on the grid's own columns (`--core-shell-col-left`/`-right`, set only when that rail exists, from 34em up) and the boxes are `width: auto`. This is the design the 2026-09-30 dev-shell task wrote and never landed; `dev/DevShell` had worked around it with its own explicit columns, so it is unaffected.
+
 ## What a fresh mastermind should check
 
 - `new Shell({ left, main, right })` renders three boxes with nothing else on the grid — no

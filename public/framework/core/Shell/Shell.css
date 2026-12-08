@@ -10,12 +10,23 @@
 @layer theme {
 
 	.core-shell-grid {
+		--core-shell-col-left: auto;
+		--core-shell-col-right: auto;
 		display: grid;
 		grid-template-areas: "head head head" "left main right" "foot foot foot";
-		grid-template-columns: auto 1fr auto;
+		grid-template-columns: var(--core-shell-col-left) 1fr var(--core-shell-col-right);
 		grid-template-rows: auto 1fr auto;
 		height: 100%;
 		min-height: 0;
+	}
+
+	/* The rail COLUMNS carry the clamp, only once a rail exists; with none the column stays `auto` and collapses to zero.
+	   Not the ITEM's own width: an `auto` track sizes from the item's content first, so a 50% item width inside it is
+	   cyclic and the box spilled over main (measured 2026-12-08: a 99px track under a 192px left box). The design is the
+	   2026-09-30 dev-shell task's, which never landed (doc/decisions.md). */
+	@media (width >= 34em) {
+		.core-shell-grid:has(> .core-shell-left) { --core-shell-col-left: clamp(12rem, var(--core-shell-left-w, 18rem), 50%); }
+		.core-shell-grid:has(> .core-shell-right) { --core-shell-col-right: clamp(12rem, var(--core-shell-right-w, 18rem), 50%); }
 	}
 
 	.core-shell-head { grid-area: head; min-height: 2rem; display: flex; align-items: center; gap: 0.5em; padding-inline: 0.75em; border-block-end: 1px solid var(--line); }
@@ -35,8 +46,8 @@
 		min-width: 0;
 		overflow: auto;
 	}
-	.core-shell-left { grid-area: left; width: clamp(12rem, var(--core-shell-left-w, 18rem), 50%); border-inline-end: 1px solid var(--line); }
-	.core-shell-right { grid-area: right; width: clamp(12rem, var(--core-shell-right-w, 18rem), 50%); border-inline-start: 1px solid var(--line); }
+	.core-shell-left { grid-area: left; width: auto; border-inline-end: 1px solid var(--line); }   /* fills the column the grid sized (above) */
+	.core-shell-right { grid-area: right; width: auto; border-inline-start: 1px solid var(--line); }
 
 	.core-shell-main { grid-area: main; min-width: 0; min-height: 0; overflow: auto; }
 
