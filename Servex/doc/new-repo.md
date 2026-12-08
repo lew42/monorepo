@@ -37,3 +37,14 @@ call({ tool: "new_repo", args: { name: "garden" } })
 `lew42/starter` (local clone `C:/Code/lew42/starter`, so it also runs at `starter.localhost`): `index.html`, `app.js`, `page.js` (`Page.Jsonl`) + `page.jsonl`, `server.js`, `package.json`, `.gitignore`, and one short `README.md` that links the framework, the Lew42 v3 design system, Figma, Fal and Servex docs rather than copying them. It is modeled on `C:/Code/lew42/design`, stripped down. Change the template there, push, and every later `new_repo` gets it; repos made before keep what they had.
 
 Test: `node Servex/NewRepo.test.mjs` (fake GitHub and git).
+
+## A worktree of another repo (its own dev server)
+
+Servex's scan skips linked git worktrees on purpose, and `Worktrees.js` only knows the monorepo's. To give a worktree of another repo (e.g. `C:/Code/lew42/design-ui`, a worktree of `design`) its own server at `<name>.localhost`, register it once with `start: true`:
+
+```sh
+curl -s -X POST http://127.0.0.1:8090/api/projects -H 'content-type: application/json' \
+  -d '{"name":"design-ui","path":"C:/Code/lew42/design-ui","start":true}'
+```
+
+Servex then starts and supervises it like a scanned project (`start_server({name: "design-ui"})`, or the proxy on first request). Without `start` the route only points the proxy at a server you already run (`external`, what `worktree-up.mjs` does). The registration lasts until the next Servex restart; post it again after one. To remove it, `stop_server({name})` first (`DELETE` alone leaves the server running on its port), then the `DELETE` above. Its `package.json` routes (extra services) are not read for a registered project.
