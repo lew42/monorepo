@@ -2493,6 +2493,7 @@ Agents.Agent = class Agent {
 			const line = CloseLoop.complete_line(text, by, lines); line.complete.at = stamp();
 			try { LogLine.raw(file, line); } catch { return null; }
 			this.host?.store().append("servex", { type: "task-closed", agent: this.id, task: dir, by }).catch(() => {});
+			this.unfollow_as_child();
 			return what;
 		}
 		if (what !== "wake") return null;
@@ -2505,6 +2506,19 @@ Agents.Agent = class Agent {
 		this.send(CloseLoop.WAKE, { from: "servex-close-loop" });
 		this.host?.register?.(this);
 		return what;
+	}
+
+	/* ASK 5 (2026-12-07): `follow_child()` (Agents.js, `spawn()`) subscribes the PARENT to this child's own log for
+	 * as long as the child is open — a 60 s-gather burst feed, so the parent hears without polling. Once the child's
+	 * task closes, that subscription is dead weight (voice-app alone had ~170 piled up since 10/26, most of them
+	 * long-finished children). Called from `close_loop()` the one time a task reaches "complete" — never a sweep,
+	 * since each child unfollows itself exactly once, at the moment it actually closes. */
+	unfollow_as_child(){
+		try {
+			const follow = this.host?.servex?.follow;
+			if (!follow) return;
+			for (const sub of follow.list()) if (sub.of === this.id) follow.unfollow({ agent: sub.agent, path: sub.path });
+		} catch {}
 	}
 
 	/* CONTEXT ALERTS (agent-base item 12; ai/doc/context.md): the first time a child's context passes 50% and then 75% of the window,
