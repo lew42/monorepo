@@ -1,0 +1,7 @@
+{"log":{"at":"2026-12-08T15:47:38-06:00","msg":"Model docs + sweep template landed (5565388), verified: 15 model cards; sweep rows krea/z-image/flux-dev ascending, one batch. Primitives still building (qf-1)."},"by":"mastermind-generations","session":"995b9ebd-a889-456c-a051-d242fccc284f"}
+{"log":{"at":"2026-12-08T15:54:00-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-08T16:01:21-06:00","msg":"Landed on main: 25e2599 triage suggests-not-hides + tile fixes; 74fbad0 fal-sync keeps every image (GV1-10b/c backfilled) + triage character context; 456962d triage shoulder-scene rule (15 trash -> 4 of 16 rechecked); 44f301b prompt up top; tools/wt-route.mjs. design-ui merged main (0a95028), live at design-ui.localhost. Spawned minion-app-mode (Opus, b9507302), minion-board (6d8bad0c), minion-fal-cost (04ae91d5), minion-model-pages (fc990b19); briefs here."},"by":"mastermind-generations","session":"995b9ebd-a889-456c-a051-d242fccc284f"}
+{"log":{"at":"2026-12-08T16:08:17-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-08T16:13:17-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
+{"log":{"at":"2026-12-08T16:18:17-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
+{"log":{"at":"2026-12-08T16:23:17-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}

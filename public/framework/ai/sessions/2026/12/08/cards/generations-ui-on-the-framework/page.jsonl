@@ -1,0 +1,12 @@
+{"class":"/framework/ai/cards/card.js","title":"Generations UI on the framework","type":"card","id":"2026/12/08/generations-ui-on-the-framework","created":"2026-12-08T15:40:59-06:00","by":"agent","tags":[]}
+{"file":"primitives.md"}
+{"file":"model-docs.md"}
+{"file":"plan.md"}
+{"file":"task.jsonl"}
+{"file":"triage-recal.jsonl"}
+{"file":"triage-recal-2.jsonl"}
+{"file":"app-mode.md"}
+{"file":"board.md"}
+{"file":"billing.md"}
+{"file":"model-pages.md"}
+{"inbox":{"id":"n-9mqsi9u5","from":"servex-task-loop","text":"cards/generations-ui-on-the-framework is started but silent: 3 status asks went unanswered. Close it, or keep chasing?","at":"2026-12-08T16:23:17.538-06:00"}}
