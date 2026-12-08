@@ -65,4 +65,24 @@ dir = mk(complete); a = agent(dir, { send: Agent.prototype.send, state: "idle", 
 assert.equal(a.send("merge news", { from: "minion-sibling" }), a);
 assert.match(a.fyi_held, /not woken: its task has landed.*revive:true/);   // send_to_agent shows the sender this as `held` + `note`
 assert.equal(a.state, "idle");
+
+// 6. ASK 5 (2026-12-07): a clean complete unfollows this agent as a CHILD — the parent's subscription to its log is dead weight once closed
+{
+	const subs = [{ agent: "mastermind-p", path: "sessions/x/minion-x/task.jsonl", of: "minion-x" }, { agent: "mastermind-p", path: "sessions/y/other/task.jsonl", of: "other" }];
+	const unfollowed = [];
+	const servex_follow = { list: () => subs.slice(), unfollow: ({ agent, path }) => unfollowed.push({ agent, path }) };
+	dir = mk(done);
+	a = agent(dir, { host: { store: () => ({ append: async () => {} }), live: new Map(), register: () => {}, servex: { follow: servex_follow } } });
+	assert.equal(a.close_loop(), "complete");
+	assert.deepEqual(unfollowed, [{ agent: "mastermind-p", path: "sessions/x/minion-x/task.jsonl" }], "only the subscription whose `of` is THIS agent's own id is unfollowed");
+}
+// a `wake` (task not actually closed) never unfollows anything
+{
+	const unfollowed = [];
+	const servex_follow = { list: () => [{ agent: "mastermind-p", path: "p", of: "minion-x" }], unfollow: (...a) => unfollowed.push(a) };
+	dir = mk(logs);
+	a = agent(dir, { host: { store: () => ({ append: async () => {} }), live: new Map(), register: () => {}, servex: { follow: servex_follow } } });
+	assert.equal(a.close_loop(), "wake");
+	assert.equal(unfollowed.length, 0, "a task still open never unfollows — only a real close does");
+}
 console.log("ok");
