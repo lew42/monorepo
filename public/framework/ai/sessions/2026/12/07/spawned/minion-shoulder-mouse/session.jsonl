@@ -216,3 +216,4 @@
 {"log":{"at":"2026-12-07T17:57:12-06:00","msg":"task-loop status ask 2: minion-shoulder-mouse was stopped on purpose; not woken","ask":2}}
 {"log":{"at":"2026-12-07T18:02:12-06:00","msg":"task-loop status ask 3: minion-shoulder-mouse was stopped on purpose; not woken","ask":3}}
 {"log":{"at":"2026-12-07T18:07:12-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"stop":{"at":"2026-12-07T19:07:14-06:00","why":"dropped: owner minion-shoulder-mouse is stopped"}}
