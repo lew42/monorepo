@@ -757,8 +757,30 @@ export default class Servex extends Events {
             if (via) return res.json({ ok: true, stubbed: true, via });
             // ONE WRITER (data-shapes 1d): {path, delta} is a verb, {path, lines} raw lines from a hook, LogLine or a page; both end in
             // record_lines' apply-then-append (page_tools.js serve_item). The caller's side is core/Item/RecordWriter.js.
-            const answer = await serve_item(req.body ?? {}, { origin: req.headers.origin || req.headers.referer });
+            const answer = await serve_item(req.body ?? {}, { origin: req.headers.origin || req.headers.referer, ua: req.headers["user-agent"] });
             res.status(answer.ok === false && /^body must/.test(answer.why ?? "") ? 400 : 200).json(answer);
+        });
+
+        /* THE NOTIFY DOOR (door-notify, 2026-12-07) — a page (a star, a note) reaches an agent's inbox
+         * or `updates()` without the chat or card path. Body {to, text, title?, link?, from?}. Loopback
+         * only, like /api/item; a worktree page's post is stubbed, never delivered. Delivery itself is
+         * `Agents.send()` (agents/Agents.js): it already routes to a live agent, an External id's inbox
+         * (wakes `updates({wait_s})`), or a queued one. `to` unknown → send() throws; answered 200 with
+         * the reason, never 500, since the caller is a page, not a tool call that expects a throw. */
+        router.options("/api/notify", cors, (req, res) => res.status(204).end());
+
+        router.post("/api/notify", cors, express.json({ limit: "8kb" }), async (req, res) => {
+            const ip = req.socket.remoteAddress;
+            if (ip !== "127.0.0.1" && ip !== "::1" && ip !== "::ffff:127.0.0.1") return res.status(403).json({ ok: false, why: "loopback only" });
+            const via = this.via(req);
+            if (via) return res.json({ ok: true, stubbed: true, via });
+            const { to, text, title, link, from } = req.body ?? {};
+            if (typeof to !== "string" || !to || typeof text !== "string" || !text) return res.status(400).json({ ok: false, why: "body must be {to, text, title?, link?, from?}" });
+            const message = `${title ? `${title}: ` : ""}${text}${link ? `\n${link}` : ""}`.slice(0, 2000);
+            try {
+                const agent = this.agents.send(to, message, { from: typeof from === "string" && from ? from : "owner" });
+                res.json({ ok: true, to, state: agent?.state ?? null });
+            } catch (e) { res.json({ ok: false, why: String(e.message || e) }); }
         });
 
         /* THE MERGE BUTTON (merge-approvals, 2026-10-23) — the branches agents marked `ready:` and the

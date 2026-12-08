@@ -4,7 +4,7 @@ Every file at the top level of `Servex/`, one line each. Subfolders are one row,
 
 | File | What it does |
 |---|---|
-| [Servex.js](./Servex.js) | the class itself: builds every piece listed in the readme's "The class" section |
+| [Servex.js](./Servex.js) | the class itself: builds every piece listed in the readme's "The class" section; also every HTTP door, including `POST /api/item` ([doc/item-tool.md](./doc/item-tool.md)) and `POST /api/notify` ([doc/notify.md](./doc/notify.md)) |
 | [Budget.js](./Budget.js) | `budget_of(state, dir, role)`, `judge(cost, budget, told)`: the pace bands a mastermind checks before spawning ([doc/budget.md](./doc/budget.md)) |
 | [CloseLoop.js](./CloseLoop.js) | `class CloseLoop`: decides what happens when an agent's turn ends — complete the task, wake it once, or nothing ([doc/landing.md](./doc/landing.md)) |
 | [Crumbs.js](./Crumbs.js) | `class Crumbs`: writes one sync line before each `child_process` call and each `fs.watch` open/close, so a native crash (exit `3221226505`) still leaves evidence on disk |
