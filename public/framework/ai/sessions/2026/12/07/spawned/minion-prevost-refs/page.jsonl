@@ -3,3 +3,6 @@
 {"inbox":{"id":"n-20lpzmqx","from":"servex-task-loop","text":"spawned/minion-prevost-refs is started but silent: 3 status asks went unanswered. Close it, or keep chasing?","at":"2026-12-07T20:02:21.047-06:00"}}
 {"inbox":{"id":"n-28ylyxoh","from":"servex-heartbeat","text":"minion-prevost-refs its agent is not running; Servex revived it and asked where it is at.","at":"2026-12-07T20:08:50.998-06:00"}}
 {"inbox":{"id":"n-2of99abv","from":"servex-heartbeat","text":"minion-prevost-refs its agent is not running: it was stopped on purpose by in-process at 2026-12-07T20:09:56-06:00; not revived.","at":"2026-12-07T20:20:52.413-06:00"}}
+{"inbox":{"id":"n-3584nnd0","from":"servex-task-loop","text":"spawned/minion-prevost-refs is started but silent: 3 status asks went unanswered. Close it, or keep chasing?","at":"2026-12-07T20:33:56.328-06:00"}}
+{"inbox":{"id":"n-3d66wykg","from":"servex-heartbeat","text":"minion-prevost-refs its agent is not running; Servex revived it and asked where it is at.","at":"2026-12-07T20:40:07.064-06:00"}}
+{"inbox":{"id":"n-3rtx6eqg","from":"servex-heartbeat","text":"minion-prevost-refs its agent is not running, and was already revived 2 times this hour (2 today). Servex could not fix it; please look.","at":"2026-12-07T20:51:31.002-06:00"}}

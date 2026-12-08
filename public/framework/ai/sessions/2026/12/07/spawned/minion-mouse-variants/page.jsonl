@@ -1,3 +1,4 @@
 {"inbox":{"id":"n-1arc9iz2","from":"servex-task-loop","text":"spawned/minion-mouse-variants is started but silent: its last line says it is blocked. Close it, or keep chasing?","at":"2026-12-07T19:42:15.274-06:00"}}
 {"file":"session.jsonl"}
 {"inbox":{"id":"n-31ax297s","from":"servex-heartbeat","text":"minion-mouse-variants its agent is not running: it was stopped on purpose by in-process at 2026-12-07T20:24:58-06:00; not revived.","at":"2026-12-07T20:30:53.318-06:00"}}
+{"inbox":{"id":"n-3pb29ghd","from":"servex-heartbeat","text":"minion-mouse-variants its agent is not running; Servex revived it and asked where it is at.","at":"2026-12-07T20:49:33.249-06:00"}}
