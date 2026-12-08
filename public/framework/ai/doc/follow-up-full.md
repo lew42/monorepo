@@ -1,16 +1,52 @@
 # Follow-up: every task of the last 10 days
 
-156 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
+186 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
 
 | task | group | session | model | started | last log | step | state bucket | outcome | branch | agent | flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | [fixes](/framework/ai/sessions/2026/11/30/spawned/mastermind-monorepo-lint/fixes/) | - | - | - | 12-01 06:39 | 12-01 06:50 | 0/0 | stopped | no | merged | unknown | merged-not-landed |
+| [minion-mouse-species](/framework/ai/sessions/2026/12/07/spawned/minion-mouse-species/) | - | 21daae25 | sonnet-5-5 | 12-07 23:39 | 12-08 06:03 | 0/0 | stale | yes | - | idle | ok |
+| [minion-mouse-variants](/framework/ai/sessions/2026/12/07/spawned/minion-mouse-variants/) | - | d4fe3ff6 | sonnet-5-5 | 12-08 01:38 | 12-08 06:00 | 0/0 | stale | yes | - | dormant | ok |
+| [minion-tag-commons](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/minion-tag-commons/) | - | 44fa62ff | opus-5-5 | 12-08 04:45 | 12-08 04:58 | 0/0 | landed | yes | - | stopped | ok |
+| [concept-tag-commons](/framework/ai/sessions/2026/12/07/cards/concept-tag-commons/) | - | - | - | 12-08 04:46 | 12-08 04:58 | 0/0 | landed | yes | - | unknown | ok |
+| [minion-gen-sheet](/framework/ai/sessions/2026/12/07/session-995b9ebd/minion-gen-sheet/) | - | b1678aec | sonnet-5 | 12-08 03:29 | 12-08 04:48 | 0/0 | stopped | yes | - | stopped | ok |
+| [mastermind-generations](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/) | - | 995b9ebd | opus-5-5 | 12-08 01:45 | 12-08 04:45 | 0/0 | landed | yes | - | dormant | ok |
+| [mastermind-system-architect](/framework/ai/sessions/2026/12/07/spawned/mastermind-system-architect/) | - | 98848402 | opus-5-5 | 12-07 22:20 | 12-08 04:40 | 0/0 | landed | yes | branch gone | dormant | ok |
+| [updates-fix](/framework/ai/sessions/2026/12/07/spawned/mastermind-system-architect/updates-fix/) | - | ac701580 | sonnet-5 | 12-08 03:12 | 12-08 04:40 | 0/0 | landed | yes | - | stopped | ok |
+| [now-bad-gateway](/framework/ai/sessions/2026/12/07/spawned/mastermind-system-architect/now-bad-gateway/) | - | f109cb1a | sonnet-5 | 12-08 03:39 | 12-08 03:56 | 0/0 | landed | yes | - | stopped | ok |
+| [minion-gen-details](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/minion-gen-details/) | - | 355082f2 | sonnet-5 | 12-08 02:46 | 12-08 03:28 | 0/0 | stopped | yes | - | stopped | ok |
+| [minion-prevost-refs](/framework/ai/sessions/2026/12/07/spawned/minion-prevost-refs/) | - | 0510e595 | sonnet-5-5 | 12-08 01:27 | 12-08 02:58 | 0/0 | landed | yes | - | dormant | ok |
+| [minion-gen-mix](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/minion-gen-mix/) | - | 9a298409 | sonnet-5 | 12-08 02:46 | 12-08 02:56 | 0/0 | landed | yes | - | stopped | ok |
+| [minion-gen-v2-ui](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/minion-gen-v2-ui/) | - | 6d6ba87a | sonnet-5 | 12-08 01:52 | 12-08 02:41 | 0/0 | stopped | yes | - | stopped | ok |
+| [minion-fal-knobs](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/minion-fal-knobs/) | - | 9e5cefc4 | sonnet-5 | 12-08 02:01 | 12-08 02:24 | 0/0 | stopped | yes | - | stopped | ok |
+| [minion-fal-sync](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/minion-fal-sync/) | - | c91ec49b | sonnet-5 | 12-08 01:54 | 12-08 02:20 | 0/0 | stopped | yes | - | stopped | ok |
+| [minion-gen-runner](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/minion-gen-runner/) | - | 9f712bf7 | sonnet-5 | 12-08 01:49 | 12-08 02:16 | 0/0 | landed | yes | - | stopped | ok |
+| [minion-gen-v2-figma](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/minion-gen-v2-figma/) | - | 4e44f578 | opus-5-5 | 12-08 01:49 | 12-08 02:16 | 0/0 | landed | yes | - | stopped | ok |
+| [door-notify](/framework/ai/sessions/2026/12/07/spawned/mastermind-system-architect/door-notify/) | - | 3c9e0f3d | sonnet-5 | 12-08 01:39 | 12-08 01:58 | 0/0 | landed | yes | - | stopped | ok |
+| [minion-gen-explorer](/framework/ai/sessions/2026/12/07/spawned/minion-gen-explorer/) | - | acc0616b | opus-5-5 | 12-08 00:21 | 12-08 01:52 | 0/0 | landed | yes | - | stopped | ok |
+| [minion-figma-image-explorer](/framework/ai/sessions/2026/12/07/spawned/minion-gen-explorer/minion-figma-image-explorer/) | - | dcbcf603 | opus-5-5 | 12-08 00:26 | 12-08 01:49 | 0/0 | landed | yes | - | stopped | ok |
+| [cloud-voice-mcp-tool-diet](/framework/ai/sessions/2026/11/19/cloud-voice-mcp-tool-diet/) | - | - | - | 11-20 01:35 | 12-08 01:45 | 0/0 | unclosed | no | - | unknown | ok |
+| [mastermind-nav-overhaul](/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/) | - | 2ecc06f5 | opus-5-5 | 12-07 21:35 | 12-08 01:32 | 0/0 | landed | yes | - | dormant | ok |
+| [mastermind-ai](/framework/ai/sessions/2026/12/07/spawned/mastermind-ai/) | - | 9c91e847 | sonnet-5-5 | 12-08 00:55 | 12-08 00:58 | 0/0 | landed | yes | - | dormant | ok |
+| [minion-generations-directions](/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/minion-generations-directions/) | - | 24997996 | sonnet-5 | 12-08 00:14 | 12-08 00:31 | 0/0 | stopped | yes | - | stopped | ok |
+| [minion-shoulder-mouse](/framework/ai/sessions/2026/12/07/spawned/minion-shoulder-mouse/) | - | ff0716eb | sonnet-5-5 | 12-07 21:49 | 12-08 00:07 | 0/0 | stopped | yes | - | stopped | ok |
+| [minion-exospine-page](/framework/ai/sessions/2026/12/07/spawned/minion-exospine-page/) | - | bfafdb19 | sonnet-5-5 | 12-07 21:35 | 12-08 00:05 | 0/0 | landed | yes | - | stopped | ok |
+| [minion-minion-generations-figma](/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/minion-minion-generations-figma/) | - | 01a70bd1 | opus-5-5 | 12-07 23:35 | 12-07 23:50 | 0/0 | stopped | yes | - | stopped | ok |
+| [minion-nav-start-here](/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/minion-nav-start-here/) | - | ec48ea78 | opus-5-5 | 12-07 23:41 | 12-07 23:47 | 0/0 | landed | yes | - | stopped | ok |
+| [focus](/framework/ai/sessions/2026/12/07/spawned/mastermind-system-architect/focus/) | - | 999b3dc1 | sonnet-5 | 12-07 22:24 | 12-07 23:08 | 0/0 | landed | yes | - | stopped | ok |
+| [mastermind-new-project](/framework/ai/sessions/2026/12/07/spawned/mastermind-new-project/) | - | a9a471c5 | opus-5-5 | 12-07 21:46 | 12-07 23:02 | 0/0 | landed | yes | - | dormant | ok |
+| [readme-rule](/framework/ai/sessions/2026/12/07/spawned/mastermind-system-architect/readme-rule/) | - | 98c6374d | sonnet-5 | 12-07 22:27 | 12-07 22:49 | 0/0 | landed | yes | - | stopped | ok |
+| [map](/framework/ai/sessions/2026/12/07/spawned/mastermind-system-architect/map/) | - | 87d9d3a8 | sonnet-5 | 12-07 22:31 | 12-07 22:37 | 0/0 | landed | yes | - | stopped | ok |
+| [minion-artboard-layout](/framework/ai/sessions/2026/12/07/spawned/minion-artboard-layout/) | - | 5a163f63 | opus-5-5 | 12-07 22:13 | 12-07 22:24 | 0/0 | landed | yes | - | stopped | ok |
+| [minion-nav-figma](/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/minion-nav-figma/) | - | a989a874 | opus | 12-07 21:36 | 12-07 22:06 | 0/0 | landed | yes | - | stopped | ok |
+| [minion-np-trial-agent](/framework/ai/sessions/2026/12/07/spawned/mastermind-new-project/minion-np-trial-agent/) | - | 797e81c5 | haiku | 12-07 21:50 | 12-07 22:02 | 0/0 | stopped | yes | - | stopped | ok |
+| [minion-results-cards](/framework/ai/sessions/2026/12/07/spawned/minion-results-cards/) | - | dface67c | opus-5-5 | 12-07 21:56 | 12-07 22:00 | 0/0 | landed | yes | - | stopped | ok |
+| [minion-nav-research](/framework/ai/sessions/2026/12/07/spawned/mastermind-nav-overhaul/minion-nav-research/) | - | f0f10860 | sonnet | 12-07 21:37 | 12-07 21:44 | 0/0 | stopped | yes | - | stopped | ok |
 | [mastermind-character-3440](/framework/ai/sessions/2026/12/01/session-5a11c720/mastermind-character-3440/) | - | - | - | 12-04 11:45 | 12-06 06:02 | 0/0 | stopped | no | - | unknown | ok |
 | [session-ea2652ea](/framework/ai/sessions/2026/12/01/session-ea2652ea/) | - | - | - | 12-01 09:37 | 12-05 06:02 | 0/0 | unclosed | no | - | unknown | ok |
 | [session-d4300f68](/framework/ai/sessions/2026/12/01/session-d4300f68/) | - | mastermi | - | 12-01 22:51 | 12-05 06:02 | 0/0 | unclosed | no | - | unknown | ok |
-| [mastermind-orrin-pages](/framework/ai/sessions/2026/12/04/spawned/mastermind-orrin-pages/) | - | 566e1d4d | sonnet-5-5 | 12-05 02:57 | 12-05 03:48 | 0/0 | landed | yes | merged | dormant | ok |
+| [mastermind-orrin-pages](/framework/ai/sessions/2026/12/04/spawned/mastermind-orrin-pages/) | - | 566e1d4d | sonnet-5-5 | 12-05 02:57 | 12-05 03:48 | 0/0 | landed | yes | branch gone | dormant | ok |
 | [minion-orrin-fal-history-pager](/framework/ai/sessions/2026/12/04/spawned/mastermind-orrin-pages/minion-orrin-fal-history-pager/) | - | b63b2f56 | sonnet | 12-05 03:00 | 12-05 03:09 | 0/0 | landed | yes | - | stopped | ok |
-| [cloud-voice-mcp-tool-diet](/framework/ai/sessions/2026/11/19/cloud-voice-mcp-tool-diet/) | - | - | - | 11-20 01:35 | 12-05 02:58 | 0/0 | unclosed | no | - | unknown | ok |
 | [mastermind-component-homes](/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/) | - | 9325c767 | sonnet-5-5 | 12-04 17:04 | 12-04 19:15 | 0/0 | landed | yes | branch gone | dormant | ok |
 | [minion-minion-sbs-e](/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/minion-minion-sbs-e/) | - | 78ed52d4 | sonnet | 12-04 18:04 | 12-04 18:15 | 0/0 | stopped | yes | - | stopped | ok |
 | [minion-minion-sbs-b](/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/minion-minion-sbs-b/) | - | cdf45b5a | sonnet | 12-04 17:52 | 12-04 18:06 | 0/0 | stopped | yes | - | stopped | ok |
@@ -32,13 +68,13 @@
 | [mastermind-sofia-3d-outfits](/framework/ai/sessions/2026/12/01/session-5a11c720/mastermind-sofia-3d-outfits/) | - | 56e1f2c4 | sonnet | 12-03 05:08 | 12-03 06:14 | 0/0 | landed | yes | - | stopped | ok |
 | [minion-minion-outfit-pastwork](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-outfit-pastwork/) | - | 5f7646da | haiku | 12-03 05:05 | 12-03 05:35 | 0/0 | stopped | yes | - | stopped | ok |
 | [minion-minion-outfit-scout](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-minion-outfit-scout/) | - | e04e36f9 | sonnet | 12-03 05:07 | 12-03 05:14 | 0/0 | landed | yes | - | stopped | ok |
-| [minion-blog-land](/framework/ai/sessions/2026/12/02/spawned/minion-blog-land/) | - | 8f805699 | haiku-5-5 | 12-03 03:01 | 12-03 03:05 | 0/0 | landed | yes | merged | stopped | ok |
-| [mastermind-root-fetch-relative](/framework/ai/sessions/2026/11/30/spawned/mastermind-root-fetch-relative/) | - | 9fd18622 | sonnet-5-5 | 12-01 04:34 | 12-03 03:02 | 0/0 | landed | yes | merged | dormant | ok |
-| [mastermind-system-polish](/framework/ai/sessions/2026/11/30/spawned/mastermind-system-polish/) | - | a7d35c96 | opus-5-5 | 12-01 05:39 | 12-03 03:02 | 0/0 | landed | yes | merged | dormant | ok |
-| [mastermind-move-imports](/framework/ai/sessions/2026/11/30/spawned/mastermind-move-imports/) | - | b0bb02e9 | opus-5-5 | 12-01 02:50 | 12-03 03:02 | 0/0 | landed | yes | merged | dormant | ok |
-| [mastermind-design-site](/framework/ai/sessions/2026/11/30/spawned/mastermind-design-site/) | - | 4c3bd558 | opus-5-5 | 11-30 23:16 | 12-03 03:02 | 0/0 | landed | yes | merged | dormant | ok |
-| [mastermind-system-p1](/framework/ai/sessions/2026/12/01/spawned/mastermind-system-p1/) | - | 49b4175c | sonnet-5-5 | 12-01 12:59 | 12-03 03:02 | 0/0 | landed | yes | merged | dormant | ok |
-| [mastermind-layout-recipes](/framework/ai/sessions/2026/12/01/spawned/mastermind-layout-recipes/) | - | b28b44ca | opus-5-5 | 12-01 08:49 | 12-03 03:02 | 0/0 | landed | yes | merged | dormant | ok |
+| [minion-blog-land](/framework/ai/sessions/2026/12/02/spawned/minion-blog-land/) | - | 8f805699 | haiku-5-5 | 12-03 03:01 | 12-03 03:05 | 0/0 | landed | yes | branch gone | stopped | ok |
+| [mastermind-root-fetch-relative](/framework/ai/sessions/2026/11/30/spawned/mastermind-root-fetch-relative/) | - | 9fd18622 | sonnet-5-5 | 12-01 04:34 | 12-03 03:02 | 0/0 | landed | yes | branch gone | dormant | ok |
+| [mastermind-system-polish](/framework/ai/sessions/2026/11/30/spawned/mastermind-system-polish/) | - | a7d35c96 | opus-5-5 | 12-01 05:39 | 12-03 03:02 | 0/0 | landed | yes | branch gone | dormant | ok |
+| [mastermind-move-imports](/framework/ai/sessions/2026/11/30/spawned/mastermind-move-imports/) | - | b0bb02e9 | opus-5-5 | 12-01 02:50 | 12-03 03:02 | 0/0 | landed | yes | branch gone | dormant | ok |
+| [mastermind-design-site](/framework/ai/sessions/2026/11/30/spawned/mastermind-design-site/) | - | 4c3bd558 | opus-5-5 | 11-30 23:16 | 12-03 03:02 | 0/0 | landed | yes | branch gone | dormant | ok |
+| [mastermind-system-p1](/framework/ai/sessions/2026/12/01/spawned/mastermind-system-p1/) | - | 49b4175c | sonnet-5-5 | 12-01 12:59 | 12-03 03:02 | 0/0 | landed | yes | branch gone | dormant | ok |
+| [mastermind-layout-recipes](/framework/ai/sessions/2026/12/01/spawned/mastermind-layout-recipes/) | - | b28b44ca | opus-5-5 | 12-01 08:49 | 12-03 03:02 | 0/0 | landed | yes | branch gone | dormant | ok |
 | [mastermind-css-theme](/framework/ai/sessions/2026/12/01/spawned/mastermind-css-theme/) | - | d4300f68 | opus-5-5 | 12-01 22:27 | 12-03 01:58 | 0/0 | landed | yes | branch gone | dormant | ok |
 | [smoke-preexisting](/framework/ai/sessions/2026/12/01/session-d4300f68/smoke-preexisting/) | - | 02bc3dfb | sonnet | 12-02 23:49 | 12-03 01:22 | 8/0 | landed | yes | branch gone | stopped | ok |
 | [css-dup-lint](/framework/ai/sessions/2026/12/01/session-d4300f68/css-dup-lint/) | - | 209a4ac2 | sonnet | 12-03 00:28 | 12-03 01:18 | 0/0 | landed | yes | - | stopped | ok |
@@ -55,8 +91,8 @@
 | [mastermind-jsenv-map-model](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/mastermind-jsenv-map-model/) | - | e0f06db2 | sonnet | 12-02 23:34 | 12-02 23:42 | 0/0 | landed | yes | - | stopped | ok |
 | [mastermind-jsenv-map-devserver](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/mastermind-jsenv-map-devserver/) | - | 2e054c4f | sonnet | 12-02 23:33 | 12-02 23:41 | 0/0 | landed | yes | - | stopped | ok |
 | [mastermind-jsenv-spike](/framework/ai/sessions/2026/12/02/spawned/mastermind-js-env-architecture/mastermind-jsenv-spike/) | - | cc8685de | sonnet | 12-02 23:34 | 12-02 23:37 | 0/0 | stopped | yes | - | stopped | ok |
-| [mastermind-ods-pages](/framework/ai/sessions/2026/11/30/spawned/mastermind-ods-pages/) | - | 8f9573b1 | opus-5-5 | 11-30 23:25 | 12-02 22:41 | 0/0 | landed | yes | branch gone | dormant | ok |
-| [mastermind-monorepo-lint](/framework/ai/sessions/2026/11/30/spawned/mastermind-monorepo-lint/) | - | e4ca06d7 | opus-5-5 | 12-01 05:39 | 12-02 22:41 | 0/0 | landed | yes | branch gone | dormant | ok |
+| [mastermind-ods-pages](/framework/ai/sessions/2026/11/30/spawned/mastermind-ods-pages/) | - | 8f9573b1 | opus-5-5 | 11-30 23:25 | 12-02 22:41 | 0/0 | landed | yes | merged | dormant | ok |
+| [mastermind-monorepo-lint](/framework/ai/sessions/2026/11/30/spawned/mastermind-monorepo-lint/) | - | e4ca06d7 | opus-5-5 | 12-01 05:39 | 12-02 22:41 | 0/0 | landed | yes | merged | dormant | ok |
 | [css-theme-phase-4](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phase-4/) | - | d391633b | sonnet-5 | 12-02 07:38 | 12-02 22:39 | 0/0 | landed | yes | - | stopped | ok |
 | [fix](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phase-4/fix/) | - | 38f88262 | sonnet-5 | 12-02 09:08 | 12-02 09:39 | 0/0 | landed | yes | - | stopped | ok |
 | [css-theme-phases](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phases/) | - | 7174e77d | sonnet-5 | 12-02 00:02 | 12-02 09:01 | 0/0 | unclosed | yes | - | stopped | ok |
@@ -100,7 +136,7 @@
 | [minion-design-dx-audit](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-design-dx-audit/) | - | e4798dc2 | opus-5-5 | 12-01 21:33 | 12-01 21:39 | 0/0 | landed | yes | - | stopped | ok |
 | [minion-design-orient](/framework/ai/sessions/2026/12/01/session-5a11c720/minion-design-orient/) | - | 26084b14 | sonnet-5 | 12-01 21:33 | 12-01 21:36 | 0/0 | landed | yes | - | stopped | ok |
 | [mastermind-scrub-token](/framework/ai/sessions/2026/12/01/spawned/mastermind-scrub-token/) | - | 44059916 | opus-5-5 | 12-01 21:06 | 12-01 21:14 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-recipes-p1](/framework/ai/sessions/2026/12/01/spawned/mastermind-recipes-p1/) | - | 50500e5c | sonnet-5-5 | 12-01 11:58 | 12-01 12:59 | 0/0 | landed | yes | merged | dormant | ok |
+| [mastermind-recipes-p1](/framework/ai/sessions/2026/12/01/spawned/mastermind-recipes-p1/) | - | 50500e5c | sonnet-5-5 | 12-01 11:58 | 12-01 12:59 | 0/0 | landed | yes | branch gone | dormant | ok |
 | [mastermind-status-sweep](/framework/ai/sessions/2026/12/01/spawned/mastermind-status-sweep/) | - | c77a24aa | opus-5-5 | 12-01 10:24 | 12-01 10:46 | 0/0 | landed | yes | - | dormant | ok |
 | [minion-minion-scale-finish](/framework/ai/sessions/2026/11/30/session-c94ad83b/minion-minion-scale-finish/) | - | e55273ba | opus-5-5 | 11-30 23:57 | 12-01 08:53 | 0/0 | stopped | yes | - | stopped | ok |
 | [mastermind-lint-gate-children](/framework/ai/sessions/2026/12/01/spawned/mastermind-lint-gate-children/) | - | c33d8297 | sonnet-5-5 | 12-01 08:18 | 12-01 08:29 | 0/0 | landed | yes | - | dormant | ok |
@@ -130,7 +166,7 @@
 | [minion-index-twins-check2](/framework/ai/sessions/2026/11/30/session-ecffa0f4/minion-index-twins-check2/) | - | 0a558898 | sonnet-5 | 12-01 03:18 | 12-01 04:29 | 0/0 | landed | yes | - | stopped | ok |
 | [mastermind-heartbeat-close-fix](/framework/ai/sessions/2026/11/30/spawned/mastermind-heartbeat-close-fix/) | - | 6dfdcd42 | sonnet-5-5 | 12-01 04:03 | 12-01 04:18 | 0/0 | landed | yes | - | dormant | ok |
 | [minion-import-tools](/framework/ai/sessions/2026/11/30/session-b0bb02e9/minion-import-tools/) | - | eed78cea | sonnet-5-5 | 12-01 02:52 | 12-01 03:50 | 0/0 | landed | yes | - | stopped | ok |
-| [lint](/framework/ai/sessions/2026/11/30/spawned/mastermind-layout-law/lint/) | - | 4bc69a26 | sonnet-5 | 12-01 03:14 | 12-01 03:46 | 0/0 | landed | yes | branch gone | stopped | ok |
+| [lint](/framework/ai/sessions/2026/11/30/spawned/mastermind-layout-law/lint/) | - | 4bc69a26 | sonnet-5 | 12-01 03:14 | 12-01 03:46 | 0/0 | landed | yes | merged | stopped | ok |
 | [mastermind-sofia-props](/framework/ai/sessions/2026/11/30/spawned/mastermind-sofia-props/) | - | 550b1e04 | opus-5-5 | 11-30 23:26 | 12-01 03:17 | 0/0 | landed | yes | - | dormant | ok |
 | [minion-probe-design-repo](/framework/ai/sessions/2026/11/30/session-18bdbe41/minion-probe-design-repo/) | - | e28339b6 | haiku-4-5-20251001 | 12-01 03:03 | 12-01 03:04 | 0/0 | landed | yes | - | stopped | ok |
 | [mastermind-web-design-system](/framework/ai/sessions/2026/11/30/spawned/mastermind-web-design-system/) | - | 2ac30132 | opus-5-5 | 12-01 00:25 | 12-01 02:24 | 0/0 | landed | yes | - | dormant | ok |
@@ -154,15 +190,10 @@
 | [mastermind-compositions](/framework/ai/sessions/2026/11/29/spawned/mastermind-compositions/) | - | 7a8f30ee | opus-5-5 | 11-30 01:23 | 11-30 01:45 | 0/0 | landed | yes | - | dormant | ok |
 | [mastermind-layout-merge](/framework/ai/sessions/2026/11/29/spawned/mastermind-layout-merge/) | - | 4670d3cb | opus-5-5 | 11-30 01:10 | 11-30 01:20 | 0/0 | landed | yes | - | dormant | ok |
 | [mastermind-usage-refresh](/framework/ai/sessions/2026/11/29/spawned/mastermind-usage-refresh/) | - | 3999b1c3 | sonnet-5-5 | 11-29 22:50 | 11-29 22:53 | 0/0 | landed | yes | - | dormant | ok |
-| [session-dad06b5b](/framework/ai/sessions/2026/11/24/session-dad06b5b/) | - | - | - | 11-24 20:01 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
-| [session-855f7bda](/framework/ai/sessions/2026/11/24/session-855f7bda/) | - | assistan | - | 11-24 23:25 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
-| [session-6830b883](/framework/ai/sessions/2026/11/24/session-6830b883/) | - | - | - | 11-24 23:07 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
-| [session-4eb5136d](/framework/ai/sessions/2026/11/24/session-4eb5136d/) | - | - | - | 11-24 23:35 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
-| [session-352bac31](/framework/ai/sessions/2026/11/24/session-352bac31/) | - | assistan | - | 11-24 23:35 | 11-28 06:02 | 0/0 | unclosed | no | - | unknown | ok |
-| [mastermind-forms](/framework/ai/sessions/2026/11/25/spawned/mastermind-forms/) | - | 3f42bd09 | opus-5-5 | 11-25 23:58 | 11-28 05:02 | 0/0 | waiting | yes | merged | dormant | ok |
 
 ## Unworked tasks (open, untouched over 7 days)
 
+- [v-t7wrv2w](/framework/ai/sessions/2026/11/26/v-t7wrv2w/): idle, 2026-11-30
 - [v-l8bqf7x](/framework/ai/sessions/2026/11/26/v-l8bqf7x/): idle, 2026-11-27
 - [mastermind-figma-pages](/framework/ai/sessions/2026/11/09/spawned/mastermind-figma-pages/): waiting, 2026-11-10
 - [v-yq08i4n](/framework/ai/sessions/2026/11/06/v-yq08i4n/): idle, 2026-11-10

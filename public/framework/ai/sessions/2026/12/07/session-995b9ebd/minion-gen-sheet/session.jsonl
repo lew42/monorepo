@@ -610,3 +610,4 @@
 {"log":{"at":"2026-12-07T22:40:44-06:00","heartbeat":"deliberate","msg":"minion-gen-sheet its agent is not running: it was stopped on purpose by mastermind-generations at 2026-12-07T22:18:12-06:00; not revived."}}
 {"log":{"at":"2026-12-07T22:43:41-06:00","msg":"task-loop status ask 3: could not ask: Agent minion-gen-sheet was not woken: it was stopped on purpose by mastermind-generations at 2026-12-07T22:18:12-06:00. Pass revive: true to wake it anyway.","ask":3}}
 {"log":{"at":"2026-12-07T22:48:43-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"stop":{"at":"2026-12-07T23:48:46-06:00","why":"dropped: owner minion-gen-sheet is stopped"}}
