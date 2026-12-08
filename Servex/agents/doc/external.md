@@ -59,10 +59,12 @@ conversation, not one shared cursor:
   mastermind joining a voice session's conversation is not handed a wall of lines meant for someone
   else. Its first answer carries `missed`: a digest of what happened between the shared cursor and
   now, capped to the last 24h.
-- **Digest by default.** `updates` returns `{count, more, updates, digest}`: `count` is every raw
-  event actually read (so paging stays exact), `digest` is one row per sender
-  (`{from, count, latest}`, `digest(events)`), and `updates` itself holds only the newest line per
-  sender unless `raw: true` asks for every line.
+- **Every line by default (ask 5, 2026-12-07 — was digest by default, 2026-11-09 to 2026-12-07).**
+  `updates` returns `{count, more, updates}`: `count` is every raw event actually read (so paging
+  stays exact), and `updates` itself is every line, in order — the useful one is often an earlier
+  line from the same sender, not just its latest. `latest: true` collapses `updates` to one row per
+  sender and adds `digest`, one row per sender (`{from, count, latest}`, `digest(events)`); the old
+  spelling `raw: false` still asks for the same thing, for a caller written before this date.
 - **Follows are read here, not pushed to the inbox.** `followed_lines(id, state, budget)` reads each
   file a `follow({path, agent: id})` subscription covers, from THIS key's own byte offset — separate
   from `Follow.js`'s own change-detection offsets — and returns `{agent, session, path, line}` per

@@ -306,25 +306,27 @@ assert.ok(!JSON.stringify(log).includes(gw.token), "token never logged");
         const a2 = await up({ conversation: "conv-a", raw: true });
         assert.deepEqual(a2.updates.map(u => u.text), ["c3"], "conversation a's own place was never moved by b's read — it also gets c3, once, independently");
     }
-    // STEP 3 — digest by default, `raw: true` for every line
+    // STEP 3 — every line by default (ask 5, 2026-12-07), `latest: true` for one row per sender
     {
         fs.writeFileSync(ext.file("voice-app"), ""); fs.writeFileSync(ext.cursor_file("voice-app"), "0");
         fs.rmSync(ext.cursors_file("voice-app"), { force: true });
         // warm both keys on the still-empty inbox, so they are no longer "brand new" once the real lines below land —
         // a brand-new key starts at now and would otherwise treat these lines as backlog it skips (step 1's own rule)
-        await up({ conversation: "conv-digest" }); await up({ conversation: "conv-raw" });
+        await up({ conversation: "conv-digest" }); await up({ conversation: "conv-raw" }); await up({ conversation: "conv-digest-old" });
         fs.appendFileSync(ext.file("voice-app"), [
             { from: "minion-a", text: "first" }, { from: "minion-a", text: "second" }, { from: "minion-b", text: "hello" }
         ].map(l => JSON.stringify(l)).join("\n") + "\n");
-        const d = await up({ conversation: "conv-digest" });
-        assert.equal(d.count, 3, "count is every raw line read, digest or not");
-        assert.equal(d.updates.length, 2, "updates holds the newest line per sender");
+        const r = await up({ conversation: "conv-raw" });
+        assert.equal(r.count, 3, "count is every raw line read either way");
+        assert.equal(r.updates.length, 3, "every line is the default now, uncompacted");
+        const d = await up({ conversation: "conv-digest", latest: true });
+        assert.equal(d.updates.length, 2, "latest:true collapses to the newest line per sender");
         assert.deepEqual(d.updates.map(u => u.text).sort(), ["hello", "second"], "the newest per sender, not the first");
         const senders = new Map(d.digest.map(r => [r.from, r]));
         assert.equal(senders.get("minion-a").count, 2); assert.equal(senders.get("minion-a").latest.text, "second");
         assert.equal(senders.get("minion-b").count, 1);
-        const r = await up({ raw: true, conversation: "conv-raw" });
-        assert.equal(r.updates.length, 3, "raw:true returns every line, uncompacted");
+        const old_way = await up({ raw: false, conversation: "conv-digest-old" });
+        assert.equal(old_way.updates.length, 2, "the old `raw: false` spelling still asks for the one-row-per-sender view");
     }
     // STEP 2 — a followed log is read at `updates` time, not pushed to the inbox
     {
