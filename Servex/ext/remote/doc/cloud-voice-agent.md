@@ -31,10 +31,22 @@ Servex tells callers apart by door, not by what they say about themselves:
 |---|---|---|---|
 | Servex SDK agent | local `/mcp?as=<agent id>` | `?as=` sets `ctx.caller` | a message on its queue (wakes it); `wake_me` for timers |
 | VS Code tab or outside Claude Code | local `/mcp`, no `as` | no caller | `wait_for_agent` in a background shell; `follow` |
-| Cloud voice agent | `/mcp/remote` (bearer token) | caller is `voice-app` | `updates` only |
-| Cloud text agent (claude.ai chat, Claude Code on the web) | the same `/mcp/remote` | **indistinguishable from voice today**, it is also `voice-app` | `updates` only |
+| Cloud voice agent | `/mcp/remote` (bearer token) | caller is `voice-app`, or a connection's own minted `voice-xxxx` (ask 2, 2026-12-07 — below) | `updates` only |
+| Cloud text agent (claude.ai chat, Claude Code on the web) | the same `/mcp/remote` | **indistinguishable from voice today**, named the same way | `updates` only |
 
-So everything on the remote door is treated as one pull-only caller, and the server instructions it receives are the pull-only ones, which is right for both cloud kinds. What is missing is a way for a cloud agent to say which of the two it is. Proposal, not built: `register_session` takes `kind: "voice" | "text"` and files `cloud-voice-` or `cloud-text-` sessions. Cheap (one argument), and it only matters once a cloud text agent needs different advice from a voice one; today the advice is the same.
+So every caller on the remote door is still pull-only, and the server instructions it receives are the pull-only ones, which is right for every cloud kind. What is missing is a way for a cloud agent to say which of the two it is. Proposal, not built: `register_session` takes `kind: "voice" | "text"` and files `cloud-voice-` or `cloud-text-` sessions. Cheap (one argument), and it only matters once a cloud text agent needs different advice from a voice one; today the advice is the same.
+
+## One name per caller, not one shared `voice-app` (ask 2, 2026-12-07)
+
+Every claude.ai chat, the voice model and every cloud helper used to call in as the literal, single, shared name `voice-app` — one inbox, one cursor, one voice-session record, for every conversation at once. Measured: two chats running at once put 129 lines from one chat's agents into the other's feed.
+
+Now each MCP *connection* (its `Mcp-Session-Id`, confirmed per-connection, not per-conversation — 3,411 distinct ones since 10/15 against 2 real conversations) gets its own name:
+
+- **A top-level `as`** on any call (beside `tool`/`args` on `call({tool, args, as})`, or beside a direct tool's own arguments) names this caller and always wins — stripped before dispatch, so a tool never sees it as one of its own arguments. **Honoured from ANY connection, with no check it was ever told that name** (round 3) — a doorbell helper calling on its own connection, naming itself `as` the session agent, is exactly this.
+- **With no `as`:** the first call on a never-seen connection mints `voice-xxxx` (4 lowercase letters/digits), registers it exactly as `register_session` would (so `list_agents`, `send_to_agent`, `POST /api/notify {to: "voice-xxxx"}` all just work), and the result's LAST content item says once: `you are voice-xxxx: pass as: "voice-xxxx" on every later call (it keeps your inbox, place and record if you reconnect)`. The SAME connection reusing a call gets the same name silently (no repeat hint); a later call on a *different* connection must pass `as` to keep it, since the connection itself is not stable enough to recognize on its own.
+- **`voice-app` keeps working** for any call that explicitly passes `as: "voice-app"` — the old shared inbox, cursor and voice-session record are all still there, readable the same way.
+- Everything keyed on the caller follows the name automatically: its own inbox and `updates` cursor, `from` on its `send_to_agent`, the `parent` of agents it spawns (so their replies land in ITS inbox, through `Agents.send` → `External.deliver`), the `hint()` on every call ("N new updates"), and the voice session record (`cloud-voice-<name>`, one per caller name — the title/conversation-id continuity rules are unchanged, just scoped to that name instead of shared).
+- Proof: `node Servex/proof/caller-name-proof.mjs` (through the real bearer-token door) and `RemoteMCP.test.mjs`'s own ask-2 block.
 
 ## Start of every conversation
 

@@ -53,7 +53,15 @@ const make = () => {
 };
 const live_dir = "live-test-" + process.pid;   // page_add writes under the repo public/, so a throwaway page stands in for /live/
 let { gw, srv, url } = await make();
-const rpc = async (body, sid) => {
+// ASK 2 (round 2, 2026-12-07): every `tools/call` now names a caller — this whole file predates that, and tests
+// "voice-app" behaviour throughout, so `as: "voice-app"` is injected here by default (the ONE central chokepoint
+// every call in this file goes through) rather than touching every one of its call sites. `no_as: true` opts a
+// call out, for the new ask-2 block below that deliberately tests minting on a fresh, unnamed connection.
+const rpc = async (body, sid, { no_as = false } = {}) => {
+    if (body?.method === "tools/call" && !no_as){
+        const args = body.params?.arguments ?? {};
+        if (!("as" in args)) body = { ...body, params: { ...body.params, arguments: { ...args, as: "voice-app" } } };
+    }
     const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...(sid ? { "mcp-session-id": sid } : {}) }, body: JSON.stringify({ jsonrpc: "2.0", ...body }) });
     return { sid: r.headers.get("mcp-session-id"), json: await r.json() };
 };
@@ -620,6 +628,55 @@ assert.ok(!JSON.stringify(log).includes(gw.token), "token never logged");
     assert.equal(via_call.content[1].type, "image", "the generic call door returns images too");
     const bad = await view({ path: path.join(root, "secret.txt") });
     assert.ok(bad.isError && !JSON.stringify(bad).includes("TOPSECRET"), "a non-image file is refused and never echoed");
+}
+// ASK 2 (round 2/3, 2026-12-07): one name per caller. A fresh connection with no `as` mints its own id (told
+// once, in the hint); the SAME sid reuses it; two different sids get two DIFFERENT names with separate
+// inboxes; a brand-new connection can adopt an earlier name via `as` (a reconnect); and (round 3) any OTHER
+// connection may act `as` that name too, with no check it ever minted or was told it — exactly what a
+// doorbell helper, calling on its own connection, needs to watch the session agent's own inbox.
+{
+    const ext2 = servex.external;   // the same External instance the `updates` block above wired onto servex
+    const sid_of = () => "sidtest-" + Math.random().toString(36).slice(2) + Date.now();
+    const call2 = (name, args, sid) => rpc({ id: 11, method: "tools/call", params: { name, arguments: args } }, sid, { no_as: true }).then(r => r.json.result);
+    const up2 = async (args, sid) => JSON.parse((await call2("updates", args, sid)).content[0].text);
+
+    const sidA = sid_of(), sidB = sid_of();
+    const first = await call2("whoami_test", {}, sidA);
+    const mint_re = /you are (voice-[a-z0-9]{4}): pass as:/;
+    const nameA = mint_re.exec(first.content.at(-1).text)?.[1];
+    assert.ok(nameA, "a fresh connection with no `as` is told its minted name: " + JSON.stringify(first));
+    assert.equal(first.content[0].text, `caller=${nameA}`, "whoami_test itself sees the minted name as ctx.caller");
+    const second = await call2("whoami_test", {}, sidA);
+    assert.deepEqual(second.content, [{ type: "text", text: `caller=${nameA}` }], "the SAME sid reuses the same name — told only once, no repeat hint");
+
+    const bResult = await call2("whoami_test", {}, sidB);
+    const nameB = mint_re.exec(bResult.content.at(-1).text)?.[1];
+    assert.ok(nameB && nameB !== nameA, "a different connection mints a DIFFERENT name");
+    assert.ok(ext2.has(nameA) && ext2.has(nameB), "both minted names are registered External ids, exactly like register_session");
+
+    // warm each key's cursor first (a BRAND NEW key starts at "now", not the backlog — same rule STEP 1 above tests for "voice-app")
+    await up2({}, sidA); await up2({}, sidB);
+
+    // separate inboxes: a line delivered to one name never shows up in the other's updates
+    ext2.deliver(nameA, "for A only", { from: "tester" });
+    assert.deepEqual((await up2({}, sidA)).updates.map(u => u.text), ["for A only"], "A's own updates sees its own line");
+    assert.equal((await up2({}, sidB)).count, 0, "B's updates sees nothing meant for A");
+
+    // a reconnect: a BRAND NEW sid, passing `as: nameA`, reads A's own place — not a third identity
+    ext2.deliver(nameA, "second for A", { from: "tester" });
+    const reconnect = JSON.parse((await call2("updates", { as: nameA }, sid_of())).content[0].text);
+    assert.deepEqual(reconnect.updates.map(u => u.text), ["second for A"], "a new connection passing as: nameA picks up exactly where A left off");
+
+    // round 3: `as` is honoured from ANY connection — no check it was ever told that name (a doorbell helper's own need)
+    const helper_view = JSON.parse((await call2("updates", { as: nameA, peek: true }, sid_of())).content[0].text);
+    assert.equal(helper_view.count, 0, "a third, unrelated connection acting `as` nameA sees exactly nameA's own (already caught-up) place");
+
+    // a child a minted caller spawns reports into THAT caller's own voice session record (point_caller generalized, not just "voice-app")
+    const spawned = JSON.parse((await call2("spawn_agent", { task: { dir: "public/framework/ai/caller-a-child" } }, sidA)).content[0].text);
+    assert.ok(spawned.id, "spawn_agent through a minted caller still succeeds");
+    const session_of = id => ext2.reg().read()[id]?.session_id ?? null;
+    assert.match(session_of(nameA) ?? "", /^cloud-voice-/, "nameA's own registry row now names its own voice session record");
+    assert.notEqual(session_of(nameA), session_of(nameB), "nameA and nameB each got their own record, never sharing one");
 }
 srv.close();
 fs.rmSync(root, { recursive: true, force: true });

@@ -45,9 +45,11 @@ waking it. The error says so and suggests `vscode-<your task>`.
 
 ## `updates`: one place per conversation (2026-11-09)
 
-The inbox file is shared by every caller using the same id (every cloud voice chat calls as
-`voice-app`), so `updates(id, {conversation, peek, cap, raw})` keeps a SEPARATE reading position per
-conversation, not one shared cursor:
+The inbox file is shared by every caller using the same id (by default every cloud voice chat calls as
+`voice-app`; since ask 2, 2026-12-07, a connection may instead be its own minted `voice-xxxx` id —
+[`RemoteMCP`'s doc](../../ext/remote/doc/cloud-voice-agent.md), "One name per caller" — this file treats
+either kind of id exactly the same), so `updates(id, {conversation, peek, cap, raw})` keeps a SEPARATE
+reading position per conversation, not one shared cursor:
 
 - **The cursor key** is `conversation` (pass a claude.ai conversation id) → else `ctx.session.id`
   (the voice session `RemoteMCP` already resolved for this call) → else the bare caller — today's

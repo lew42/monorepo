@@ -54,6 +54,8 @@ export default class RemoteMCP {
     static REGISTER_DESCRIPTION = "Cloud voice agents: call once at the start, with a short title, to get your session id (for session_summary and session_line). Guide: Servex/ext/remote/doc/cloud-voice-agent.md";
     static SESSIONS_FILE = "remote.sessions.json";
     static CALLER = "voice-app";
+    static CALLERS_FILE = "remote.callers.json";   // ask 2: sid -> minted caller name
+    static NAME_RE = /^voice-[a-z0-9]{4}$/;         // a minted name's own shape (CALLER itself is checked separately)
     static TOOL = {
         name: "ask_mastermind",
         description: "DEPRECATED (2026-11-06): use send_to_agent to an agent already on the project, or spawn_agent for a new one; their replies arrive through updates. This tool starts a separate voice-<id> mastermind session. Ask the project's mastermind (the AI that coordinates this codebase, an SDK agent on the owner's PC). It waits a few seconds: you get the answer, or a ticket with the mastermind's status and first words to say while it works (wait:false returns the ticket at once). The answer rides along on your next tool result, or call voice_hear. You are the voice agent: call this FIRST, before saying anything, then summarize the answer briefly for the owner (do not read it back), ask one question at a time, and relay open items. The mastermind replies verbosely, for you, not for the owner.",
@@ -70,6 +72,8 @@ export default class RemoteMCP {
         this.replies = path.join(path.dirname(token_file), "remote-replies");
         this.sessions_file = path.join(path.dirname(token_file), RemoteMCP.SESSIONS_FILE);
         this.sessions = this.load_sessions();   // session id -> { agent, dir, started, last }
+        this.callers_file = path.join(path.dirname(token_file), RemoteMCP.CALLERS_FILE);
+        this.callers = this.load_callers();     // sid -> { name, at } (ask 2: one minted name per connection)
         this.spawning = new Map();              // session id -> promise, so two first asks make one agent
         this.token = this.load_token();
         this.open = new Map();                  // "session:rpc id" -> the open ask's `used`, so notifications/cancelled can reach it
@@ -92,6 +96,44 @@ export default class RemoteMCP {
 
     save_sessions(){
         try { fs.writeFileSync(this.sessions_file, JSON.stringify(this.sessions, null, 1)); } catch {}
+    }
+
+    load_callers(){
+        try { return JSON.parse(fs.readFileSync(this.callers_file, "utf8")); } catch { return {}; }
+    }
+
+    save_callers(){
+        try { fs.writeFileSync(this.callers_file, JSON.stringify(this.callers, null, 1)); } catch {}
+    }
+
+    // the literal "voice-app" default, or a minted `voice-<4 chars>` — never a sid, never anything a caller typed that isn't one of these shapes
+    valid_name(s){ return typeof s === "string" && (s === RemoteMCP.CALLER || RemoteMCP.NAME_RE.test(s)); }
+
+    mint_name(){
+        const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+        let name;
+        do { name = "voice-" + Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join(""); }
+        while (this.servex.external?.has?.(name));   // practically never collides; cheap to be sure
+        return name;
+    }
+
+    /* ASK 2: which caller THIS call belongs to. `explicit` (the `as` argument, already stripped from the
+     * tool's own arguments by the caller in `post()`) always wins, with no check against `sid` at all — a
+     * doorbell helper calling on its OWN connection, with the session agent's name as `as`, is honoured the
+     * same as the session agent's own reconnect (round 3, 2026-12-07: "`as` from ANY connection is
+     * honoured"). With no `as`, the small sid→name map picks (or mints) this connection's own name, exactly
+     * as `register_session` would, so `list_agents`/`send_to_agent`/everything else already built for an
+     * External id just works. `fresh: true` only the instant a name is minted — the ONE time its caller is
+     * told what it is (`post()`'s `hinted()`). */
+    caller_for(sid, explicit){
+        if (this.valid_name(explicit)) return { name: explicit, fresh: false };
+        const row = this.callers[sid];
+        if (row) return { name: row.name, fresh: false };
+        const name = this.mint_name();
+        this.callers[sid] = { name, at: new Date().toISOString() };
+        this.save_callers();
+        try { this.servex.external?.register?.({ id: name, session_id: sid }); } catch (e) { console.error("remote-mcp: caller register:", e.message); }
+        return { name, fresh: true };
     }
 
     mount(router){
@@ -131,15 +173,30 @@ export default class RemoteMCP {
         if (method === "tools/list") return ok({ tools: this.tools() });
         if (method === "tools/call"){
             const header_sid = req.headers["mcp-session-id"] || `voice-${TaskDirs.day(new Date())}`;
-            params = this.intercept(params, header_sid);
-            if (params.done) return ok(this.ride(params.done, header_sid));
+            /* ASK 2 (round 2, 2026-12-07): ONE NAME PER CALLER, not every claude.ai chat sharing "voice-app".
+             * A top-level `as` (beside `tool`/`args` on the `call` wrapper, or beside a direct tool's own
+             * arguments) names this caller and always wins; stripped here so it never reaches a tool's real
+             * arguments. With none: the connection's own `sid` picks its name from a small map, minting
+             * `voice-<4 chars>` the first time an sid is seen at all (confirmed: sid is per-CONNECTION, not
+             * per-conversation — 3,411 sids since 10/15 vs 2 real conversations — so a caller that wants one
+             * name for a whole conversation must adopt the minted name via `as` on every later call). A call
+             * with NO `Mcp-Session-Id` header at all (never even called `initialize`) falls back to the one
+             * shared `voice-app` identity, same as every caller before this date — only a real, distinct
+             * connection ever mints its own name. */
+            const as = typeof params?.arguments?.as === "string" ? params.arguments.as : null;
+            if (params?.arguments && "as" in params.arguments){ params = { ...params, arguments: { ...params.arguments } }; delete params.arguments.as; }
+            const { name: caller, fresh } = this.caller_for(header_sid, as);
+            const hinted = result => fresh && result?.content ? { ...result, content: [...result.content, { type: "text", text: `you are ${caller}: pass as: "${caller}" on every later call (it keeps your inbox, place and record if you reconnect)` }] } : result;
+
+            params = this.intercept(params, header_sid, caller);
+            if (params.done) return ok(hinted(this.ride(params.done, header_sid)));
             if (params?.name === RemoteMCP.CALL.name){
                 const { tool, args } = params.arguments ?? {};
                 if (tool === "list" || !tool) return ok({ content: [{ type: "text", text: this.catalog(args?.name ?? args?.names) }] });
                 if (tool === RemoteMCP.TOOL.name || tool === RemoteMCP.HEAR.name) params = { name: tool, arguments: args };
                 // through the shared dispatcher (MCP.js dispatch), so bad args answer with the tool's own schema.
                 // `gone`: same check voice_hear already uses — updates's wait_s stopgap reads it (ask 1, 2026-12-07).
-                else try { return ok(this.after(tool, header_sid, await this.servex.mcp.call(RemoteMCP.CALL.name, { tool, args: args ?? {} }, { caller: RemoteMCP.CALLER, session: params[RemoteMCP.SESSION], gone: () => res.destroyed || !!res.socket?.destroyed }), args)); }
+                else try { return ok(hinted(this.after(tool, header_sid, await this.servex.mcp.call(RemoteMCP.CALL.name, { tool, args: args ?? {} }, { caller, session: params[RemoteMCP.SESSION], gone: () => res.destroyed || !!res.socket?.destroyed }), args, caller))); }
                 catch (e) { return bad(e.code ?? -32603, String(e.message || e)); }
             }
             if (params?.name === RemoteMCP.HEAR.name){
@@ -147,7 +204,7 @@ export default class RemoteMCP {
             }
             if (params?.name !== RemoteMCP.TOOL.name){
                 // every other tool is the servex registry's own handler; the caller is this app, so writes say who made them
-                try { return ok(this.after(params?.name, header_sid, await this.servex.mcp.call(params?.name, params?.arguments ?? {}, { caller: RemoteMCP.CALLER, session: params[RemoteMCP.SESSION], gone: () => res.destroyed || !!res.socket?.destroyed }), params?.arguments)); }
+                try { return ok(hinted(this.after(params?.name, header_sid, await this.servex.mcp.call(params?.name, params?.arguments ?? {}, { caller, session: params[RemoteMCP.SESSION], gone: () => res.destroyed || !!res.socket?.destroyed }), params?.arguments, caller))); }
                 catch (e) { return bad(e.code ?? -32603, String(e.message || e)); }
             }
             const question = String(params.arguments?.question ?? "").trim().slice(0, 4000);
@@ -188,15 +245,23 @@ export default class RemoteMCP {
             : `Unknown tool: ${names.join(", ")}. call({tool: "list"}) lists every tool.`;
     }
 
+    // ask 2 (round 2/3, 2026-12-07): every remote tool, `call` included, takes `as` — not honoured by the dispatched
+    // tool itself (RemoteMCP strips it before dispatch, in post()), so it is injected onto every schema here, not
+    // declared per-tool. "`as` from ANY connection is honoured" (round 3): no cross-check against who minted it.
+    static AS_PROP = { as: { type: "string", description: "Name THIS call as a caller you were given before: the literal \"voice-app\", or a `voice-xxxx` from an earlier call's hint (\"you are voice-ab12: pass as...\"). Keeps that caller's inbox, place and record together across reconnects. Any connection may use any name it was told — a doorbell helper passes the session agent's own name." } };
+
     // the one registry (servex.mcp, read at call time so late registrations show up) with the remote door's own tools on top
     all_tools(){
         const own = [RemoteMCP.TOOL.name, RemoteMCP.CALL.name, RemoteMCP.LOG.name, RemoteMCP.HEAR.name], all = [RemoteMCP.TOOL, RemoteMCP.HEAR, RemoteMCP.CALL, RemoteMCP.LOG, ...(this.servex.mcp?.tools ?? []).filter(t => !own.includes(t.name))];
-        return all.map(t => t.name === "register_session" ?{ ...t, description: RemoteMCP.REGISTER_DESCRIPTION, inputSchema: { type: "object", properties: { title: { type: "string", description: "A short name for this conversation, e.g. live page; the session is filed as cloud-voice-<name>." }, cost: { type: "number", description: "Your own cost so far in USD, if you know it (optional)." }, conversation: { type: "string", description: "Your claude.ai conversation id (e.g. session_01...), if you know it: the record is keyed by it, so a long gap never splits one conversation (optional)." } } } } : t);
+        return all.map(t => {
+            const base = t.name === "register_session" ? { ...t, description: RemoteMCP.REGISTER_DESCRIPTION, inputSchema: { type: "object", properties: { title: { type: "string", description: "A short name for this conversation, e.g. live page; the session is filed as cloud-voice-<name>." }, cost: { type: "number", description: "Your own cost so far in USD, if you know it (optional)." }, conversation: { type: "string", description: "Your claude.ai conversation id (e.g. session_01...), if you know it: the record is keyed by it, so a long gap never splits one conversation (optional)." } } } } : t;
+            return { ...base, inputSchema: { ...base.inputSchema, properties: { ...base.inputSchema?.properties, ...RemoteMCP.AS_PROP } } };
+        });
     }
 
     /* Voice logging (doc/voice-logging.md): file cloud_voice_log words, log every call, and give a cloud
      * caller a session to write summaries to. Returns the params to dispatch, or { done } when the call is answered here. */
-    intercept(params, sid){
+    intercept(params, sid, caller = RemoteMCP.CALLER){
         const name = params?.name;
         let args = { ...(params?.arguments ?? {}) };
         const inner = name === RemoteMCP.CALL.name ? args.tool : name;
@@ -205,9 +270,9 @@ export default class RemoteMCP {
         const registering = inner === "register_session" && !target.id;   // a cloud caller names its session here; a local agent passes an id
         if (registering && typeof target.title === "string" && target.title.trim()) (this.sessions[sid] ??= { agent: null, dir: null, started: new Date().toISOString(), last: null }).voice_name = target.title, this.save_sessions();
         if (registering && typeof target.conversation === "string" && target.conversation.trim()) (this.sessions[sid] ??= { agent: null, dir: null, started: new Date().toISOString(), last: null }).conversation = target.conversation.trim(), this.save_sessions();
-        try { v = this.voice_session(sid); } catch (e) { console.error("remote-mcp: voice session:", e.message); }
+        try { v = this.voice_session(sid, caller); } catch (e) { console.error("remote-mcp: voice session:", e.message); }
         if (v && registering && target.cost != null) this.set_cost(v, target.cost);
-        this.record(v, inner, inner === RemoteMCP.LOG.name ? target.words : null, { tool: inner, args: target }, sid);
+        this.record(v, inner, inner === RemoteMCP.LOG.name ? target.words : null, { tool: inner, args: target }, sid, caller);
         if (inner === RemoteMCP.LOG.name) return { done: { content: [{ type: "text", text: JSON.stringify({ ok: !!v && !!String(target.words ?? "").trim(), session: v?.id ?? null }) }] } };
         if (v && /^(session_summary|session_line|quick_fix)$/.test(inner) && !this.servex.sessions?.map?.[target.session]) target.session = v.id;
         if (v && registering){
@@ -227,44 +292,51 @@ export default class RemoteMCP {
      * another. Two cloud chats at once still share one record: the server cannot tell them apart.
      * KEYED BY THE CONVERSATION (2026-11-08): a gap cannot tell one conversation from two, but the cloud agent knows its claude.ai id.
      * register_session({conversation}) binds that id to a record (under "conv:<id>"; with a title, the titled record, so an existing one
-     * can be adopted); while the record in use is bound, no gap ends it. Only another conversation id (or a title) moves it. */
+     * can be adopted); while the record in use is bound, no gap ends it. Only another conversation id (or a title) moves it.
+     * ONE RECORD PER CALLER NAME (ask 2, round 2, 2026-12-07): the single `CURRENT` pointer below is now one PER CALLER
+     * (`caller_key(caller)`, `"caller:voice-app"` for the default, unchanged for every pre-2026-12-07 record) — a named
+     * caller's own conversation-continuity logic (title, conversation id, IDLE_MS) all still works exactly as before,
+     * just scoped to that caller instead of shared by every claude.ai chat at once. */
     static CURRENT = "caller:voice-app";
     static IDLE_MS = 2 * 3600e3;   // the gaps between voice records, 10-20 to 11-07: 64 min (one chat past midnight), then 206 min and up
-    voice_session(sid){
+    caller_key(caller){ return `caller:${caller}`; }
+    voice_session(sid, caller = RemoteMCP.CALLER){
         const store = this.servex.sessions;
         if (!store?.map) return null;   // Servex without its session layer: nowhere to file it, and no third store
         const ymd = TaskDirs.day().replaceAll("-", "");
         const slug = s => String(s).toLowerCase().replace(/^cloud-voice-?/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
-        const titled = slug(this.sessions[sid]?.voice_name ?? ""), cur = this.sessions[RemoteMCP.CURRENT];
+        const current_key = this.caller_key(caller);
+        const titled = slug(this.sessions[sid]?.voice_name ?? ""), cur = this.sessions[current_key];
         const conv = this.sessions[sid]?.conversation ?? null, bound = conv ? this.sessions[`conv:${conv}`]?.id : null;
         const live = cur?.id && store.map[cur.id] && (cur.conversation || Date.now() - Date.parse(cur.last) < RemoteMCP.IDLE_MS);
-        const app = `${slug(RemoteMCP.CALLER.replace(/^voice-/, "")) || "app"}-${ymd}`;
+        const app = `${slug(caller.replace(/^voice-/, "")) || "app"}-${ymd}`;
         const name = bound && store.map[bound] ? slug(bound) : titled || (conv ? (live && !cur.conversation ? slug(cur.id) : `${app}-${slug(conv).slice(-6)}`) : live ? slug(cur.id) : app);
         // an id the store already has keeps its own folder (the day it began): a later day's call must not open a second folder for it
         const id = `cloud-voice-${name}`, file = store.map[id]?.file ?? `${DatedFiles.url(DatedFiles.sessions.path(Date.now(), id))}session.jsonl`, home = file.replace(/session\.jsonl$/, ""), abs = path.join(this.root, "public", file);
         const now = new Date().toISOString(), moved = cur?.id !== id;
-        this.sessions[RemoteMCP.CURRENT] = { id, last: now, conversation: conv ?? (moved ? null : cur?.conversation ?? null) };
+        this.sessions[current_key] = { id, last: now, conversation: conv ?? (moved ? null : cur?.conversation ?? null) };
         const bind = conv && this.sessions[`conv:${conv}`]?.id !== id;
         if (bind) this.sessions[`conv:${conv}`] = { id };
-        if (bind || moved || !cur?.saved || Date.now() - Date.parse(cur.saved) > 60e3) this.sessions[RemoteMCP.CURRENT].saved = now, this.save_sessions();   // at most once a minute while it stays put
-        else this.sessions[RemoteMCP.CURRENT].saved = cur.saved;
+        if (bind || moved || !cur?.saved || Date.now() - Date.parse(cur.saved) > 60e3) this.sessions[current_key].saved = now, this.save_sessions();   // at most once a minute while it stays put
+        else this.sessions[current_key].saved = cur.saved;
         if (!store.map[id]){
             const at = Date.now();
-            store.map[id] = { id, home, file, kind: "cloud-voice-agent", caller: RemoteMCP.CALLER, at, cost: null, visited: [], fast: null, smart: null, backing: { fast: null, smart: null } };
+            store.map[id] = { id, home, file, kind: "cloud-voice-agent", caller, at, cost: null, visited: [], fast: null, smart: null, backing: { fast: null, smart: null } };
             store.save?.();
         }
         // The one creator (core/Session/SessionFolders.mjs create); `dir` because a cloud-voice id is not a session uuid. Line 1 only when it has no record.
-        if (!fs.existsSync(abs)) DatedFiles.sessions.session_folders().create(id, { dir: path.dirname(abs), first: { session: { id, kind: "cloud-voice-agent", caller: RemoteMCP.CALLER, at: Date.now() } } });
-        this.point_caller(id);
+        if (!fs.existsSync(abs)) DatedFiles.sessions.session_folders().create(id, { dir: path.dirname(abs), first: { session: { id, kind: "cloud-voice-agent", caller, at: Date.now() } } });
+        this.point_caller(id, caller);
         return { id, file };
     }
 
-    /* Children the voice app spawns take Agents.session_of("voice-app") as parent_session, so that row must name the record being used now. */
-    point_caller(id){
+    /* Children a named caller spawns take Agents.session_of(caller) as parent_session, so that row must name the
+     * record being used now — generalized from the single hardcoded "voice-app" (ask 2, round 2, 2026-12-07). */
+    point_caller(id, caller = RemoteMCP.CALLER){
         try {
             const ext = this.servex.external;
-            if (!ext || ext.row(RemoteMCP.CALLER)?.session_id === id) return;
-            ext.register({ id: RemoteMCP.CALLER, session_id: id });
+            if (!ext || ext.row(caller)?.session_id === id) return;
+            ext.register({ id: caller, session_id: id });
         } catch (e) { console.error("remote-mcp: point caller:", e.message); }
     }
 
@@ -278,43 +350,43 @@ export default class RemoteMCP {
     }
 
     // a spawned agent is logged by code with its id and task dir (owner, 2026-10-19), read from the tool's own result
-    after(tool, sid, result, args){
-        result = this.hint(tool, result, sid);
+    after(tool, sid, result, args, caller = RemoteMCP.CALLER){
+        result = this.hint(tool, result, sid, caller);
         if (tool !== "spawn_agent") return result;
         try {
-            const v = this.voice_session(sid), text = result?.content?.[0]?.text ?? "", j = JSON.parse(text);
+            const v = this.voice_session(sid, caller), text = result?.content?.[0]?.text ?? "", j = JSON.parse(text);
             const id = j.id ?? j.agent?.id, dir = args?.task?.dir ?? j.task_dir ?? j.task?.dir ?? j.dir;
-            if (v && id) fs.appendFileSync(path.join(this.root, "public", v.file), JSON.stringify({ spawned: { at: new Date().toISOString(), agent: id, task_dir: dir ?? null, caller: RemoteMCP.CALLER } }) + "\n");
+            if (v && id) fs.appendFileSync(path.join(this.root, "public", v.file), JSON.stringify({ spawned: { at: new Date().toISOString(), agent: id, task_dir: dir ?? null, caller } }) + "\n");
         } catch {}
         return result;
     }
 
     // catch-up.md item 1: when the cursor is behind, every other tool result says so in one line (nothing when nothing is new)
-    // the pending check uses the SAME key `updates` itself would default to with no explicit `conversation` — this connection's
+    // the pending check uses the SAME key `updates` itself would default to with no explicit `conversation` — this caller's
     // own voice session id (step 1, one place per conversation, 2026-11-09) — so the hint never disagrees with what updates() finds
-    hint(tool, result, sid){
+    hint(tool, result, sid, caller = RemoteMCP.CALLER){
         try {
             if (tool === "updates" || !result?.content) return result;
             result = this.ride(result, sid);
-            let v = null; try { v = this.voice_session(sid); } catch {}
-            const n = this.servex.external?.ensure?.(RemoteMCP.CALLER)?.pending?.(RemoteMCP.CALLER, v?.id ?? null) ?? 0;
+            let v = null; try { v = this.voice_session(sid, caller); } catch {}
+            const n = this.servex.external?.ensure?.(caller)?.pending?.(caller, v?.id ?? null) ?? 0;
             if (n > 0) return { ...result, content: [...result.content, { type: "text", text: `${n} new update${n === 1 ? "" : "s"} for you: call updates.` }] };
         } catch {}
         return result;
     }
 
     // one line for the words (only cloud_voice_log passes any), one for every call (name + args hash): a call with no owner_words line before it is a visible gap
-    record(v, tool, words, call, sid){
+    record(v, tool, words, call, sid, caller = RemoteMCP.CALLER){
         if (!v) return;
         const abs = path.join(this.root, "public", v.file), at = new Date().toISOString();
         const text = words?.trim();
         try {
-            if (text) fs.appendFileSync(abs, JSON.stringify({ owner_words: { at, words: text, caller: RemoteMCP.CALLER } }) + "\n");
+            if (text) fs.appendFileSync(abs, JSON.stringify({ owner_words: { at, words: text, caller } }) + "\n");
             // the same words as numbered sentences, split by code with secrets withheld (Server/Ask.mjs): the line the voice model writes, `re` = the words line's `at`
             // then the one refiner (TurnRefiner: the parts brief) adds the sections that cite them, in the background
             if (text){ const put = line => fs.appendFileSync(abs, JSON.stringify(line) + "\n"); Ask.write(text, "voice", at, put); TurnRefiner.refine(text, "voice", at, put).then(r => { if (r.ok === false) console.error("remote-mcp: turn refine:", r.why); }); }
             const hash = crypto.createHash("sha256").update(JSON.stringify(call.args ?? {})).digest("hex").slice(0, 12);
-            fs.appendFileSync(abs, JSON.stringify({ tool_call: { at, tool, args_hash: hash, caller: RemoteMCP.CALLER } }) + "\n");
+            fs.appendFileSync(abs, JSON.stringify({ tool_call: { at, tool, args_hash: hash, caller } }) + "\n");
         } catch (e) { console.error("remote-mcp: voice log write failed:", e.message); }
     }
 
