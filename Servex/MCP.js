@@ -142,7 +142,9 @@ export default class MCP extends Events {
         if (id == null) return res.status(202).end();      // a notification wants no answer
 
         try {
-            res.json({ jsonrpc: "2.0", id, result: await this.result(method, params, { caller: req.query?.as ?? null }) });
+            // `gone()`: has this connection already closed? (updates's wait_s stopgap, ask 1, 2026-12-07 — confirmed
+            // against a real aborted fetch that both flip true within ~150ms of the client dropping the connection)
+            res.json({ jsonrpc: "2.0", id, result: await this.result(method, params, { caller: req.query?.as ?? null, gone: () => res.destroyed || !!req.socket?.destroyed }) });
         } catch (e){
             res.json({ jsonrpc: "2.0", id, error: { code: e.code ?? -32603, message: String(e.message || e) } });
         }

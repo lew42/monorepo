@@ -270,6 +270,17 @@ export default class External {
 		return { events: out, more };
 	}
 
+	/* An opaque position token: the inbox's own byte offset plus every followed file's own offset, so a
+	 * caller can hand it back as `after` and resume a read exactly where that answer left off — across the
+	 * inbox AND every followed log at once, in one string. */
+	encode_pos(state){ return Buffer.from(JSON.stringify({ offset: state.offset ?? 0, follows: state.follows ?? {} })).toString("base64url"); }
+	decode_pos(token){
+		try {
+			const obj = JSON.parse(Buffer.from(String(token), "base64url").toString("utf8"));
+			return { offset: Number(obj.offset) || 0, follows: obj.follows && typeof obj.follows === "object" ? { ...obj.follows } : {} };
+		} catch { return null; }   // an invalid or foreign token: treated as no `after` at all, never thrown
+	}
+
 	/* The `updates` tool: everything that arrived for this caller/conversation since its own cursor, oldest
 	 * first, at most `cap`. `peek` leaves the cursor in place.
 	 *
@@ -286,14 +297,29 @@ export default class External {
 	 * sender, and `digest` lists every sender with its count and latest line — so hundreds of repeated "done,
 	 * idle" lines from one agent cost one row, not one line each. `raw: true` returns every line, as before.
 	 *
+	 * AT-LEAST-ONCE (2026-12-07): every answer carries `next`, the position right after the last line it
+	 * returned. A caller with no `after` keeps TODAY'S behaviour (the stored cursor moves on read, same as
+	 * always) — fine for a caller that is still there to receive the answer. A caller that passes
+	 * `after: <next from its previous answer>` is acknowledging everything up to there: the stored cursor is
+	 * set to `after` FIRST (even before this call finds anything), then the read runs against a disposable
+	 * copy starting there and does NOT advance the stored cursor any further — so the SAME lines come back
+	 * again and again until a later call acks a later `after`. A repeat is harmless (the caller re-reads a
+	 * line it may already have); a loss is not (measured 2026-12-07: a long poll's cursor moved to the end of
+	 * the inbox the instant a line was delivered, even though the caller that was waiting on it had already
+	 * been killed, so nobody ever saw that line). A missing or foreign token decodes to `null` and this call
+	 * behaves as if no `after` were given at all.
+	 *
 	 * This is the SYNCHRONOUS read `updates()` (below) wraps; `pending()` also calls it directly, since a peek
 	 * never waits. */
-	read(id, { peek = false, cap = 50, conversation = null, raw = false } = {}){
+	read(id, { peek = false, cap = 50, conversation = null, raw = false, after = null } = {}){
 		const key = conversation || id, file = this.file(id);
 		let buf = Buffer.alloc(0); try { buf = fs.readFileSync(file); } catch {}
 		const end = buf.lastIndexOf(10) + 1;   // only complete lines
 		const map = this.load_cursors(id);
-		let state = map[key], missed;
+		const acked = after != null ? this.decode_pos(after) : null;
+		let state = acked ? { offset: acked.offset, follows: { ...acked.follows } } : map[key], missed;
+		// the ack: the stored cursor moves to `after` FIRST, before this call has read a single line
+		if (acked && !peek){ map[key] = { offset: acked.offset, follows: { ...acked.follows }, at: stamp() }; this.save_cursors(id, map); }
 		if (!state){
 			if (key === id) state = { offset: this.legacy_offset(id) };   // the caller's own key: pick up the legacy single cursor
 			else {
@@ -304,21 +330,26 @@ export default class External {
 			}
 		}
 		if ((state.offset ?? 0) > buf.length) state.offset = 0;   // the inbox was replaced; start over
-		const all_new = this.read_range(buf, state.offset ?? 0, end);   // every unread inbox line, uncapped, so `more` can be exact
+		// an acked `after` reads against a DISPOSABLE copy, same trick a peek uses for the ordinary cursor:
+		// this call must never advance the stored cursor past what `after` already fixed it to
+		const work = acked ? { offset: state.offset, follows: { ...(state.follows ?? {}) } } : state;
+		const all_new = this.read_range(buf, work.offset ?? 0, end);   // every unread inbox line, uncapped, so `more` can be exact
 		const lines = all_new.slice(0, cap);
-		// a peek must not move ANY cursor, including the per-file ones `followed_lines` advances — read against a disposable copy
-		const follow_state = peek ? { follows: { ...(state.follows ?? {}) } } : state;
+		// a peek (or an acked `after`) must not move ANY cursor, including the per-file ones `followed_lines` advances
+		const follow_state = (peek || acked) ? { follows: { ...(work.follows ?? {}) } } : work;
 		// the remaining budget after the inbox's own share (fix A) — followed_lines stops at a line boundary once it is spent, so nothing it reads is ever dropped
 		const { events: followed, more: followed_more } = this.followed_lines(id, follow_state, Math.max(0, cap - lines.length));
 		const events = [...lines, ...followed];
 		const more = all_new.length > lines.length || followed_more;
-		if (!peek){
-			state.offset = this.advance(buf, state.offset ?? 0, lines.length);
+		const next_offset = this.advance(buf, work.offset ?? 0, lines.length);
+		if (!peek && !acked){
+			state.offset = next_offset;
+			state.follows = follow_state.follows;
 			state.at = stamp();
 			map[key] = state;
 			this.save_cursors(id, map);
 		}
-		const result = { count: events.length, more, updates: raw ? events : this.latest_per_sender(events) };
+		const result = { count: events.length, more, updates: raw ? events : this.latest_per_sender(events), next: this.encode_pos({ offset: next_offset, follows: follow_state.follows }) };
 		if (!raw) result.digest = this.digest(events);
 		if (missed) result.missed = missed;
 		return result;
@@ -328,12 +359,21 @@ export default class External {
 	 * finds nothing new, hold the call open until `deliver()` wakes this id (a line actually landed) or
 	 * `wait_s` runs out, then read once more and return that, empty or not. Capped at `MAX_WAIT_S` (45 s — a
 	 * claude.ai tool call can time out near 60 s); `wait_s: 0` (default) is today's behaviour, no wait at all.
-	 * Never waits on a peek — a peek is the fast "is there anything?" check `pending()` uses on every hint. */
+	 * Never waits on a peek — a peek is the fast "is there anything?" check `pending()` uses on every hint.
+	 *
+	 * THE STOPGAP (ask 1): `opts.gone` is a function the caller's door hands in — `() => res.destroyed ||
+	 * req.socket.destroyed`, the same check `voice_hear` already uses (confirmed 2026-12-07 against a real
+	 * aborted fetch: both flip `true` within ~150ms of the client dropping the connection). If it says the
+	 * caller is already gone when the wait ends, this skips the SECOND read entirely and returns the first
+	 * (empty) result as-is: with no `after`, that second read is the one that would have moved the stored
+	 * cursor past a line that just arrived — past it, to a caller who will never ask for it again. No `gone`
+	 * passed (a caller whose door does not check) behaves exactly as before. */
 	async updates(id, opts = {}){
 		const result = this.read(id, opts);
 		const ms = Math.min(Math.max(0, Number(opts.wait_s) || 0), External.MAX_WAIT_S) * 1000;
 		if (opts.peek || result.count > 0 || !ms) return result;
 		await this.wait(id, ms);
+		if (opts.gone?.()) return result;
 		return this.read(id, opts);
 	}
 
@@ -468,19 +508,20 @@ export default class External {
 	tool(){
 		this.servex.mcp.tool({
 			name: "updates",
-			description: "What arrived for you since your last call: a digest (one row per sender — agent messages, follow deltas, the owner's notes — with its latest line and how many arrived), oldest change first, at most 50 senders (`more: true` means call again). Call it at the start of nearly every turn. A cloud agent (claude.ai voice or text, via /mcp/remote) gets NO push and has no message queue: this is the only way it hears that a child agent finished, so call it every turn and never block waiting on an agent (a Servex SDK agent is woken by message and does not need this). `peek: true` reads without moving your place. `raw: true` returns every line instead of the digest. Pass your claude.ai conversation id as `conversation` on EVERY call so your own place is kept separately from any other conversation reading the same inbox. Subscribe to a log with `follow({path, agent: \"<your id>\"})` — its lines are read here too, not pushed to your inbox. `wait_s` (0-45, default 0): when there is nothing new, hold the call open and return the moment something arrives, or after `wait_s` seconds, empty — say a sentence, then call `updates({wait_s: 30})` to wait for the next result instead of guessing when to check again.",
+			description: "What arrived for you since your last call: a digest (one row per sender — agent messages, follow deltas, the owner's notes — with its latest line and how many arrived), oldest change first, at most 50 senders (`more: true` means call again). Call it at the start of nearly every turn. A cloud agent (claude.ai voice or text, via /mcp/remote) gets NO push and has no message queue: this is the only way it hears that a child agent finished, so call it every turn and never block waiting on an agent (a Servex SDK agent is woken by message and does not need this). `peek: true` reads without moving your place. `raw: true` returns every line instead of the digest. Pass your claude.ai conversation id as `conversation` on EVERY call so your own place is kept separately from any other conversation reading the same inbox. Subscribe to a log with `follow({path, agent: \"<your id>\"})` — its lines are read here too, not pushed to your inbox. `wait_s` (0-45, default 0): when there is nothing new, hold the call open and return the moment something arrives, or after `wait_s` seconds, empty — say a sentence, then call `updates({wait_s: 30})` to wait for the next result instead of guessing when to check again. Every answer carries `next`; pass it back as `after` on your NEXT call to acknowledge everything you just received — without `after` your place moves the instant you read, so a call cut off mid-wait can lose a line that arrived right then. With `after`, nothing is ever lost (you may see the same line twice, which is harmless) until you ack a later `next`.",
 			inputSchema: { type: "object", properties: {
 				peek: { type: "boolean", description: "Read without marking the lines as seen." },
 				raw: { type: "boolean", description: "Every line instead of the one-per-sender digest." },
 				conversation: { type: "string", description: "Your claude.ai conversation id, if you know it: keeps your own place separate from any other conversation calling as the same agent." },
 				cap: { type: "number", description: "At most this many events this call. Default 50." },
-				wait_s: { type: "number", description: "Hold the call open up to this many seconds (max 45) waiting for something new, instead of returning empty at once. Default 0 (today's behaviour)." }
+				wait_s: { type: "number", description: "Hold the call open up to this many seconds (max 45) waiting for something new, instead of returning empty at once. Default 0 (today's behaviour)." },
+				after: { type: "string", description: "The `next` value from your previous call: acknowledges everything up to there, so a cut-off call never loses a line (a repeat is fine, a loss is not). Leave it out to keep today's behaviour (your place moves on every read)." }
 			} },
 			handler: async (args = {}, ctx = {}) => {
 				if (!ctx.caller) return JSON.stringify({ ok: false, error: "updates needs a caller" });
 				try {
 					this.ensure(ctx.caller);
-					return JSON.stringify(await this.updates(ctx.caller, { peek: !!args.peek, raw: !!args.raw, conversation: args.conversation || ctx.session?.id || null, wait_s: args.wait_s, ...(Number.isFinite(args.cap) ? { cap: args.cap } : {}) }));
+					return JSON.stringify(await this.updates(ctx.caller, { peek: !!args.peek, raw: !!args.raw, conversation: args.conversation || ctx.session?.id || null, wait_s: args.wait_s, after: args.after ?? null, gone: ctx.gone, ...(Number.isFinite(args.cap) ? { cap: args.cap } : {}) }));
 				} catch (e){ return JSON.stringify({ ok: false, error: String(e.message || e) }); }
 			}
 		});
