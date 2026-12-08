@@ -78,6 +78,18 @@ try {
 
 	code = two_names_ok && isolation_ok && reconnect_ok && helper_ok ? 0 : 1;
 	console.log(code ? "FAIL" : "PASS  ask 2: one name per caller, end to end through the real /mcp/remote door");
+
+	// this proof's private Servex still has cwd = the real repo (only its LOCALAPPDATA state is sandboxed), so
+	// registering nameA/nameB really did create cloud-voice-<name>/ under the real public/framework/ai/sessions/ —
+	// clean those up, the same way notify-proof.mjs cleans its own scratch page
+	// the session folder's day is LOCAL time (TaskDirs.day()), not UTC, and an untitled, non-live caller's own
+	// folder name is `cloud-voice-<name-without-"voice-">-<ymd>` (voice_session()'s `app` fallback) — "voice-app"
+	// itself gets one too, the instant ANY call on an unregistered connection reaches intercept(), before it
+	// ever registers; clean that up alongside the two minted names.
+	const d = new Date(), day = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`, ymd = day.replaceAll("/", "");
+	for (const name of [nameA, nameB, "voice-app"]) {
+		try { fs.rmSync(path.join(REPO, "public", "framework", "ai", "sessions", day, `cloud-voice-${name.replace(/^voice-/, "")}-${ymd}`), { recursive: true, force: true }); } catch {}
+	}
 } finally {
 	child.kill();
 	if (code) try { console.log(fs.readFileSync(path.join(local, "out.log"), "utf8").slice(-3000)); } catch {}

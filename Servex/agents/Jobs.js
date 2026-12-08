@@ -253,9 +253,15 @@ export function start_job(host, { kind, args = {}, from, base } = {}, ctx = {}){
 		Object.assign(job, { state: "done", ok: out.ok, ms, summary: clip(out.summary, SUMMARY), result: out.result, file });
 		if (from){
 			host.store().append(`agent-${from}`, { agent: from, type: "job", state: "done", job: id, kind, ms, ok: out.ok }).catch(() => {});
-			const live = host.live?.get(from);
+			const live = host.live?.get(from), text = `${out.ok ? "done" : "failed"}: ${job.summary} · full: ${file}`;
 			if (live?.send && live.state !== "stopped"){
-				try { live.send(`${out.ok ? "done" : "failed"}: ${job.summary} · full: ${file}`, { from: id, reply_to: `log agent-${from}` }); job.delivered = true; }
+				try { live.send(text, { from: id, reply_to: `log agent-${from}` }); job.delivered = true; }
+				catch {}
+			}
+			/* An outside caller (the cloud voice agent, a registered tab) has an inbox, not a turn: the result lands there,
+			 * so its next `updates` carries it (2026-12-07, voice-app: "fire many jobs, keep talking"). */
+			else if (host.external?.has?.(from)){
+				try { host.external.deliver(from, text, { from: id }); job.delivered = true; }
 				catch {}
 			}
 		}
@@ -284,13 +290,13 @@ export function job_tools(host = singleton){ return [
 
 	tool("start_job",
 		"Hand background work to Servex's node process and get `{job_id}` back at once, so your turn can end."
-		+ " When it finishes, a live agent named in `from` gets ONE message (≤300 chars + the full result's file path);"
-		+ " anyone else calls `job_result`. Kinds: read {files|glob, find?, full?} · grep {pattern, dir, glob?}"
+		+ " When it finishes, a live agent named in `from` gets ONE message (≤300 chars + the full result's file path),"
+		+ " and an outside caller (the cloud voice agent, a registered tab) gets that line in its `updates`; anyone else calls `job_result`. Kinds: read {files|glob, find?, full?} · grep {pattern, dir, glob?}"
 		+ " · watch {file, pattern, timeout_s?} · check {files|glob} (node --check) · decide {question, files?} (one no-tools Sonnet call).",
 		{
 			kind: { type: "string", enum: Object.keys(kinds), description: "read | grep | watch | check | decide" },
 			args: { type: "object", description: "The kind's arguments (see the tool description). Paths resolve against the repo root." },
-			from: { type: "string", description: "Your agent id, so the answer comes to you as a message and the job shows in your log. Leave out from a VS Code tab." }
+			from: { type: "string", description: "Your agent id, so the answer comes to you as a message and the job shows in your log. Defaults to your own caller id when you leave it out (tools.js's `caller_is_from`, the same convention fork_self uses) — the only reason to pass it is to have the result land on someone else." }
 		},
 		["kind"],
 		({ kind, args, from }) => JSON.stringify(start_job(host, { kind, args, from }))),
