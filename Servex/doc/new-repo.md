@@ -47,4 +47,4 @@ curl -s -X POST http://127.0.0.1:8090/api/projects -H 'content-type: application
   -d '{"name":"design-ui","path":"C:/Code/lew42/design-ui","start":true}'
 ```
 
-Servex then starts and supervises it like a scanned project (`start_server({name: "design-ui"})`, or the proxy on first request). Without `start` the route only points the proxy at a server you already run (`external`, what `worktree-up.mjs` does). The registration lasts until the next Servex restart; post it again after one. Remove it with the `DELETE` above.
+Servex then starts and supervises it like a scanned project (`start_server({name: "design-ui"})`, or the proxy on first request). Without `start` the route only points the proxy at a server you already run (`external`, what `worktree-up.mjs` does). The registration lasts until the next Servex restart; post it again after one. To remove it, `stop_server({name})` first (`DELETE` alone leaves the server running on its port), then the `DELETE` above. Its `package.json` routes (extra services) are not read for a registered project.
