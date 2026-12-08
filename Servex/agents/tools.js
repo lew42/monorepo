@@ -495,9 +495,11 @@ return [
 
 	tool("send_to_agent",
 		"Say something to a running agent. It arrives wrapped so the agent can see who asked and"
-		+ " where the answer goes. By default it waits its turn — the agent finishes what it is"
-		+ " doing first. Use priority `now` for a stop or a correction: that cancels what the agent"
-		+ " is saying and delivers your message immediately.",
+		+ " where the answer goes. By default it waits its turn — a normal send to a working agent is"
+		+ " absorbed at its next tool boundary, mid-turn, not after the whole turn ends (measured"
+		+ " 2026-12-07: queue-operation absorbed_mid_turn). Use priority `now` for a stop or a correction:"
+		+ " that cancels what the agent is saying and delivers your message immediately, interrupting the"
+		+ " call in flight.",
 		{
 			id: ID,
 			text: { type: "string", description: "What to say." },
