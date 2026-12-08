@@ -12,11 +12,13 @@ holding the full result.
 done: check: all 5 file(s) pass node --check (no page loads) · full: …/servex/logs/job-7.jsonl
 ```
 
-A caller that is not a Servex agent but has an inbox (the cloud voice agent `voice-app`, a VS Code
-tab that ran `register_session`) gets the same line in its inbox, so its next `updates` call
-carries it: fire several jobs, keep talking, read each result as it lands (2026-12-07). Any other
-caller calls `job_result({job_id, wait_s})`, which waits up to `wait_s` seconds for the job to finish.
-Test: `node Servex/agents/Jobs.test.mjs`.
+A caller that is not a Servex agent but has an inbox (the cloud voice agent `voice-app`, a named
+caller it minted — ask 2 — or a VS Code tab that ran `register_session`) gets the same line in its
+inbox, so its next `updates` call carries it: fire several jobs, keep talking, read each result as
+it lands (2026-12-07). `from` defaults to `ctx.caller` when left out, so a remote caller needs no
+extra argument — its job's result lands in its own inbox automatically (ask 4, 2026-12-07). Any
+other caller calls `job_result({job_id, wait_s})`, which waits up to `wait_s` seconds for the job to
+finish. Test: `node Servex/agents/Jobs.test.mjs`.
 
 ## The kinds
 
@@ -49,6 +51,8 @@ Every `start_job` returned in 0–2 ms ([`jobs-proof.mjs`](../jobs-proof.mjs), a
 - `decide` uses the minimal config: `strictMcpConfig`, `skills: []`, `settingSources: []`, `tools: []`, and slash commands off. Without `strictMcpConfig`, the claude.ai connectors and skills still load, and one call cost **$0.21 (51k tokens)** instead of $0.05.
 - A job never writes to repo files, never starts another job, and never starts an agent.
 - `args` is an object. `tools.js`'s `server()` maps anything that is not a number, a boolean or an array to a string. So to register these tools in-process, that mapping needs an object case first.
-- Wiring: `for (const t of job_tools(servex.agents)) servex.mcp.tool(t)` — not done yet (`MCP.js` is outside this fence).
+- Wiring (stale note fixed, 2026-12-07 — it was already done): `tools.js`'s `tools(agents)` includes `job_tools(agents).map(caller_is_from)`, and `Servex.js`'s `for (const tool of tools(servex.agents)) servex.mcp.tool(tool)` registers them with every other agent tool — one line, not a separate wiring step.
 
-⬜ Parked (2026-12-07, the owner via voice-app: "keep it simple"): deliver a finished job into an outside caller's inbox so `updates` carries it. The 3-line change and its test are in commit 01f3356057 (reverted). Until then, a cloud caller runs parallel work as one shell call with `&` and `wait`.
+✅ Done (2026-12-07, ask 4, `updates-fix`): deliver a finished job into an outside caller's inbox so `updates` carries it. Reapplied from commit 01f3356057 (was reverted with no reason given). It already addresses ask 2's caller naming with no new code: `tools.js`'s `caller_is_from` wrapper (line ~373) already defaults `start_job`'s `from` to `ctx.caller` — on the remote door that is ask 2's resolved per-connection caller (`voice-xxxx` or `voice-app`), so a remote caller's job result lands in its own inbox with no extra argument.
+
+⬜ Open (ask 4, 2026-12-07): "let any remote tool run as a job" — `job: true` on a `call({tool, args, job:true})` returns a ticket at once and the tool's own result lands in the caller's inbox when it finishes, the same path a `kind` job already uses. Not built: `start_job`'s `kind` is a fixed, deliberately safe set of fast node-side operations (read/grep/watch/check/decide, never an agent, never a repo write); running an ARBITRARY tool (`shell`, `spawn_agent`, anything) in the background needs its own safety scoping (which tools are even safe to fire-and-forget) and its own tests — past the ~30 lines this task's brief capped it at. Logged here instead of attempted; the doorbell pattern ([cloud-voice-agent.md](../../ext/remote/doc/cloud-voice-agent.md), "Getting news back during a call") already works with today's fixed `kind` jobs.

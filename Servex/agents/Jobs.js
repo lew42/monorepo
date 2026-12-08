@@ -296,7 +296,7 @@ export function job_tools(host = singleton){ return [
 		{
 			kind: { type: "string", enum: Object.keys(kinds), description: "read | grep | watch | check | decide" },
 			args: { type: "object", description: "The kind's arguments (see the tool description). Paths resolve against the repo root." },
-			from: { type: "string", description: "Your agent id, so the answer comes to you as a message and the job shows in your log. Leave out from a VS Code tab." }
+			from: { type: "string", description: "Your agent id, so the answer comes to you as a message and the job shows in your log. Defaults to your own caller id when you leave it out (tools.js's `caller_is_from`, the same convention fork_self uses) — the only reason to pass it is to have the result land on someone else." }
 		},
 		["kind"],
 		({ kind, args, from }) => JSON.stringify(start_job(host, { kind, args, from }))),
