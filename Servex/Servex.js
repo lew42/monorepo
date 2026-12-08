@@ -614,13 +614,19 @@ export default class Servex extends Events {
 
         /* A worktree already runs its own server — this just teaches the proxy
          * where it is. `external: true` stops `runner()` from ever trying to
-         * start a second copy on the port this one already holds. */
+         * start a second copy on the port this one already holds.
+         * `start: true` is the other case: a checkout with no server yet (a linked worktree of
+         * another repo, e.g. the design repo's, which scan() skips on purpose). Servex then
+         * starts and supervises it like any scanned project: start_server({name}), or the
+         * proxy at <name>.localhost on first request. Lives until the next Servex restart;
+         * register it again after one (2026-12-08, for mastermind-generations' design-ui). */
         router.post("/api/projects", express.json({ limit: "1mb" }), (req, res) => {
-            const { name, path: dir, port } = req.body ?? {};
+            const { name, path: dir, port, start } = req.body ?? {};
             if (!name || !dir) return res.status(400).json({ error: "name and path are required" });
             if (this.project(name)) return res.status(400).json({ error: `"${name}" is already registered` });
+            if (start && !fs.existsSync(path.join(String(dir), "package.json"))) return res.status(400).json({ error: `start: true needs a package.json in ${dir}` });
 
-            const project = new Project({ dir: String(dir).split(path.sep).join("/"), name, external: true });
+            const project = new Project({ dir: String(dir).split(path.sep).join("/"), name, external: !start });
             project.port = port ? this.ports.pin(name, Number(port)) : this.ports.port(name);
             this.projects.push(project);
 
