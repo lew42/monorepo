@@ -1578,6 +1578,13 @@ LogLine.writer ??= (file, lines) => record_lines(file, lines);
 /* THE DOOR, POST /api/item (Servex.js), and the shape F1 keeps: {path, delta, target?, ts?} is one item-tool verb (a tab's button);
  * {path, lines} is raw lines for record_lines. `root` (node callers send theirs) must be this checkout's: another checkout's post is
  * answered {stubbed}, so its caller appends to its own file and nothing lands in this tree. */
+// A HEADLESS CHROME CALLER IS NOT THE OWNER (door-notify, 2026-12-07): Playwright's default UA names
+// "HeadlessChrome" (and `headless=new`'s "Headless" with the real Chrome token), so an agent's own
+// ui-test write stamps `by:"headless"`, never `"owner"` — the owner never drives a headless tab.
+// Server-side, no client change: Server/review.mjs and ui-test's own probes use Playwright's default UA.
+const HEADLESS_UA = /HeadlessChrome|Headless(?=.*\bChrome\/)/i;
+export function door_caller(ua){ return HEADLESS_UA.test(String(ua ?? "")) ? "headless" : "owner"; }
+
 export async function serve_item(body = {}, ctx = {}){
 	const { path: bare, target, delta, lines, ts, client, root } = body;
 	if (root && path.resolve(root, "public").toLowerCase() !== PUBLIC.toLowerCase()) return { ok: true, stubbed: true, via: "another checkout" };
@@ -1591,7 +1598,7 @@ export async function serve_item(body = {}, ctx = {}){
 	}
 	if (!delta || typeof delta !== "object") return { ok: false, why: "body must be {path, delta} or {path, lines}" };
 	// Fix 2 (fixes.md, R1 interim): a tab's own `client` id, when it sent one, rides through to the twin check and the line itself.
-	return run_item({ path: url, target, delta }, { caller: "owner", ...ctx, ...(typeof ts === "string" ? { ts } : {}), ...(typeof client === "string" ? { client } : {}) });
+	return run_item({ path: url, target, delta }, { caller: door_caller(ctx.ua), ...ctx, ...(typeof ts === "string" ? { ts } : {}), ...(typeof client === "string" ? { client } : {}) });
 }
 
 export async function run_item(args = {}, ctx = {}, alias = false){
