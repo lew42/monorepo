@@ -545,12 +545,17 @@ export class Agents {
 			const text = was === "working"
 				? `Servex ${what}${when} mid-turn; resume. Your last tool call may not have finished. Check and continue.`
 				: `Servex ${what}${when}; resume. Your session was resumed and nothing was lost; any background shell or sleep you had running is gone, so set it again with wake_me if you were waiting on something. If you were idle, there is nothing to do: answer in one line.`;
+			/* ASK 5 (2026-12-07): an IDLE revive is explicitly told "if idle, answer in one line" — every one of those
+			 * acks still woke an outside parent as a fresh "done" (voice-app heard it after every restart, with
+			 * nothing new to say). Marked here, consumed in `emit()`'s `quiet_revive` the one time this agent's
+			 * NEXT turn ends — a mid-turn revive ("check and continue") is NOT marked: it may finish real work. */
+			const idle_revive = was !== "working";
 			const start = () => {
 				if (this.reg().read()[id]?.stopped_by) return true;   // stopped while it waited its turn: stays stopped (the row said so after boot, `row` is the copy from boot)
 				const live = this.live.get(id);
-				if (live && live.state !== "stopped"){ live.send(text, { from: "servex" }); return true; }   // a message woke it first
+				if (live && live.state !== "stopped"){ if (idle_revive) live.revive_idle_pending = true; live.send(text, { from: "servex" }); return true; }   // a message woke it first
 				let opened = null; try { opened = this.reopen(row); } catch {}
-				if (opened) opened.send(text, { from: "servex" });
+				if (opened){ if (idle_revive) opened.revive_idle_pending = true; opened.send(text, { from: "servex" }); }
 				return !!opened;
 			};
 			/* STAGGERED (2026-11-02): reopening 17 agents in one pass is a burst of 17 claude.exe plus ~30 /mcp posts in 2 s, and the native
@@ -1945,10 +1950,17 @@ Agents.Agent = class Agent {
 		/* A turn started only by followed lines whose answer is a short ack ("nothing for me") is housekeeping, not news: its "done" wakes nobody (2026-10-25: followers woke the smart seat on every followed line). A long answer, BLOCKED, an error or a stop still wake the parent. */
 		const followed = event.type === "result" && !(event.stopped && !event.mid_turn) && this.queue?.kinds?.shift() === true;   // the kind of the turn this result ends, in queue order; an idle stop ran no turn
 		const quiet_follow = followed && !event.stopped && (this.last_text ?? "").trim().length < 200 && !this.last_text?.startsWith("BLOCKED");
+		/* ASK 5 (2026-12-07): the one turn right after an IDLE revive ("if idle, answer in one line") — made no tool
+		 * calls (api_turns <= 1, the SDK's own count of assistant/tool cycles) and said little — is housekeeping,
+		 * not news: a report with nothing new is not worth waking an outside parent for, the same judgment
+		 * `quiet_follow` already makes for a short ack after only followed lines, and the same 200-char threshold. */
+		const quiet_revive = event.type === "result" && !event.stopped && this.revive_idle_pending
+			&& (event.api_turns ?? 0) <= 1 && (this.last_text ?? "").trim().length < 200 && !this.last_text?.startsWith("BLOCKED");
+		if (event.type === "result") this.revive_idle_pending = false;   // consumed either way: only the FIRST turn after a revive is ever checked
 		if (event.type === "result" && !nudge_turn && !(event.stopped && !event.mid_turn)) this.host?.wake_parent?.(this,
 			event.stopped ? "stopped"
 			: this.one_shot && event.ok === false ? "error"
-			: this.last_text?.startsWith("BLOCKED") ? "blocked" : "done", { quiet: quiet_follow });
+			: this.last_text?.startsWith("BLOCKED") ? "blocked" : "done", { quiet: quiet_follow || quiet_revive });
 		if (event.type === "error") this.host?.wake_parent?.(this, "error");
 		if (event.type === "result") try { this.host?.servex?.process_runner?.turn_ended(this); } catch {}   // a process step this agent holds is measured, or pulsed if left open
 		return event;

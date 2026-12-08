@@ -81,5 +81,25 @@ real.wake_parent({ ...dup_child, woke: false }, "done");   // the duplicate: mes
 const after_second = fs.readFileSync(inbox_file, "utf8").trim().split("\n").length;
 assert.equal(after_second, after_first + 1, "a duplicate done still appends to the task's own inbox.jsonl — only the SEND to the parent is skipped");
 
+// ASK 5 (2026-12-07): the one turn right after an IDLE revive, with no tool calls and a short reply, is quiet too
+const revived = host.spawn({ task: false, id: "mastermind-rv", role: "mastermind", name: "rv", parent: "session-p" });
+Agents.Agent.prototype.emit.call(revived, { type: "result", ok: true });   // its own spawn turn ends first
+const revive_turn = (api_turns, text) => {
+	revived.send("x", { from: "servex" });   // the revive text itself, same shape as Agents.js's `start()`
+	revived.emit({ type: "transcript", text });
+	host.calls = [];
+	Agents.Agent.prototype.emit.call(revived, { type: "result", ok: true, api_turns });
+	return host.calls;
+};
+revived.revive_idle_pending = true;
+assert.ok(isquiet(revive_turn(1, "Nothing to do.")), "no tool calls, short reply, right after an idle revive: quiet");
+revived.revive_idle_pending = true;
+assert.ok(!isquiet(revive_turn(5, "Nothing to do.")), "tool calls this turn: not quiet, even right after a revive");
+revived.revive_idle_pending = true;
+assert.ok(!isquiet(revive_turn(1, "x".repeat(300))), "a long reply after a revive still wakes the parent");
+revived.revive_idle_pending = true;
+assert.ok(!isquiet(revive_turn(1, "BLOCKED: need a key")), "BLOCKED after a revive still wakes the parent");
+assert.ok(!isquiet(revive_turn(1, "a later ordinary turn")), "the flag is consumed after one check — a later turn is never quiet from it alone");
+
 console.log("Follow-ack: ok");
 process.exit(0);
