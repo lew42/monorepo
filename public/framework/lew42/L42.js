@@ -23,6 +23,7 @@ import "./L42Shell.js";
 import "./L42Stat.js";
 import "./L42Screen.js";
 import "./L42Pill.js";
+import "./L42Tile.js";
 import "./L42Table.js";
 import "./L42Board.js";
 

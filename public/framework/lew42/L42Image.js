@@ -15,10 +15,12 @@ import { el } from "../core/View/View.js";
  * url instead. Opt-in only — a caller with its own click handler (the /models/ rail thumbnails) leaves it off. Not
  * meant for `cutout` (its stage sits at z-index: -1 under its siblings) or an L42Card `cover` image (position:
  * absolute at z-index: -2 — the display:contents anchor doesn't click there, measured 2026-12-01); set `open`
- * on a plain or `fill` image. */
+ * on a plain or `fill` image. `contain` shows the whole photo (object-fit: contain) on no fill instead of cropping it: a
+ * generated image, judged whole (L42Tile). */
 export default class L42Image extends L42View {
 	render(){
 		this.flag("color");
+		this.flag("contain");
 		this.flag("fill");
 		if (this.o.crop) this.style("--l42-crop", String(this.o.crop));
 		if (this.o.cutout) this.attr("data-cutout", this.o.cutout === true ? "" : String(this.o.cutout)).attr("data-color", "");

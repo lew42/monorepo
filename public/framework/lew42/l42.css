@@ -169,6 +169,14 @@
 	   cards into these column wrappers; each wrapper is itself a plain top-to-bottom stack. */
 	.l42 .l42-cols[data-masonry] { display: flex; align-items: flex-start; gap: var(--l42-gap); }
 	.l42 .l42-cols[data-masonry] > .l42-masonry-col { display: flex; flex-direction: column; gap: var(--l42-gap); flex: 1 1 0; min-width: 0; }
+	/* Tile modes (2026-12-08): a dense media grid with a compact gap, its tiles stretched to one height a row.
+	   tile: auto-fill at --l42-tile-min (the last row stays left-aligned, its tiles never grow past the others').
+	   fixed: exactly --l42-n a row, never wrapping, the tiles shrinking: rows of one batch share n and line up.
+	   gap: "0" is flush (an L42Tile there overlaps its 1px edge with its neighbour's, one line between them). */
+	.l42 .l42-cols:is([data-tile], [data-fixed]) { gap: var(--l42-size-0-5); align-items: stretch; }
+	.l42 .l42-cols[data-tile] { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--l42-tile-min, 10em)), 1fr)); }
+	.l42 .l42-cols[data-fixed] { grid-template-columns: repeat(var(--l42-n, 2), minmax(0, 1fr)); }
+	.l42 .l42-cols:is([data-tile], [data-fixed])[data-gap="0"] { gap: 0; }
 
 	/* ── Section: the base behind cards ────────────────────────────────────── */
 	.l42 .l42-section { background: var(--l42-section-fill); padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-gap); min-width: 0; }
@@ -372,6 +380,9 @@
 	.l42 .l42-image { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 	.l42 .l42-image > img, .l42 .l42-image > a > img { width: 100%; height: 100%; object-fit: cover; object-position: var(--l42-focus, 50% 50%); filter: grayscale(1); display: block; }
 	.l42 .l42-image > .l42-icon { font-size: var(--l42-size-3); opacity: 0.6; }
+	/* contain: the whole photo, letterboxed on no fill (a generated image is judged whole, never cropped). */
+	.l42 .l42-image[data-contain] > img, .l42 .l42-image[data-contain] > a > img { object-fit: contain; }
+	.l42 .l42-image[data-contain]:has(> img, > a > img) { background: none; }
 	/* open: true|"<url>" wraps the img in a real <a target=_blank>; display:contents keeps the anchor out of the grid/absolute
 	   layout so every .l42-image > img rule still applies through it (the `> a > img` pairs below). The img itself needs the
 	   cursor rule too — framework.css's `a * { cursor: pointer }` (a real UA-gap fix) sets it directly on the img, which beats
@@ -485,6 +496,30 @@
 	.l42 .l42-pill { display: inline-flex; align-items: center; gap: var(--l42-size-0-5); padding: calc(var(--l42-size-0-5) * 0.5) var(--l42-size-0-75); border-radius: 999px; background: var(--l42-darken); color: var(--l42-text); font-size: var(--l42-small); font-weight: 700; line-height: 1.4; white-space: nowrap; }
 	.l42 .l42-pill[data-role="prime"] { background: var(--l42-prime); color: var(--l42-on-prime, #2b180a); }
 	.l42 .l42-pill[data-role="outline"] { background: none; box-shadow: inset 0 0 0 1px var(--l42-panel-border); }
+
+	/* ── Tile: a flush media card (L42Tile, 2026-12-08) ─────────────────────── */
+	/* Head row, the whole image, foot row, no gap between them; card fill, full-strength text, small type. Its rows pad by
+	   the size scale (a tile is a control-sized thing in a dense grid), never --l42-pad, which reads 48-64px in a part. */
+	.l42 .l42-tile { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--l42-card-fill); color: var(--l42-text); border: 1px solid var(--l42-panel-border); font-size: var(--l42-small); font-weight: 600; line-height: 1.35; }
+	.l42 .l42-tile-head, .l42 .l42-tile-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--l42-size-0-5); padding: var(--l42-size-0-5) var(--l42-size-0-75); min-width: 0; }
+	/* A narrow tile (a fixed row at 500px) wraps its words, the right side dropping under the left: never clipped (law 4). */
+	.l42 .l42-tile-l, .l42 .l42-tile-r { min-width: auto; overflow-wrap: break-word; }   /* never narrower than its longest word; a word breaks only when the tile itself is narrower */
+	.l42 .l42-tile-l { flex: 1 1 auto; font-weight: 700; }
+	.l42 .l42-tile-r { flex: 0 1 auto; margin-inline-start: auto; text-align: end; font-weight: 500; font-variant-numeric: tabular-nums; }
+	/* The image keeps its own height: a taller tile in a stretched row (one with chips) leaves its extra room under the
+	   chips, never between the image and its rows, and every foot in the row stays level. */
+	.l42 .l42-tile-media { position: relative; flex: none; }
+	.l42 .l42-tile-chips { display: flex; flex-wrap: wrap; gap: var(--l42-size-0-5); padding: 0 var(--l42-size-0-75) var(--l42-size-0-5); }
+	/* The right side: a button or two over the image, only on hover or focus (a touch screen can't hover: always there). */
+	.l42 .l42-tile-actions { position: absolute; z-index: 2; top: var(--l42-size-0-5); right: var(--l42-size-0-5); display: flex; flex-direction: column; gap: var(--l42-size-0-5); opacity: 0; transition: opacity 0.12s; }
+	.l42 .l42-tile:is(:hover, :focus-within, [data-state="hover"]) .l42-tile-actions { opacity: 1; }
+	@media (hover: none) { .l42 .l42-tile-actions { opacity: 1; } }
+	.l42 .l42-tile-actions > .l42-button.l42-ctl { background: var(--l42-card-fill); box-shadow: 0 0 0 1px var(--l42-panel-border); }   /* readable over any photo */
+	.l42 .l42-tile:is(:hover, :focus-within, [data-state="hover"]) { z-index: 1; outline: 2px solid var(--l42-prime); outline-offset: -1px; }
+	.l42 .l42-tile-link { position: absolute; inset: 0; z-index: 1; }
+	.l42 .l42-tile-link:focus-visible { outline: none; }
+	/* Flush: each tile's right and bottom edge sits on its neighbour's, so two edges read as one 1px line. */
+	.l42 .l42-cols[data-gap="0"] > .l42-tile { margin: 0 -1px -1px 0; }
 	.l42 .l42-stack[data-gap="small"] { gap: var(--l42-size-0-5); }
 	.l42 .l42-stack[data-align="start"] { align-items: flex-start; }
 

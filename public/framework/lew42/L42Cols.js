@@ -7,7 +7,11 @@ import L42View from "./L42View.js";
  * `masonry: true` places each child into whichever column is currently shortest (measured, not estimated), so
  * children of uneven height never leave a column short at the bottom — use it for a card group whose children
  * vary in height. Re-run whenever the column count itself changes (a resize crossing a `floor` breakpoint), since
- * a new count needs the whole group reshuffled, not a partial move. */
+ * a new count needs the whole group reshuffled, not a partial move.
+ * Two TILE modes, for a dense media grid (images, L42Tile), both with a compact gap (size-0-5; `gap: "0"` is flush):
+ *   tile: "10em" (or px, or true = 10em) — as many tiles as fit, each at least that wide (auto-fill), the last row left-aligned.
+ *   n: 5, fixed: true — exactly n tiles a row, never wrapping, the tiles shrinking to fit: every row of a batch shares n,
+ *   so rows stacked one under another line up into one clean block (a variation grid). */
 export default class L42Cols extends L42View {
 	render(){
 		this.style("--l42-n", String(this.o.n ?? 2));
@@ -15,6 +19,8 @@ export default class L42Cols extends L42View {
 		this.flag("gap");
 		this.flag("stretch");
 		this.flag("masonry");
+		this.flag("fixed");
+		if (this.o.tile){ this.attr("data-tile", "").style("--l42-tile-min", this.o.tile === true ? "10em" : typeof this.o.tile === "number" ? this.o.tile + "px" : this.o.tile); }
 		this.kids();
 		if (this.o.masonry) L42Cols.pack(this.el, this.o.n ?? 2);
 	}
