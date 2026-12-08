@@ -293,9 +293,13 @@ export default class External {
 	 * second mastermind that only just started talking to this voice session is told what it missed, without
 	 * replaying raw lines it never subscribed to.
 	 *
-	 * By default the return is a DIGEST (catch-up.md, "Not built" item 1): `updates` holds the latest line per
-	 * sender, and `digest` lists every sender with its count and latest line — so hundreds of repeated "done,
-	 * idle" lines from one agent cost one row, not one line each. `raw: true` returns every line, as before.
+	 * `raw` (this function's own default stays `false`, for every existing internal caller): false means a
+	 * DIGEST — `updates` holds the latest line per sender, and `digest` lists every sender with its count and
+	 * latest line, so hundreds of repeated "done, idle" lines from one agent cost one row, not one line each.
+	 * true returns every line instead. ASK 5 (2026-12-07): the MCP TOOL below flips which one a caller gets
+	 * with no argument at all — every line is now the useful default, and `latest: true` opts into the digest
+	 * — by computing its own `raw` before calling here; this function's default is unchanged, so `pending()`
+	 * (which only reads `.count`) and any other direct caller sees exactly what it always has.
 	 *
 	 * AT-LEAST-ONCE (2026-12-07): every answer carries `next`, the position right after the last line it
 	 * returned. A caller with no `after` keeps TODAY'S behaviour (the stored cursor moves on read, same as
@@ -508,10 +512,11 @@ export default class External {
 	tool(){
 		this.servex.mcp.tool({
 			name: "updates",
-			description: "What arrived for you since your last call: a digest (one row per sender — agent messages, follow deltas, the owner's notes — with its latest line and how many arrived), oldest change first, at most 50 senders (`more: true` means call again). Call it at the start of nearly every turn. A cloud agent (claude.ai voice or text, via /mcp/remote) gets NO push and has no message queue: this is the only way it hears that a child agent finished, so call it every turn and never block waiting on an agent (a Servex SDK agent is woken by message and does not need this). `peek: true` reads without moving your place. `raw: true` returns every line instead of the digest. Pass your claude.ai conversation id as `conversation` on EVERY call so your own place is kept separately from any other conversation reading the same inbox. Subscribe to a log with `follow({path, agent: \"<your id>\"})` — its lines are read here too, not pushed to your inbox. `wait_s` (0-45, default 0): when there is nothing new, hold the call open and return the moment something arrives, or after `wait_s` seconds, empty — say a sentence, then call `updates({wait_s: 30})` to wait for the next result instead of guessing when to check again. Every answer carries `next`; pass it back as `after` on your NEXT call to acknowledge everything you just received — without `after` your place moves the instant you read, so a call cut off mid-wait can lose a line that arrived right then. With `after`, nothing is ever lost (you may see the same line twice, which is harmless) until you ack a later `next`.",
+			description: "What arrived for you since your last call: every line, oldest first, at most 50 (`more: true` means call again). Call it at the start of nearly every turn. A cloud agent (claude.ai voice or text, via /mcp/remote) gets NO push and has no message queue: this is the only way it hears that a child agent finished, so call it every turn and never block waiting on an agent (a Servex SDK agent is woken by message and does not need this). `peek: true` reads without moving your place. `latest: true` collapses to one row per sender (its latest line and how many arrived) instead of every line — useful when a sender repeats itself a lot and you only care what it last said. Pass your claude.ai conversation id as `conversation` on EVERY call so your own place is kept separately from any other conversation reading the same inbox. Subscribe to a log with `follow({path, agent: \"<your id>\"})` — its lines are read here too, not pushed to your inbox. `wait_s` (0-45, default 0): when there is nothing new, hold the call open and return the moment something arrives, or after `wait_s` seconds, empty — say a sentence, then call `updates({wait_s: 30})` to wait for the next result instead of guessing when to check again. Every answer carries `next`; pass it back as `after` on your NEXT call to acknowledge everything you just received — without `after` your place moves the instant you read, so a call cut off mid-wait can lose a line that arrived right then. With `after`, nothing is ever lost (you may see the same line twice, which is harmless) until you ack a later `next`.",
 			inputSchema: { type: "object", properties: {
 				peek: { type: "boolean", description: "Read without marking the lines as seen." },
-				raw: { type: "boolean", description: "Every line instead of the one-per-sender digest." },
+				latest: { type: "boolean", description: "One row per sender (its latest line, and how many arrived) instead of every line. Default: every line, in order." },
+				raw: { type: "boolean", description: "Old name for the default (every line). `raw: false` is the old way to ask for the one-per-sender view — prefer `latest: true`." },
 				conversation: { type: "string", description: "Your claude.ai conversation id, if you know it: keeps your own place separate from any other conversation calling as the same agent." },
 				cap: { type: "number", description: "At most this many events this call. Default 50." },
 				wait_s: { type: "number", description: "Hold the call open up to this many seconds (max 45) waiting for something new, instead of returning empty at once. Default 0 (today's behaviour)." },
@@ -521,7 +526,9 @@ export default class External {
 				if (!ctx.caller) return JSON.stringify({ ok: false, error: "updates needs a caller" });
 				try {
 					this.ensure(ctx.caller);
-					return JSON.stringify(await this.updates(ctx.caller, { peek: !!args.peek, raw: !!args.raw, conversation: args.conversation || ctx.session?.id || null, wait_s: args.wait_s, after: args.after ?? null, gone: ctx.gone, ...(Number.isFinite(args.cap) ? { cap: args.cap } : {}) }));
+					// ASK 5 (2026-12-07): every line, in order, is now the default — `latest: true` (or the old `raw: false`) asks for the one-row-per-sender view instead.
+					const raw = !(args.latest === true || args.raw === false);
+					return JSON.stringify(await this.updates(ctx.caller, { peek: !!args.peek, raw, conversation: args.conversation || ctx.session?.id || null, wait_s: args.wait_s, after: args.after ?? null, gone: ctx.gone, ...(Number.isFinite(args.cap) ? { cap: args.cap } : {}) }));
 				} catch (e){ return JSON.stringify({ ok: false, error: String(e.message || e) }); }
 			}
 		});

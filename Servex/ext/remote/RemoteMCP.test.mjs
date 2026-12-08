@@ -53,7 +53,15 @@ const make = () => {
 };
 const live_dir = "live-test-" + process.pid;   // page_add writes under the repo public/, so a throwaway page stands in for /live/
 let { gw, srv, url } = await make();
-const rpc = async (body, sid) => {
+// ASK 2 (round 2, 2026-12-07): every `tools/call` now names a caller — this whole file predates that, and tests
+// "voice-app" behaviour throughout, so `as: "voice-app"` is injected here by default (the ONE central chokepoint
+// every call in this file goes through) rather than touching every one of its call sites. `no_as: true` opts a
+// call out, for the new ask-2 block below that deliberately tests minting on a fresh, unnamed connection.
+const rpc = async (body, sid, { no_as = false } = {}) => {
+    if (body?.method === "tools/call" && !no_as){
+        const args = body.params?.arguments ?? {};
+        if (!("as" in args)) body = { ...body, params: { ...body.params, arguments: { ...args, as: "voice-app" } } };
+    }
     const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...(sid ? { "mcp-session-id": sid } : {}) }, body: JSON.stringify({ jsonrpc: "2.0", ...body }) });
     return { sid: r.headers.get("mcp-session-id"), json: await r.json() };
 };
@@ -306,25 +314,27 @@ assert.ok(!JSON.stringify(log).includes(gw.token), "token never logged");
         const a2 = await up({ conversation: "conv-a", raw: true });
         assert.deepEqual(a2.updates.map(u => u.text), ["c3"], "conversation a's own place was never moved by b's read — it also gets c3, once, independently");
     }
-    // STEP 3 — digest by default, `raw: true` for every line
+    // STEP 3 — every line by default (ask 5, 2026-12-07), `latest: true` for one row per sender
     {
         fs.writeFileSync(ext.file("voice-app"), ""); fs.writeFileSync(ext.cursor_file("voice-app"), "0");
         fs.rmSync(ext.cursors_file("voice-app"), { force: true });
         // warm both keys on the still-empty inbox, so they are no longer "brand new" once the real lines below land —
         // a brand-new key starts at now and would otherwise treat these lines as backlog it skips (step 1's own rule)
-        await up({ conversation: "conv-digest" }); await up({ conversation: "conv-raw" });
+        await up({ conversation: "conv-digest" }); await up({ conversation: "conv-raw" }); await up({ conversation: "conv-digest-old" });
         fs.appendFileSync(ext.file("voice-app"), [
             { from: "minion-a", text: "first" }, { from: "minion-a", text: "second" }, { from: "minion-b", text: "hello" }
         ].map(l => JSON.stringify(l)).join("\n") + "\n");
-        const d = await up({ conversation: "conv-digest" });
-        assert.equal(d.count, 3, "count is every raw line read, digest or not");
-        assert.equal(d.updates.length, 2, "updates holds the newest line per sender");
+        const r = await up({ conversation: "conv-raw" });
+        assert.equal(r.count, 3, "count is every raw line read either way");
+        assert.equal(r.updates.length, 3, "every line is the default now, uncompacted");
+        const d = await up({ conversation: "conv-digest", latest: true });
+        assert.equal(d.updates.length, 2, "latest:true collapses to the newest line per sender");
         assert.deepEqual(d.updates.map(u => u.text).sort(), ["hello", "second"], "the newest per sender, not the first");
         const senders = new Map(d.digest.map(r => [r.from, r]));
         assert.equal(senders.get("minion-a").count, 2); assert.equal(senders.get("minion-a").latest.text, "second");
         assert.equal(senders.get("minion-b").count, 1);
-        const r = await up({ raw: true, conversation: "conv-raw" });
-        assert.equal(r.updates.length, 3, "raw:true returns every line, uncompacted");
+        const old_way = await up({ raw: false, conversation: "conv-digest-old" });
+        assert.equal(old_way.updates.length, 2, "the old `raw: false` spelling still asks for the one-row-per-sender view");
     }
     // STEP 2 — a followed log is read at `updates` time, not pushed to the inbox
     {
@@ -618,6 +628,62 @@ assert.ok(!JSON.stringify(log).includes(gw.token), "token never logged");
     assert.equal(via_call.content[1].type, "image", "the generic call door returns images too");
     const bad = await view({ path: path.join(root, "secret.txt") });
     assert.ok(bad.isError && !JSON.stringify(bad).includes("TOPSECRET"), "a non-image file is refused and never echoed");
+}
+// ASK 2 (round 2/3, fixed shape 2026-12-07): one name per caller, minted ONLY by `register_session` called
+// with no `id` (never by a bare call on an unseen connection — that stays `voice-app`, unchanged; minting on
+// every unseen sid made ~65 empty names a day, one per connection, not per conversation). The SAME sid then
+// reuses the minted name on a later bare call; two different sids that each register mint two DIFFERENT
+// names with separate inboxes; a brand-new connection can adopt an earlier name via `as` (a reconnect); and
+// (round 3) any OTHER connection may act `as` that name too, with no check it ever minted or was told it —
+// exactly what a cloud helper, calling on its own connection, needs to watch the session agent's own inbox.
+{
+    const ext2 = servex.external;   // the same External instance the `updates` block above wired onto servex
+    const sid_of = () => "sidtest-" + Math.random().toString(36).slice(2) + Date.now();
+    const call2 = (name, args, sid) => rpc({ id: 11, method: "tools/call", params: { name, arguments: args } }, sid, { no_as: true }).then(r => r.json.result);
+    const up2 = async (args, sid) => JSON.parse((await call2("updates", args, sid)).content[0].text);
+
+    const sidA = sid_of(), sidB = sid_of();
+    const bare_before = await call2("whoami_test", {}, sidA);
+    assert.equal(bare_before.content[0].text, "caller=voice-app", "a bare call on a never-registered connection stays voice-app, unchanged");
+
+    const regA = JSON.parse((await call2("register_session", {}, sidA)).content[0].text);
+    const nameA = regA.caller;
+    assert.match(nameA, /^voice-[a-z0-9]{4}$/, "register_session with no id, no explicit as, mints a name: " + JSON.stringify(regA));
+    assert.match(regA.note, new RegExp(`You are ${nameA}: pass as: "${nameA}"`), "the hint is in register_session's own note, once");
+    const second = await call2("whoami_test", {}, sidA);
+    assert.equal(second.content[0].text, `caller=${nameA}`, "the SAME sid, still no `as`, reuses the minted name on a later bare call");
+
+    const regB = JSON.parse((await call2("register_session", {}, sidB)).content[0].text);
+    const nameB = regB.caller;
+    assert.ok(nameB && nameB !== nameA, "a different connection's register_session mints a DIFFERENT name");
+    assert.ok(ext2.has(nameA) && ext2.has(nameB), "both minted names are registered External ids, exactly like a plain register_session({id}) call");
+
+    const explicit_app = JSON.parse((await call2("register_session", { as: "voice-app" }, sid_of())).content[0].text);
+    assert.equal(explicit_app.caller, "voice-app", "an explicit as: \"voice-app\" on a never-seen connection's register_session does NOT mint — it gets exactly what it asked for");
+
+    // warm each key's cursor first (a BRAND NEW key starts at "now", not the backlog — same rule STEP 1 above tests for "voice-app")
+    await up2({}, sidA); await up2({}, sidB);
+
+    // separate inboxes: a line delivered to one name never shows up in the other's updates
+    ext2.deliver(nameA, "for A only", { from: "tester" });
+    assert.deepEqual((await up2({}, sidA)).updates.map(u => u.text), ["for A only"], "A's own updates sees its own line");
+    assert.equal((await up2({}, sidB)).count, 0, "B's updates sees nothing meant for A");
+
+    // a reconnect: a BRAND NEW sid, passing `as: nameA`, reads A's own place — not a third identity
+    ext2.deliver(nameA, "second for A", { from: "tester" });
+    const reconnect = JSON.parse((await call2("updates", { as: nameA }, sid_of())).content[0].text);
+    assert.deepEqual(reconnect.updates.map(u => u.text), ["second for A"], "a new connection passing as: nameA picks up exactly where A left off");
+
+    // round 3: `as` is honoured from ANY connection — no check it was ever told that name (a doorbell helper's own need)
+    const helper_view = JSON.parse((await call2("updates", { as: nameA, peek: true }, sid_of())).content[0].text);
+    assert.equal(helper_view.count, 0, "a third, unrelated connection acting `as` nameA sees exactly nameA's own (already caught-up) place");
+
+    // a child a minted caller spawns reports into THAT caller's own voice session record (point_caller generalized, not just "voice-app")
+    const spawned = JSON.parse((await call2("spawn_agent", { task: { dir: "public/framework/ai/caller-a-child" } }, sidA)).content[0].text);
+    assert.ok(spawned.id, "spawn_agent through a minted caller still succeeds");
+    const session_of = id => ext2.reg().read()[id]?.session_id ?? null;
+    assert.match(session_of(nameA) ?? "", /^cloud-voice-/, "nameA's own registry row now names its own voice session record");
+    assert.notEqual(session_of(nameA), session_of(nameB), "nameA and nameB each got their own record, never sharing one");
 }
 srv.close();
 fs.rmSync(root, { recursive: true, force: true });
