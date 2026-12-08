@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { run_item, sites } from "./page_tools.js";
+import { run_item, sites, origin_path } from "./page_tools.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SITE = fs.mkdtempSync(path.join(os.tmpdir(), "item-sites-")), PUB = path.join(SITE, "public"), AWAY = path.join(SITE, "away");
@@ -55,6 +55,16 @@ try {
 	ok(r.ok && last(path.join(MONO, "page.jsonl")).content?.add?.title === "Mono", "monorepo.localhost/x/ is the plain /x/");
 	r = await item({ path: url, call: "content.add", args: { type: "part-card", title: "Plain" } });
 	ok(r.ok && last(path.join(MONO, "page.jsonl")).content?.add?.title === "Plain", "a plain monorepo path still writes as before");
+
+	// A bare path from a tab on another site (the request's Origin) means that site's own folder, unless its first folder is a link out.
+	ok(origin_path("/notes/", "http://scratch.localhost") === "scratch.localhost/notes/", "a bare path from a scratch.localhost tab is that site's");
+	ok(origin_path("/notes/", "http://monorepo.localhost") === "/notes/" && origin_path("/notes/", undefined) === "/notes/", "this checkout's own origin, or none, stays bare");
+	ok(origin_path("/notes/", "http://nosuch.localhost") === "/notes/", "an unregistered origin stays bare");
+	ok(origin_path("scratch.localhost/notes/", "http://other.localhost") === "scratch.localhost/notes/", "a path that names a host is left alone");
+	if (linked) ok(origin_path("/framework/ai/x/", "http://scratch.localhost") === "/framework/ai/x/", "a linked-in folder (framework) stays this checkout's");
+	const { serve_item } = await import("./page_tools.js");
+	r = await serve_item({ path: "/notes/", delta: { content: { add: { type: "part-card", title: "FromTab" } } } }, { origin: "http://scratch.localhost" });
+	ok(r.ok && last(path.join(PUB, "notes", "page.jsonl")).content?.add?.title === "FromTab", "serve_item writes a tab's bare path into its own site");
 
 	sites.list = null;   // Servex not wired (a bare node caller): every host is unknown, nothing is written
 	r = await item({ path: "scratch.localhost/", call: "content.add", args: { type: "part-card", title: "x" } });

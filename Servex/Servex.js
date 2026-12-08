@@ -757,7 +757,7 @@ export default class Servex extends Events {
             if (via) return res.json({ ok: true, stubbed: true, via });
             // ONE WRITER (data-shapes 1d): {path, delta} is a verb, {path, lines} raw lines from a hook, LogLine or a page; both end in
             // record_lines' apply-then-append (page_tools.js serve_item). The caller's side is core/Item/RecordWriter.js.
-            const answer = await serve_item(req.body ?? {});
+            const answer = await serve_item(req.body ?? {}, { origin: req.headers.origin || req.headers.referer });
             res.status(answer.ok === false && /^body must/.test(answer.why ?? "") ? 400 : 200).json(answer);
         });
 

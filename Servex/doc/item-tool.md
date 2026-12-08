@@ -42,7 +42,8 @@ A path may start with a host: `item({path: "design.localhost/", call: "content.a
 - **No escapes.** A `..` in a site path is refused, and so is any path whose real folder (links followed) is outside the site's `public/`. The design repo's `public/framework` is a junction to the monorepo's framework, so `design.localhost/framework/...` is refused: write that page as `/framework/...`.
 - **Folders are made by `pages.add`, never by a typed path.** `item({path: "design.localhost/", call: "pages.add", args: {name: "notes", title: "Notes"}})` makes `public/notes/page.jsonl`; then `design.localhost/notes/` takes cards. A site path naming a folder that is not there is refused.
 - **Answers name the site**: a path in an answer reads `design.localhost/notes/`, and the live root is keyed the same way, so two sites with the same folder never share one.
-- Test: `node Servex/agents/item-sites.test.mjs` (a scratch site in the temp folder, a junction escape, an unknown host, a monorepo path).
+- **A browser tab's bare path means its own site** (2026-12-07). `POST /api/item` reads the request's `Origin` (else `Referer`): a bare `/results/x/` from a `design.localhost` tab is read as `design.localhost/results/x/` (`origin_path()` in `page_tools.js`, called by `serve_item`). The exception is a first folder that links out of the site's `public/` (design's `framework`): `/framework/…` from a design tab still writes this repo, as before. An origin that is this checkout, unregistered, or missing leaves the path bare. A write that is ever to land in the monorepo from another site's tab must therefore not use a top-level folder name that site also has.
+- Test: `node Servex/agents/item-sites.test.mjs` (a scratch site in the temp folder, a junction escape, an unknown host, a monorepo path, the origin rule).
 
 ## Queries: ask without writing (2026-10-23)
 

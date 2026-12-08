@@ -83,6 +83,22 @@ function real_inside(dir, root){
 	try { const real = fs.realpathSync(at), top = fs.realpathSync(root); return real.toLowerCase() === top.toLowerCase() || real.toLowerCase().startsWith(top.toLowerCase() + path.sep); } catch { return false; }
 }
 
+/* A BARE PATH FROM ANOTHER SITE'S TAB (2026-12-07): a page on design.localhost that posts "/results/x/" means design's results/, not
+ * this checkout's. `origin` is the request's Origin (or Referer); when it names a registered site other than this checkout and the
+ * path's first folder is that site's own (not a link out of its public/, as design's `framework` is), the path gets the site's host.
+ * Anything else stays bare, so a design page still writes "/framework/ai/sessions/…" into this repo. Doc: Servex/doc/item-tool.md. */
+export function origin_path(url, origin){
+	if (typeof url !== "string" || typeof origin !== "string" || !/^\/(?!\/)/.test(url) || SITE.test(url)) return url;
+	let host; try { host = new URL(origin).hostname.toLowerCase(); } catch { return url; }
+	const hit = /^([a-z0-9][a-z0-9-]*)\.localhost$/.exec(host);
+	if (!hit) return url;
+	const s = site(`${host}/`);
+	if (!s || s.why || s.own) return url;
+	const first = url.replace(/^\/+/, "").split("/")[0];
+	if (!first || first === ".." || !real_inside(path.resolve(s.root, first), s.root)) return url;
+	return host + url;
+}
+
 // A file's url as the tool names it: "/x/page.jsonl" in this checkout, "design.localhost/x/page.jsonl" on another site.
 function file_url(p){
 	for (const [root, host] of site_hosts) if (p.toLowerCase().startsWith(root.toLowerCase() + path.sep)) return host + "/" + path.relative(root, p).split(path.sep).join("/");
@@ -1563,8 +1579,9 @@ LogLine.writer ??= (file, lines) => record_lines(file, lines);
  * {path, lines} is raw lines for record_lines. `root` (node callers send theirs) must be this checkout's: another checkout's post is
  * answered {stubbed}, so its caller appends to its own file and nothing lands in this tree. */
 export async function serve_item(body = {}, ctx = {}){
-	const { path: url, target, delta, lines, ts, client, root } = body;
+	const { path: bare, target, delta, lines, ts, client, root } = body;
 	if (root && path.resolve(root, "public").toLowerCase() !== PUBLIC.toLowerCase()) return { ok: true, stubbed: true, via: "another checkout" };
+	const url = origin_path(bare, ctx.origin);
 	if (typeof url !== "string") return { ok: false, why: "body must be {path, delta} or {path, lines}" };
 	if (Array.isArray(lines)){
 		const at = await resolve(url, [], true);
