@@ -21,6 +21,7 @@ A cloud agent is three layers, all speaking as "Claude" (measured 2026-12-07): t
 - If a long job is running and the owner is quiet, a nothing-new answer is the normal outcome: say "still running" and move on.
 - **Waiting a little, instead of guessing when to check again (2026-12-07):** `updates({wait_s: 30})` holds the call open and returns the moment something new arrives, or empty after 30 s (cap 45). Say a sentence first, then call it, rather than firing plain `updates` in a tight loop.
 - **Where the owner is in the browser:** `call({tool: "focus"})` answers `{site, page, title, item, at}` — the last page they navigated to and the last thing they clicked, not a history, `null` if nothing has been reported yet. No cursor. [Servex/doc/focus.md](../../doc/focus.md).
+- **A page can notify you directly, too** (2026-12-07): any page can `POST /api/notify` with `{to: "voice-app", text}`, which lands in your inbox exactly like a `send_to_agent` would — read it the same way, with `updates`. [Servex/doc/notify.md](../../doc/notify.md).
 
 ## Which kind of caller am I
 
