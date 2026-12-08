@@ -326,7 +326,8 @@ export default class Lifecycle {
 			if (only) return task?.key === only || r.owner_task === only ? `idle, and its task ${only} has landed` : null;
 			if (ONE_PASS.test(r.role ?? "") && ((r.turns ?? 1) > 0 || r.state === "dormant")) return `one-pass ${r.role}, its result is written`;
 			if (task?.landed) return `idle, and its task ${task.key} has landed`;
-			if (owner && (owner.state === "stopped" || owner.state === "gone") && r.role === "minion") return `idle, and its parent ${owner.id} has stopped`;
+			// an outside parent (kind "external": voice-app, a VS Code tab) is never live in Servex, so "gone" says nothing: its minions are not orphans (2026-12-07)
+			if (owner && owner.kind !== "external" && (owner.state === "stopped" || owner.state === "gone") && r.role === "minion") return `idle, and its parent ${owner.id} has stopped`;
 			return null;
 		}
 		// a browser whose launching script is gone is an orphan, wherever it was logged (Server/browser-watchdog.mjs usually closes it first)

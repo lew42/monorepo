@@ -62,7 +62,8 @@ export default class Heartbeat {
     start(){
         const a = this.agents, watch = a.watch.bind(a), stop = a.stop.bind(a);
         a.watch = (event, agent) => { watch(event, agent); try { this.saw(event, agent); } catch {} };
-        a.stop = (id, opts) => { if (!this.stopped_by.has(id)) this.stopped_by.set(id, { by: opts?.by ?? "in-process", at: stamp() }); return stop(id, opts); };
+        // only a stop that names its caller is ON PURPOSE (Agents.stop's contract); Servex's own stops (the reaper, LRU, one-pass) pass no `by` and stay revivable (2026-12-07)
+        a.stop = (id, opts) => { if (opts?.by && !this.stopped_by.has(id)) this.stopped_by.set(id, { by: opts.by, at: stamp() }); return stop(id, opts); };
         a.stopped_on_purpose = id => this.stopped_by.get(id);   // wake_parent never revives these (rule 4c.2)
         a.task_dir_of = id => { for (const [f, w] of this.watch) if (w.owner === id) return path.dirname(f); };
         a.find_task_dir = row => this.find_task_dir(row);
