@@ -3285,3 +3285,4 @@
 {"log":{"at":"2026-12-08T17:40:00-06:00","msg":"Landed 2c969a0 (design repo): index + 16 model pages (modes table, good-for, examples incl. VS4). l42-lint P0 0 at 400/1000/1920. Sent voice-app the summary."},"by":"minion-model-modes","session":"048c6b5b-e903-4dbb-9831-9c68b14f05bc"}
 {"finish":{"at":"2026-12-08T17:42:00-06:00"},"by":"minion-model-modes","session":"048c6b5b-e903-4dbb-9831-9c68b14f05bc"}
 {"log":{"at":"2026-12-08T17:39:25-06:00","heartbeat":"skipped","msg":"heartbeat: skipped, landed"}}
+{"pid_exit":44884,"ended":"2026-12-09T01:00:14.335Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
