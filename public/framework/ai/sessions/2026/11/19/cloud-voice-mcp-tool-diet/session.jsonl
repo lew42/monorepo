@@ -2286,3 +2286,15 @@
 {"tool_call":{"at":"2026-12-08T23:39:15.020Z","tool":"shell","args_hash":"a813b0d1af82","caller":"voice-app"}}
 {"tool_call":{"at":"2026-12-08T23:39:46.572Z","tool":"send_to_agent","args_hash":"ab29028afaca","caller":"voice-app"}}
 {"tool_call":{"at":"2026-12-09T22:02:45.289Z","tool":"shell","args_hash":"f1dfc1580e70","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-10T21:19:25.024Z","tool":"shell","args_hash":"abe5c584c557","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-10T21:19:26.094Z","tool":"shell","args_hash":"a5da2f2c2b83","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-10T21:19:27.034Z","tool":"shell","args_hash":"9f17a1d697ab","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-10T21:24:38.165Z","tool":"spawn_agent","args_hash":"14ac0e404157","caller":"voice-app"}}
+{"task":"/framework/ai/sessions/2026/12/10/spawned/minion-tts-model/","type":"Session","spawn":{"role":"minion","model":"claude-sonnet-5-5","effort":"medium","role_readme":"Servex/agents/roles/minion.md","session_id":"8b8c3fc1-9f4a-47dd-93e6-82207d29a884","agent":"minion-tts-model","at":"2026-12-10T15:24:38-06:00","placed":"top"},"by":"Servex","ts":"2026-12-10T21:24:48.324Z"}
+{"messages":{"add":{"type":"Ref","url":"/framework/ai/sessions/2026/12/10/spawned/minion-tts-model/","by":"servex","at":"2026-12-10T21:24:48.334Z"}},"by":"servex","ts":"2026-12-10T21:24:48.334Z"}
+{"spawned":{"at":"2026-12-10T21:24:54.642Z","agent":"minion-tts-model","task_dir":null,"caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-10T21:30:05.683Z","tool":"updates","args_hash":"789340b410c4","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-10T21:30:18.394Z","tool":"spawn_agent","args_hash":"a127ad64bba3","caller":"voice-app"}}
+{"task":"/framework/ai/sessions/2026/12/10/spawned/mastermind-tts-bench/","type":"Session","spawn":{"role":"mastermind","model":"claude-opus-5-5","effort":"high","role_readme":"Servex/agents/roles/mastermind.md","session_id":"53420dee-ecc8-4a84-aeab-b4c37b04a127","agent":"mastermind-tts-bench","at":"2026-12-10T15:30:18-06:00","placed":"top"},"by":"Servex","ts":"2026-12-10T21:30:18.437Z"}
+{"messages":{"add":{"type":"Ref","url":"/framework/ai/sessions/2026/12/10/spawned/mastermind-tts-bench/","by":"servex","at":"2026-12-10T21:30:18.446Z"}},"by":"servex","ts":"2026-12-10T21:30:18.446Z"}
+{"spawned":{"at":"2026-12-10T21:30:23.226Z","agent":"mastermind-tts-bench","task_dir":null,"caller":"voice-app"}}
