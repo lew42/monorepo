@@ -1622,6 +1622,7 @@ Agents.Agent = class Agent {
 		if (skip) return this.watchdog_skipped(from, skip);
 		if (this.state === "dormant") this.awaken(from);
 		this.emit({ type: "agent_msg", from: from ?? null, reply_to: reply_to ?? null, priority: priority ?? null, text });
+		this.check_pending = from === "servex-heartbeat" && (this.state !== "working" || this.check_pending === true);   // any other message makes the turn real news
 		const turn = this.turn(this.envelope(text, { from, reply_to }), priority);
 		if (from === "servex-follow") Object.defineProperty(turn, "followed", { value: true });   // read by the queue's kinds list; not part of the message the SDK sees
 		if (!this.queue.push(turn)){
@@ -1957,10 +1958,15 @@ Agents.Agent = class Agent {
 		const quiet_revive = event.type === "result" && !event.stopped && this.revive_idle_pending
 			&& (event.api_turns ?? 0) <= 1 && (this.last_text ?? "").trim().length < 200 && !this.last_text?.startsWith("BLOCKED");
 		if (event.type === "result") this.revive_idle_pending = false;   // consumed either way: only the FIRST turn after a revive is ever checked
+		/* A turn that only answered the heartbeat's status check is a line for the heartbeat, not news for the parent (2026-12-10:
+		 * two idle minions answered a check every ~7 min for two days, 860 "done: idle" lines in voice-app's inbox, burying a real
+		 * report). The task's inbox.jsonl still gets it; BLOCKED, an error or a stop still wake the parent. */
+		const quiet_check = event.type === "result" && !event.stopped && this.check_pending === true && !this.last_text?.startsWith("BLOCKED");
+		if (event.type === "result") this.check_pending = false;
 		if (event.type === "result" && !nudge_turn && !(event.stopped && !event.mid_turn)) this.host?.wake_parent?.(this,
 			event.stopped ? "stopped"
 			: this.one_shot && event.ok === false ? "error"
-			: this.last_text?.startsWith("BLOCKED") ? "blocked" : "done", { quiet: quiet_follow || quiet_revive });
+			: this.last_text?.startsWith("BLOCKED") ? "blocked" : "done", { quiet: quiet_follow || quiet_revive || quiet_check });
 		if (event.type === "error") this.host?.wake_parent?.(this, "error");
 		if (event.type === "result") try { this.host?.servex?.process_runner?.turn_ended(this); } catch {}   // a process step this agent holds is measured, or pulsed if left open
 		return event;

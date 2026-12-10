@@ -101,5 +101,12 @@ revived.revive_idle_pending = true;
 assert.ok(!isquiet(revive_turn(1, "BLOCKED: need a key")), "BLOCKED after a revive still wakes the parent");
 assert.ok(!isquiet(revive_turn(1, "a later ordinary turn")), "the flag is consumed after one check — a later turn is never quiet from it alone");
 
+// a turn that only answered the heartbeat's status check is a line for the heartbeat, not news for the parent (2026-12-10)
+const check_turn = (messages, text) => { agent.state = "idle"; return turn(messages, text); };
+assert.ok(isquiet(check_turn(["servex-heartbeat"], "Idle, nothing running. ".repeat(20))), "even a long answer to a heartbeat check is quiet");
+assert.ok(!isquiet(check_turn(["servex-heartbeat"], "BLOCKED: need a key")), "BLOCKED in answer to a check still wakes the parent");
+assert.ok(!isquiet(check_turn(["servex-heartbeat", "session-p"], "answer")), "a real message in the same turn makes it news");
+assert.ok(!isquiet(check_turn(["session-p"], "yes")), "the flag is consumed: a later real turn wakes the parent");
+
 console.log("Follow-ack: ok");
 process.exit(0);
