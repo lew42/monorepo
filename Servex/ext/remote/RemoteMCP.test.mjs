@@ -320,6 +320,15 @@ assert.ok(!JSON.stringify(log).includes(gw.token), "token never logged");
         assert.deepEqual((await wrapped({})).updates.map(u => u.text), ["r4"], "conv-x reads only what arrived after it started");
         const cold = (await rpc({ id: 1, method: "initialize", params: {} })).sid;
         assert.match((await rpc({ id: 7, method: "tools/call", params: { name: "whoami_test", arguments: {} } }, cold)).json.result.content.at(-1).text, /^5 updates for voice-app in the last 30 minutes: .*Pass conversation/, "a bare connection's hint says it is a window, and what to pass");
+        // a reply from a child spawned by conv-y (stamped by Agents.conversation_of) reaches conv-y's place, not conv-x's
+        ext.deliver("voice-app", "for y", { from: "minion-y", conversation: "conv-y" });
+        ext.deliver("voice-app", "for all", { from: "owner" });
+        assert.deepEqual((await wrapped({})).updates.map(u => u.text), ["for all"], "conv-x is passed over another chat's child's reply");
+        const sy = (await rpc({ id: 1, method: "initialize", params: {} })).sid;
+        const y = r => rpc({ id: 7, method: "tools/call", params: { name: "updates", arguments: { conversation: "conv-y", ...r } } }, sy).then(r => JSON.parse(r.json.result.content[0].text));
+        assert.ok((await y({})).missed.some(m => m.from === "minion-y"), "conv-y's first call is told about its own child's reply (missed)");
+        assert.ok(!(await y({ peek: true })).missed?.some?.(m => m.from === "minion-x"), "and never about another chat's");
+        assert.ok((await bare()).updates.some(u => u.text === "for y"), "a placeless read cannot tell chats apart: it sees every line of its window");
     }
 
     // STEP 1 — one place per conversation (the owner, 2026-11-09): the cursor key is `conversation`, not just the caller

@@ -349,7 +349,8 @@ export default class RemoteMCP {
      * another. Two cloud chats at once still share one record: the server cannot tell them apart.
      * KEYED BY THE CONVERSATION (2026-11-08): a gap cannot tell one conversation from two, but the cloud agent knows its claude.ai id.
      * register_session({conversation}) binds that id to a record (under "conv:<id>"; with a title, the titled record, so an existing one
-     * can be adopted); while the record in use is bound, no gap ends it. Only another conversation id (or a title) moves it.
+     * can be adopted); a call naming that id always goes back to it. A call naming none stays on the record in use only within IDLE_MS,
+     * bound or not (2026-12-10; before, a bound record outlived every gap and caught weeks of unrelated bare calls).
      * ONE RECORD PER CALLER NAME (ask 2, round 2, 2026-12-07): the single `CURRENT` pointer below is now one PER CALLER
      * (`caller_key(caller)`, `"caller:voice-app"` for the default, unchanged for every pre-2026-12-07 record) — a named
      * caller's own conversation-continuity logic (title, conversation id, IDLE_MS) all still works exactly as before,
@@ -422,8 +423,8 @@ export default class RemoteMCP {
     }
 
     // catch-up.md item 1: when the cursor is behind, every other tool result says so in one line (nothing when nothing is new)
-    // the pending check uses the SAME key `updates` itself would default to with no explicit `conversation` — this caller's
-    // own voice session id (step 1, one place per conversation, 2026-11-09) — so the hint never disagrees with what updates() finds
+    // the pending check uses the SAME key `updates` would: the conversation bound to this connection, else the caller, and for the
+    // shared caller with none, its 30-minute window (External.read) — so the hint never disagrees with what updates() finds
     hint(tool, result, sid, caller = RemoteMCP.CALLER){
         try {
             if (tool === "updates" || !result?.content) return result;

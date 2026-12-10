@@ -438,7 +438,8 @@ return [
 			/* A TAB'S SPAWN HAS A PARENT (2026-10-22, honest-completion): a VS Code tab's MCP call carries no `?as=`, so ctx.caller is null.
 			 * The tab passes its own session uuid; the registered external agent with that uuid is the parent (registered now if new). */
 			if (!parent && tab_session) parent = tab_parent(agents, tab_session);
-			return card(agents.spawn({ ...rest, parent }));
+			// the cloud chat this spawn came from (RemoteMCP's ctx.conversation): its replies reach that chat's place alone (Agents.conversation_of)
+			return card(agents.spawn({ ...rest, parent, ...(ctx.conversation && parent === ctx.caller ? { parent_conversation: ctx.conversation } : {}) }));
 		}),
 
 	tool("fork_self",

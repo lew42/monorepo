@@ -102,11 +102,22 @@ assert.ok(!isquiet(revive_turn(1, "BLOCKED: need a key")), "BLOCKED after a revi
 assert.ok(!isquiet(revive_turn(1, "a later ordinary turn")), "the flag is consumed after one check — a later turn is never quiet from it alone");
 
 // a turn that only answered the heartbeat's status check is a line for the heartbeat, not news for the parent (2026-12-10)
-const check_turn = (messages, text) => { agent.state = "idle"; return turn(messages, text); };
-assert.ok(isquiet(check_turn(["servex-heartbeat"], "Idle, nothing running. ".repeat(20))), "even a long answer to a heartbeat check is quiet");
-assert.ok(!isquiet(check_turn(["servex-heartbeat"], "BLOCKED: need a key")), "BLOCKED in answer to a check still wakes the parent");
-assert.ok(!isquiet(check_turn(["servex-heartbeat", "session-p"], "answer")), "a real message in the same turn makes it news");
-assert.ok(!isquiet(check_turn(["session-p"], "yes")), "the flag is consumed: a later real turn wakes the parent");
+assert.ok(isquiet(turn(["servex-heartbeat"], "Idle, nothing running. ".repeat(20))), "even a long answer to a heartbeat check is quiet");
+assert.ok(!isquiet(turn(["servex-heartbeat"], "BLOCKED: need a key")), "BLOCKED in answer to a check still wakes the parent");
+agent.send("c", { from: "servex-heartbeat" }); agent.send("q", { from: "session-p" });   // a check, then a real question queued behind it
+assert.ok(isquiet(done("idle")), "the check's own turn is quiet");
+assert.ok(!isquiet(done("the answer")), "the real question's turn still wakes the parent");
+agent.send("q", { from: "session-p" }); agent.send("c", { from: "servex-heartbeat" });   // a check arriving mid-turn, behind real work
+assert.ok(!isquiet(done("worked on it")), "the real turn wakes the parent");
+assert.ok(isquiet(done("still idle")), "the check that arrived mid-turn gets its own quiet turn");
+assert.ok(!isquiet(turn(["session-p"], "yes")), "a later real turn wakes the parent");
+
+// ONE SPAWNER HEARS ITS CHILD (2026-12-10): a child spawned from a cloud chat names that chat on its messages to the parent
+const kid = host.spawn({ task: false, id: "minion-kid", role: "minion", name: "kid", parent: "voice-app", parent_conversation: "conv-x" });
+assert.equal(host.conversation_of(kid.id, "voice-app"), "conv-x", "a message from the child to its spawner carries the spawning conversation");
+assert.equal(host.conversation_of(kid.id, "someone-else"), null, "a message to anyone else carries none");
+assert.equal(host.reg().read()[kid.id].parent_conversation, "conv-x", "the registry row keeps it, so a revive keeps it");
+assert.equal(host.conversation_of(agent.id, "session-p"), null, "a child spawned with no conversation carries none");
 
 console.log("Follow-ack: ok");
 process.exit(0);

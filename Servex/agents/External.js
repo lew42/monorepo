@@ -127,7 +127,7 @@ export default class External {
 	 * `card(agents.send(...))` has a `.card()` to call, same as a real one. */
 	deliver(id, text, note = {}){
 		this.rotate(id);
-		const line = { from: note.from ?? null, text, reply_to: note.reply_to ?? null, at: stamp() };
+		const line = { from: note.from ?? null, text, reply_to: note.reply_to ?? null, at: stamp(), ...(note.conversation ? { conversation: note.conversation } : {}) };   // conversation: only that chat's place shows it (read)
 		fs.appendFileSync(this.file(id), JSON.stringify(line) + "\n");
 		this.touch(id);
 		this.wake(id);   // long-poll updates({wait_s}) waiting on this id: stop waiting, re-read now
@@ -285,8 +285,8 @@ export default class External {
 	 * first, at most `cap`. `peek` leaves the cursor in place.
 	 *
 	 * ONE PLACE PER CONVERSATION (the owner, 2026-11-09): the cursor key is `conversation` (a claude.ai
-	 * conversation id, passed by RemoteMCP as the tool call's `ctx.session.id`) or, with none, the caller
-	 * itself — today's behaviour. Every key's place is one entry in `<id>.cursors.json`; the OLD single
+	 * conversation id, from the tool's own `conversation` or RemoteMCP's `ctx.conversation`, the id bound to the connection) or, with
+	 * none, the caller itself (no key at all for a shared caller: below). Every key's place is one entry in `<id>.cursors.json`; the OLD single
 	 * `<id>.cursor` file is still read as the caller-key's own entry, so nothing already in flight jumps.
 	 * A BRAND NEW key starts at "now" (the inbox's current end), not at the backlog: it gets `missed`, a
 	 * digest of what happened between the caller's own shared cursor and now, capped to the last 24h — so a
@@ -338,7 +338,7 @@ export default class External {
 			else {
 				const shared = Math.min(map[id]?.offset ?? this.legacy_offset(id), end);
 				const between = this.read_range(buf, shared, end).filter(l => { const t = Date.parse(l.at ?? ""); return !Number.isFinite(t) || Date.now() - t < 86400000; });
-				missed = this.digest(between);   // a brand new key gets what it missed, even an empty list, so its shape never surprises a reader
+				missed = this.digest(between.filter(l => this.for_me(l, conversation)));   // a brand new key gets what it missed, even an empty list, so its shape never surprises a reader
 				state = { offset: end };   // and starts reading fresh from now, not the backlog
 			}
 		}
@@ -347,14 +347,14 @@ export default class External {
 		// this call must never advance the stored cursor past what `after` already fixed it to
 		const work = acked ? { offset: state.offset, follows: { ...(state.follows ?? {}) } } : state;
 		const all_new = this.read_range(buf, work.offset ?? 0, end);   // every unread inbox line, uncapped, so `more` can be exact
-		const lines = all_new.slice(0, cap);
+		const page = all_new.slice(0, cap), lines = page.filter(l => this.for_me(l, conversation));   // a line for another chat is passed over, never shown
 		// a peek (or an acked `after`) must not move ANY cursor, including the per-file ones `followed_lines` advances
 		const follow_state = (peek || acked) ? { follows: { ...(work.follows ?? {}) } } : work;
 		// the remaining budget after the inbox's own share (fix A) — followed_lines stops at a line boundary once it is spent, so nothing it reads is ever dropped
-		const { events: followed, more: followed_more } = this.followed_lines(id, follow_state, Math.max(0, cap - lines.length));
+		const { events: followed, more: followed_more } = this.followed_lines(id, follow_state, Math.max(0, cap - page.length));
 		const events = [...lines, ...followed];
-		const more = all_new.length > lines.length || followed_more;
-		const next_offset = this.advance(buf, work.offset ?? 0, lines.length);
+		const more = all_new.length > page.length || followed_more;
+		const next_offset = this.advance(buf, work.offset ?? 0, page.length);
 		if (!peek && !acked && key){
 			state.offset = next_offset;
 			state.follows = follow_state.follows;
@@ -370,6 +370,10 @@ export default class External {
 			: `"${id}" is shared by every chat that calls as it, and this call named no conversation: these are the last ${External.RECENT_MS / 60000} minutes, and nothing was marked read. Pass after: next on your next call (or conversation on every call) to get only what is new.`;
 		return result;
 	}
+
+	// a line stamped for one conversation (a child spawned from that chat) is shown only to that conversation's place; a placeless
+	// read (no conversation) cannot tell chats apart, so it sees every line of its window
+	for_me(line, conversation){ return !conversation || !line.conversation || line.conversation === conversation; }
 
 	// the byte offset of the first complete line whose `at` is within RECENT_MS of now (`end` when none is): where a placeless read starts
 	recent_offset(buf, end){
