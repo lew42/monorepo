@@ -1,15 +1,16 @@
 # Follow-up: every task of the last 10 days
 
-208 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
+204 tasks, flagged first. Summary: [follow-up.md](follow-up.md).
 
 | task | group | session | model | started | last log | step | state bucket | outcome | branch | agent | flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | [fixes](/framework/ai/sessions/2026/11/30/spawned/mastermind-monorepo-lint/fixes/) | - | - | - | 12-01 06:39 | 12-01 06:50 | 0/0 | stopped | no | merged | unknown | merged-not-landed |
-| [minion-mouse-variants](/framework/ai/sessions/2026/12/07/spawned/minion-mouse-variants/) | - | d4fe3ff6 | sonnet-5-5 | 12-08 01:38 | 12-09 05:57 | 0/0 | stale | yes | - | dormant | ok |
-| [minion-mouse-species](/framework/ai/sessions/2026/12/07/spawned/minion-mouse-species/) | - | 21daae25 | sonnet-5-5 | 12-07 23:39 | 12-09 05:55 | 0/0 | stale | yes | - | dormant | ok |
-| [image-explorer-app-mode](/framework/ai/sessions/2026/12/08/cards/image-explorer-app-mode/) | - | - | - | 12-08 21:17 | 12-09 05:50 | 0/0 | stale | no | - | unknown | ok |
-| [generations-ui-on-the-framework](/framework/ai/sessions/2026/12/08/cards/generations-ui-on-the-framework/) | - | - | - | 12-08 21:47 | 12-09 05:40 | 0/0 | stale | no | - | unknown | ok |
-| [project-page-card-sidebar](/framework/ai/sessions/2026/12/08/cards/project-page-card-sidebar/) | - | - | - | 12-08 21:23 | 12-09 05:05 | 0/0 | stale | no | - | unknown | ok |
+| [minion-mouse-variants](/framework/ai/sessions/2026/12/07/spawned/minion-mouse-variants/) | - | d4fe3ff6 | sonnet-5-5 | 12-08 01:38 | 12-10 05:58 | 0/0 | stale | yes | - | dormant | ok |
+| [minion-mouse-species](/framework/ai/sessions/2026/12/07/spawned/minion-mouse-species/) | - | 21daae25 | sonnet-5-5 | 12-07 23:39 | 12-10 05:55 | 0/0 | stale | yes | - | dormant | ok |
+| [image-explorer-app-mode](/framework/ai/sessions/2026/12/08/cards/image-explorer-app-mode/) | - | - | - | 12-08 21:17 | 12-10 05:50 | 0/0 | stale | no | - | unknown | ok |
+| [generations-ui-on-the-framework](/framework/ai/sessions/2026/12/08/cards/generations-ui-on-the-framework/) | - | - | - | 12-08 21:47 | 12-10 05:40 | 0/0 | stale | no | - | unknown | ok |
+| [project-page-card-sidebar](/framework/ai/sessions/2026/12/08/cards/project-page-card-sidebar/) | - | - | - | 12-08 21:23 | 12-10 05:05 | 0/0 | stale | no | - | unknown | ok |
+| [mastermind-system-architect](/framework/ai/sessions/2026/12/07/spawned/mastermind-system-architect/) | - | 98848402 | opus-5-5 | 12-07 22:20 | 12-09 06:00 | 0/0 | landed | yes | branch gone | dormant | ok |
 | [mastermind-generations](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/) | - | 995b9ebd | opus-5-5 | 12-08 01:45 | 12-09 00:16 | 0/0 | landed | yes | merged | dormant | ok |
 | [minion-tags](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/minion-tags/) | - | cf1e4e6c | sonnet-5 | 12-08 23:35 | 12-09 00:15 | 0/0 | landed | yes | - | stopped | ok |
 | [minion-model-modes](/framework/ai/sessions/2026/12/08/spawned/minion-model-modes/) | - | 048c6b5b | sonnet-5-5 | 12-08 22:32 | 12-08 23:40 | 0/0 | landed | yes | - | gone | ok |
@@ -23,7 +24,6 @@
 | [minion-fal-cost](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/minion-fal-cost/) | - | 04ae91d5 | sonnet-5 | 12-08 22:00 | 12-08 22:31 | 0/0 | landed | yes | - | stopped | ok |
 | [minion-model-pages](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/minion-model-pages/) | - | fc990b19 | sonnet-5 | 12-08 22:00 | 12-08 22:20 | 0/0 | landed | yes | - | stopped | ok |
 | [minion-l42-primitives](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/minion-l42-primitives/) | - | 34d5c888 | opus-5-5 | 12-08 21:42 | 12-08 22:06 | 0/0 | landed | yes | - | stopped | ok |
-| [mastermind-system-architect](/framework/ai/sessions/2026/12/07/spawned/mastermind-system-architect/) | - | 98848402 | opus-5-5 | 12-07 22:20 | 12-08 21:59 | 0/0 | landed | yes | branch gone | dormant | ok |
 | [design-worktree-server](/framework/ai/sessions/2026/12/07/spawned/mastermind-system-architect/design-worktree-server/) | - | - | - | 12-08 21:59 | 12-08 21:59 | 0/0 | landed | yes | - | unknown | ok |
 | [minion-model-docs](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/minion-model-docs/) | - | 2ae47abc | sonnet-5 | 12-08 21:42 | 12-08 21:48 | 0/0 | landed | yes | - | stopped | ok |
 | [minion-explorer-app](/framework/ai/sessions/2026/12/07/spawned/mastermind-generations/minion-explorer-app/) | - | 0cb1f657 | sonnet-5 | 12-08 21:17 | 12-08 21:44 | 0/0 | stopped | yes | - | stopped | ok |
@@ -208,10 +208,6 @@
 | [v-t7wrv2w](/framework/ai/sessions/2026/11/26/v-t7wrv2w/) | - | - | - | 11-26 23:32 | 11-30 22:37 | 0/0 | idle | no | - | unknown | ok |
 | [mastermind-model-set](/framework/ai/sessions/2026/11/30/spawned/mastermind-model-set/) | - | 524235ea | opus-5-5 | 11-30 22:19 | 11-30 22:33 | 0/0 | landed | yes | - | dormant | ok |
 | [mastermind-design-repo](/framework/ai/sessions/2026/11/30/spawned/mastermind-design-repo/) | - | c2886967 | sonnet-5-5 | 11-30 21:57 | 11-30 22:00 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-layout-page-review](/framework/ai/sessions/2026/11/29/spawned/mastermind-layout-page-review/) | - | 0d18ba19 | opus-5-5 | 11-30 01:29 | 11-30 02:04 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-compositions](/framework/ai/sessions/2026/11/29/spawned/mastermind-compositions/) | - | 7a8f30ee | opus-5-5 | 11-30 01:23 | 11-30 01:45 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-layout-merge](/framework/ai/sessions/2026/11/29/spawned/mastermind-layout-merge/) | - | 4670d3cb | opus-5-5 | 11-30 01:10 | 11-30 01:20 | 0/0 | landed | yes | - | dormant | ok |
-| [mastermind-usage-refresh](/framework/ai/sessions/2026/11/29/spawned/mastermind-usage-refresh/) | - | 3999b1c3 | sonnet-5-5 | 11-29 22:50 | 11-29 22:53 | 0/0 | landed | yes | - | dormant | ok |
 
 ## Unworked tasks (open, untouched over 7 days)
 

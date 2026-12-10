@@ -1,34 +1,34 @@
 # Follow-up: what fell through the cracks
 
-Counted by the one state ([one-state.md](one-state.md), `Server/AIIndex.mjs`): every task below is a row of `ai/index.json`. Computed 2026-12-09 06:00 UTC by `node Server/FollowUp.mjs --write` from the state's tasks touched in the last 10 days. Re-run it any time; the full table is [follow-up-full.md](follow-up-full.md), unused files are [unreferenced.md](unreferenced.md).
+Counted by the one state ([one-state.md](one-state.md), `Server/AIIndex.mjs`): every task below is a row of `ai/index.json`. Computed 2026-12-10 06:01 UTC by `node Server/FollowUp.mjs --write` from the state's tasks touched in the last 10 days. Re-run it any time; the full table is [follow-up-full.md](follow-up-full.md), unused files are [unreferenced.md](unreferenced.md).
 
-**0 landed with unmerged commits · 1 merged but never landed · 0 quiet over 2 h · 0 landed with no outcome · 513 open tasks untouched over 7 days · 0 open asks with no live owner · 207 healthy of 208.**
+**0 landed with unmerged commits · 1 merged but never landed · 0 quiet over 2 h · 0 landed with no outcome · 513 open tasks untouched over 7 days · 0 open asks with no live owner · 203 healthy of 204.**
 
 ## merged-not-landed: 1
 
 branch is merged: append the landing line.
 
-- [fixes](/framework/ai/sessions/2026/11/30/spawned/mastermind-monorepo-lint/fixes/): no agent, last log 8 d ago, step 0/0, agent unknown
+- [fixes](/framework/ai/sessions/2026/11/30/spawned/mastermind-monorepo-lint/fixes/): no agent, last log 9 d ago, step 0/0, agent unknown
 
 ## unworked: 513
 
 Open tasks (idle, queued or waiting, none on the owner) whose last log line is over 7 days old. Nothing runs from the queue by itself, so these only get done if someone looks: do it, group it into a real task, or stop it with a reason (through the item tool). Newest first.
 
-- [v-t7wrv2w](/framework/ai/sessions/2026/11/26/v-t7wrv2w/): idle, last log 8 d ago
-- [v-l8bqf7x](/framework/ai/sessions/2026/11/26/v-l8bqf7x/): idle, last log 12 d ago
-- [mastermind-figma-pages](/framework/ai/sessions/2026/11/09/spawned/mastermind-figma-pages/): waiting, last log 29 d ago
-- [v-yq08i4n](/framework/ai/sessions/2026/11/06/v-yq08i4n/): idle, last log 29 d ago
-- [v-z0jonhy](/framework/ai/sessions/2026/11/03/v-z0jonhy/): idle, last log 35 d ago
-- [v-qfzrnhh](/framework/ai/sessions/2026/11/02/v-qfzrnhh/): idle, last log 35 d ago
-- [v-u48msei](/framework/ai/sessions/2026/11/01/v-u48msei/): idle, last log 36 d ago
-- [read-aloud-next](/framework/ai/sessions/2026/10/20/session-e00f55c9/dictation-v3/read-aloud-next/): waiting, last log 37 d ago
-- [v3-messages](/framework/ai/sessions/2026/10/20/session-e00f55c9/dictation-v3/v3-messages/): waiting, last log 37 d ago
-- [v-15bsa90](/framework/ai/sessions/2026/11/01/v-15bsa90/): idle, last log 37 d ago
+- [v-t7wrv2w](/framework/ai/sessions/2026/11/26/v-t7wrv2w/): idle, last log 9 d ago
+- [v-l8bqf7x](/framework/ai/sessions/2026/11/26/v-l8bqf7x/): idle, last log 13 d ago
+- [mastermind-figma-pages](/framework/ai/sessions/2026/11/09/spawned/mastermind-figma-pages/): waiting, last log 30 d ago
+- [v-yq08i4n](/framework/ai/sessions/2026/11/06/v-yq08i4n/): idle, last log 30 d ago
+- [v-z0jonhy](/framework/ai/sessions/2026/11/03/v-z0jonhy/): idle, last log 36 d ago
+- [v-qfzrnhh](/framework/ai/sessions/2026/11/02/v-qfzrnhh/): idle, last log 36 d ago
+- [v-u48msei](/framework/ai/sessions/2026/11/01/v-u48msei/): idle, last log 37 d ago
+- [read-aloud-next](/framework/ai/sessions/2026/10/20/session-e00f55c9/dictation-v3/read-aloud-next/): waiting, last log 38 d ago
+- [v3-messages](/framework/ai/sessions/2026/10/20/session-e00f55c9/dictation-v3/v3-messages/): waiting, last log 38 d ago
+- [v-15bsa90](/framework/ai/sessions/2026/11/01/v-15bsa90/): idle, last log 38 d ago
 - …503 more in [follow-up-full.md](follow-up-full.md)
 
 ## Check
 
-207 healthy + 1 flagged = 208; the state lists 208 tasks in the same 10 days: agree. The state's own self-check is ok. Source: ai/index.json (under a minute old). 416 local branches are not merged into `compliance/dev` (many are salvage or abandoned worktrees).
+203 healthy + 1 flagged = 204; the state lists 204 tasks in the same 10 days: agree. The state's own self-check is ok. Source: ai/index.json (under a minute old). 416 local branches are not merged into `compliance/dev` (many are salvage or abandoned worktrees).
 
 ## How each row is counted
 
