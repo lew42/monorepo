@@ -1,3 +1,4 @@
 # review — improvements
 
 - 2026-10-12 (mastermind-refine-haiku-live): `Server/review.mjs`'s one-file-API check scans the whole tree, not the task's diff, so three old raw writes under ai/sessions/2026/08-09 (layout-primitives, day-audit, inventory rows.js) block every review. Scope the check to the --range diff.
+- 2026-12-10 (mastermind-tts-bench): Server/review.mjs shot a worktree whose server was down; all four widths were Chrome "This site can't be reached" pages, layout.json measured the error page, and three reviewers in a row had to reshoot by hand. review.mjs should check the url answers 200 (and restart the worktree server, or refuse) before shooting. Also: a second review.mjs run on the same task dir deleted the first run's review/report.md. Evidence: public/framework/ai/sessions/2026/12/10/spawned/mastermind-tts-bench/review.jsonl
