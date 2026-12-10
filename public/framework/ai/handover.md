@@ -27,31 +27,28 @@ The file a fresh assistant, mastermind or minion reads before anything else. Kee
 **What fell through, computed daily:** [doc/follow-up.md](doc/follow-up.md) (TaskLoop runs it each day and posts the count to the Inbox).
 
 <!-- NOW:start (written by Server/HandoverNow.mjs; do not edit by hand) -->
-## NOW (computed 2026-12-09 00:03 UTC, last 24 h)
+## NOW (computed 2026-12-10 00:00 UTC, last 24 h)
 
-**Pace:** Week: 39% used · 84% gone · 46% of pace (room to spend, 1 day 2 hours left)
+**Pace:** Week: 40% used · 98% gone · 41% of pace (room to spend, 2 hours 59 minutes left)
 
 **Connector:** servex.lew42.com/mcp/remote/… (changed 2026-10-20 22:42 UTC)
 
-**Landed (4):**
-- [Job: finish the per-model documentation pages under /image-models/<provider>/<slug>/ (Krea 2 Turbo is already ](/framework/ai/sessions/2026/12/08/spawned/minion-model-modes/) (minion-model-modes)
-- [Job: start the Figma-first loop for the generations UI. The owner said: "feel free to use Figma if you want to](/framework/ai/sessions/2026/12/08/spawned/minion-figma-gen-kit/) (minion-figma-gen-kit)
-- [Background audit, low priority, keep it cheap (budget $8). The owner wants to know whether everything in our t](/framework/ai/sessions/2026/12/08/spawned/minion-readme-index-audit/) (minion-readme-index-audit)
-- [Job: audit whether the design site uses the Lew42 v3 design-system TOKENS properly, especially SPACING and PAD](/framework/ai/sessions/2026/12/08/spawned/minion-token-audit/) (minion-token-audit)
+**Landed (0):**
+- none
 
-**Open, touched in the window (1):**
-- [Read-only status check for Michael (on a voice call, so keep the final answer short and plain). A few days ago](/framework/ai/sessions/2026/12/08/spawned/minion-new-project-status/) (minion-new-project-status)
+**Open, touched in the window (0):**
+- none
 
 **Latest commits on this branch:**
 ```
-19ae5c03fb servex: log sweep (15 files)
-71a9906172 servex: log sweep (16 files)
-b8e6bff89c servex: log sweep (23 files)
-bd2d00be63 servex: log sweep (34 files)
-3d47fc7ac5 Merge qf-1: lew42: cross-repo references as plain text, not links (the readme renders on /framework/lew42/; they 404'd)
-01f71f47c4 lew42: cross-repo references as plain text, not links (the readme renders on /framework/lew42/; they 404'd)
-060afc3004 lew42 readme: the layout law is in another repo, so name it, don't link it (the new index page renders this readme; the link 404'd)
-459ea66627 core/Shell: rail width on the grid column, not the box (fixes rails spilling over main)
+592c6bf760 servex: log sweep (8 files)
+4e1694fb7a servex: log sweep (5 files)
+8447639259 servex: log sweep (8 files)
+42002a9ad9 servex: log sweep (8 files)
+a1d9c9f8f4 servex: log sweep (7 files)
+da36f9261b servex: log sweep (5 files)
+e1c8b83fb1 servex: log sweep (7 files)
+04ef979407 servex: log sweep (5 files)
 ```
 
 The dated sections below are written by hand and go stale; this block does not.
