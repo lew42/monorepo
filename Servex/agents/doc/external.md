@@ -51,9 +51,16 @@ The inbox file is shared by every caller using the same id (by default every clo
 either kind of id exactly the same), so `updates(id, {conversation, peek, cap, raw})` keeps a SEPARATE
 reading position per conversation, not one shared cursor:
 
-- **The cursor key** is `conversation` (pass a claude.ai conversation id) → else `ctx.session.id`
-  (the voice session `RemoteMCP` already resolved for this call) → else the bare caller — today's
-  original single-cursor behaviour. Every key's place is one entry in `logs/inbox/<id>.cursors.json`
+- **The cursor key** is `conversation` (a claude.ai conversation id, on `updates` itself or at the top of any
+  remote call, which binds it to the connection: `RemoteMCP.take_conversation`) → else the bare caller.
+  **A shared caller (`voice-app`) with no conversation has no key (2026-12-10):** it reads the last 30
+  minutes (`External.RECENT_MS`) or on from `after`, and saves nothing, so it can never move another
+  chat's place. The old middle fallback, `ctx.session.id`, was dropped: that voice record was stuck on one
+  conversation, so every bare chat shared its place ([report](/framework/ai/sessions/2026/12/10/spawned/mastermind-updates-inbox/report.md)).
+- **A child's reply reaches only its spawner:** `spawn_agent` stores the calling chat as the child's
+  `parent_conversation`; `Agents.conversation_of` stamps the child's messages to that parent with
+  `conversation`, and `read()` (`for_me`) passes over a line stamped for another conversation. A read with no
+  place cannot tell chats apart, so it still sees every line of its window. Every key's place is one entry in `logs/inbox/<id>.cursors.json`
   (`cursors_file(id)`, `{key: {offset, at, follows: {<file>: offset}}}`); the legacy single
   `<id>.cursor` file (`legacy_offset(id)`) is still read as the caller-key's own first value, so an
   upgrade never jumps anyone's place.

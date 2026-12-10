@@ -687,11 +687,21 @@ export class Agents {
 	 * appends to its inbox file instead and hands back an agent-shaped
 	 * stand-in, the same trick the spawn gate's `hold()` stand-in already
 	 * uses elsewhere in this file. */
+	/* ONE SPAWNER HEARS ITS CHILD (2026-12-10): a child spawned from a cloud chat carries that chat's claude.ai conversation id
+	 * (`parent_conversation`, set by spawn_agent from the call's context, kept on the registry row so a revive keeps it). Its
+	 * messages to that parent are stamped with it, and External.read shows them only to that conversation's place. */
+	conversation_of(from, parent){
+		if (!from) return null;
+		const row = this.reg().read()[from], agent = this.live.get(from);
+		if ((agent?.parent ?? row?.parent) !== parent) return null;
+		return agent?.parent_conversation ?? row?.parent_conversation ?? null;
+	}
+
 	send(id, text, note){
 		id = this.holder(id);
 		const agent = this.live.get(id);
 		if (agent && agent.state !== "stopped") return agent.send(text, note);
-		if (this.external?.has?.(id)) return this.external.deliver(id, text, note);
+		if (this.external?.has?.(id)) return this.external.deliver(id, text, { ...note, conversation: note?.conversation ?? this.conversation_of(note?.from, id) });
 		const held = this.queued_entry?.(id);
 		if (held) return held.send(text, note);   // queued at the spawn gate: held until it starts
 		const no = this.blocked(this.reg().read()[id] ?? (agent ? { id, cwd: agent.cwd, stopped_by: agent.stopped_by, stopped_at: agent.stopped_at, task_dir: agent.task_dir } : null), { force: note?.revive });
@@ -1624,6 +1634,7 @@ Agents.Agent = class Agent {
 		this.emit({ type: "agent_msg", from: from ?? null, reply_to: reply_to ?? null, priority: priority ?? null, text });
 		const turn = this.turn(this.envelope(text, { from, reply_to }), priority);
 		if (from === "servex-follow") Object.defineProperty(turn, "followed", { value: true });   // read by the queue's kinds list; not part of the message the SDK sees
+		if (from === "servex-heartbeat") Object.defineProperty(turn, "checked", { value: true });   // the same, for a heartbeat status check (quiet_check in emit)
 		if (!this.queue.push(turn)){
 			(this.held_messages ??= []).push(turn);
 			this.emit({ type: "held", why: "the queue closed before this message could be pushed; it will be replayed on the next awaken" });
@@ -1948,7 +1959,8 @@ Agents.Agent = class Agent {
 		const nudge_turn = event.type === "result" && !event.stopped && this.nudge_pending;
 		if (nudge_turn) this.nudge_pending = false;
 		/* A turn started only by followed lines whose answer is a short ack ("nothing for me") is housekeeping, not news: its "done" wakes nobody (2026-10-25: followers woke the smart seat on every followed line). A long answer, BLOCKED, an error or a stop still wake the parent. */
-		const followed = event.type === "result" && !(event.stopped && !event.mid_turn) && this.queue?.kinds?.shift() === true;   // the kind of the turn this result ends, in queue order; an idle stop ran no turn
+		const turn_kind = event.type === "result" && !(event.stopped && !event.mid_turn) ? this.queue?.kinds?.shift() : undefined;   // the kind of the turn this result ends, in queue order; an idle stop ran no turn
+		const followed = turn_kind === true;
 		const quiet_follow = followed && !event.stopped && (this.last_text ?? "").trim().length < 200 && !this.last_text?.startsWith("BLOCKED");
 		/* ASK 5 (2026-12-07): the one turn right after an IDLE revive ("if idle, answer in one line") — made no tool
 		 * calls (api_turns <= 1, the SDK's own count of assistant/tool cycles) and said little — is housekeeping,
@@ -1957,10 +1969,14 @@ Agents.Agent = class Agent {
 		const quiet_revive = event.type === "result" && !event.stopped && this.revive_idle_pending
 			&& (event.api_turns ?? 0) <= 1 && (this.last_text ?? "").trim().length < 200 && !this.last_text?.startsWith("BLOCKED");
 		if (event.type === "result") this.revive_idle_pending = false;   // consumed either way: only the FIRST turn after a revive is ever checked
+		/* A turn that only answered the heartbeat's status check is a line for the heartbeat, not news for the parent (2026-12-10:
+		 * two idle minions answered a check every ~7 min for two days, 860 "done: idle" lines in voice-app's inbox, burying a real
+		 * report). The task's inbox.jsonl still gets it; BLOCKED, an error or a stop still wake the parent. */
+		const quiet_check = turn_kind === "check" && !event.stopped && !this.last_text?.startsWith("BLOCKED");
 		if (event.type === "result" && !nudge_turn && !(event.stopped && !event.mid_turn)) this.host?.wake_parent?.(this,
 			event.stopped ? "stopped"
 			: this.one_shot && event.ok === false ? "error"
-			: this.last_text?.startsWith("BLOCKED") ? "blocked" : "done", { quiet: quiet_follow || quiet_revive });
+			: this.last_text?.startsWith("BLOCKED") ? "blocked" : "done", { quiet: quiet_follow || quiet_revive || quiet_check });
 		if (event.type === "error") this.host?.wake_parent?.(this, "error");
 		if (event.type === "result") try { this.host?.servex?.process_runner?.turn_ended(this); } catch {}   // a process step this agent holds is measured, or pulsed if left open
 		return event;
@@ -2601,7 +2617,7 @@ Agents.Agent.Queue = class AgentQueue {
 	 * apart from a real success. `Agent.send()` is the one caller that acts on it. */
 	push(item){
 		if (this.done) return false;
-		(this.kinds ??= []).push(!!item?.followed);   // one entry per turn, in order: true = started by a followed line (Agent.emit judges each result by it)
+		(this.kinds ??= []).push(item?.followed ? true : item?.checked ? "check" : false);   // one entry per turn, in order: true = started by a followed line, "check" = by a heartbeat status check (Agent.emit judges each result by it)
 		const wake = this.waiting.shift();
 		if (wake) wake({ value: item, done: false });
 		else this.items.push(item);

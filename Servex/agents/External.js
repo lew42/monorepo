@@ -127,7 +127,7 @@ export default class External {
 	 * `card(agents.send(...))` has a `.card()` to call, same as a real one. */
 	deliver(id, text, note = {}){
 		this.rotate(id);
-		const line = { from: note.from ?? null, text, reply_to: note.reply_to ?? null, at: stamp() };
+		const line = { from: note.from ?? null, text, reply_to: note.reply_to ?? null, at: stamp(), ...(note.conversation ? { conversation: note.conversation } : {}) };   // conversation: only that chat's place shows it (read)
 		fs.appendFileSync(this.file(id), JSON.stringify(line) + "\n");
 		this.touch(id);
 		this.wake(id);   // long-poll updates({wait_s}) waiting on this id: stop waiting, re-read now
@@ -285,8 +285,8 @@ export default class External {
 	 * first, at most `cap`. `peek` leaves the cursor in place.
 	 *
 	 * ONE PLACE PER CONVERSATION (the owner, 2026-11-09): the cursor key is `conversation` (a claude.ai
-	 * conversation id, passed by RemoteMCP as the tool call's `ctx.session.id`) or, with none, the caller
-	 * itself — today's behaviour. Every key's place is one entry in `<id>.cursors.json`; the OLD single
+	 * conversation id, from the tool's own `conversation` or RemoteMCP's `ctx.conversation`, the id bound to the connection) or, with
+	 * none, the caller itself (no key at all for a shared caller: below). Every key's place is one entry in `<id>.cursors.json`; the OLD single
 	 * `<id>.cursor` file is still read as the caller-key's own entry, so nothing already in flight jumps.
 	 * A BRAND NEW key starts at "now" (the inbox's current end), not at the backlog: it gets `missed`, a
 	 * digest of what happened between the caller's own shared cursor and now, capped to the last 24h — so a
@@ -313,23 +313,32 @@ export default class External {
 	 * been killed, so nobody ever saw that line). A missing or foreign token decodes to `null` and this call
 	 * behaves as if no `after` were given at all.
 	 *
+	 * A SHARED CALLER WITH NO CONVERSATION HAS NO PLACE (2026-12-10). `shared` is true for the one name many
+	 * claude.ai chats call as at once (`voice-app`; RemoteMCP sets it). Such a call cannot be told apart from
+	 * any other chat using that name, so it never reads or moves a stored place: without `after` it gets the
+	 * last `RECENT_MS` of lines (a cold reader starts near now, never at a weeks-old backlog), with `after` it
+	 * reads on from there, and in both cases nothing is saved. Measured 2026-12-10: the old fallback key was
+	 * the caller's CURRENT voice record, stuck on a 2026-11-19 conversation, so a new text chat inherited its
+	 * 500-line backlog and its two reads moved that shared place 100 lines for every other chat.
+	 *
 	 * This is the SYNCHRONOUS read `updates()` (below) wraps; `pending()` also calls it directly, since a peek
 	 * never waits. */
-	read(id, { peek = false, cap = 50, conversation = null, raw = false, after = null } = {}){
-		const key = conversation || id, file = this.file(id);
+	static RECENT_MS = 30 * 60000;
+	read(id, { peek = false, cap = 50, conversation = null, shared = false, raw = false, after = null } = {}){
+		const key = conversation || (shared ? null : id), file = this.file(id);
 		let buf = Buffer.alloc(0); try { buf = fs.readFileSync(file); } catch {}
 		const end = buf.lastIndexOf(10) + 1;   // only complete lines
 		const map = this.load_cursors(id);
 		const acked = after != null ? this.decode_pos(after) : null;
-		let state = acked ? { offset: acked.offset, follows: { ...acked.follows } } : map[key], missed;
-		// the ack: the stored cursor moves to `after` FIRST, before this call has read a single line
-		if (acked && !peek){ map[key] = { offset: acked.offset, follows: { ...acked.follows }, at: stamp() }; this.save_cursors(id, map); }
+		let state = acked ? { offset: acked.offset, follows: { ...acked.follows } } : key ? map[key] : { offset: this.recent_offset(buf, end) }, missed;
+		// the ack: the stored cursor moves to `after` FIRST, before this call has read a single line (a placeless call stores nothing)
+		if (acked && !peek && key){ map[key] = { offset: acked.offset, follows: { ...acked.follows }, at: stamp() }; this.save_cursors(id, map); }
 		if (!state){
 			if (key === id) state = { offset: this.legacy_offset(id) };   // the caller's own key: pick up the legacy single cursor
 			else {
 				const shared = Math.min(map[id]?.offset ?? this.legacy_offset(id), end);
 				const between = this.read_range(buf, shared, end).filter(l => { const t = Date.parse(l.at ?? ""); return !Number.isFinite(t) || Date.now() - t < 86400000; });
-				missed = this.digest(between);   // a brand new key gets what it missed, even an empty list, so its shape never surprises a reader
+				missed = this.digest(between.filter(l => this.for_me(l, conversation)));   // a brand new key gets what it missed, even an empty list, so its shape never surprises a reader
 				state = { offset: end };   // and starts reading fresh from now, not the backlog
 			}
 		}
@@ -338,15 +347,15 @@ export default class External {
 		// this call must never advance the stored cursor past what `after` already fixed it to
 		const work = acked ? { offset: state.offset, follows: { ...(state.follows ?? {}) } } : state;
 		const all_new = this.read_range(buf, work.offset ?? 0, end);   // every unread inbox line, uncapped, so `more` can be exact
-		const lines = all_new.slice(0, cap);
+		const page = all_new.slice(0, cap), lines = page.filter(l => this.for_me(l, conversation));   // a line for another chat is passed over, never shown
 		// a peek (or an acked `after`) must not move ANY cursor, including the per-file ones `followed_lines` advances
 		const follow_state = (peek || acked) ? { follows: { ...(work.follows ?? {}) } } : work;
 		// the remaining budget after the inbox's own share (fix A) — followed_lines stops at a line boundary once it is spent, so nothing it reads is ever dropped
-		const { events: followed, more: followed_more } = this.followed_lines(id, follow_state, Math.max(0, cap - lines.length));
+		const { events: followed, more: followed_more } = this.followed_lines(id, follow_state, Math.max(0, cap - page.length));
 		const events = [...lines, ...followed];
-		const more = all_new.length > lines.length || followed_more;
-		const next_offset = this.advance(buf, work.offset ?? 0, lines.length);
-		if (!peek && !acked){
+		const more = all_new.length > page.length || followed_more;
+		const next_offset = this.advance(buf, work.offset ?? 0, page.length);
+		if (!peek && !acked && key){
 			state.offset = next_offset;
 			state.follows = follow_state.follows;
 			state.at = stamp();
@@ -356,7 +365,27 @@ export default class External {
 		const result = { count: events.length, more, updates: raw ? events : this.latest_per_sender(events), next: this.encode_pos({ offset: next_offset, follows: follow_state.follows }) };
 		if (!raw) result.digest = this.digest(events);
 		if (missed) result.missed = missed;
+		if (!key) result.note = acked
+			? `"${id}" is shared by every chat that calls as it, so your place is not stored: keep passing after: next on every call (or pass conversation).`
+			: `"${id}" is shared by every chat that calls as it, and this call named no conversation: these are the last ${External.RECENT_MS / 60000} minutes, and nothing was marked read. Pass after: next on your next call (or conversation on every call) to get only what is new.`;
 		return result;
+	}
+
+	// a line stamped for one conversation (a child spawned from that chat) is shown only to that conversation's place; a placeless
+	// read (no conversation) cannot tell chats apart, so it sees every line of its window
+	for_me(line, conversation){ return !conversation || !line.conversation || line.conversation === conversation; }
+
+	// the byte offset of the first complete line whose `at` is within RECENT_MS of now (`end` when none is): where a placeless read starts
+	recent_offset(buf, end){
+		const since = Date.now() - External.RECENT_MS;
+		let start = end;
+		while (start > 0){   // walk back line by line from the end: the inbox is append-only, so `at` only grows
+			const prev = buf.lastIndexOf(10, start - 2) + 1;
+			let at; try { at = Date.parse(JSON.parse(buf.toString("utf8", prev, start)).at ?? ""); } catch { at = NaN; }
+			if (Number.isFinite(at) && at < since) break;
+			start = prev;
+		}
+		return start;
 	}
 
 	/* THE `updates` TOOL (long-poll, 2026-12-07): same as `read()` above, plus `wait_s` — when the first read
@@ -414,8 +443,9 @@ export default class External {
 		return [...by.values()];
 	}
 
-	/* How many events (inbox + followed) sit after this key's cursor (the "N new updates" hint). */
-	pending(id, conversation = null){ return this.read(id, { peek: true, cap: Infinity, conversation }).count; }
+	/* How many events (inbox + followed) sit after this key's cursor (the "N new updates" hint); for a shared caller with no
+	 * conversation, how many arrived in the last RECENT_MS (it has no cursor). */
+	pending(id, conversation = null, shared = false){ return this.read(id, { peek: true, cap: Infinity, conversation, shared }).count; }
 
 	// the first line of a file, without reading the whole thing (fix D) — grows its read window only as far as it needs to find a newline
 	first_line(file){
@@ -512,15 +542,15 @@ export default class External {
 	tool(){
 		this.servex.mcp.tool({
 			name: "updates",
-			description: "What arrived for you since your last call: every line, oldest first, at most 50 (`more: true` means call again). Call it at the start of nearly every turn. A cloud agent (claude.ai voice or text, via /mcp/remote) gets NO push and has no message queue: this is the only way it hears that a child agent finished, so call it every turn and never block waiting on an agent (a Servex SDK agent is woken by message and does not need this). `peek: true` reads without moving your place. `latest: true` collapses to one row per sender (its latest line and how many arrived) instead of every line — useful when a sender repeats itself a lot and you only care what it last said. Pass your claude.ai conversation id as `conversation` on EVERY call so your own place is kept separately from any other conversation reading the same inbox. Subscribe to a log with `follow({path, agent: \"<your id>\"})` — its lines are read here too, not pushed to your inbox. `wait_s` (0-45, default 0): when there is nothing new, hold the call open and return the moment something arrives, or after `wait_s` seconds, empty — say a sentence, then call `updates({wait_s: 30})` to wait for the next result instead of guessing when to check again. Every answer carries `next`; pass it back as `after` on your NEXT call to acknowledge everything you just received — without `after` your place moves the instant you read, so a call cut off mid-wait can lose a line that arrived right then. With `after`, nothing is ever lost (you may see the same line twice, which is harmless) until you ack a later `next`.",
+			description: "What arrived for you since your last call: every line, oldest first, at most 50 (`more: true` means call again). Call it at the start of nearly every turn. A cloud agent (claude.ai voice or text, via /mcp/remote) gets NO push: this is the only way it hears that a child agent finished, so call it every turn and never block waiting on an agent (a Servex SDK agent is woken by message and does not need this). YOUR PLACE: a cloud caller passes its claude.ai conversation id as `conversation` on EVERY call (any tool, not only this one); the place is then yours alone, starts at \"now\" the first time, and no other chat's reads can move it. Every answer carries `next`; pass it back as `after` on your next call to acknowledge what you got, so a call cut off mid-wait never loses a line (a repeat is harmless). Calling as the shared name `voice-app` with no `conversation`, you have no stored place: you get the last 30 minutes, nothing is marked read for anyone, and `after: next` pages on. Better: call register_session first, with no `as`, to get your own caller name, so the agents you spawn report to you alone. `peek: true` reads without moving your place. `latest: true` collapses to one row per sender (its latest line and how many arrived). Subscribe to a log with `follow({path, agent: \"<your id>\"})`: its lines are read here too. `wait_s` (0-45, default 0): when there is nothing new, hold the call open and return the moment something arrives, or after `wait_s` seconds, empty.",
 			inputSchema: { type: "object", properties: {
 				peek: { type: "boolean", description: "Read without marking the lines as seen." },
 				latest: { type: "boolean", description: "One row per sender (its latest line, and how many arrived) instead of every line. Default: every line, in order." },
 				raw: { type: "boolean", description: "Old name for the default (every line). `raw: false` is the old way to ask for the one-per-sender view — prefer `latest: true`." },
-				conversation: { type: "string", description: "Your claude.ai conversation id, if you know it: keeps your own place separate from any other conversation calling as the same agent." },
+				conversation: { type: "string", description: "Your claude.ai conversation id; pass it on every call. It is your own place, separate from every other chat calling as the same name. Without it, the shared name voice-app has no stored place at all." },
 				cap: { type: "number", description: "At most this many events this call. Default 50." },
 				wait_s: { type: "number", description: "Hold the call open up to this many seconds (max 45) waiting for something new, instead of returning empty at once. Default 0 (today's behaviour)." },
-				after: { type: "string", description: "The `next` value from your previous call: acknowledges everything up to there, so a cut-off call never loses a line (a repeat is fine, a loss is not). Leave it out to keep today's behaviour (your place moves on every read)." }
+				after: { type: "string", description: "The `next` value from your previous call: reads on from exactly there and acknowledges everything before it, so a cut-off call never loses a line (a repeat is fine, a loss is not). Without it, your stored place moves on every read." }
 			} },
 			handler: async (args = {}, ctx = {}) => {
 				if (!ctx.caller) return JSON.stringify({ ok: false, error: "updates needs a caller" });
@@ -528,7 +558,7 @@ export default class External {
 					this.ensure(ctx.caller);
 					// ASK 5 (2026-12-07): every line, in order, is now the default — `latest: true` (or the old `raw: false`) asks for the one-row-per-sender view instead.
 					const raw = !(args.latest === true || args.raw === false);
-					return JSON.stringify(await this.updates(ctx.caller, { peek: !!args.peek, raw, conversation: args.conversation || ctx.session?.id || null, wait_s: args.wait_s, after: args.after ?? null, gone: ctx.gone, ...(Number.isFinite(args.cap) ? { cap: args.cap } : {}) }));
+					return JSON.stringify(await this.updates(ctx.caller, { peek: !!args.peek, raw, conversation: args.conversation || ctx.conversation || null, shared: !!ctx.shared, wait_s: args.wait_s, after: args.after ?? null, gone: ctx.gone, ...(Number.isFinite(args.cap) ? { cap: args.cap } : {}) }));
 				} catch (e){ return JSON.stringify({ ok: false, error: String(e.message || e) }); }
 			}
 		});

@@ -190,7 +190,7 @@ assert.ok(!JSON.stringify(log).includes(gw.token), "token never logged");
     const adopt = await reg_on({ title: "old chat", conversation: "session_01AAA" });
     assert.equal(adopt.session, "cloud-voice-old-chat", "a title with a conversation id binds that id to the titled (existing) record");
     gw.sessions[RemoteMCP.CURRENT].last = new Date(Date.now() - 10 * RemoteMCP.IDLE_MS).toISOString();   // hours of silence
-    assert.equal((await reg_on({})).session, "cloud-voice-old-chat", "a bound record is not ended by a gap: a reconnect without an id stays on it");
+    assert.match((await reg_on({})).session, /^cloud-voice-app-[0-9]{8}$/, "a long gap ends even a bound record for a call that names no conversation (2026-12-10: one 11-19 record caught every bare call for three weeks)");
     assert.equal((await reg_on({ conversation: "session_01AAA" })).session, "cloud-voice-old-chat", "the same id finds its record");
     const b = await reg_on({ conversation: "session_01BBBxyz" });
     assert.match(b.session, /^cloud-voice-app-[0-9]{8}-bbbxyz$/, "another conversation id opens its own record");
@@ -211,7 +211,7 @@ assert.ok(!JSON.stringify(log).includes(gw.token), "token never logged");
     const call = (name, args) => rpc({ id: 7, method: "tools/call", params: { name, arguments: args } }).then(r => r.json.result.content);
     const add = n => fs.appendFileSync(ext.file("voice-app"), Array.from({ length: n }, (_, i) => JSON.stringify({ text: "m" + i })).join("\n") + "\n");
     const up = async args => JSON.parse((await call("updates", args))[0].text);
-    assert.equal((await up({})).count, 0, "nothing new: empty");
+    assert.equal((await up({ conversation: "conv-main" })).count, 0, "nothing new: empty (and this connection is now bound to conv-main, so the bare calls below keep its place)");
     // children of the voice app hang under today's cloud voice record: opening it points voice-app's registry session_id at it
     {
         rows["voice-app"] = { id: "voice-app", kind: "external", state: "external", session_id: "voice-20261019-live-page", keep: "me" };
@@ -220,7 +220,7 @@ assert.ok(!JSON.stringify(log).includes(gw.token), "token never logged");
         const sid = (await rpc({ id: 1, method: "initialize", params: {} })).sid;
         await rpc({ id: 9, method: "tools/call", params: { name: "whoami_test", arguments: {} } }, sid);
         const today = session_of("voice-app");
-        assert.match(today, /^cloud-voice-app-[0-9]{8}$/, "a dated cloud-voice id, not the October one");
+        assert.match(today, /^cloud-voice-app-[0-9]{8}/, "a dated cloud-voice id, not the October one");
         assert.ok(servex.sessions.map[today], "and it is a row in the Sessions store");
         assert.equal(session_of("voice-app"), today, "after: session_of(voice-app) is today's record");
         assert.equal(rows["voice-app"].keep, "me", "nothing else in the row changes");
@@ -292,6 +292,44 @@ assert.ok(!JSON.stringify(log).includes(gw.token), "token never logged");
     assert.equal(swept.length, 1, "exactly one swept answer: a marker stops a second delivery, a stale file is skipped");
     assert.equal(swept[0].text, "written while Servex was down"); assert.equal(swept[0].reply_to, "feedbeef");
     assert.ok(fs.existsSync(path.join(rd, "feedbeef.delivered")), "delivery is marked");
+
+    // SHARED NAME, NO CONVERSATION (2026-12-10): a bare voice-app call has no stored place — it reads the last 30 minutes and moves nothing
+    {
+        const old_at = new Date(Date.now() - 3 * 3600e3).toISOString(), now_at = new Date().toISOString();
+        fs.writeFileSync(ext.file("voice-app"), ["o0", "o1"].map(t => JSON.stringify({ from: "idle-minion", text: t, at: old_at })).join("\n") + "\n"
+            + ["r0", "r1", "r2"].map(t => JSON.stringify({ from: "minion-tts", text: t, at: now_at })).join("\n") + "\n");
+        const map0 = JSON.stringify(ext.load_cursors("voice-app"));
+        const bare = async (args = {}) => { const s = (await rpc({ id: 1, method: "initialize", params: {} })).sid; return JSON.parse((await rpc({ id: 7, method: "tools/call", params: { name: "updates", arguments: args } }, s)).json.result.content[0].text); };
+        const b1 = await bare();
+        assert.deepEqual(b1.updates.map(u => u.text), ["r0", "r1", "r2"], "a cold bare call gets the last 30 minutes, never the older backlog");
+        assert.match(b1.note, /shared by every chat/, "and is told why, and what to pass");
+        assert.deepEqual((await bare()).updates.map(u => u.text), ["r0", "r1", "r2"], "a second chat's bare call still sees them: the first read consumed nothing");
+        assert.equal((await bare({ after: b1.next })).count, 0, "after: next pages on from exactly there");
+        fs.appendFileSync(ext.file("voice-app"), JSON.stringify({ from: "minion-tts", text: "r3", at: now_at }) + "\n");
+        assert.deepEqual((await bare({ after: b1.next })).updates.map(u => u.text), ["r3"], "and sees the next line, with no place stored");
+        assert.equal(JSON.stringify(ext.load_cursors("voice-app")), map0, "no bare read wrote any cursor — conv-main's place is untouched");
+        // a conversation named at the TOP of any call (here the `call` wrapper) is its own place, starting at now
+        const s = (await rpc({ id: 1, method: "initialize", params: {} })).sid;
+        const wrapped = args => rpc({ id: 7, method: "tools/call", params: { name: "call", arguments: { tool: "updates", args, conversation: "conv-x" } } }, s).then(r => JSON.parse(r.json.result.content[0].text));
+        assert.equal((await wrapped({})).count, 0, "a new conversation starts at now, not at the 30-minute window");
+        fs.appendFileSync(ext.file("voice-app"), JSON.stringify({ from: "minion-tts", text: "r4", at: now_at }) + "\n");
+        seen.length = 0;
+        const hinted = await rpc({ id: 7, method: "tools/call", params: { name: "whoami_test", arguments: { conversation: "conv-x" } } }, s);
+        assert.equal(hinted.json.result.content.at(-1).text, "1 new update for you: call updates.", "the hint counts this conversation's own place");
+        assert.ok(!("conversation" in seen[0]), "a top-level conversation is stripped from a tool that does not declare one");
+        assert.deepEqual((await wrapped({})).updates.map(u => u.text), ["r4"], "conv-x reads only what arrived after it started");
+        const cold = (await rpc({ id: 1, method: "initialize", params: {} })).sid;
+        assert.match((await rpc({ id: 7, method: "tools/call", params: { name: "whoami_test", arguments: {} } }, cold)).json.result.content.at(-1).text, /^5 updates for voice-app in the last 30 minutes: .*Pass conversation/, "a bare connection's hint says it is a window, and what to pass");
+        // a reply from a child spawned by conv-y (stamped by Agents.conversation_of) reaches conv-y's place, not conv-x's
+        ext.deliver("voice-app", "for y", { from: "minion-y", conversation: "conv-y" });
+        ext.deliver("voice-app", "for all", { from: "owner" });
+        assert.deepEqual((await wrapped({})).updates.map(u => u.text), ["for all"], "conv-x is passed over another chat's child's reply");
+        const sy = (await rpc({ id: 1, method: "initialize", params: {} })).sid;
+        const y = r => rpc({ id: 7, method: "tools/call", params: { name: "updates", arguments: { conversation: "conv-y", ...r } } }, sy).then(r => JSON.parse(r.json.result.content[0].text));
+        assert.ok((await y({})).missed.some(m => m.from === "minion-y"), "conv-y's first call is told about its own child's reply (missed)");
+        assert.ok(!(await y({ peek: true })).missed?.some?.(m => m.from === "minion-x"), "and never about another chat's");
+        assert.ok((await bare()).updates.some(u => u.text === "for y"), "a placeless read cannot tell chats apart: it sees every line of its window");
+    }
 
     // STEP 1 — one place per conversation (the owner, 2026-11-09): the cursor key is `conversation`, not just the caller
     {

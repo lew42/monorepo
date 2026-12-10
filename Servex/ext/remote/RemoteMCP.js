@@ -35,7 +35,7 @@ export default class RemoteMCP {
         "",
         "1) THE VOICE MODEL (your only agent tool is message_agent; no Servex tools, no Bash, no Agent tool): forward the owner's words to your session agent and say nothing else until it answers. NEVER tell the owner something was sent, started or is running unless a TOOL RESULT just said so — measured: a voice model told the owner a fix list was sent and a test was running when the session agent had done neither yet.",
         "",
-        "2) THE SESSION AGENT (you have Agent, Bash and every Servex tool — this block is most of what follows). Call register_session ONCE, with a short title, to get your session id and your own caller name (`caller` in the response); pass `as: \"<that caller>\"` on EVERY later call, and give the SAME name to any cloud helper you spawn. Also pass `conversation` on every call, alongside `as` — your own claude.ai conversation id, so your place stays separate from any other conversation using the same caller name. Call cloud_voice_log with the owner's exact words on every turn (measured: 0 owner_words lines logged on a whole night's calls once — the session agent must call it, nobody else can). Hand work to agents: list_agents shows who is running and on what; send_to_agent({id, text}) gives a running agent the next ask; spawn_agent({role, name, prompt}) starts one. Say in one sentence what you handed to whom, then keep talking — never wait in silence. YOU GET NO PUSH: nothing tells you when an agent you spawned finishes except a message in your inbox, read only through `updates`. Keep each of your OWN Servex calls under about 10 seconds — no long `wait_s` yourself, since your own turn must end for the call to keep going. Never block on an agent otherwise (wait_for_agent, ask_mastermind's wait — ask_mastermind is deprecated, use spawn_agent and send_to_agent instead). Never rely on a timer wake during a call: it runs, but speaks nothing. THE DOORBELL, to hear news back mid-call without a timer: arm ONE cloud helper (your own agent/subagent tool, not spawn_agent) with your caller name and the `next` from your last `updates` call, as its whole brief — see block 3. Its ending is what wakes you; when it does, call `updates({as, after})` yourself and speak the news.",
+        "2) THE SESSION AGENT (you have Agent, Bash and every Servex tool — this block is most of what follows). Call register_session ONCE, with a short title and WITHOUT `as`, to get your session id and your own caller name (`caller` in the response); pass `as: \"<that caller>\"` on EVERY later call, and give the SAME name to any cloud helper you spawn — the agents you spawn then report to you alone. Never call as the literal \"voice-app\" from a chat of your own: it is shared, and with no `conversation` it has no stored place (you get only the last 30 minutes). Also pass `conversation` on every call, alongside `as` — your own claude.ai conversation id, if you know it, so your place stays yours. On every `updates` call pass `after: \"<the next from your last updates answer>\"`. Call cloud_voice_log with the owner's exact words on every turn (measured: 0 owner_words lines logged on a whole night's calls once — the session agent must call it, nobody else can). Hand work to agents: list_agents shows who is running and on what; send_to_agent({id, text}) gives a running agent the next ask; spawn_agent({role, name, prompt}) starts one. Say in one sentence what you handed to whom, then keep talking — never wait in silence. YOU GET NO PUSH: nothing tells you when an agent you spawned finishes except a message in your inbox, read only through `updates`. Keep each of your OWN Servex calls under about 10 seconds — no long `wait_s` yourself, since your own turn must end for the call to keep going. Never block on an agent otherwise (wait_for_agent, ask_mastermind's wait — ask_mastermind is deprecated, use spawn_agent and send_to_agent instead). Never rely on a timer wake during a call: it runs, but speaks nothing. THE DOORBELL, to hear news back mid-call without a timer: arm ONE cloud helper (your own agent/subagent tool, not spawn_agent) with your caller name and the `next` from your last `updates` call, as its whole brief — see block 3. Its ending is what wakes you; when it does, call `updates({as, after})` yourself and speak the news.",
         "",
         "3) A CLOUD HELPER the session agent spawned for one narrow job: do ONLY that brief, nothing else, then stop. THE DOORBELL pattern, if that is your brief: loop `updates({as: \"<the session agent's caller>\", after: \"<the next it gave you>\", wait_s: 45})` until `count > 0`, then STOP — your ending is the bell; you do not report what arrived, the session agent reads it itself. Passing `after` means your polling never consumes a line the session agent still needs to see.",
         "",
@@ -192,6 +192,17 @@ export default class RemoteMCP {
             const as = typeof params?.arguments?.as === "string" ? params.arguments.as : null;
             if (params?.arguments && "as" in params.arguments){ params = { ...params, arguments: { ...params.arguments } }; delete params.arguments.as; }
             const { name: caller } = this.caller_for(header_sid, as);
+            /* ONE PLACE PER CONVERSATION, ON EVERY CALL (2026-12-10): a top-level `conversation` (the claude.ai
+             * conversation id) is read on ANY tool, like `as`, and bound to this connection, so the hint, the
+             * record and `updates` all key on it. `shared` marks the one name many chats call as: with no
+             * conversation it has no stored place (External.read). */
+            const taken = this.take_conversation(params);
+            params = taken.params;
+            if (taken.conversation && this.sessions[header_sid]?.conversation !== taken.conversation){
+                (this.sessions[header_sid] ??= { agent: null, dir: null, started: new Date().toISOString(), last: null }).conversation = taken.conversation;
+                this.save_sessions();
+            }
+            const conversation = this.sessions[header_sid]?.conversation ?? null, shared = caller === RemoteMCP.CALLER;
 
             params = this.intercept(params, header_sid, caller, as);
             if (params.done) return ok(this.ride(params.done, header_sid));
@@ -201,7 +212,7 @@ export default class RemoteMCP {
                 if (tool === RemoteMCP.TOOL.name || tool === RemoteMCP.HEAR.name) params = { name: tool, arguments: args };
                 // through the shared dispatcher (MCP.js dispatch), so bad args answer with the tool's own schema.
                 // `gone`: same check voice_hear already uses — updates's wait_s stopgap reads it (ask 1, 2026-12-07).
-                else try { return ok(this.after(tool, header_sid, await this.servex.mcp.call(RemoteMCP.CALL.name, { tool, args: args ?? {} }, { caller, session: params[RemoteMCP.SESSION], gone: () => res.destroyed || !!res.socket?.destroyed }), args, caller)); }
+                else try { return ok(this.after(tool, header_sid, await this.servex.mcp.call(RemoteMCP.CALL.name, { tool, args: args ?? {} }, { caller, conversation, shared, session: params[RemoteMCP.SESSION], gone: () => res.destroyed || !!res.socket?.destroyed }), args, caller)); }
                 catch (e) { return bad(e.code ?? -32603, String(e.message || e)); }
             }
             if (params?.name === RemoteMCP.HEAR.name){
@@ -209,7 +220,7 @@ export default class RemoteMCP {
             }
             if (params?.name !== RemoteMCP.TOOL.name){
                 // every other tool is the servex registry's own handler; the caller is this app, so writes say who made them
-                try { return ok(this.after(params?.name, header_sid, await this.servex.mcp.call(params?.name, params?.arguments ?? {}, { caller, session: params[RemoteMCP.SESSION], gone: () => res.destroyed || !!res.socket?.destroyed }), params?.arguments, caller)); }
+                try { return ok(this.after(params?.name, header_sid, await this.servex.mcp.call(params?.name, params?.arguments ?? {}, { caller, conversation, shared, session: params[RemoteMCP.SESSION], gone: () => res.destroyed || !!res.socket?.destroyed }), params?.arguments, caller)); }
                 catch (e) { return bad(e.code ?? -32603, String(e.message || e)); }
             }
             const question = String(params.arguments?.question ?? "").trim().slice(0, 4000);
@@ -253,14 +264,39 @@ export default class RemoteMCP {
     // ask 2 (round 2/3, 2026-12-07): every remote tool, `call` included, takes `as` — not honoured by the dispatched
     // tool itself (RemoteMCP strips it before dispatch, in post()), so it is injected onto every schema here, not
     // declared per-tool. "`as` from ANY connection is honoured" (round 3): no cross-check against who minted it.
-    static AS_PROP = { as: { type: "string", description: "Name THIS call as a caller you were given before: the literal \"voice-app\", or a `voice-xxxx` from an earlier call's hint (\"you are voice-ab12: pass as...\"). Keeps that caller's inbox, place and record together across reconnects. Any connection may use any name it was told — a doorbell helper passes the session agent's own name." } };
+    static AS_PROP = { as: { type: "string", description: "Your caller name: the `caller` register_session gave you (a `voice-xxxx`). Call register_session first WITHOUT `as` to get one; then the agents you spawn report to you alone. Keeps your inbox, place and record together across reconnects; a doorbell helper passes the session agent's own name. \"voice-app\" is the shared name of the owner's voice app: a text chat should not call as it." } };
+    static CONV_PROP = { conversation: { type: "string", description: "Your claude.ai conversation id: pass it on EVERY call, beside `as`. It keeps your place in updates (and your session record) your own, never moved by another chat." } };
+
+    /* The top-level `conversation` of a call, and the params with it removed wherever the tool does not declare
+     * one itself (`updates`, `register_session` keep it). On the `call` wrapper it may sit beside `tool`/`args`
+     * or inside `args`; a wrapped tool that declares it gets it copied into its own args. */
+    take_conversation(params){
+        const str = v => typeof v === "string" && v.trim() ? v.trim() : null;
+        const declares = name => name === "register_session" || !!this.servex.mcp?.tools?.find?.(t => t.name === name)?.inputSchema?.properties?.conversation;
+        const a = params?.arguments;
+        if (!a || typeof a !== "object") return { params, conversation: null };
+        if (params.name === RemoteMCP.CALL.name){
+            const inner = str(a.args?.conversation), conversation = str(a.conversation) ?? inner;
+            const args = { ...a }; delete args.conversation;
+            if (args.args && typeof args.args === "object"){
+                args.args = { ...args.args };
+                if (!declares(args.tool)) delete args.args.conversation;
+                else if (conversation) args.args.conversation = inner ?? conversation;
+            }
+            return { params: { ...params, arguments: args }, conversation };
+        }
+        const conversation = str(a.conversation);
+        if (!("conversation" in a) || declares(params.name)) return { params, conversation };
+        const args = { ...a }; delete args.conversation;
+        return { params: { ...params, arguments: args }, conversation };
+    }
 
     // the one registry (servex.mcp, read at call time so late registrations show up) with the remote door's own tools on top
     all_tools(){
         const own = [RemoteMCP.TOOL.name, RemoteMCP.CALL.name, RemoteMCP.LOG.name, RemoteMCP.HEAR.name], all = [RemoteMCP.TOOL, RemoteMCP.HEAR, RemoteMCP.CALL, RemoteMCP.LOG, ...(this.servex.mcp?.tools ?? []).filter(t => !own.includes(t.name))];
         return all.map(t => {
             const base = t.name === "register_session" ? { ...t, description: RemoteMCP.REGISTER_DESCRIPTION, inputSchema: { type: "object", properties: { title: { type: "string", description: "A short name for this conversation, e.g. live page; the session is filed as cloud-voice-<name>." }, cost: { type: "number", description: "Your own cost so far in USD, if you know it (optional)." }, conversation: { type: "string", description: "Your claude.ai conversation id (e.g. session_01...), if you know it: the record is keyed by it, so a long gap never splits one conversation (optional)." } } } } : t;
-            return { ...base, inputSchema: { ...base.inputSchema, properties: { ...base.inputSchema?.properties, ...RemoteMCP.AS_PROP } } };
+            return { ...base, inputSchema: { ...base.inputSchema, properties: { ...RemoteMCP.CONV_PROP, ...base.inputSchema?.properties, ...RemoteMCP.AS_PROP } } };
         });
     }
 
@@ -313,7 +349,8 @@ export default class RemoteMCP {
      * another. Two cloud chats at once still share one record: the server cannot tell them apart.
      * KEYED BY THE CONVERSATION (2026-11-08): a gap cannot tell one conversation from two, but the cloud agent knows its claude.ai id.
      * register_session({conversation}) binds that id to a record (under "conv:<id>"; with a title, the titled record, so an existing one
-     * can be adopted); while the record in use is bound, no gap ends it. Only another conversation id (or a title) moves it.
+     * can be adopted); a call naming that id always goes back to it. A call naming none stays on the record in use only within IDLE_MS,
+     * bound or not (2026-12-10; before, a bound record outlived every gap and caught weeks of unrelated bare calls).
      * ONE RECORD PER CALLER NAME (ask 2, round 2, 2026-12-07): the single `CURRENT` pointer below is now one PER CALLER
      * (`caller_key(caller)`, `"caller:voice-app"` for the default, unchanged for every pre-2026-12-07 record) — a named
      * caller's own conversation-continuity logic (title, conversation id, IDLE_MS) all still works exactly as before,
@@ -329,7 +366,10 @@ export default class RemoteMCP {
         const current_key = this.caller_key(caller);
         const titled = slug(this.sessions[sid]?.voice_name ?? ""), cur = this.sessions[current_key];
         const conv = this.sessions[sid]?.conversation ?? null, bound = conv ? this.sessions[`conv:${conv}`]?.id : null;
-        const live = cur?.id && store.map[cur.id] && (cur.conversation || Date.now() - Date.parse(cur.last) < RemoteMCP.IDLE_MS);
+        /* A gap ends the record in use even when it is bound (2026-12-10): a call that names its conversation goes straight to
+         * its own record (`bound`, below), so the exemption only ever caught calls that named NONE — measured, every bare
+         * voice-app call for three weeks was filed in one 2026-11-19 conversation's record, and read its place. */
+        const live = cur?.id && store.map[cur.id] && Date.now() - Date.parse(cur.last) < RemoteMCP.IDLE_MS;
         const app = `${slug(caller.replace(/^voice-/, "")) || "app"}-${ymd}`;
         const name = bound && store.map[bound] ? slug(bound) : titled || (conv ? (live && !cur.conversation ? slug(cur.id) : `${app}-${slug(conv).slice(-6)}`) : live ? slug(cur.id) : app);
         // an id the store already has keeps its own folder (the day it began): a later day's call must not open a second folder for it
@@ -383,15 +423,17 @@ export default class RemoteMCP {
     }
 
     // catch-up.md item 1: when the cursor is behind, every other tool result says so in one line (nothing when nothing is new)
-    // the pending check uses the SAME key `updates` itself would default to with no explicit `conversation` — this caller's
-    // own voice session id (step 1, one place per conversation, 2026-11-09) — so the hint never disagrees with what updates() finds
+    // the pending check uses the SAME key `updates` would: the conversation bound to this connection, else the caller, and for the
+    // shared caller with none, its 30-minute window (External.read) — so the hint never disagrees with what updates() finds
     hint(tool, result, sid, caller = RemoteMCP.CALLER){
         try {
             if (tool === "updates" || !result?.content) return result;
             result = this.ride(result, sid);
-            let v = null; try { v = this.voice_session(sid, caller); } catch {}
-            const n = this.servex.external?.ensure?.(caller)?.pending?.(caller, v?.id ?? null) ?? 0;
-            if (n > 0) return { ...result, content: [...result.content, { type: "text", text: `${n} new update${n === 1 ? "" : "s"} for you: call updates.` }] };
+            const conversation = this.sessions[sid]?.conversation ?? null, placeless = caller === RemoteMCP.CALLER && !conversation;
+            const n = this.servex.external?.ensure?.(caller)?.pending?.(caller, conversation, caller === RemoteMCP.CALLER) ?? 0;
+            const text = placeless ? `${n} update${n === 1 ? "" : "s"} for ${caller} in the last 30 minutes: call updates. Pass conversation (your claude.ai conversation id) on every call to be told only what is new for you.`
+                : `${n} new update${n === 1 ? "" : "s"} for you: call updates.`;
+            if (n > 0) return { ...result, content: [...result.content, { type: "text", text }] };
         } catch {}
         return result;
     }
