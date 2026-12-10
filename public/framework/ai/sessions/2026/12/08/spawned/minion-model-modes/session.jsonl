@@ -3286,3 +3286,33 @@
 {"finish":{"at":"2026-12-08T17:42:00-06:00"},"by":"minion-model-modes","session":"048c6b5b-e903-4dbb-9831-9c68b14f05bc"}
 {"log":{"at":"2026-12-08T17:39:25-06:00","heartbeat":"skipped","msg":"heartbeat: skipped, landed"}}
 {"pid_exit":44884,"ended":"2026-12-09T01:00:14.335Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":34460,"ended":"2026-12-10T21:31:27.999Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":33888,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":42688,"ended":"2026-12-09T05:15:30.999Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":39088,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":43476,"ended":"2026-12-10T21:50:13.999Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":37904,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":8860,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":39860,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":34232,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":36084,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":39348,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":48996,"ended":"2026-12-10T19:20:32.999Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":3000,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":7800,"ended":"2026-12-09T09:40:29.999Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":31692,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":36344,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":29044,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":9300,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":26884,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":11156,"ended":"2026-12-09T18:05:58.999Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":37348,"ended":"2026-12-09T16:40:34.999Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":10176,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":39428,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":38768,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":33740,"ended":"2026-12-09T08:40:50.999Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":49188,"ended":"2026-12-09T14:30:30.999Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":43548,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":17924,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":46212,"ended":"2026-12-10T22:09:55.691Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}
+{"pid_exit":18444,"ended":"2026-12-10T08:40:29.999Z","code":null,"signal":null,"seen":"boot","why":"gone at boot: no exit was logged","by":"servex"}

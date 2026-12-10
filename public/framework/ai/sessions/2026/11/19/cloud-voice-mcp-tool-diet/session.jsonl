@@ -2310,3 +2310,4 @@
 {"spawned":{"at":"2026-12-10T21:33:06.538Z","agent":"mastermind-updates-inbox","task_dir":null,"caller":"voice-app"}}
 {"tool_call":{"at":"2026-12-10T21:51:04.174Z","tool":"list_agents","args_hash":"44136fa355b3","caller":"voice-app"}}
 {"tool_call":{"at":"2026-12-10T21:51:15.806Z","tool":"shell","args_hash":"33541fbca190","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-10T22:12:28.198Z","tool":"updates","args_hash":"c87d5266ab39","caller":"voice-app"}}
