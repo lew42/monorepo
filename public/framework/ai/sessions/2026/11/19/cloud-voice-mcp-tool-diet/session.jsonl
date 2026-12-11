@@ -2356,3 +2356,14 @@
 {"messages":{"add":{"type":"Ref","url":"/framework/ai/sessions/2026/12/10/spawned/mastermind-repo-scrub/","by":"servex","at":"2026-12-11T00:48:38.790Z"}},"by":"servex","ts":"2026-12-11T00:48:38.790Z"}
 {"spawned":{"at":"2026-12-11T00:48:41.857Z","agent":"mastermind-repo-scrub","task_dir":null,"caller":"voice-app"}}
 {"tool_call":{"at":"2026-12-11T00:48:52.621Z","tool":"send_to_agent","args_hash":"f0b3ae1228c6","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T00:57:25.753Z","tool":"list","args_hash":"4b2dcb2e69e9","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T00:57:38.474Z","tool":"send_to_agent","args_hash":"4d33e8501469","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T00:57:48.207Z","tool":"send_to_agent","args_hash":"bfe9fda018c1","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T01:01:11.915Z","tool":"updates","args_hash":"18d695da7a40","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T01:01:12.341Z","tool":"list_agents","args_hash":"44136fa355b3","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T01:01:29.695Z","tool":"shell","args_hash":"5c3a23a378de","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T01:01:34.907Z","tool":"shell","args_hash":"35d133948eaf","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T01:01:59.260Z","tool":"send_to_agent","args_hash":"8a47d807f624","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T01:01:59.736Z","tool":"send_to_agent","args_hash":"a0d7f3bf0257","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T01:02:00.472Z","tool":"spawn_agent","args_hash":"fceb271981b5","caller":"voice-app"}}
+{"spawned":{"at":"2026-12-11T01:02:00.813Z","agent":"mastermind-voices-manager","task_dir":"../../../Users/mike/AppData/Local/lew42/tts-bench/tasks/voices-manager","caller":"voice-app"}}

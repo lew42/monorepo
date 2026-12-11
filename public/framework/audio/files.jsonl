@@ -53,3 +53,5 @@
 {"file":"Voice/page.js","nav":{"title":"Voice","icon":"record_voice_over","description":"Text to speech — the browser's own SpeechSynthesis reads text out loud."}}
 {"file":"Whisper/page.js","nav":{"title":"Whisper","icon":"mic","description":"Every answer the speech server sends back, live: guesses that amend themselves, then the final."}}
 {"file":"TTSBench/page.js","nav":{"title":"TTS Bench","icon":"record_voice_over","description":"A local text-to-speech test bench: load one GPU model at a time, generate a sample, compare models side by side."}}
+{"file":"TTSBench/page.js","gone":true}
+{"file":"failures.jsonl"}
