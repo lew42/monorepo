@@ -35,3 +35,6 @@
 {"tool_call":{"at":"2026-12-11T22:48:25.314Z","tool":"shell","args_hash":"6f1770c4e212","caller":"voice-k7bi"}}
 {"tool_call":{"at":"2026-12-11T22:48:28.249Z","tool":"view_image","args_hash":"6ce5c691ce36","caller":"voice-k7bi"}}
 {"log":{"at":"2026-12-11T16:55:45-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-11T17:00:45-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
+{"log":{"at":"2026-12-11T17:05:45-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
+{"log":{"at":"2026-12-11T17:10:45-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
