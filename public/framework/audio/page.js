@@ -133,7 +133,7 @@ export default new Doc({
 	files: "Part.js audio.css page.js readme.md",
 	notes: "decisions",
 
-	children: "MicStream Recorder Transcriber Whisper Voice Recite v1 MicPicker LevelMeter PushToTalk sound-recorder push-to-talk mic-to-text TTSBench",
+	children: "MicStream Recorder Transcriber Whisper Voice Recite v1 MicPicker LevelMeter PushToTalk sound-recorder push-to-talk mic-to-text",
 
 	content(){
 		// "audio v1" OUT OF THE TAB STRIP (fix 5) — same `tab({nav:false})` +
@@ -143,10 +143,6 @@ export default new Doc({
 		this.tab({ name: "v1", nav: false });
 		// The six old URLs, kept as aliases to v1, also stay out of the strip.
 		for (const name of ["MicPicker", "LevelMeter", "PushToTalk", "sound-recorder", "push-to-talk", "mic-to-text"]) this.tab({ name, nav: false });
-		// TTS Bench is a separate system (text to speech, not this folder's mic-in chain) — out of
-		// the strip the same way, so adding it never grows the tab bar past what fits (review,
-		// 2026-12-10: "the audio tab bar overflowing at 1920"). One line below links to it instead.
-		this.tab({ name: "TTSBench", nav: false });
 		this.nav_redraw();
 
 		md("Pick a mic, talk, watch the transcript settle.");
@@ -156,8 +152,6 @@ export default new Doc({
 		div.c("wide grid gap auto", () => TOOLS.forEach(tool_tile)).style("--column", "16em");
 
 		md("The old six-class version (MicPicker, LevelMeter, PushToTalk as separate classes) is still reachable at [v1](/framework/audio/v1/) for comparison.");
-
-		md("A separate system, text to speech rather than speech to text, lives at [TTS Bench](TTSBench/): load a local model, generate a sample, compare models side by side.");
 
 		md.details(import.meta, "readme.md", "Readme");
 	},
