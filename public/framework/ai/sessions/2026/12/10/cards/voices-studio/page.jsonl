@@ -1,1 +1,2 @@
 {"class":"/framework/ai/cards/card.js","title":"Voices studio","type":"card","id":"2026/12/10/voices-studio","created":"2026-12-10T21:33:06-06:00","by":"agent","tags":[]}
+{"message":{"by":"mastermind-voices-studio","text":"Done. Studio at http://voices.localhost/studio/, model pages with voice samples at /models/. Tara and Bella are library voices; 3 mOrpheus takes converted to Tara are in Voices tests → \"mOrpheus as Tara\" next to the originals. Open polish is listed in docs/handoff.md Next steps 1.","kind":"reply","at":"2026-12-10T23:39:50-06:00","id":"m-mxik3ur3m1"}}
