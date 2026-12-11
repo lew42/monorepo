@@ -2407,3 +2407,6 @@
 {"tool_call":{"at":"2026-12-11T04:09:02.855Z","tool":"shell","args_hash":"ef472dd369ff","caller":"voice-app"}}
 {"tool_call":{"at":"2026-12-11T04:09:16.004Z","tool":"send_to_agent","args_hash":"5e94e03a3405","caller":"voice-app"}}
 {"tool_call":{"at":"2026-12-11T04:17:38.007Z","tool":"send_to_agent","args_hash":"a64b4bc4aeee","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T04:22:54.540Z","tool":"shell","args_hash":"0caa9c4fd35d","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T04:22:57.845Z","tool":"shell","args_hash":"8d658e1d8968","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T04:23:10.852Z","tool":"send_to_agent","args_hash":"e2cb2b49a395","caller":"voice-app"}}
