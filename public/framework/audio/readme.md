@@ -118,3 +118,4 @@ The owner reports the `Transcriber` page layout "is all broken". Not investigate
 ## Also here (readme audit, 2026-10-13)
 - [mic-to-text](./mic-to-text/)
 - [sound-recorder](./sound-recorder/)
+- [TTSBench](./TTSBench/) (2026-12-10) — a local text-to-speech test bench: load one GPU model at a time (or the always-on Kokoro), generate a sample, compare models side by side. Drives `Servex/ext/ttsbench/bench.mjs`, not this folder's own MicStream/Transcriber/Whisper chain — TTS lives beside STT here until audio splits.

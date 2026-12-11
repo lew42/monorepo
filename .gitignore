@@ -284,3 +284,6 @@ public/youtube/
 # l42-lint's default output (public/framework/lew42/lint/readme.md): one JSON report + one
 # screenshot per run, scratch, never a record.
 public/framework/ai/local/lint-out/
+
+# TTS bench workers: Python bytecode caches (machine state; the bench data itself lives in %LOCALAPPDATA%/lew42/tts-bench, outside the repo)
+Servex/ext/ttsbench/**/__pycache__/
