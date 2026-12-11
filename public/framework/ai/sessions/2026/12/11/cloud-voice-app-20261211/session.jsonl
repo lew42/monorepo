@@ -1,0 +1,16 @@
+{"session":{"id":"cloud-voice-app-20261211","kind":"cloud-voice-agent","caller":"voice-app","at":1796979813936}}
+{"tool_call":{"at":"2026-12-11T09:03:33.966Z","tool":"shell","args_hash":"b3793386f0ab","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T09:03:37.014Z","tool":"shell","args_hash":"947943da8221","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T09:04:29.787Z","tool":"shell","args_hash":"b72ab0a993bc","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T09:04:43.138Z","tool":"shell","args_hash":"0906ad3be057","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T09:05:29.394Z","tool":"shell","args_hash":"fde399b378e8","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T09:05:32.059Z","tool":"shell","args_hash":"76177e9c14c1","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T09:07:18.657Z","tool":"shell","args_hash":"2e678010ec45","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T09:09:20.037Z","tool":"shell","args_hash":"79f9a2f8b09f","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T09:11:24.755Z","tool":"shell","args_hash":"bf834c0d716a","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T09:13:09.794Z","tool":"shell","args_hash":"9240cb3bcdac","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T09:14:13.072Z","tool":"shell","args_hash":"09c30723b021","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T09:15:33.307Z","tool":"shell","args_hash":"c42b86b0d860","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T09:16:52.903Z","tool":"shell","args_hash":"c33c42d9cbe0","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T09:18:08.504Z","tool":"shell","args_hash":"54a7f660d70d","caller":"voice-app"}}
+{"tool_call":{"at":"2026-12-11T09:19:16.000Z","tool":"shell","args_hash":"dbe2fb7e52ae","caller":"voice-app"}}
