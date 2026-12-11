@@ -22,3 +22,5 @@
 {"tool_call":{"at":"2026-12-11T09:28:04.416Z","tool":"shell","args_hash":"4cbcd837f85a","caller":"voice-app"}}
 {"log":{"at":"2026-12-11T03:36:02-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
 {"log":{"at":"2026-12-11T03:46:01-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
+{"log":{"at":"2026-12-11T03:51:01-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
+{"log":{"at":"2026-12-11T03:56:01-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
