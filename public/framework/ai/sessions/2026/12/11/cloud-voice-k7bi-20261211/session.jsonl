@@ -1,0 +1,18 @@
+{"session":{"id":"cloud-voice-k7bi-20261211","kind":"cloud-voice-agent","caller":"voice-k7bi","at":1797025796250}}
+{"tool_call":{"at":"2026-12-11T21:49:56.282Z","tool":"register_session","args_hash":"44136fa355b3","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T21:49:58.100Z","tool":"shell","args_hash":"a8f4d454c559","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T21:55:31.077Z","tool":"shell","args_hash":"852e4f4c5d1e","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T21:56:52.759Z","tool":"shell","args_hash":"3b412aba8053","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T21:56:56.203Z","tool":"shell","args_hash":"270d3b1e2662","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T21:57:32.780Z","tool":"shell","args_hash":"0209bd2909ef","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T21:57:56.370Z","tool":"view_image","args_hash":"944da75b7325","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T21:58:51.688Z","tool":"shell","args_hash":"a8c68ed3dcfb","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T21:59:20.983Z","tool":"shell","args_hash":"f3be16f90f1f","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T21:59:23.111Z","tool":"shell","args_hash":"180e67b15040","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T22:02:17.182Z","tool":"shell","args_hash":"bd98168291ee","caller":"voice-k7bi"}}
+{"log":{"at":"2026-12-11T16:10:44-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-11T16:15:44-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
+{"log":{"at":"2026-12-11T16:20:44-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
+{"log":{"at":"2026-12-11T16:25:44-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"tool_call":{"at":"2026-12-11T22:27:01.610Z","tool":"updates","args_hash":"18d695da7a40","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T22:27:02.691Z","tool":"shell","args_hash":"18e32d92cb9e","caller":"voice-k7bi"}}
