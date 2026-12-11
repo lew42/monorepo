@@ -287,3 +287,9 @@ public/framework/ai/local/lint-out/
 
 # TTS bench workers: Python bytecode caches (machine state; the bench data itself lives in %LOCALAPPDATA%/lew42/tts-bench, outside the repo)
 Servex/ext/ttsbench/**/__pycache__/
+
+# TTS bench task records (the owner, 2026-12-10: the GitHub repo is public and these hold content-specific briefs and transcripts).
+# Kept on disk for Servex (task loop, close_task, inbox); never committed. New briefs go to %LOCALAPPDATA%/lew42/tts-bench/briefs/.
+public/framework/ai/sessions/2026/12/10/spawned/mastermind-tts-bench/
+public/framework/ai/sessions/2026/12/10/cards/local-voice-test-bench-five-speech-model/
+public/framework/ai/sessions/2026/12/10/cards/tts-bench-vocalization-round/
