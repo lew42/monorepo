@@ -293,3 +293,20 @@ Servex/ext/ttsbench/**/__pycache__/
 public/framework/ai/sessions/2026/12/10/spawned/mastermind-tts-bench/
 public/framework/ai/sessions/2026/12/10/cards/local-voice-test-bench-five-speech-model/
 public/framework/ai/sessions/2026/12/10/cards/tts-bench-vocalization-round/
+
+# History-cleanup task record (2026-12-10): its brief holds the same content-specific text; kept on disk, never committed.
+public/framework/ai/sessions/2026/12/10/spawned/mastermind-repo-scrub/
+public/framework/ai/sessions/2026/12/11/spawned/mastermind-repo-scrub/
+# Local TTS bench (2026-12-10): its code, page and task folders moved to a local-only repo and out of git history; never commit them here.
+Servex/ext/ttsbench/
+public/framework/audio/TTSBench/
+public/framework/ai/sessions/2026/12/10/spawned/minion-tts-model/
+public/framework/ai/sessions/2026/12/10/session-53420dee/
+public/framework/ai/sessions/2026/12/10/session-226e8d6e/
+public/framework/ai/sessions/2026/12/10/session-7b8a9a35/
+public/framework/ai/sessions/2026/12/10/session-d4f18af1/
+public/framework/ai/sessions/2026/12/10/session-87890fcc/
+public/framework/ai/sessions/**/mastermind-tts-*/
+public/framework/ai/sessions/**/minion-tts-*/
+public/framework/ai/sessions/**/minion-minion-tts-*/
+public/framework/ai/sessions/**/minion-voices-*/
