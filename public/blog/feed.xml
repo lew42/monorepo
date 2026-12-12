@@ -6,8 +6,17 @@
 	<id>https://lew42.com/blog/</id>
 	<link rel="alternate" type="text/html" href="https://lew42.com/blog/"/>
 	<link rel="self" type="application/atom+xml" href="https://lew42.com/blog/feed.xml"/>
-	<updated>2026-12-02T00:00:00Z</updated>
+	<updated>2026-12-12T00:00:00Z</updated>
 	<author><name>lew42</name></author>
+	<entry>
+		<title>CSS sizing is weird: three things that cost me hours</title>
+		<id>https://lew42.com/blog/framework/css-sizing-is-weird/</id>
+		<link rel="alternate" type="text/html" href="https://lew42.com/blog/framework/css-sizing-is-weird/"/>
+		<published>2026-12-12T00:00:00Z</published>
+		<updated>2026-12-12T00:00:00Z</updated>
+		<category term="framework"/>
+		<summary type="text">Percentage padding reads the parent's width, grid and flexbox disagree about whose, and container-type: inline-size can quietly collapse a box to zero. What the specs say, measured in Chrome, and the fixes.</summary>
+	</entry>
 	<entry>
 		<title>Idea: an app for meeting the right people</title>
 		<id>https://lew42.com/blog/ai/meet-the-right-people/</id>
