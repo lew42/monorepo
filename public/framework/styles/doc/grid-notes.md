@@ -108,6 +108,14 @@ So `minmax(0, 75rem)` reaches 75rem **before** any `fr` track gets a pixel. That
 - **Unequal and dashboard layouts:** `grid-column: span 2` on the big items, or named `grid-template-areas`. `grid-auto-flow: dense` back-fills the holes that spans leave, but it moves items out of DOM order (keyboard and screen-reader order no longer match what you see).
 - **Masonry and Bento** (cards of uneven height; size-intent spans, fillers, nesting, and a computed width catalogue up to 3440px): [masonry-and-bento.md](../layouts/masonry/doc/masonry-and-bento.md), the one source of truth. The built part is [ux/Masonry](../../ux/Masonry/readme.md).
 
+## Pages, trees and previews (the owner's model)
+
+- **Everything is a node in a tree**, like Figma layers, a file tree or Notion. Any node can have children; a group is just a node that holds children. Duplicating a node copies its whole subtree.
+- **Layout is the parent's job, the preview is the child's job.** A page picks how to lay out its children (masonry, a grid of previews, a list), and each child brings its own preview.
+- **One responsive preview per page, with progressive detail.** The detail is driven by the **container's width, not the device**: the title only when small, then a blurb, then an image and richer detail at mega-desktop widths. Low-value detail is hidden when small. (So the preview reads its width with container queries, which means a size container on the cell around it, not on the preview itself; see [Padding](#padding).)
+- **Preview size: the item declares a default, the parent and the viewer can override it.** The item's default size intent is 1, 2 or 4 columns (the `data-size` stamp: [masonry-and-bento.md §6](../layouts/masonry/doc/masonry-and-bento.md#6-pages-and-previews-every-page-can-be-a-card)). The parent can override it for its layout, and the viewer gets a **density / zoom control** (like Finder, Photos or Midjourney) to choose many small previews or fewer big ones.
+- **Where it came from:** the image-generator work, where batches have pages, subpages and groups.
+
 ## Padding
 
 - **The token:** `--pad: calc(clamp(1rem, 4cqi, 4rem) * var(--size))` (in `framework.css`; [sizing.md](./sizing.md)).
