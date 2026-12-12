@@ -1,5 +1,7 @@
 # Previews — how a thumbnail can be the page
 
+> **Current mechanism (2026-12-12):** a layout's card is a 16:10 screen whose zoom steps with the card's width (`.demo-thumb-screen`, [ext/demo/demo.css](../../../ext/demo/demo.css)), so the layout always lays out at about 1280px; the card's size per band is [layouts.css](../layouts.css)'s. The `zoom-25` frame at `56em` described below is the history it replaced.
+
 Split out of `readme.md`. **Scope:** what goes *inside* a card. Two kinds of thumb
 sit in the same card shape now — a live `page.frame()` painted down (`demo.layout()`,
 `ext/demo/layout.js`; it was `Layout.js`, then this directory's own `detail.js`,

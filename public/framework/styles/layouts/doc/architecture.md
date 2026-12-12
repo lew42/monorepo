@@ -23,9 +23,11 @@ A layout is one whole-page arrangement, built from the utility words in `framewo
 **Instead:** importing the index from each layout, which was rejected for that reload trap.
 **Detail:** [doc/decisions.md](./decisions.md#three-things-that-will-bite-you). Used today in [`sidebar/page.js`](./../sidebar/page.js).
 
-## One card per layout: a whole screen at quarter size
+## One card per layout: a whole 16:10 screen, scaled to the card
 
-**Decided:** every card is one `zoom-25` frame at `56em`, and the two-up "twin" lives only on the stage.
+**Decided (2026-12-12):** every card is one 16:10 screen whose zoom steps with the card's width (`.demo-thumb-screen`, ext/demo/demo.css), so the layout lays out at about 1280px whatever the card size; the card's size per band and the column counts are `layouts.css`'s (Words small, screens big, counts that divide each band). It replaced one `zoom-25` frame at `56em` in a thumb capped at 14em: a near-square screen, a void above every footer, 4px text. The two-up "twin" still lives only on the stage.
+
+**Was:** every card one `zoom-25` frame at `56em`.
 **Why:** a twin card put two panes at about 0.07× on a 3440 screen, unreadable. A card four times narrower than the layout makes `56em` close to 16:10, so the wall crops nothing.
 **Instead:** a phone-and-desktop twin card (rejected: unreadable), and a per-layout `layout.js` preview (overturned).
 **Detail:** [doc/twin.md](./twin.md), [doc/previews.md](./previews.md).

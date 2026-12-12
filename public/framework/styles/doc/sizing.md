@@ -182,6 +182,10 @@ duplicate lint catches the copy.
 
 ## Pitfalls
 
+- **Never `style("--pad", "calc(var(--pad) * 0.5)")` on the box itself.** A custom property that
+  reads itself is a cycle, so it computes to nothing and the box's padding is 0 (text touching
+  its own wash; found 2026-12-12 on `styles/layouts/flex/` and `grid/`, failing the merge smoke).
+  Write a plain value (`"0.5em 0.75em"`), or scale a parent's token from the parent.
 - A `font-size` set on a container rescales every `em` inside it — an `em`-based child isn't
   "relative to itself", it's relative to whatever the nearest ancestor's font-size is doing.
 - A box can't query its own size: its own `cqi` reads the container **above** it, not itself. A

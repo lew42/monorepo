@@ -222,6 +222,8 @@ to see. I like the dual slider mode, but not for those previews."* He is right b
 arithmetic — a twin card is two panes at half a card each, so the 3440 pane renders at
 about **0.07×**.
 
+> **Superseded 2026-12-12:** the card is now a 16:10 screen whose zoom follows the card's width (`.demo-thumb-screen`; [architecture.md](./architecture.md), [previews.md](./previews.md)). The `zoom-25` + `56em` verdict below is history.
+
 **Verdict: `demo.layout`'s `preview()` ignores `twin:` and draws one `zoom-25` frame at
 `56em`.** `twin:` still steers the **stage**, where a two-up has the room it needs. Two
 things fell out:

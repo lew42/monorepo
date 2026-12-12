@@ -36,7 +36,7 @@ export default function word(child){
 		// `surface` because a thumbed card is bare (Page.css): a schematic of empty
 		// boxes with no ground of its own would be drawn straight onto the page.
 		preview(nav){
-			return this.preview_card(nav, () => shape(this.string, this.kids, this.column).ac("surface"));
+			return this.preview_card(nav, () => shape(this.string, this.kids, this.column, "100%").ac("surface"));
 		},
 
 		content(){

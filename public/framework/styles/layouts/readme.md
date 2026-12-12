@@ -2,6 +2,7 @@
 
 ## Index
 
+- **[Which layout when](./doc/which-layout.md)** — START HERE: which layout fits your content, every layout page and catalogue, every rule and caveat (grid or flex, consistent height, orphans, voids, sticky), and the overlaps found; live at [which/](./which/)
 - [catalog](./catalog/) — every layout ranked, with use count, what content it suits and when not to; [content → layout](./catalog/doc/matching.md)
 
 - [400](./400/) — five class strings, one column at 400px
@@ -37,8 +38,10 @@
 - [spec](./spec/) — the Figma layout-documentation frame at full width (no readme yet)
 - [split](./split/) — a list beside what it selects (no readme yet)
 - [stack](./stack/) — vertical rhythm and a form with no CSS (no readme yet)
+- [sticky](./sticky/) — five live sticky demos: headings, section headings that push each other out, full-bleed section bars, the lead panel, footers (no readme yet)
 - [toc-studio](./toc-studio/) — a category strip over a scanned contents list (no readme yet)
 - [wire](./wire/) — eight generic page skeletons
+- [which](./which/) — the Which layout when doc, as a page
 
 ## Use
 
@@ -58,7 +61,7 @@ export default new Page(demo.layout({
 - A layout reaches UP for its nav (`this.parent.rail()`), never imports the index — a mutual import breaks deep reloads only. [doc/decisions.md](./doc/decisions.md)
 - A wrapping row hands slack to its LINES (`align-content: stretch`), and the scroller belongs to the row, not the panel in it. [doc/decisions.md](./doc/decisions.md)
 - Measure with `offsetHeight`, never `getBoundingClientRect()`, where a card or stage zooms; media queries do not follow `zoom`. [doc/previews.md](./doc/previews.md)
-- A card is one `zoom-25` frame at `56em` and `--column: 22em` — the layout lays out at four times the card's width. [doc/twin.md](./doc/twin.md)
+- A layout's card is a 16:10 screen whose zoom follows the card's width (`.demo-thumb-screen`, ext/demo/demo.css), so the layout always lays out at about 1280px; the card's size is set per band by its detail (`layouts.css`: Words small, screens big), and each band's column count divides its count, so no orphans. [doc/previews.md](./doc/previews.md)
 
 ## More
 

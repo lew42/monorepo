@@ -42,15 +42,16 @@ demo.layout = config => ({
 
 	shows(part){ return !this.off.has(part); },
 
-	/* The card is a whole SCREEN at quarter size — `56em` against a card four times
-	   narrower than the layout it draws is roughly 16:10, so a `fill` shape pins its
-	   footer and the wall crops nothing. Its natural height would instead be the top
-	   fifth of a 4000px document, cut mid-sentence, which is what read as unfinished.
+	/* The card is a whole 16:10 SCREEN scaled to the card (`.demo-thumb-screen`,
+	   demo.css): the zoom steps with the card's width, so the layout always lays out
+	   at a desktop's width and a bigger card is simply easier to read. A `fill` shape
+	   pins its footer with no void above it. Its natural height would instead be the
+	   top fifth of a 4000px document, cut mid-sentence, which read as unfinished.
 	   ⚠ NEVER two device panes in one card: each is half a card wide, and a 3440 screen
 	     at a fourteenth of size is a grey smudge — "too hard to see" (the owner,
 	     2026-08-17). The stage's width presets are the comparison now. */
 	preview(nav){
-		return this.preview_card(nav, () => div.c("zoom-25", () => this.frame("56em")));
+		return this.preview_card(nav, () => div.c("demo-thumb-screen", () => this.frame("100%")));
 	},
 
 	content(){
