@@ -319,7 +319,18 @@ class LintChecks {
 				// Chromium's zoomed text metrics do not scale linearly, so under zoom a gap reads up to one screen
 				// pixel (1/zoom CSS px) short of what it is at full size. Allow exactly that and no more; at zoom 1 there is none.
 				const slack = zoom < 1 ? 1 / zoom : 0;
-			for (const r of rects){
+			// Text an overflow:hidden box clips (a nowrap title with an ellipsis) ends where that box ends, not where
+			// its hidden tail would: the range rect runs on past the clip. Measure what is shown (blog rail, 2026-12-12).
+			let clipL = -Infinity, clipR = Infinity;
+			for (let n = el; n && n !== ancestor; n = n.parentElement){
+				if (getComputedStyle(n).overflowX === "visible") continue;
+				const b = n.getBoundingClientRect();
+				clipL = Math.max(clipL, b.left); clipR = Math.min(clipR, b.right);
+			}
+			for (const raw of rects){
+				const r = { top: raw.top, bottom: raw.bottom, height: raw.height, left: Math.max(raw.left, clipL), right: Math.min(raw.right, clipR) };
+				r.width = r.right - r.left;
+				if (r.width <= 0) continue;
 				if (this.is_centered(r, pr)) continue;   // initials in an avatar, a number in a badge: deliberate, not an edge violation
 				const near = {
 					left: (r.left - pr.left) / zoom,
@@ -379,6 +390,20 @@ class LintChecks {
 		}
 	}
 
+	/* scrollWidth counts absolutely positioned descendants too: a resize grip that reaches out across its
+	 * box's edge on purpose (ext/grip's .grip-start) is not content spilling. A spill is real only when an
+	 * in-flow descendant ends past the box's right edge. */
+	spills_in_flow(el){
+		const right = el.getBoundingClientRect().right + 1;
+		for (const d of el.querySelectorAll("*")){
+			if (d.getBoundingClientRect().right <= right) continue;
+			let out = false;
+			for (let n = d; n && n !== el; n = n.parentElement){ if (/absolute|fixed/.test(getComputedStyle(n).position)){ out = true; break; } }
+			if (!out) return true;
+		}
+		return false;
+	}
+
 	overflow(){
 		const docEl = document.documentElement;
 		if (docEl.scrollWidth > docEl.clientWidth + 1) this.add("overflow", 4, "P0", document.body, `page scrolls horizontally (scrollWidth ${docEl.scrollWidth} > clientWidth ${docEl.clientWidth})`, docEl.scrollWidth - docEl.clientWidth);
@@ -388,7 +413,7 @@ class LintChecks {
 			// A text field scrolls its own value inside itself (Chrome reports a 7-character value as 922px in a
 			// 920px input): its own scrollWidth is never a spill. Sticking out of its parent still counts, below.
 			const field = el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !["checkbox", "radio", "range", "color", "button", "submit", "reset", "image", "file"].includes(el.type));
-			if (!field && el.scrollWidth > el.clientWidth + 1 && cs.overflow !== "hidden" && cs.overflowX !== "hidden"){
+			if (!field && el.scrollWidth > el.clientWidth + 1 && cs.overflow !== "hidden" && cs.overflowX !== "hidden" && this.spills_in_flow(el)){
 				this.add("overflow", 4, "P0", el, `content (${el.scrollWidth}px) spills past its own box (${el.clientWidth}px)`, el.scrollWidth - el.clientWidth);
 			}
 			// A display:contents parent (L42Image's `open` link) has no box of its own (0×0 at the origin), so measure
