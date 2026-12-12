@@ -27,37 +27,28 @@ The file a fresh assistant, mastermind or minion reads before anything else. Kee
 **What fell through, computed daily:** [doc/follow-up.md](doc/follow-up.md) (TaskLoop runs it each day and posts the count to the Inbox).
 
 <!-- NOW:start (written by Server/HandoverNow.mjs; do not edit by hand) -->
-## NOW (computed 2026-12-11 00:00 UTC, last 24 h)
+## NOW (computed 2026-12-12 00:01 UTC, last 24 h)
 
-**Pace:** Week: 5% used · 13% gone · 40% of pace (room to spend, 6 days 2 hours left)
+**Pace:** Week: 12% used · 27% gone · 45% of pace (room to spend, 5 days 2 hours left)
 
 **Connector:** servex.lew42.com/mcp/remote/… (changed 2026-10-20 22:42 UTC)
 
-**Landed (9):**
-- [TTS Bench page: Compare as its own view, no nested cards, Generate beside Models](/framework/ai/sessions/2026/12/10/session-53420dee/minion-tts-page-fix/) (minion-tts-page-fix)
-- [Read-only investigation, change nothing. Find the local text-to-speech setup used by the voice/read-aloud feat](/framework/ai/sessions/2026/12/10/spawned/minion-tts-model/) (minion-tts-model)
-- [You are a minion (load the minion skill). Budget: $6. Context: C:\Code\lew42\monorepo\public\framework\ai\sess](/framework/ai/sessions/2026/12/10/spawned/mastermind-tts-bench/minion-tts-dia-vram/) (minion-tts-dia-vram)
-- [You are a minion. Your brief: C:\Code\lew42\monorepo\public\framework\ai\sessions\2026\12\10\spawned\mastermin](/framework/ai/sessions/2026/12/10/spawned/mastermind-tts-bench/minion-tts-fish/) (minion-tts-fish)
-- [You are a minion. Your brief: C:\Code\lew42\monorepo\public\framework\ai\sessions\2026\12\10\spawned\mastermin](/framework/ai/sessions/2026/12/10/spawned/mastermind-tts-bench/minion-tts-dia/) (minion-tts-dia)
-- [The owner wants the Servex MCP `updates` tool fixed so every caller gets only its own messages, and one reader](/framework/ai/sessions/2026/12/10/spawned/mastermind-updates-inbox/) (mastermind-updates-inbox)
-- [You are a minion. Your brief: C:\Code\lew42\monorepo\public\framework\ai\sessions\2026\12\10\spawned\mastermin](/framework/ai/sessions/2026/12/10/spawned/mastermind-tts-bench/minion-tts-chatterbox/) (minion-tts-chatterbox)
-- [You are a minion. Your brief: C:\Code\lew42\monorepo\public\framework\ai\sessions\2026\12\10\spawned\mastermin](/framework/ai/sessions/2026/12/10/spawned/mastermind-tts-bench/minion-tts-score/) (minion-tts-score)
-- [You are a minion. Your brief: C:\Code\lew42\monorepo\public\framework\ai\sessions\2026\12\10\spawned\mastermin](/framework/ai/sessions/2026/12/10/spawned/mastermind-tts-bench/minion-tts-orpheus/) (minion-tts-orpheus)
+**Landed (0):**
+- none
 
-**Open, touched in the window (2):**
-- [Goal: build a local text-to-speech test bench on this PC to compare open-weight expressive TTS models for adul](/framework/ai/sessions/2026/12/10/spawned/mastermind-tts-bench/) (mastermind-tts-bench)
-- [You are a minion. Your brief: C:\Code\lew42\monorepo\public\framework\ai\sessions\2026\12\10\spawned\mastermin](/framework/ai/sessions/2026/12/10/spawned/mastermind-tts-bench/minion-tts-bench-build/) (minion-tts-bench-build)
+**Open, touched in the window (0):**
+- none
 
 **Latest commits on this branch:**
 ```
-2b76ee9918 servex: log sweep (21 files)
-8dd08b58c3 review skill: evidence on down-site shots; tts-bench plan: findings location
-d64736f658 tts-bench: requirements.md and the review record
-2a5d9499d6 servex: log sweep (11 files)
-677819e11d servex: log sweep (21 files)
-dfa59d2f30 minion skill: evidence line on Monitor-wait turns
-6d47cee8db updates-inbox: close line and owner note
-6d7f1fdbaf updates-inbox: task record, reviews, two todo follow-ups (heartbeat pulses idle children, merge gate reads only task.jsonl)
+66ddf09267 servex: log sweep (3 files)
+9508d6ec22 servex: log sweep (2 files)
+bceefccb90 servex: log sweep (3 files)
+f861cca2ec servex: log sweep (2 files)
+21e297fe8b servex: log sweep (7 files)
+bb27830b5a servex: log sweep (6 files)
+dbff4ce41b servex: log sweep (7 files)
+64c1722f4d servex: log sweep (7 files)
 ```
 
 The dated sections below are written by hand and go stale; this block does not.

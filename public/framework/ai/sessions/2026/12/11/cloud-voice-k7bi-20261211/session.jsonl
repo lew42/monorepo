@@ -43,3 +43,11 @@
 {"tool_call":{"at":"2026-12-11T23:50:15.242Z","tool":"shell","args_hash":"d85e311fca5c","caller":"voice-k7bi"}}
 {"tool_call":{"at":"2026-12-11T23:53:52.624Z","tool":"shell","args_hash":"618a71d3e78b","caller":"voice-k7bi"}}
 {"tool_call":{"at":"2026-12-11T23:55:09.877Z","tool":"shell","args_hash":"cd45765972da","caller":"voice-k7bi"}}
+{"log":{"at":"2026-12-11T18:01:11-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"tool_call":{"at":"2026-12-12T00:09:05.170Z","tool":"shell","args_hash":"364f70636b01","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-12T00:14:44.095Z","tool":"shell","args_hash":"4967e2a1553b","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-12T00:16:22.436Z","tool":"shell","args_hash":"c53c457d5981","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-12T00:16:27.641Z","tool":"shell","args_hash":"fa6311934d32","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-12T00:16:47.446Z","tool":"shell","args_hash":"ecafcc81d3f6","caller":"voice-k7bi"}}
+{"log":{"at":"2026-12-11T18:26:09-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"tool_call":{"at":"2026-12-12T00:27:17.862Z","tool":"shell","args_hash":"ebcc79ff87e5","caller":"voice-k7bi"}}
