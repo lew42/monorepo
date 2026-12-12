@@ -161,8 +161,8 @@ repeat(auto-fill, minmax(min(var(--column), 100%), 1fr))   /* fewer cells → ga
 			div.c("grid gap auto").style("--column", "10em").append(() => {
 				div.c("pad wash", "1").style("--pad", "0.5em 0.75em");
 				div.c("pad wash grid gap auto", () => {
-					div.c("pad wash", "2a").style("--pad", "0.3em 0.5em");
-					div.c("pad wash", "2b").style("--pad", "0.3em 0.5em");
+					div.c("pad wash", "2a").style("--pad", "0.5em 0.75em");
+					div.c("pad wash", "2b").style("--pad", "0.5em 0.75em");
 				}).style({ "--pad": "0.5em 0.75em", "--column": "4em" });
 				div.c("pad wash", "3").style("--pad", "0.5em 0.75em");
 			});
