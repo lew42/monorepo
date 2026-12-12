@@ -82,3 +82,4 @@
 {"log":{"at":"2026-12-10T21:50:44-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":2}}
 {"log":{"at":"2026-12-10T22:50:46-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":2}}
 {"log":{"at":"2026-12-10T23:50:58-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":2}}
+{"unclosed":{"at":"2026-12-12T00:01:27-06:00","why":"unclosed: 84 log lines of work, never completed; last line 2026-12-10T23:50:58-06:00; closed by StaleClose 2026-12-12","by":"StaleClose"},"by":"append.mjs","ts":"2026-12-12T06:01:27.837Z"}
