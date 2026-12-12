@@ -18,6 +18,15 @@
 		<summary type="text">Percentage padding reads the parent's width, grid and flexbox disagree about whose, and container-type: inline-size can quietly collapse a box to zero. What the specs say, measured in Chrome, and the fixes.</summary>
 	</entry>
 	<entry>
+		<title>The phases of building an online marketplace with its own coin</title>
+		<id>https://lew42.com/blog/ai/marketplace-coin/</id>
+		<link rel="alternate" type="text/html" href="https://lew42.com/blog/ai/marketplace-coin/"/>
+		<published>2026-12-12T00:00:00Z</published>
+		<updated>2026-12-12T00:00:00Z</updated>
+		<category term="ai"/>
+		<summary type="text">Closed-loop copper coins first, then spend sinks, a platform for builders, and cash-out last. The order that keeps a marketplace currency out of money-transmitter trouble, and why no universal web currency has stuck.</summary>
+	</entry>
+	<entry>
 		<title>Idea: an app for meeting the right people</title>
 		<id>https://lew42.com/blog/ai/meet-the-right-people/</id>
 		<link rel="alternate" type="text/html" href="https://lew42.com/blog/ai/meet-the-right-people/"/>
