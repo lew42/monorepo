@@ -48,7 +48,7 @@ const demos = {
 	lead: () => scroller(() => div.c("flex gap pad", () => {
 		div.c("flex v gap", () => {
 			span.c("h4 muted", "LEAD PANEL");
-			h2("Stays centred while the column scrolls");
+			h2("Stays put");
 			p(site.blurb);
 			div.c("flex gap wrap", () => { button.c("prim", "Start"); button("Docs"); });
 		}).style({
@@ -111,7 +111,7 @@ export default new Page({
 				md(words);
 				if (snippet) md(snippet);
 			}).style({ flex: "1 1 20em", maxWidth: "34em", minWidth: "0" });
-			div.c("flex v", live).style({ flex: "2 1 26em", maxWidth: "60em", minWidth: "0" });
+			div.c("flex v", live).style({ flex: "2 1 26em", maxWidth: "48em", minWidth: "0" });
 		});
 	},
 
@@ -134,9 +134,9 @@ export default new Page({
 			demos.bars);
 
 		this.split_demo("Lead panel: a centred side panel beside a scrolling column",
-			"The panel is sticky, as tall as the screen, and centres its content; the column beside it scrolls. **Proposed name: lead panel.** The class is being built as `ux/Masonry/Lead.js`; once it lands this demo moves onto it. Some empty space under a narrow panel is fine when the column beside it fills the rest. Use `min-height` and `safe center`, so a panel taller than the screen grows downward instead of losing its top.",
+			"The panel is sticky, as tall as the screen, and centres its content; the column beside it scrolls. **Proposed name: lead panel.** In a page, use the class [`ux/Masonry/Lead.js`](/framework/ux/Masonry/) (live at full size on [Wide layouts](/framework/ux/Masonry/wide/)); the demo here is its CSS in a small scroller, since the class centres against the screen's height. `safe center` keeps a tall panel's first lines.",
 			demos.lead,
-			"```css\n.lead {\n\tposition: sticky; top: 0; min-height: 100dvh; align-self: start;\n\tdisplay: flex; flex-direction: column; justify-content: safe center;\n}\n```");
+			"```js\nimport Lead from \"/framework/ux/Masonry/Lead.js\";\nnew Lead({ align: \"center\", lead: () => { h2(\"…\"); p(\"…\"); }, main: () => sections() });\n```");
 
 		this.split_demo("Sticky footers",
 			"Two different things share the name. **Pinned:** `position: sticky` with `bottom: 0` keeps an action bar on screen while you scroll. **At the bottom:** on a short page, a flex column whose main part is `flex: 1` pushes the footer down; no sticky needed.",

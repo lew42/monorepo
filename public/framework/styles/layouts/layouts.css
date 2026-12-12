@@ -20,8 +20,8 @@
 	     inline `--column: 22em`, page.js, never did either). */
 	/* ⚠ COLUMN COUNTS THAT DIVIDE THE BAND, never `auto-fit` here: six words at five
 	     across left one card alone on the last row (an ORPHAN, styles/doc/grid-notes.md).
-	     Words are six, so 2, 3 or 6 across; the screen bands hold 10–12 cards, so 1, 2,
-	     4 or 6 across (never 3, which orphans ten). The wall is the container. A search
+	     Words are six, so 2, 3 or 6 across; Apps and Reference hold 12
+	     (1, 2, 3 or 4 across), Pages 10 (1, 2 or 5 across). The wall is the container. A search
 	     that filters a band to an odd count may still leave one; that is a
 	     temporary view and accepted. */
 	.page--layouts .browse-wall { container: layouts-wall / inline-size; }
@@ -48,11 +48,19 @@
 	@container layouts-wall (min-width: 600px) {
 		.page--layouts .browse-band:has(> :is([data-band="Pages"], [data-band="Apps"], [data-band="Reference"])) > .page-previews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	}
+	/* Apps and Reference hold twelve: three across from a 1700px wall (3440 with the
+	   drawer open: ~780px cards, the text inside readable), four from 2800px. Pages holds
+	   TEN, which neither 3 nor 4 divides: it stays two across, then five from 2200px
+	   (~470px cards at 3440). Doubles were tried for Pages (two cards spanning two
+	   columns): a double is twice as tall, so the single beside it left a void. */
 	@container layouts-wall (min-width: 1700px) {
-		.page--layouts .browse-band:has(> :is([data-band="Pages"], [data-band="Apps"], [data-band="Reference"])) > .page-previews { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+		.page--layouts .browse-band:has(> :is([data-band="Apps"], [data-band="Reference"])) > .page-previews { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	}
-	@container layouts-wall (min-width: 3000px) {
-		.page--layouts .browse-band:has(> :is([data-band="Pages"], [data-band="Apps"], [data-band="Reference"])) > .page-previews { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+	@container layouts-wall (min-width: 2800px) {
+		.page--layouts .browse-band:has(> :is([data-band="Apps"], [data-band="Reference"])) > .page-previews { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	}
+	@container layouts-wall (min-width: 2200px) {
+		.page--layouts .browse-band:has(> [data-band="Pages"]) > .page-previews { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 	}
 
 	/* Tokens rather than `max-width`/`padding`, which is the documented way to

@@ -17,7 +17,7 @@ Start here before you lay out a page, a card wall or an app screen. This page do
 | Cards that are all one height (or can be clamped) | a grid, `grid gap auto` | [Grid](/framework/styles/layouts/grid/) · [Words](/framework/styles/layouts/) |
 | Cards of different heights | masonry | [Masonry](/framework/styles/layouts/masonry/) · [ux/Masonry](/framework/ux/Masonry/) |
 | A few cards of different sizes (a hero tile, doubles) | bento / slices | [Layout slices](/framework/ux/Masonry/slices/) · [masonry and bento](../masonry/doc/masonry-and-bento.md) |
-| A very wide screen (2000–3440px) to fill | the wide catalogue | Wide layouts, `ux/Masonry/wide/` (being built) · [grid notes, rule 3](../../doc/grid-notes.md#rules-of-thumb-the-owners) |
+| A very wide screen (2000–3440px) to fill | the wide catalogue | [Wide layouts](/framework/ux/Masonry/wide/) · [grid notes: using wide space](../../doc/grid-notes.md#using-wide-space) · [grid notes, rule 3](../../doc/grid-notes.md#rules-of-thumb-the-owners) |
 | 10–300 things to find by eye | filter rail beside a wall | [Gallery](/framework/styles/layouts/gallery/) · `browse()` (this library's own index) |
 | A list where each row opens a detail | list and detail | [List · detail](/framework/styles/layouts/split/) · [Mail](/framework/styles/layouts/mail/) |
 | An app: header, rails, work area | the shell | [App shell](/framework/styles/layouts/shell/) · [Sidebar](/framework/styles/layouts/sidebar/) · [the five-column app layout](../../doc/grid-notes.md#the-five-column-app-layout-up-to-3440px) |
@@ -34,7 +34,7 @@ Start here before you lay out a page, a card wall or an app screen. This page do
 | Grid or flex? Who decides the size? | [grid notes: grid or flex](../../doc/grid-notes.md#grid-or-flex-who-decides-the-size) · [flex defaults](../../doc/grid-notes.md#flex-defaults) · [`auto` vs `1fr`](../../doc/grid-notes.md#auto-versus-1fr) |
 | Cards of uneven height leave holes | [consistent height](../../doc/grid-notes.md#-consistent-height-a-first-class-layout-strategy-the-owner-really-important): grids for fixed heights, masonry for variable |
 | A lone item on the last row | [orphans](../../doc/grid-notes.md#-orphans-one-item-alone-on-the-last-row-the-owners-term) |
-| Big empty areas, clipping | [using the space: no voids](/framework/design/layout/doc/space.md) · [grid notes, rule 3: the wide-screen problem](../../doc/grid-notes.md#rules-of-thumb-the-owners) |
+| Big empty areas, clipping | [grid notes: using wide space](../../doc/grid-notes.md#using-wide-space) · [using the space: no voids](/framework/design/layout/doc/space.md) · [grid notes, rule 3: the wide-screen problem](../../doc/grid-notes.md#rules-of-thumb-the-owners) |
 | Masonry, bento, quads and their cuts | [masonry and bento](../masonry/doc/masonry-and-bento.md) |
 | Sticky: what sticks, and why it does not | [Sticky](/framework/styles/layouts/sticky/) (the one rule: a sticky box sticks inside its parent) |
 | Padding and spacing | [sizing: one pad token](../../doc/sizing.md) · [the design system's seven lengths](/framework/styles/system/) · [grid notes: padding](../../doc/grid-notes.md#padding) |
@@ -47,7 +47,7 @@ Start here before you lay out a page, a card wall or an app screen. This page do
 
 - [**Layouts**](/framework/styles/layouts/) (this library): 40+ layouts as class strings on one filterable wall: Words, Pages, Apps, Reference. **The one place to browse layouts.**
 - [**Layout catalog**](/framework/styles/layouts/catalog/): the same layouts ranked by how many pages use them, with what content each suits.
-- **Wide layouts** (`ux/Masonry/wide/`, being built by another task): layouts for 2000–3440px, and the lead panel class. Link it here when it lands.
+- [**Wide layouts**](/framework/ux/Masonry/wide/): how a whole page uses 2000–3440px, each pattern at its real width; the lead panel class is [`ux/Masonry/Lead.js`](../../../ux/Masonry/Lead.js).
 - [**Layout slices**](/framework/ux/Masonry/slices/): the preset cuts of a quad, and how each collapses at 1000 and 400.
 - [**Sections**](/framework/styles/sections/): fifteen content bands that compose into a page.
 - [**Rules**](/framework/styles/rules/): dos and don'ts, one page each.
