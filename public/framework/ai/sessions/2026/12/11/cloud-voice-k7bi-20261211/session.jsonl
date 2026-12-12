@@ -38,3 +38,8 @@
 {"log":{"at":"2026-12-11T17:00:45-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
 {"log":{"at":"2026-12-11T17:05:45-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
 {"log":{"at":"2026-12-11T17:10:45-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"tool_call":{"at":"2026-12-11T23:48:33.210Z","tool":"shell","args_hash":"e5646a88bd96","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T23:48:38.693Z","tool":"shell","args_hash":"222d7c87d6aa","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T23:50:15.242Z","tool":"shell","args_hash":"d85e311fca5c","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T23:53:52.624Z","tool":"shell","args_hash":"618a71d3e78b","caller":"voice-k7bi"}}
+{"tool_call":{"at":"2026-12-11T23:55:09.877Z","tool":"shell","args_hash":"cd45765972da","caller":"voice-k7bi"}}
