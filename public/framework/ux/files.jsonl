@@ -68,3 +68,4 @@
 {"file":"Form/page.js","nav":{"title":"Check-in","icon":"fact_check","description":"A form from a list: twenty answer types, each a native control that stores one plain value, collected by id."}}
 {"file":"failures.jsonl"}
 {"file":"Masonry/"}
+{"file":"Masonry/page.js","nav":{"title":"Masonry","icon":"dashboard","description":"A View over any List that lays it out as plain columns: each item appended to the shortest one, in list order, live as items stream in."}}

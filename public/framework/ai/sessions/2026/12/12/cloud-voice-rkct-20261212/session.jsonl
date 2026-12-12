@@ -75,3 +75,11 @@
 {"tool_call":{"at":"2026-12-12T09:43:32.462Z","tool":"send_to_agent","args_hash":"4f3b43e270a5","caller":"voice-rkct"}}
 {"tool_call":{"at":"2026-12-12T09:49:34.370Z","tool":"send_to_agent","args_hash":"541edb66bdea","caller":"voice-rkct"}}
 {"log":{"at":"2026-12-12T03:56:17-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-12T04:01:17-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
+{"tool_call":{"at":"2026-12-12T10:03:55.148Z","tool":"send_to_agent","args_hash":"f7af9ace914f","caller":"voice-rkct"}}
+{"log":{"at":"2026-12-12T04:11:17-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-12T04:16:17-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
+{"log":{"at":"2026-12-12T04:21:17-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
+{"log":{"at":"2026-12-12T04:26:17-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"tool_call":{"at":"2026-12-12T10:28:00.328Z","tool":"send_to_agent","args_hash":"9121eadabc46","caller":"voice-rkct"}}
+{"tool_call":{"at":"2026-12-12T10:29:15.543Z","tool":"updates","args_hash":"44136fa355b3","caller":"voice-rkct"}}

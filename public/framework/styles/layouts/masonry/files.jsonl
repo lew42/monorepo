@@ -7,3 +7,5 @@
 {"file":"doc/"}
 {"file":"packed/page.js","nav":{"title":"Packed","icon":"view_compact","description":"The same ragged wall, still reading left to right — and the measuring pass that buys it."}}
 {"file":"failures.jsonl"}
+{"file":"packed/page.js","nav":{"title":"Packed","icon":"view_compact","description":"The same ragged wall with its order kept: each note joins the shortest column, so the first notes stay at the top."}}
+{"file":"masonry.js","gone":true}
