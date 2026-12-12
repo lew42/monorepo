@@ -33,6 +33,7 @@ before it changes.**
 
 ## Watch out
 
+- **Lint reports a P1 `voids` on the two demo boxes at 1920, on purpose.** The Dynamic and Stable boxes end at different heights because that difference is the demo. Since grid cells pad by `%` (2026-12-12, [sizing.md](/framework/styles/doc/sizing.md#grid-cells-pad-by-)) the blank space is smaller (147 → 120px), but the grid is shorter, so it crosses lint's 25% ratio.
 - **Fix a column at its FLOOR, never its ceiling.** Elastic columns fill the row exactly,
   so pinning them at their widest overflows the row the moment a second one opens — and
   the row then scrolls itself to show the new column, which moves what you were reading

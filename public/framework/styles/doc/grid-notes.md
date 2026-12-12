@@ -1,6 +1,6 @@
 # Grid and column layout notes
 
-Working notes for a future simple grid system: a small set of named grid layouts (classes), plus config for wrapping, containers and padding. Nothing here is built yet, and no CSS changed with these notes. Each claim was checked against the specs ([CSS Grid 1, track sizing](https://www.w3.org/TR/css-grid-1/#algo-track-sizing), [CSS Box 3 / CSS 2 percentages](https://www.w3.org/TR/CSS2/box.html#padding-properties), [CSS Containment 3, container units](https://www.w3.org/TR/css-contain-3/#container-lengths)). What exists today: the five layout words ([layout-system.md](./layout-system.md)) and the one pad token ([sizing.md](./sizing.md)).
+Working notes for a future simple grid system: a small set of named grid layouts (classes), plus config for wrapping, containers and padding. Mostly not built yet; what has landed since is marked. Each claim was checked against the specs ([CSS Grid 1, track sizing](https://www.w3.org/TR/css-grid-1/#algo-track-sizing), [CSS Box 3 / CSS 2 percentages](https://www.w3.org/TR/CSS2/box.html#padding-properties), [CSS Containment 3, container units](https://www.w3.org/TR/css-contain-3/#container-lengths)). What exists today: the five layout words ([layout-system.md](./layout-system.md)) and the one pad token ([sizing.md](./sizing.md)).
 
 ## Rules of thumb (the owner's)
 
@@ -13,7 +13,7 @@ Working notes for a future simple grid system: a small set of named grid layouts
 
    Too few items to fill the width is a content question, not just a CSS one.
 4. **Sizing modes, per axis: fill, hug, fixed** (Figma's model, [mapped below](#figma-auto-layout-mapped-to-css)). Roles (sidebar, page, card, chip) carry a default sizing, and they are separate from the sizing modes. A default `div` is fill-x, hug-y.
-5. **A card is a surface, not a layout:** its appearance is background, radius, border or shadow, and padding. A **preview** is a card that stands for a page and is clickable everywhere. The plan: drop `--pad-card` in favour of one `--pad` plus `--size`, with grid children using percentage padding ([why % works per cell](#padding)); not tested yet.
+5. **A card is a surface, not a layout:** its appearance is background, radius, border or shadow, and padding. A **preview** is a card that stands for a page and is clickable everywhere. Grid children now pad by percentage (landed 2026-12-12, [sizing.md](./sizing.md#grid-cells-pad-by-)). Dropping `--pad-card` was tested the same day and fails: cards outside a grid read `cqi` again and double.
 6. **Size intents single / double / quad are column counts** (about 500px each), capped at the columns available. A triple may be more useful than a quad.
 7. **Wide pages: unstack a mobile page by sections, not by text.** At wide widths the sections sit side by side, and each still reads top to bottom at about 500px wide. Avoid CSS multi-column for long text.
 
@@ -150,10 +150,10 @@ So `minmax(0, 75rem)` reaches 75rem **before** any `fr` track gets a pixel. That
 
 ## Padding
 
-- **The token:** `--pad: calc(clamp(1rem, 4cqi, 4rem) * var(--size))` (in `framework.css`; [sizing.md](./sizing.md)).
+- **The token:** `--pad: calc(clamp(1rem, 4cqi, 4rem) * var(--size))` (in `framework.css`; [sizing.md](./sizing.md)). On a `.grid` cell it is `clamp(1rem, 4%, 4rem)` instead (landed 2026-12-12), so it reads the cell.
 - **`cqi` measures the nearest ANCESTOR size container, never the element itself.** With no container above it, it falls back to the viewport (the small viewport), which is how a narrow drawer once got 64px of padding.
 - **Percentage padding resolves against the containing block's inline size** (both top/bottom and left/right):
-  - A **grid item's** containing block is its own grid area, so per-cell padding works. `--pad-card: calc(clamp(1rem, 2.6%, 2em) * var(--size))` is 2.6% of the card's cell.
+  - A **grid item's** containing block is its own grid area, so per-cell padding works. `.grid > *` uses 4% of its cell; `--pad-card: calc(clamp(1rem, 2.6%, 2em) * var(--size))` (`.card`) is 2.6% of it. A cell narrower than its area (a `width`, `justify-self`) still pads by the area.
   - A **flex item's** containing block is the whole flex container, so every item gets the same padding, however narrow it is.
   - In a content-sized track (`auto`), percentage padding counts as 0 while the track is sized, then resolves after; the content can overflow by that amount.
 - **`container-type: inline-size` makes content-sized boxes collapse.** A container's inline size is computed as if it were empty, so anything that sizes to its content shrinks to its padding: a flex item at `flex: 0 1 auto`, a box in an `auto` track, an `inline-block`, any shrink-to-fit box (float, absolute, `width: fit-content`). So don't make every grid item a container; put the container on the cell or column whose width the layout decides.
@@ -163,6 +163,6 @@ So `minmax(0, 75rem)` reaches 75rem **before** any `fr` track gets a pixel. That
 
 ## Open questions
 
-- **Which padding tokens:** one `--pad` (container-relative), plus `--pad-card` (area-relative %), or fold `--pad-card` into `--pad` once every card sits in a container ([sizing.md](./sizing.md), phase 3).
+- **Which padding tokens:** `--pad` (container-relative, and %-of-cell on a grid cell since 2026-12-12) plus `--pad-card`. Folding `--pad-card` into `--pad` was measured and still breaks cards outside grids; it waits for cards to sit in containers ([sizing.md](./sizing.md#grid-cells-pad-by-)).
 - **The set of grid types:** a first guess is the five-column app grid, the centered page, the equal-width wall, the sidebar + main (`auto 1fr`), and a dashboard (spans or areas). How they line up with the five layout words ([layout-system.md](./layout-system.md)) is open.
 - **When to wrap items:** always (a cell box per item), only when the item needs container-relative padding, or never (items pad themselves with `%`).
