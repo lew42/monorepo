@@ -5,6 +5,7 @@
 - [packed](./packed/) — the same wall with its order kept, drawn by `ux/Masonry` ([readme](./packed/readme.md))
 - [doc/decisions.md](./doc/decisions.md) — the record (CSS columns vs order kept, the traps)
 - [doc/masonry-list.md](./doc/masonry-list.md) — why `ux/Masonry` is a View over a List, the placements weighed, and the owner's pick (plain columns)
+- [doc/masonry-and-bento.md](./doc/masonry-and-bento.md) — the design for what comes next (not built): unequal columns, nesting, Bento's size-intent spans and fillers, a width catalogue to 3440px
 
 ## Use
 ```js

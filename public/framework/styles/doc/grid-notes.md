@@ -91,6 +91,7 @@ So `minmax(0, 75rem)` reaches 75rem **before** any `fr` track gets a pixel. That
 - **Cap the columns at wide screens:** `minmax(max(16rem, 100% / 6), 1fr)` keeps at most six. Mind the gap: six columns of `100% / 6` plus five gaps is wider than 100%, so this gives five; for exactly six, use `(100% - 5 * var(--gap)) / 6`.
 - **`auto-fill` versus `auto-fit`:** `auto-fill` keeps empty tracks, so a short row keeps its card width; `auto-fit` collapses them, so two cards stretch across the whole row.
 - **Unequal and dashboard layouts:** `grid-column: span 2` on the big items, or named `grid-template-areas`. `grid-auto-flow: dense` back-fills the holes that spans leave, but it moves items out of DOM order (keyboard and screen-reader order no longer match what you see).
+- **Masonry and Bento** (cards of uneven height; size-intent spans, fillers, nesting, and a computed width catalogue up to 3440px): [masonry-and-bento.md](../layouts/masonry/doc/masonry-and-bento.md), the one source of truth. The built part is [ux/Masonry](../../ux/Masonry/readme.md).
 
 ## Padding
 

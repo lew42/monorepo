@@ -36,6 +36,7 @@ class Board extends Masonry {
 - **Not tested in node beyond `Lanes`**: `Masonry` needs layout. The demo is checked headless: no overlap, streaming moves no existing card, remove and reverse keep the same nodes.
 
 ## More
+- What comes next (designed, not built): unequal columns, nesting, and Bento: [masonry-and-bento.md](../../styles/layouts/masonry/doc/masonry-and-bento.md).
 - Why this shape, and what was weighed (transforms, grid row-spans, CSS columns, native `grid-lanes`): [masonry-list.md](../../styles/layouts/masonry/doc/masonry-list.md). The owner chose plain columns over transforms (2026-12-12).
 - The CSS-columns wall and this one side by side: [styles/layouts/masonry](/framework/styles/layouts/masonry/) · [Packed](/framework/styles/layouts/masonry/packed/) (this class).
 - Not migrated: `L42Cols`' `masonry: true` ([lew42/L42Cols.js](../../lew42/L42Cols.js)) still packs biggest-first into its own size-container columns for the design site's card groups; moving it here would change card order on those pages.
