@@ -150,6 +150,18 @@ export const posts = [
 
 	{
 		section: "ai",
+		name: "marketplace-coin",
+		title: "The phases of building an online marketplace with its own coin",
+		date: "2026-12-12",
+		description: "Closed-loop copper coins first, then spend sinks, a platform for builders, and cash-out last. The order that keeps a marketplace currency out of money-transmitter trouble, and why no universal web currency has stuck.",
+
+		// `card.png` is a 1200x628 render of the title over three coins, made for the social card.
+		card_image: "/blog/ai/marketplace-coin/card.png",
+		alt: "Three coins, copper, silver and gold, above the title of the post.",
+	},
+
+	{
+		section: "ai",
 		name: "aggregator-content",
 		title: "Aggregator content: commentary on other creators' clips, plus a lightweight video index",
 		date: "2026-11-10",

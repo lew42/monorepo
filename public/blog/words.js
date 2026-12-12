@@ -3,6 +3,7 @@
    `posts.js` reads this to say how long a post is; the words-per-minute is there. */
 export default {
 	"framework/css-sizing-is-weird": 1750,
+	"ai/marketplace-coin": 907,
 	"ai/meet-the-right-people": 2337,
 	"ai/aggregator-content": 1062,
 	"framework/class-cards": 299,
