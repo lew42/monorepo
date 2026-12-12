@@ -24,7 +24,20 @@ here instead of starting it. You pick what runs next. Each line links to its bri
   - **Phase 4b:** make `--gap` and `--flow` read the kit's spacing scale.
   - **Figma:** set muted text to 60% and check links pass AA contrast.
 
-- **Wide layouts, the next pages** (2026-12-12, [task](sessions/2026/12/12/spawned/mastermind-wide-layouts/), [catalogue](/framework/ux/Masonry/wide/)): put the lead panel (`ux/Masonry/Lead.js`) on the other index pages that still open with a 40em intro over a wall (`/framework/ui/`, `/framework/core/`, `/framework/ext/`), about 20 minutes each. Also seen: a Doc page's cards paint over its sticky tab bar when scrolled (`/framework/ux/Masonry/`, pre-existing); the sidebar's active-item icon is 2.59:1 contrast and trips the lint gate on every new page.
+- **Wide layouts: put the lead panel on the other index pages** (2026-12-12, [task](sessions/2026/12/12/spawned/mastermind-wide-layouts/), [catalogue](/framework/ux/Masonry/wide/)). The panel is [Lead.js](/framework/ux/Masonry/Lead.js). About 20 minutes each.
+  - [ ] [/framework/ui/](/framework/ui/)
+  - [ ] [/framework/core/](/framework/core/)
+  - [ ] [/framework/ext/](/framework/ext/)
+  - [ ] **Bug:** a Doc page's cards paint over its sticky tab bar when scrolled, e.g. [/framework/ux/Masonry/](/framework/ux/Masonry/) (already there before this task).
+  - [ ] **Bug:** the sidebar's active-item icon has 2.59:1 contrast, which trips the lint gate on every new page.
+
+- **Layout system: what the 2026-12-12 voice session left open** ([handoff](sessions/2026/12/12/cloud-voice-rkct-20261212/handoff.md)):
+  - [ ] **l42 migration, the remaining steps** (the colour bridge and the rest): [l42-tokens.md](/framework/styles/doc/l42-tokens.md).
+  - [ ] **One old masonry system is still on a few design pages;** switching them to [ux/Masonry](/framework/ux/Masonry/) reorders their cards. Rules: [masonry-and-bento.md](/framework/styles/layouts/masonry/doc/masonry-and-bento.md).
+  - [ ] **Five overlapping layout pages,** each with a recommendation, for you to pick: [which-layout.md §5](/framework/styles/layouts/doc/which-layout.md) (live on [Which layout when](/framework/styles/layouts/which/)).
+  - [ ] **One ImageViewer that adopts ZoomPan.js** (design repo): the design site's [layout-audit.md](../../../../design/docs/ui-kit/layout-audit.md), recommendations.
+  - [ ] **Lint `voids` P1 on /imagine/paging/navigation/ at 1920** after the % padding change: require an absolute gap too, not only a ratio; logged on [lint's improvements](/framework/lew42/lint/improvements.jsonl).
+  - [ ] **Bento is designed, not built:** [masonry-and-bento.md](/framework/styles/layouts/masonry/doc/masonry-and-bento.md).
 
 - **Lint gate: log design and starter commits** (2026-12-01, [task](sessions/2026/12/01/spawned/mastermind-lint-gate/)): the gate checks those repos by date (their commits since the task began), because they have no CommitLog hook (design's post-commit is Git LFS's). Chaining `Server/git-hooks/CommitLog.mjs` into their post-commit, and into new repos (`Servex/NewRepo.js`), would make it exact. About 30 minutes.
 
