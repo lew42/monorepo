@@ -40,7 +40,7 @@ const demos = {
 			div.c("flex gap v-center split pad", () => {
 				span.c("h4", word);
 				span.c("muted", `${3 + i} items`);
-			}).style({ position: "sticky", top: "0", zIndex: "1", "--pad": "0.5em 1em", background: "var(--light)", borderBlock: "1px solid var(--line)" });
+			}).style({ position: "sticky", top: "0", zIndex: "1", "--pad": "0.75em 1em", background: "var(--light)", borderBlock: "1px solid var(--line)" });
 			div.c("grid gap auto pad", () => { for (let k = 0; k < 6; k++) div.c("wash").style({ height: "4em", borderRadius: "var(--radius)" }); })
 				.style({ "--column": "8em", "--pad": "1em" });
 		}))),
@@ -52,10 +52,10 @@ const demos = {
 			p(site.blurb);
 			div.c("flex gap wrap", () => { button.c("prim", "Start"); button("Docs"); });
 		}).style({
-			flex: "0 1 22em", position: "sticky", top: "1em", alignSelf: "start",
-			height: "var(--lead-h)", justifyContent: "center",
+			flex: "0 0 40%", maxWidth: "22em", position: "sticky", top: "1em", alignSelf: "start",
+			minHeight: "var(--lead-h)", justifyContent: "safe center",
 		});
-		div.c("flex v gap flex-1", () => site.sections(8)).style({ minWidth: "0" });
+		div.c("flex v gap", () => site.sections(8)).style({ flex: "1 1 0", minWidth: "0" });
 	}).style({ ...inset, "--lead-h": "calc(26em - 2em)" }), "26em"),
 
 	footers: () => div.c("flex gap wrap", () => {
@@ -65,7 +65,7 @@ const demos = {
 			scroller(() => div.c("flex v", () => {
 				div.c("flex v gap pad", () => prose(6)).style(inset);
 				footer.c("flex gap v-center split pad", () => { span.c("muted", "3 changes"); button.c("prim", "Save"); })
-					.style({ position: "sticky", bottom: "0", "--pad": "0.6em 1em", background: "var(--light)", borderTop: "1px solid var(--line)" });
+					.style({ position: "sticky", bottom: "0", "--pad": "0.75em 1em", background: "var(--light)", borderTop: "1px solid var(--line)" });
 			}), "18em");
 		}).style({ flex: "1 1 18em", minWidth: "0" });
 
@@ -74,7 +74,7 @@ const demos = {
 			span.c("h4", "At the bottom of a short page");
 			scroller(() => div.c("flex v", () => {
 				div.c("flex v gap pad flex-1", () => prose(1)).style(inset);
-				footer.c("pad muted", "© Aurora · the footer").style({ "--pad": "0.6em 1em", background: "var(--light)", borderTop: "1px solid var(--line)" });
+				footer.c("pad muted", "© Aurora · the footer").style({ "--pad": "0.75em 1em", background: "var(--light)", borderTop: "1px solid var(--line)" });
 			}).style({ minHeight: "100%" }), "18em");
 		}).style({ flex: "1 1 18em", minWidth: "0" });
 	}),
@@ -133,9 +133,9 @@ export default new Page({
 			demos.bars);
 
 		this.split_demo("Lead panel: a centred side panel beside a scrolling column",
-			"The panel is sticky, as tall as the screen, and centres its content; the column beside it scrolls. On a wide screen this keeps the intro or the controls in view and uses the width. **Proposed name: lead panel.** The class is being built as `ux/Masonry/Lead.js` (`new Lead({lead, main, align: \"center\"})`, see [Wide layouts](/framework/ux/Masonry/wide/)); once it lands this demo moves onto it. Some empty space under a narrow panel is fine when the column beside it fills the rest.",
+			"The panel is sticky, as tall as the screen, and centres its content; the column beside it scrolls. On a wide screen this keeps the intro or the controls in view and uses the width. **Proposed name: lead panel.** The class is being built as `ux/Masonry/Lead.js` (`new Lead({lead, main, align: \"center\"})`, see [Wide layouts](/framework/ux/Masonry/wide/)); once it lands this demo moves onto it. Some empty space under a narrow panel is fine when the column beside it fills the rest. Use `min-height` and `safe center`, so a panel taller than the screen grows downward instead of losing its top.",
 			demos.lead,
-			"```css\n.lead {\n\tposition: sticky; top: 0; height: 100dvh; align-self: start;\n\tdisplay: flex; flex-direction: column; justify-content: center;\n}\n```");
+			"```css\n.lead {\n\tposition: sticky; top: 0; min-height: 100dvh; align-self: start;\n\tdisplay: flex; flex-direction: column; justify-content: safe center;\n}\n```");
 
 		this.split_demo("Sticky footers",
 			"Two different things share the name. **Pinned:** `position: sticky` with `bottom: 0` keeps an action bar on screen while you scroll. **At the bottom:** on a short page, a flex column whose main part is `flex: 1` pushes the footer down; no sticky needed.",
