@@ -1,0 +1,122 @@
+@layer base, theme, site, util;
+
+@layer theme {
+
+	/* ── the catalogue around the patterns ── */
+	.ux-wide-pattern { display: flex; flex-direction: column; gap: var(--gap); margin-block-end: calc(var(--gap) * 3); scroll-margin-top: var(--gap); }
+	.ux-wide-pattern > :is(h2, p) { margin: 0; }
+	.ux-wide-pattern > p { max-width: 65ch; }
+	.ux-wide-avoid { margin-inline-start: 0.6em; padding: 0.1em 0.5em; border-radius: var(--radius); background: var(--wash); color: var(--subtle); font-size: 0.6em; vertical-align: middle; text-transform: uppercase; letter-spacing: 0.05em; }
+	.ux-wide-picker, .ux-wide-index { display: flex; flex-direction: column; gap: 0.5em; }
+	.ux-wide-picker > *, .ux-wide-index > * { margin: 0; }
+	/* Stacked (a phone, 1000): the list of ten patterns would push the first one far below the fold; the patterns
+	   follow right after, so the list is only worth its space beside them. */
+	@container lead (width < 56em) { .ux-wide-index { display: none; } }
+
+	/* ── a screen: the frame at a real page-area width, zoomed to fit (page.js sets width, font-size, --fold, zoom) ── */
+	.ux-wide-screen { min-width: 0; }
+	.ux-wide-frame {
+		position: relative;
+		container: screen / inline-size;
+		min-height: var(--fold);
+		max-height: calc(var(--fold) * 1.35);
+		overflow: hidden;
+		background: var(--base);
+		border: 1px solid var(--line);   /* a border, not a shadow: the mask below would erase a shadow */
+		border-radius: var(--radius);
+		mask-image: linear-gradient(to bottom, black calc(100% - 3em), transparent);
+	}
+
+	/* The page area inside it: the page's own gutters, the same formula as `.page` (core/Page/Page.css). */
+	.ux-wide-page {
+		display: flex;
+		flex-direction: column;
+		gap: calc(var(--gap) * 1.5);
+		padding: clamp(1.5em, 4%, 3em) clamp(2em, 4%, 5em);
+	}
+	.ux-wide-page-bleed { padding: 0; gap: 0; }
+
+	/* The fold: what this screen shows before any scrolling. */
+	/* The line sits just inside the fold and its label above it, so neither is cut off when the frame ends there. */
+	.ux-wide-fold { position: absolute; inset-inline: 0; top: calc(var(--fold) - 3px); border-top: 3px dashed var(--prime); pointer-events: none; }
+	.ux-wide-fold > span { position: absolute; inset-inline-end: 1em; bottom: 0.3em; color: var(--prime-ink); font-weight: 600; font-size: 1.4em; }
+
+	/* ── the stand-in content ── */
+	.ux-wide-page :is(h2, h3, p) { margin: 0; }
+	.ux-wide-h1 { font-size: 2.6em; line-height: 1.1; }
+	.ux-wide-section { display: flex; flex-direction: column; gap: 0.6em; min-width: 0; }
+	.ux-wide-section > p { max-width: 65ch; }
+	.ux-wide-card { display: flex; flex-direction: column; gap: 0.5em; min-width: 0; }
+	.ux-wide-card > * { margin: 0; }
+	.ux-wide-thumb { aspect-ratio: 16 / 10; max-height: 10em; border-radius: var(--radius); background: var(--wash); }
+	.ux-wide-card-title { display: flex; align-items: center; gap: 0.4em; font-weight: 600; }
+	.ux-wide-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+	.ux-wide-stat { display: flex; flex-direction: column; gap: 0.2em; }
+	.ux-wide-stat > * { margin: 0; }
+	.ux-wide-stat-n { font-size: 2em; font-weight: 800; line-height: 1.1; }
+	.ux-wide-figure { aspect-ratio: 21 / 9; min-height: 6em; border-radius: var(--radius); background: var(--wash); }
+	.ux-wide-row-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+	/* Before: the 40em measure and the old 14em wall. */
+	.ux-wide-measure { max-width: 40em; display: flex; flex-direction: column; gap: var(--gap); }
+	.ux-wide-tiny-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14em, 100%), 1fr)); gap: var(--gap); align-items: start; }
+	.ux-wide-tiny-wall .ux-wide-thumb { max-height: 5em; }
+
+	/* A plain grid of consistent-height cards. `auto-fit`, not `auto-fill`: a small fixed set (two to six cards) stretches
+	   across its row instead of leaving empty tracks after it, the void this page is about. `-2` is at most two across
+	   (four cards in a double: two rows of two, never three and a hole); `-stats` small tiles. */
+	.ux-wide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15em, 100%), 1fr)); gap: var(--gap); }
+	.ux-wide-grid-2 { grid-template-columns: repeat(auto-fit, minmax(max(min(13em, 100%), (100% - var(--gap)) / 2), 1fr)); }
+	.ux-wide-grid-row { grid-template-columns: repeat(auto-fit, minmax(min(11em, 100%), 1fr)); }   /* six small cards that stay one row down to 1920 + drawer */
+	.ux-wide-grid-stats { grid-template-columns: repeat(auto-fit, minmax(min(9em, 100%), 1fr)); }
+
+	/* Sections side by side, each at reading width; one column on a narrow screen. */
+	.ux-wide-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22em, 100%), 1fr)); gap: calc(var(--gap) * 2); }
+
+	/* A short lead beside its numbers. */
+	.ux-wide-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--gap) * 2); align-items: center; }
+	@container screen (width >= 60em) { .ux-wide-split { grid-template-columns: clamp(16em, 30%, 30em) minmax(0, 1fr); } }
+
+	/* Bands: full width, each pads itself with the page's gutters; alternate bands sit on the card surface. */
+	.ux-wide-band { padding: clamp(1.5em, 3%, 3em) clamp(2em, 4%, 5em); }
+	.ux-wide-band-alt { background: var(--surface); border-block: 1px solid var(--line); }
+
+	/* Full-height columns: each a stack, split by a divider so the reader sees three (or two) separate reads. */
+	.ux-wide-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--gap) * 3); align-items: start; }
+	@container screen (width >= 70em) { .ux-wide-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+	@container screen (width >= 50em) { .ux-wide-columns-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	/* The divider is a pseudo-element in the middle of the gap (a line between two reads, not a painted box). */
+	.ux-wide-column { position: relative; display: flex; flex-direction: column; gap: calc(var(--gap) * 1.2); min-width: 0; }
+	.ux-wide-column + .ux-wide-column::before { content: ""; position: absolute; inset-inline: 0; top: calc(var(--gap) * -1.5); height: 1px; background: var(--line); }
+	@container screen (width >= 70em) {
+		.ux-wide-column + .ux-wide-column::before { inset-inline: auto; inset-block: 0; inset-inline-start: calc(var(--gap) * -1.5); width: 1px; height: auto; }
+	}
+	@container screen (50em <= width < 70em) {
+		.ux-wide-columns-2 > .ux-wide-column + .ux-wide-column::before { inset-inline: auto; inset-block: 0; inset-inline-start: calc(var(--gap) * -1.5); width: 1px; height: auto; }
+	}
+	/* The column's head and its accent rule (a pseudo-element: a rule under a heading is not a painted box around it). */
+	.ux-wide-col-head { font-size: 1.6em; }
+	.ux-wide-col-head::after { content: ""; display: block; height: 3px; margin-top: 0.3em; border-radius: 2px; background: var(--prime); }
+
+	/* Dashboard: a grid of panels filling the fold, no page scroll; panels clip their own content. */
+	.ux-wide-dash {
+		display: grid;
+		gap: var(--gap);
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.ux-wide-dash > .card { display: flex; flex-direction: column; gap: 0.7em; min-height: 0; overflow: hidden; }
+	.ux-wide-dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10em, 100%), 1fr)); gap: var(--gap); }
+	@container screen (width >= 60em) {
+		.ux-wide-dash {
+			height: calc(var(--fold) - 6em);
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+			grid-template-areas: "stats stats stats" "chart chart list" "table table list";
+		}
+		.ux-wide-dash-stats { grid-area: stats; }
+		.ux-wide-dash-chart { grid-area: chart; }
+		.ux-wide-dash-list { grid-area: list; }
+		.ux-wide-dash-table { grid-area: table; }
+		.ux-wide-dash-chart > .ux-wide-figure { flex: 1; aspect-ratio: auto; }
+	}
+}

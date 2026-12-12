@@ -1,6 +1,6 @@
 # Grid and column layout notes
 
-Working notes for a future simple grid system: a small set of named grid layouts (classes), plus config for wrapping, containers and padding. Mostly not built yet; what has landed since is marked. Each claim was checked against the specs ([CSS Grid 1, track sizing](https://www.w3.org/TR/css-grid-1/#algo-track-sizing), [CSS Box 3 / CSS 2 percentages](https://www.w3.org/TR/CSS2/box.html#padding-properties), [CSS Containment 3, container units](https://www.w3.org/TR/css-contain-3/#container-lengths)). What exists today: the five layout words ([layout-system.md](./layout-system.md)) and the one pad token ([sizing.md](./sizing.md)).
+Working notes for a future simple grid system: a small set of named grid layouts (classes), plus config for wrapping, containers and padding. Mostly not built yet; what has landed since is marked ([Using wide space](#using-wide-space) links the `Lead` class and the Wide layouts catalogue). Each claim was checked against the specs ([CSS Grid 1, track sizing](https://www.w3.org/TR/css-grid-1/#algo-track-sizing), [CSS Box 3 / CSS 2 percentages](https://www.w3.org/TR/CSS2/box.html#padding-properties), [CSS Containment 3, container units](https://www.w3.org/TR/css-contain-3/#container-lengths)). What exists today: the five layout words ([layout-system.md](./layout-system.md)) and the one pad token ([sizing.md](./sizing.md)).
 
 ## Rules of thumb (the owner's)
 
@@ -11,11 +11,53 @@ Working notes for a future simple grid system: a small set of named grid layouts
    - on hero and home pages, design the item count for the widest layout;
    - otherwise, cap the section's max width and centre it, or let a few items span (bento).
 
-   Too few items to fill the width is a content question, not just a CSS one.
+   Too few items to fill the width is a content question, not just a CSS one. The whole-page version of this: [Using wide space](#using-wide-space).
 4. **Sizing modes, per axis: fill, hug, fixed** (Figma's model, [mapped below](#figma-auto-layout-mapped-to-css)). Roles (sidebar, page, card, chip) carry a default sizing, and they are separate from the sizing modes. A default `div` is fill-x, hug-y.
 5. **A card is a surface, not a layout:** its appearance is background, radius, border or shadow, and padding. A **preview** is a card that stands for a page and is clickable everywhere. Grid children now pad by percentage (landed 2026-12-12, [sizing.md](./sizing.md#grid-cells-pad-by-)). Dropping `--pad-card` was tested the same day and fails: cards outside a grid read `cqi` again and double.
 6. **Size intents single / double / quad are column counts** (about 500px each), capped at the columns available. A triple may be more useful than a quad.
 7. **Wide pages: unstack a mobile page by sections, not by text.** At wide widths the sections sit side by side, and each still reads top to bottom at about 500px wide. Avoid CSS multi-column for long text.
+
+## Using wide space
+
+**Never let a single paragraph own a whole row and kill all the space beside it.** A wide screen is not a phone column made wider: plan every page for how it uses horizontal space. Not everything has to be filled, but no big voids by default. (The owner, 2026-12-12: on `/framework/ux/` at 3440 the title and a few narrow paragraphs sat left-aligned, about 80% of the first band was empty canvas, and the previews sat below it, small and zoomed out.) Every option, drawn at each screen's real width: **[Wide layouts](/framework/ux/Masonry/wide/)**.
+
+**The width you really have is the page area, not the screen.** The left nav is always there, and some pages open the right drawer. Measured on `/framework/ux/`:
+
+| Screen | Page area | With the right drawer |
+|---|---|---|
+| 3440 | 3152px | 2848px |
+| 1920 | 1664px | 1360px |
+| 1000 | 766px (the sidebar stays) | — |
+| 400 | 400px | — |
+
+**Plan a page: the checklist.**
+1. **How many things?** The intro, the sections, the cards. One paragraph alone is never a row.
+2. **How big is each?** A card is a single (about 500px), a double (about 1000) or a quad (about 2000). Text reads at 65ch at most (500 to 650px), so a wide area holds several reading columns, never one long line.
+3. **Which split?** Pick a pattern below. Five cards on a 3000px row is a content question too: more items per row, or fewer, bigger ones.
+4. **What is above the fold** at 3440 and at 1920? The intro and the first real content should both show before any scroll.
+5. **Check it** at 400, 1000, 1920 (with and without the drawer) and 3440, and run the lint.
+
+**The patterns** (each live on [Wide layouts](/framework/ux/Masonry/wide/)):
+
+| Pattern | Use it for | Built with |
+|---|---|---|
+| **Lead panel beside a wall**: the title and the intro in a narrow column (about one single), the cards filling the rest | any index page ([`/framework/ux/`](/framework/ux/)) | `Lead` + `Masonry` |
+| **Sticky lead panel**: the description and the controls left of a demo, sticky and centred | a demo whose content grows ([`/framework/ux/Masonry/`](/framework/ux/Masonry/)) | `Lead({ align: "center" })` |
+| **The intro as the first masonry item** | the cheapest fix; the intro scrolls away | `Masonry` |
+| **Full-bleed sections as rows**: each band edge to edge, splitting its own content | home and landing pages | bands + a grid or `Lead` per band |
+| **Full-height columns** (two of about 1500, or three of about 1000) | long pages of separate reads | a grid of column stacks |
+| **Several rows above the fold**: short rows of different things | overviews | short rows, consistent-height cards |
+| **Dashboard**: fixed panels filling the screen, no page scroll | status and tools | grid areas, fixed heights |
+| **Sections that make their own columns**: a cut row whose slots each lay out their cards | a section index | `Slice` |
+
+⚠ **Several reading columns cost visual hierarchy.** The reader must know to read left, then centre, then right, before scrolling. Head and number each column, and keep strong spacing (a wide gap, a divider) between them. A dashboard cares less: the eye jumps anywhere.
+
+**The sticky lead panel** (the owner, 2026-12-12: "adding items pushed them out of view and forced scrolling up and down"). The panel is a grid cell stretched to its row's height; the box inside it is `position: sticky; top: 0` with `height: min(100%, 100dvh - <top chrome>)` and flex centring (`justify-content: safe center`, so a panel taller than the screen keeps its first lines). It stays in view while the wall grows and stops at the end of its section. Below about 1000px it stacks above the content as a normal block, not sticky. A newly added item flashes where it lands (`Masonry.arrived()`) and is scrolled into view (`scrollIntoView({ block: "nearest" })`). The class: [ux/Masonry/Lead.js](../../ux/Masonry/Lead.js).
+
+**Small rules that came out of it:**
+- **A small fixed set uses `auto-fit`, not `auto-fill`**: two to six cards stretch across their row instead of leaving empty tracks after them. `auto-fill` is right for a wall that keeps growing.
+- **A Masonry never makes more columns than it has items** (`Masonry.columns()`), so four sections at 3440 are four reading columns, not four and two empty ones.
+- **The parent may size its previews**: `/framework/ux/` zooms its module thumbs in (`ux.css`), because a thumb drawn for a 14em card reads as zoomed out in a 440px one.
 
 ## ⚠ Consistent height: a first-class layout strategy (the owner: really important)
 

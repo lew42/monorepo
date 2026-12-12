@@ -1,4 +1,24 @@
+@layer base, theme, site, util;
+
 @layer theme {
+
+	/* The module wall beside the lead panel (page.js, `wall()`): a Masonry whose cards are about 440px wide. The
+	   modules' own previews render at `zoom-50` (Course's `zoom-25` is left alone: scaled up, its text met the thumb's edge, a lint P0), sized for the old 14em cards; at this width they read
+	   as zoomed out, so the wall (the parent may override a preview's size, grid-notes.md) shows them larger and
+	   lets a thumb grow taller before it fades. */
+	.ux-index-wall { --stage-max: 20em; }
+	/* A wider gap between cards than the token: each caption sits 0.35em under its own thumb (Page.css), and at the
+	   token gap (16px at 1920) a caption read as the heading of the card below it (review, 2026-12-12). Set on the
+	   columns too: every element computes its own `--gap` (framework.css), so it does not inherit. */
+	.ux-index-wall, .ux-index-wall > .ux-masonry-col { --gap: 1.75em; }
+	.ux-index-wall .page-preview-thumb > .zoom-50 { zoom: 0.75; }
+	/* `pad` inside a quarter-size render is a quarter of a pad (4px): text met the thumb's edge (lint P0, live before
+	   this page changed too). 3em at that zoom is about 12px. */
+	.ux-index-wall .page-preview-thumb > .zoom-25 { --pad: 3em; }   /* the token, not `padding`: `.pad` sits in the util layer and wins */
+
+	/* The long-form sections under the wall, side by side: no background, so no padding; each reads top to bottom. */
+	.ux-index-section { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+	.ux-index-section > * { margin: 0; }
 
 	/* The reject flag on a module card — `page.js`'s `wall()`. It lands on
 	   `.page-preview` (Page.css), which is already `position: relative`, so this only

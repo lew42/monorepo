@@ -11,3 +11,11 @@
 {"file":"Slice.js"}
 {"file":"Slice.test.mjs"}
 {"file":"slices/page.js","nav":{"title":"Layout slices","icon":"view_quilt","description":"Every way to cut the space into single, double and quad widths, and how each row collapses at 1000 and 400."}}
+{"file":"failures.jsonl","gone":true}
+{"file":"Lead.js"}
+{"file":"Lead.css"}
+{"file":"wide/page.js","nav":{"title":"Wide layouts","icon":"width_wide","description":"Ways to use a 2000-3440px screen: a lead panel beside a wall, full-bleed bands, full-height columns, rows above the fold, dashboards. Each drawn at the real width of the screen you pick."}}
+{"file":"Lead.test.mjs"}
+{"file":"wide/"}
+{"file":"failures.jsonl"}
+{"file":"wide/page.js","nav":{"title":"Before: a phone column, stretched","icon":"width_wide","description":"Ways to use a 2000-3440px screen: a lead panel beside a wall, full-bleed bands, full-height columns, rows above the fold, dashboards. Each drawn at the real width of the screen you pick."}}
