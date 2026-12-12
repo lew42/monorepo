@@ -18,7 +18,7 @@ Landed (phase 1b, 2026-12-01): lifted unchanged into `framework.css` as `--pad`;
 `--l42-pad` is now `var(--pad)`. One formula, one place. `--pad-card` keeps its own `%` formula
 for now: aliased to `--pad`, a card in a narrow box with no container above it read the window
 (64px of padding in the dev bar's 280px drawer). It folds in once those boxes sit in containers
-(phase 3). The drawer (`ext/drawer/drawer.css`) is a size container for the same reason. Figma's three Scale modes (mobile/default/desktop) are gone from the web entirely — every
+(phase 3); retested 2026-12-12, still needed ([below](#grid-cells-pad-by-)). The drawer (`ext/drawer/drawer.css`) is a size container for the same reason. Figma's three Scale modes (mobile/default/desktop) are gone from the web entirely — every
 `.l42-section`, `.l42-cols` column, `.l42-sidebar`, `.l42-screen-frame` and `.l42-board-body`
 (the kit's own classes, unchanged, phase 1) is a size container (`container-type: inline-size`),
 so a box's pad follows the width of the section or column it sits in (never its own width: a box
@@ -44,17 +44,71 @@ all read 64px). A column reads the `--l42-s`/body screen ramp for its own pad in
 (`l42.css`, right after the container-type rule; the framework's own `.cols > *` carries the
 identical exception, on `--pad` directly, `framework.css`) — only its own padding; its children
 still read its real width correctly, since it's still a legitimate container for whatever it
-holds. The same self-reference problem also hits any `.surface`/`.card`/`.pad` box dropped
-straight into `.grid.auto`/`.flex.auto` (the framework's generic auto-fit/auto-fill row or grid,
-~90+60 call sites, found live on `/framework/`'s five stat tiles) — its fix is the OLD
-`--pad-card` formula (a plain `%`, which always resolves against the box's own real containing
-block, container or none) rather than the cols-column's flat em multiple, because these cells
-can be any width, not consistently as wide as an `.l42-cols`/`.cols` column.
+holds. The same self-reference problem hits any padded box dropped straight into a `.grid`
+or a `.flex.auto` row (found live on `/framework/`'s five stat tiles). A grid cell now pads by
+`%` (next section). A `.flex.auto` item still takes the OLD `--pad-card` formula: a flex item's
+`%` reads the whole row, not the item, so the full 4% would be too much there.
+
+## Grid cells pad by %
+
+Landed 2026-12-12 (gap-pad-unify). Every direct child of a framework `.grid` gets the same
+token, written in `%` instead of `cqi`:
+
+```css
+.grid > * { --pad: calc(clamp(1rem, 4%, 4rem) * var(--size)); }   /* framework.css */
+```
+
+A grid item's containing block is its own grid area, so `4%` is 4% of the cell: the "4% of the
+box, 16–64px" every other box gets. With `cqi` a cell read the row above it (or the window), so
+narrow cells got the 64px ceiling. It replaces the `.grid.auto` half of the old exception.
+
+**Measured.** A census loaded all 113 pages that use `.grid` twice at 1920 (before and after):
+68 of 3,472 grid cells, on 14 pages, changed padding, and none overflowed. Most are fixes: a
+160px note card 64 → 16px (`/notes/`), the paging cards 64 → 16px
+(`/imagine/paging/navigation/`, where it also cleared 56 P0 overflow findings at 3440). Cards
+in an auto grid that took the old 2.6% move to 4% (a 614px card: 16 → 24.5px). The design site
+and the 8 pages measured for the gap did not change. Lint on the 14 pages, 400/1920/3440: no new
+P0; one P1 `voids` on the paging lab, where the same blank space (147 → 120px) now crosses lint's
+25% line because the grid got shorter.
+
+**Caveats.** A cell narrower than its area (a `width`, a `justify-self`) pads by the area's
+width (`/framework/styles/layouts/space/`: a 259px box in a 1035px area, 27 → 41px). In an
+`auto` track a `%` counts as 0 while the track is sized, then resolves, so content can overflow
+by the padding; the census found no case of it. Nested boxes are safe: every element declares
+its own `--pad` (`:where(*)`), so nothing inherits the cell's `%`, except a rule that says
+`inherit` (`.l42-card > .l42-card-image`, an `.l42-card` that is a `.grid` cell would bleed 4%
+of the card's content box instead of the card; none found).
+
+**`--pad-card` is still needed.** Aliased to `--pad` (`--pad-card: var(--pad)`), a card outside
+a grid reads `cqi` again: 715 of 59,072 elements on 22 of the first pages checked changed, cards
+doubled (a 1351px card 32 → 64px), and 18 boxes went to 0 (the `.flex.auto` rule points
+`--pad` back at `--pad-card`, a cycle). It can fold in only once cards sit in containers.
 
 `--l42-pad-min`/`-max` are gone (phase 1b): nothing on the site ever set them (checked by
-`git grep`), so the indirection they existed for had no caller. `--l42-gap-min`/`-max` are
-UNCHANGED — the brief scoped the drop to pad, and `--l42-gap` itself isn't merging into `--gap`
-this phase (below), so its own knobs stay even though nothing sets them either, yet.
+`git grep`), so the indirection they existed for had no caller. `--l42-gap-min`/`-max` went the
+same way with the gap (below).
+
+## The one gap
+
+The space between things in a row or a stack is one token too, the framework's `--gap`:
+
+```css
+--gap: calc(clamp(1em, 1.5cqi - 0.3em, 2.4em) * var(--size));   /* framework.css; --l42-gap: var(--gap) */
+```
+
+Landed 2026-12-12 (gap-pad-unify): the kit's `--l42-gap` is now an alias of `--gap`, the same
+move phase 1b made for pad. Before, the kit had its own `clamp(1rem, 2.5cqi, 3.75rem)`: in a
+1600px container that was 40px against `--gap`'s 19px. The framework's formula won, because it
+has 1,127 uses against the kit's 14, it was tuned by the owner's own verdicts (its ceiling sits
+under `--flow`'s, [decisions.md](decisions.md)), and it scales with `--size`. The alternative,
+the kit's formula in `--gap`, would have doubled every gap on the site at 1920.
+
+What changed, measured on 8 pages (blog, `/framework/ux/`, `ux/Masonry`, the masonry layouts,
+`/framework/`, and the design site's home, `/system/` and `/layout/padding/`) at 400, 1920 and
+3440: lint findings identical before and after; only kit boxes moved. A kit gap in a wide box
+went from 48–60px to 23–43px (the design home's card wall: 48 → 24px at 1920, 60 → 43px at
+3440), and from 16 to 14px at 400 (`1em` is 14px there, `1rem` is 16). A `cols` column keeps its
+own `--l42-gap: var(--l42-size-2)` exception (`l42.css`), for the same reason as its pad.
 
 ## The page root: `flush`
 

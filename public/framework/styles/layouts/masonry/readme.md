@@ -32,7 +32,7 @@ card has nothing below it but the next card, not empty space:
 - **Column width or count**: `floor` sets the minimum column width (default `16em`); `n` (from `cols`) is the column
   count at full width. The same formula the non-masonry `cols` grid uses picks the actual count from the container's
   width, so it still drops to one column under `floor` at Mobile.
-- **Gap**: the ambient `--l42-gap` (Scale mode on the container), same as every other L42 box — nothing extra to set.
+- **Gap**: the ambient `--l42-gap` (an alias of the framework's `--gap`, [sizing.md](../../doc/sizing.md#the-one-gap)), same as every other L42 box — nothing extra to set.
 - **Not CSS columns**: an earlier version of this option used `columns: n` (the plain CSS-columns trick below) —
   its balancing is an *estimate* (total height ÷ column count) and visibly undershoots with only a handful of
   unevenly sized cards, leaving one column short at the bottom. `L42Cols.pack()` instead measures every card's real
