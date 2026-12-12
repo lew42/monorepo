@@ -72,3 +72,6 @@
 {"log":{"at":"2026-12-11T20:01:10-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
 {"log":{"at":"2026-12-11T20:11:09-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
 {"log":{"at":"2026-12-11T20:16:09-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
+{"tool_call":{"at":"2026-12-12T02:45:23.943Z","tool":"shell","args_hash":"14ed3e18850c","caller":"voice-k7bi"}}
+{"log":{"at":"2026-12-11T20:51:09-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-11T20:56:09-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
