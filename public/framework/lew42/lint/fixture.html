@@ -74,6 +74,10 @@
 	.flat-outer { background: #eeeeee; padding: 16px; width: 300px; }
 	.bad-flush-edge { background: #cccccc; padding: 0; }
 	.good-flush-edge { background: #eeeeee; padding: 0; }
+	.good-ellipsis-rail { background: #222; color: #fff; padding: 12px 0; width: 200px; }
+	.good-ellipsis-rail > span { display: block; margin: 0 12px 0 88px; font: 16px/1.4 monospace; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+	.good-grip { position: relative; background: #222; color: #fff; padding: 12px; width: 200px; }
+	.good-grip > i { position: absolute; top: 0; bottom: 0; right: -8px; width: 9px; }
 	.chip-col { width: 120px; font: 16px/1.6 monospace; }
 	.bad-chip { background: #ddd; padding: 0 1px 0 8px; }   /* uneven on purpose: an evenly padded one-line chip counts as centred */
 	.good-chip { background: #ddd; padding: 0 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -130,6 +134,8 @@
 	<div class="scope l42">
 		<div class="row" style="width: 900px;">
 			<div class="bad-bg-no-pad">No padding at all</div>
+			<div class="good-ellipsis-rail"><span>ABCDEFGHIJKL</span></div>
+			<div class="good-grip">A resize grip reaches past the edge<i></i></div>
 			<div class="bad-text-edge">Edge text</div>
 			<div class="good-text-edge">Padded text</div>
 		</div>

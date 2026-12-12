@@ -82,6 +82,8 @@ const pairs = [
 	{ check: "fixed-width-text", bad: "bad-narrow-text", good: "good-table-cell" }, // a table cell is its column's share, not a narrow box
 	{ check: "bg-no-pad", bad: "bad-vscroll", good: "good-vscroll" },         // ...nor is a vertical scroller's bottom with more below
 	{ check: "overflow", bad: "bad-overflow", good: "good-input" },            // a text field scrolls its own value
+	{ check: "bg-no-pad", bad: "bad-bg-no-pad", good: "good-ellipsis-rail" }, // ellipsis text is measured where it is cut off, not at its hidden end (2026-12-12)
+	{ check: "overflow", bad: "bad-overflow", good: "good-grip" },             // an absolute grip reaching past the edge is not a spill (2026-12-12)
 	{ check: "contrast", bad: "bad-contrast", good: "good-logo" },             // a logo mark has no contrast minimum
 	{ check: "raw-color", bad: "bad-raw-color", good: "good-mode-color" },     // tokens resolve at the nearest mode box
 	{ check: "raw-color", bad: "bad-raw-color", good: "good-blend" },          // a blend layer colours a photo, not the UI
