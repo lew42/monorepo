@@ -1,22 +1,25 @@
-# Masonry — a ragged wall with no gaps at the column bottoms, for anyone laying out cards, notes or screenshots: `masonry` reads down each column for free; `packed` keeps DOM order for one `ResizeObserver`.
+# Masonry — a ragged wall with no gaps at the column bottoms, for anyone laying out cards, notes or screenshots: `masonry` reads down each column for free; the [ux/Masonry](../../../ux/Masonry/readme.md) class keeps the list's order and follows a live List.
 
 ## Index
 
-- [packed](./packed/) — the same wall, reading left to right (no readme yet)
+- [packed](./packed/) — the same wall with its order kept, drawn by `ux/Masonry` ([readme](./packed/readme.md))
+- [doc/decisions.md](./doc/decisions.md) — the record (CSS columns vs order kept, the traps)
+- [doc/masonry-list.md](./doc/masonry-list.md) — why `ux/Masonry` is a View over a List, the placements weighed, and the owner's pick (plain columns)
 
 ## Use
 ```js
-div.c("masonry", () => site.notes(24)).style("--column", "15em");         // CSS columns, no JS — the default
+div.c("masonry", () => site.notes(24)).style("--column", "15em");   // CSS columns, no JS — reads down each column
 
-import { pack } from "/framework/styles/layouts/masonry/masonry.js";
-pack(div.c("packed", () => site.notes(24)).style("--column", "15em"));   // left-to-right order, measured
+import Masonry from "/framework/ux/Masonry/Masonry.js";
+new Masonry({ subject: notes });                     // a List, live: each item joins the shortest column, in order
+Masonry.of(div(() => site.notes(24)), { target: 280 });   // a box already filled
 ```
-Both read `--column` and `--gap`; a `grid auto gap` wall converts by swapping one word. Pick `masonry` unless the sequence means something — column-major order reshuffles whenever the column count changes.
+Pick `masonry` unless the sequence means something: column-major order reshuffles whenever the column count changes. For anything ranked, dated or live, use `ux/Masonry` (it replaced `pack()` and `.packed`, 2026-12-12).
 
 ## From an L42 page (`cols`, not this file directly)
 
 A card group built with L42 parts (`{ is: "section", cols: 3, children: [...] }`, or `{ is: "cols", n: 3, children }` on
-its own) uses `L42Cols` (`/framework/lew42/L42Cols.js`), not `masonry.js`: a CSS grid, one row of equal-height tracks,
+its own) uses `L42Cols` (`/framework/lew42/L42Cols.js`), not `ux/Masonry`: a CSS grid, one row of equal-height tracks,
 which leaves a void under any child shorter than its row. Add `"masonry": true` beside `cols` to switch that one
 group to shortest-column placement instead — each card goes into whichever column is currently shortest, so a short
 card has nothing below it but the next card, not empty space:
@@ -36,27 +39,25 @@ card has nothing below it but the next card, not empty space:
   card at a time) that keeps improving the split until no single move shrinks it further — on the Components page's
   Cards section (6 cards, 3 columns, 1920 wide) the three column bottoms land within a couple of pixels of the
   mathematical optimum for that exact card set. It re-measures on resize (`ResizeObserver`) and again once
-  `document.fonts.ready` resolves, since a late-loading font is the same trap `pack()` below has.
-- **Plain vs packed**: this is still column-major reading order top-to-bottom within a column (like `.masonry`
-  below), not `packed`'s left-to-right DOM order — `L42Cols` has no `packed` equivalent; use `masonry.js`'s `pack()`
-  directly outside the L42 part system if DOM order must stay left-to-right. At the narrowest width (one column)
-  cards stay in their original DOM order, same as before.
+  `document.fonts.ready` resolves, since a late-loading font changes every height.
+- **Not `ux/Masonry`**: `L42Cols` packs biggest-first for the tightest finish on a handful of cards, and each of its
+  columns is a size container the cards scale from. `ux/Masonry` places in list order instead (first items at the
+  top); moving `L42Cols` onto it would change card order on the design site's pages, so the two stay separate
+  (2026-12-12). Outside the L42 part system, use `ux/Masonry` when order matters. At one column, cards keep their
+  DOM order in both.
 - Implementation: `L42Cols.pack()` (`lew42/L42Cols.js`) builds the column wrapper divs and moves cards into them; the
   CSS is in `lew42/l42.css` next to the plain `.l42-cols` grid rule (`.l42-cols[data-masonry]`), not in this folder's
   `framework.css` — a second box the L42 component layer needed, kept beside the rule it specializes rather than
-  duplicating `.masonry`/`.packed` here.
+  duplicating `.masonry` here.
 
 ## Watch out
-- `pack()` measures synchronously inside the captor — call it right after the wall is built, never after an `await` — [`doc/decisions.md`](./doc/decisions.md)
-- `offsetHeight`, never `getBoundingClientRect()`: a rect is viewport space and every stage zooms — mixing them left a note-sized hole under every note — [`doc/decisions.md`](./doc/decisions.md)
-- A hidden tab never packs (no rAF); MCP `eval` reads `0/N` spans and means nothing — take a headless `shot` — [`doc/decisions.md`](./doc/decisions.md)
-- A wall the router mounts later is detached at the first frame — `measure()` waits until connected once before treating detachment as the end — [`doc/decisions.md`](./doc/decisions.md)
-- `align-self: start` on `.packed > *` is load-bearing: without it re-measuring feeds back and the wall oscillates — [`doc/decisions.md`](./doc/decisions.md)
+- `Masonry.of()` takes the box's children as they are when it is called: call it right after the box is filled, never after an `await` — [ux/Masonry readme](../../../ux/Masonry/readme.md)
+- `offsetHeight`, never `getBoundingClientRect()`: a rect is viewport space and every stage zooms — [`doc/decisions.md`](./doc/decisions.md)
+- A hidden tab never lays out (no rAF, no size); MCP `eval` reads nothing useful there — take a headless `shot` — [`doc/decisions.md`](./doc/decisions.md)
 - A wrapping row hands slack to its LINES: give the row `alignContent: "start"` or the wall drops ~390px at 400 — [`doc/decisions.md`](./doc/decisions.md)
-- Unwired, `.packed` degrades to a roomy grid (`span 40`), never to clipped nothing — [`doc/decisions.md`](./doc/decisions.md)
-- `pack()` never re-observes; items added after the call stay unmeasured — [`doc/decisions.md`](./doc/decisions.md)
+- The `pack()` / `.packed` traps (4px row spans, `align-self: start`, never re-observing) are history since 2026-12-12 — [`doc/decisions.md`](./doc/decisions.md)
 
 ## More
 - [Masonry](/framework/styles/layouts/masonry/) · [Packed](/framework/styles/layouts/masonry/packed/)
-- [`doc/decisions.md`](./doc/decisions.md) — the record: the reading-order trade, why the words live in `framework.css` and the JS here, why not native `grid-template-rows: masonry`, how `packed` spans 4px rows, the traps in full, the open column-count and `pack()`→`util/` questions
-- Files that matter: `masonry.js` (`pack()`, the measuring pass) · `framework.css` `.masonry`/`.packed` (the two words) · `page.js` / `packed/page.js` (the twin demos)
+- [`doc/decisions.md`](./doc/decisions.md) — the record: the reading-order trade, why the words live in `framework.css` and the JS here, why not native `grid-template-rows: masonry`, how the old `packed` spanned 4px rows, the traps in full
+- Files that matter: `framework.css` `.masonry` (the CSS-columns word) · [ux/Masonry](../../../ux/Masonry/readme.md) (the order-keeping class) · `page.js` / `packed/page.js` (the twin demos)

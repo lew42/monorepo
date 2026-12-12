@@ -1,18 +1,18 @@
 import { Page, demo, div } from "/app.js";
 import { site } from "../../web.js";
-import { pack } from "../masonry.js";
+import Masonry from "/framework/ux/Masonry/Masonry.js";
 
 export default new Page(demo.layout({
 	meta: import.meta,
 	title: "Packed",
 	label: "Packed — order kept",
-	description: "The same ragged wall, still reading left to right — and the measuring pass that buys it.",
+	description: "The same ragged wall with its order kept: each note joins the shortest column, so the first notes stay at the top.",
 	icon: "view_compact",
 
 	twin: true,
 	parts: "header toolbar rail",
 
-	note: "**The same wall, one word different — and the notes now read across.** `packed` is a real grid whose rows are 4px tall; `pack()` measures each note and gives it a span. That is the whole trade: [Masonry](/framework/styles/layouts/masonry/) is three declarations and no JavaScript but reads down each column, and this keeps DOM order for the price of one `ResizeObserver`. ⚠ `align-self: start` is load-bearing, not tidiness — it is what keeps a note's height independent of the span it was handed, so re-measuring cannot feed back on itself.",
+	note: "**The same wall, with the notes kept in order: the first notes stay at the top.** This is [ux/Masonry](/framework/ux/Masonry/): plain column divs, and each note is appended to the column that is shortest so far, in DOM order. [Masonry](/framework/styles/layouts/masonry/) is CSS columns with no JavaScript, but it reads down each column. Use this one when the order means something (ranked, dated, a live list); it costs a few lines of JavaScript and one `ResizeObserver`.",
 
 	layout(){
 
@@ -26,9 +26,9 @@ export default new Page(demo.layout({
 				if (this.shows("rail"))
 					div.c("basis pad", () => site.menu()).style("--basis", "13em");
 
-				// ⚠ pack() AFTER the wall is built and BEFORE any await — it reads
-				// `el.children`, and a captor that has drifted would hand it an empty box.
-				div.c("pad", () => pack(div.c("packed", () => site.notes(24)).style("--column", "15em")))
+				// ⚠ Masonry.of() AFTER the notes are drawn and BEFORE any await: it takes the box's children as
+				// they are now. Columns near 280px suit notes this short (the defaults aim at 500px cards).
+				div.c("pad", () => Masonry.of(div(() => site.notes(24)), { min: 220, target: 280, max: 420 }))
 					.style({ flex: "1 1 22em", minWidth: "0" });
 
 			/* ⚠ `alignContent: start`. A wrapping flex row defaults to `stretch`, which

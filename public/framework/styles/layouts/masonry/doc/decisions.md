@@ -1,6 +1,8 @@
 # Masonry — decisions and record
 *moved from readme.md 2026-08-17; conclusive, not current guidance.*
 
+> **2026-12-12: `pack()`, `masonry.js` and `.packed` are gone.** The order-keeping wall is now the class [ux/Masonry](../../../../ux/Masonry/readme.md): plain column divs, each item appended to the shortest column in list order, live with a List. Why, and the owner's pick of plain columns over transforms: [masonry-list.md](./masonry-list.md). Everything below about `packed` is the record of the old version.
+
 Two ragged walls with no gaps at the bottom of the columns, and **the only difference
 that matters is reading order**. Both read `--column` and `--gap`, so a `grid auto gap`
 wall converts to either by swapping one word. The pair exists to make the trade

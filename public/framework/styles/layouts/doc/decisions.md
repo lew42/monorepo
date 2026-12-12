@@ -21,7 +21,7 @@ preview.js      shape() — a frame, empty washed regions, and nothing else
 word.js         one class string as an INLINE CHILD PAGE: card, stage, panel, source
 fit/ flex/ grid/  the vocabulary: the page shapes, nine flex words, three grid ones
 <seventeen>/    one worked layout each — layout() returns its own div.c("page …")
-masonry/        the exception that ships JS: two ragged walls, and `pack()`
+masonry/        two ragged walls: CSS columns, and the ux/Masonry class (was `pack()`)
 full.js         one layout, the whole window, at its own url (+ layouts.css)
 ```
 

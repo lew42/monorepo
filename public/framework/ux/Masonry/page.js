@@ -1,0 +1,63 @@
+import { Doc, md, div, span, button, p, View } from "/app.js";
+import List from "/framework/core/List/List.js";
+import Masonry from "./Masonry.js";
+
+/* The demo: a real List of notes drawn by a Masonry wall. Every button but "Grow #2" is a List verb (add, remove,
+ * order), so the wall is following the list, never being told to redraw. Note lengths are a fixed cycle, never
+ * random, so two screenshots of the same state match. */
+const WORDS = "Masonry appends each note to the shortest column so far, in the list's own order, so the first notes stay near the top. A note added to the end joins one column and nothing else moves. Removing or reordering notes moves the same cards into their new columns. The column count comes from the width: columns near 500px wide, never under 300 or over 750, with the --gap token between them.".split(" ");
+const LENGTHS = [9, 28, 15, 44, 11, 22, 36, 6, 19, 31];
+const text = n => WORDS.slice(0, LENGTHS[n % LENGTHS.length]).join(" ").replace(/[,.]$/, "") + "…";
+
+// One member drawn as a card.
+class NoteWall extends Masonry {
+	view_of(m){
+		return new View({ capture: false }).ac("card").append(() => {
+			p(() => { span.c("muted", `#${m.data.n} · `); span(text(m.data.n)); });
+		});
+	}
+}
+
+const wall = () => {
+	const notes = new List({ name: "notes" });
+	let n = 0;
+	const add = () => notes.add({ n: ++n });
+	for (let i = 0; i < 16; i++) add();
+
+	// `wide`: the page's wide track, so the wall has room for several columns on a big screen.
+	return div.c("flex v gap wide", () => {
+		div.c("flex wrap gap", () => {
+			button.c("btn", "Add one").attr("type", "button").click(() => add());
+			button.c("btn", "Stream 12").attr("type", "button").click(() => {
+				let left = 12;
+				const tick = () => { add(); if (--left) setTimeout(tick, 150); };
+				tick();
+			});
+			button.c("btn", "Remove the first").attr("type", "button").click(() => notes.at(0) && notes.remove(notes.at(0).id));
+			button.c("btn", "Reverse").attr("type", "button").click(() => notes.order([...notes].reverse().map(m => m.id)));
+			button.c("btn", "Grow #2").attr("type", "button").click(() => {
+				// A late-loading image in miniature: the card gets taller after it was placed.
+				const two = [...notes].find(m => m.data.n === 2);
+				$wall.kids.get(two)?.el.append(Object.assign(document.createElement("p"), { className: "muted", textContent: "This paragraph arrived late, like an image finishing its download. Its column got longer; no card changed column." }));
+			});
+		});
+		const $wall = new NoteWall({ subject: notes });
+	});
+};
+
+export default new Doc({
+	meta: import.meta,
+	title: "Masonry",
+	description: "A View over any List that lays it out as plain columns: each item appended to the shortest one, in list order, live as items stream in.",
+	icon: "dashboard",
+
+	files: "Masonry.js Lanes.js Masonry.css page.js readme.md",
+
+	content(){
+		md("**Each note is appended to the shortest column, in list order, so the first notes stay near the top.** The buttons change the List itself (`add`, `remove`, `order`) and the wall follows: a note added to the end joins one column and nothing else moves; a remove or a reverse moves the same cards into their new columns. Resize the window and the column count follows the width.");
+		wall();
+		md("## Use\n```js\nimport Masonry from \"/framework/ux/Masonry/Masonry.js\";\n\nnew Masonry({ subject: notes });                         // any List; follows add, remove, move, order, clear\nnew Masonry({ subject: notes, min: 260, target: 400 });  // column widths in px (defaults 300, 500, 750 max)\nMasonry.of(div.c(\"cards\", () => ...));                   // a box a page already filled, no List\n\nclass Board extends Masonry {\n\tview_of(m){ return new CardView({ subject: m, capture: false }); }   // how one member is drawn\n}\n```");
+		md("The wall is N plain column divs in a row; each column is a flex stack with `--gap` between its items, and the whole wall scrolls with the page. Why this shape and what was weighed against it: [the recommendation](/framework/styles/layouts/masonry/doc/masonry-list.md).");
+		md.details(import.meta, "readme.md", "Readme");
+	},
+});

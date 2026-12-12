@@ -36,7 +36,7 @@ export default class L42Cols extends L42View {
 	// reads sensibly. `probe` resolves `--l42-floor` (often an em value) to px in the container's own font
 	// context, the same floor the non-masonry grid uses, so masonry drops to fewer columns at the same width.
 	// ⚠ Always reshuffles from scratch, even when the column count hasn't changed — the web font lands after
-	// the first measure (same trap as masonry.js), so a same-count resize still has to re-measure and re-pack.
+	// the first measure (the same trap ux/Masonry redistributes for), so a same-count resize still has to re-measure and re-pack.
 	static pack(el, n){
 		const items = [...el.children];
 		if (!items.length) return;
