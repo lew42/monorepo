@@ -17,7 +17,7 @@ Start here before you lay out a page, a card wall or an app screen. This page do
 | Cards that are all one height (or can be clamped) | a grid, `grid gap auto` | [Grid](/framework/styles/layouts/grid/) · [Words](/framework/styles/layouts/) |
 | Cards of different heights | masonry | [Masonry](/framework/styles/layouts/masonry/) · [ux/Masonry](/framework/ux/Masonry/) |
 | A few cards of different sizes (a hero tile, doubles) | bento / slices | [Layout slices](/framework/ux/Masonry/slices/) · [masonry and bento](../masonry/doc/masonry-and-bento.md) |
-| A very wide screen (2000–3440px) to fill | the wide catalogue | [Wide layouts](/framework/ux/Masonry/wide/) |
+| A very wide screen (2000–3440px) to fill | the wide catalogue | Wide layouts, `ux/Masonry/wide/` (being built) · [grid notes, rule 3](../../doc/grid-notes.md#rules-of-thumb-the-owners) |
 | 10–300 things to find by eye | filter rail beside a wall | [Gallery](/framework/styles/layouts/gallery/) · `browse()` (this library's own index) |
 | A list where each row opens a detail | list and detail | [List · detail](/framework/styles/layouts/split/) · [Mail](/framework/styles/layouts/mail/) |
 | An app: header, rails, work area | the shell | [App shell](/framework/styles/layouts/shell/) · [Sidebar](/framework/styles/layouts/sidebar/) · [the five-column app layout](../../doc/grid-notes.md#the-five-column-app-layout-up-to-3440px) |
@@ -47,7 +47,7 @@ Start here before you lay out a page, a card wall or an app screen. This page do
 
 - [**Layouts**](/framework/styles/layouts/) (this library): 40+ layouts as class strings on one filterable wall: Words, Pages, Apps, Reference. **The one place to browse layouts.**
 - [**Layout catalog**](/framework/styles/layouts/catalog/): the same layouts ranked by how many pages use them, with what content each suits.
-- [**Wide layouts**](/framework/ux/Masonry/wide/): layouts for 2000–3440px, and the lead panel class.
+- **Wide layouts** (`ux/Masonry/wide/`, being built by another task): layouts for 2000–3440px, and the lead panel class. Link it here when it lands.
 - [**Layout slices**](/framework/ux/Masonry/slices/): the preset cuts of a quad, and how each collapses at 1000 and 400.
 - [**Sections**](/framework/styles/sections/): fifteen content bands that compose into a page.
 - [**Rules**](/framework/styles/rules/): dos and don'ts, one page each.

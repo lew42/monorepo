@@ -10,8 +10,8 @@
 	.preview > * { outline: 1px solid var(--line); outline-offset: -1px; }
 
 	/* THE LEVEL OF DETAIL SETS THE CARD SIZE (the owner, 2026-12-12). A word card is a
-	   few empty boxes: small is enough, so it is a short strip that may stretch to fill
-	   its row (no cap, so a band of six leaves no void at 3440). A page or app card is
+	   few empty boxes: small is enough (six across from a 900px wall, 16:10 under a 9em
+	   ceiling; a 5:2 strip cropped the three-row shapes at 1920). A page or app card is
 	   a whole screen with text in it (ext/demo's `.demo-thumb-screen`, whose zoom
 	   follows the card's width): it gets a big card, so the screen inside is readable.
 	   The band is found by its heading's `data-band` (ext/catalog/browse.js).
@@ -27,7 +27,7 @@
 	.page--layouts .browse-wall { container: layouts-wall / inline-size; }
 
 	.page--layouts .browse-band:has(> [data-band="Words"]) > .page-previews {
-		--card-max: none; --stage: 5 / 2;
+		--card-max: none; --stage: 16 / 10; --stage-max: 9em;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 	@container layouts-wall (min-width: 420px) {
@@ -35,6 +35,10 @@
 	}
 	@container layouts-wall (min-width: 900px) {
 		.page--layouts .browse-band:has(> [data-band="Words"]) > .page-previews { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+	}
+
+	.page--layouts .browse-band:has(> [data-band="Choose"]) > .page-previews {
+		--card-max: none; grid-template-columns: repeat(auto-fit, minmax(min(20em, 100%), 1fr));
 	}
 
 	.page--layouts .browse-band:has(> :is([data-band="Pages"], [data-band="Apps"], [data-band="Reference"])) > .page-previews {

@@ -12,7 +12,9 @@ export default new Page({
 	content(){
 		// `--pad-cell`: framework.css's 0.25em cell padding puts table text 7px from
 		// the cell edge at 500, under the layout law's 8px.
-		const $box = div.c("wide").style("--pad-cell", "0.5em 0.75em");
+		// `wide` capped at 60em: the tables need more than the reading measure, the prose
+		// no more than this (full `wide` ran lines 2200px long at 3440).
+		const $box = div.c("wide").style({ "--pad-cell": "0.5em 0.75em", maxWidth: "60em" });
 		md.file(import.meta, "../doc/which-layout.md", { h1: false }).then(view => $box.append(view));
 	},
 });

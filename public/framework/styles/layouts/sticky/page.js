@@ -111,12 +111,13 @@ export default new Page({
 				md(words);
 				if (snippet) md(snippet);
 			}).style({ flex: "1 1 20em", maxWidth: "34em", minWidth: "0" });
-			div.c("flex v", live).style({ flex: "2 1 26em", minWidth: "0" });
+			div.c("flex v", live).style({ flex: "2 1 26em", maxWidth: "60em", minWidth: "0" });
 		});
 	},
 
 	content(){
-		md("**Why sticky:** it lets one part of the page stay in view while the rest scrolls. That makes a split into two or three columns easy (each column keeps its own heading or panel on screen), and it puts the extra width of a big monitor to work instead of leaving a tall empty column. **The one rule:** a sticky box sticks only inside its **parent**. It needs `top` (or `bottom`), an opaque background so text does not show through, and room to move: in a flex row, `align-self: start`. Every demo is a small scroller: **scroll inside it.**");
+		md("**Why sticky:** one part of the page stays in view while the rest scrolls. That makes a split into two or three columns easy, since each column keeps its own heading or panel on screen, and it puts a big monitor's width to work.");
+		md("**The one rule:** a sticky box sticks only inside its **parent**. It needs `top` (or `bottom`), an opaque background so text does not show through, and room to move: in a flex row, `align-self: start`. Every demo is a small scroller: **scroll inside it.**");
 
 		this.split_demo("Sticky heading",
 			"One `h2` with `position: sticky`, `top: 0` and a background. It stays at the top of the scroller until its parent ends.",
@@ -133,7 +134,7 @@ export default new Page({
 			demos.bars);
 
 		this.split_demo("Lead panel: a centred side panel beside a scrolling column",
-			"The panel is sticky, as tall as the screen, and centres its content; the column beside it scrolls. On a wide screen this keeps the intro or the controls in view and uses the width. **Proposed name: lead panel.** The class is being built as `ux/Masonry/Lead.js` (`new Lead({lead, main, align: \"center\"})`, see [Wide layouts](/framework/ux/Masonry/wide/)); once it lands this demo moves onto it. Some empty space under a narrow panel is fine when the column beside it fills the rest. Use `min-height` and `safe center`, so a panel taller than the screen grows downward instead of losing its top.",
+			"The panel is sticky, as tall as the screen, and centres its content; the column beside it scrolls. **Proposed name: lead panel.** The class is being built as `ux/Masonry/Lead.js`; once it lands this demo moves onto it. Some empty space under a narrow panel is fine when the column beside it fills the rest. Use `min-height` and `safe center`, so a panel taller than the screen grows downward instead of losing its top.",
 			demos.lead,
 			"```css\n.lead {\n\tposition: sticky; top: 0; min-height: 100dvh; align-self: start;\n\tdisplay: flex; flex-direction: column; justify-content: safe center;\n}\n```");
 

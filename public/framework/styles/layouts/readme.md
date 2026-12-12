@@ -41,7 +41,6 @@
 - [toc-studio](./toc-studio/) — a category strip over a scanned contents list (no readme yet)
 - [wire](./wire/) — eight generic page skeletons
 - [which](./which/) — the Which layout when doc, as a page
-- [Wide layouts](/framework/ux/Masonry/wide/) — layouts for 2000–3440px and the lead panel class (lives in ux/Masonry)
 
 ## Use
 

@@ -31,6 +31,8 @@ preview(nav){ return this.preview_card(nav, () => mini("tabs")); }   // a card's
 `mini(word)` draws a chrome-free wireframe of a page shape — 29 of them, composed from a dozen parts. Live: the palette on [core/Page](/framework/core/Page/).
 
 ## Watch out
+
+- A `demo.layout` card is a 16:10 screen scaled to fit (`.demo-thumb-screen`, demo.css): its zoom steps with the card's width so the layout always lays out at about 1280px. Size the CARD for how much detail it shows; never set a zoom.
 - `page.demo()` renders a page's **memoized view**, so demoing a page the real Router also shows moves that view into the box. Import a page the site does not route to, or use `sample()`.
 - The band splits into two columns from ~1310px of **its own** width, not the window's — a page whose chrome leaves less than that stacks the code under the render, which at that width reads better than a 350px column. Measured at 400/1920/3440.
 - `demo.app()` defaults to `{ urls: false }`: an in-memory tree emits `data-demo-url`, not an `href` that 404s on middle-click, open-in-new-tab and every crawler. Pass `{ urls: true }` when `scope:` is a real page (`page.demo()`, ext/demo/shell.js) — [doc/method/app.md](./doc/method/app.md).

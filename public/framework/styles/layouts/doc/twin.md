@@ -1,5 +1,7 @@
 # `twin` — a card that is two screens
 
+> **Note (2026-12-12):** the CARD no longer draws at a fixed `zoom-25`; it is one 16:10 screen scaled to the card (`.demo-thumb-screen`, [previews.md](previews.md)). `twin` still sets the frame's ground; the stage is where the two widths are compared.
+
 The long form behind `twin: true`: ten of the layouts render **one** content object
 (`web.js`) and each card shows the layout at both extremes at once — a 390 phone
 beside a 3440 monitor, both live. Split out of `readme.md`; the pages this was
