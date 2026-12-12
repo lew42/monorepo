@@ -85,3 +85,5 @@
 {"file":"toc-studio/page.js","nav":{"title":"Tabbed Toc","icon":"toc","description":"A category strip over a scanned table of contents — the real `ext/tabs` CSS, the real `toc()` scan, one row."}}
 {"file":"wire/page.js","nav":{"title":"Wireframes","icon":"view_quilt","description":"Eight generic page skeletons from the Figma, each as one class string — and the one seam the vocabulary cannot say."}}
 {"file":"failures.jsonl"}
+{"file":"sticky/page.js","nav":{"title":"Sticky","icon":"vertical_align_top","description":"Things that stay put while the rest scrolls: headings, section bars, a centred lead panel, footers. Scroll each demo."}}
+{"file":"which/page.js","nav":{"title":"Which layout when","icon":"alt_route","description":"The one index: which layout fits your content, every layout page and catalogue, and every rule and caveat (grid or flex, consistent height, orphans, voids, sticky)."}}
