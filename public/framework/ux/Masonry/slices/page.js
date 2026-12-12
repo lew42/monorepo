@@ -48,7 +48,7 @@ export default new Page({
 
 
 	content(){
-		md("**A quad is 4 units, and there are only a few ways to cut it: 4 singles, 2 doubles, a double with two singles (in three orders), or one quad item.** Each row below is one of them; every card shows its live width. A single is about 500px (never under 280), a double about 1000, a quad about 2000. Narrow the window to see each row collapse: a double drops to its own line, and on a phone every slot is the full width. These are **presets**: the page chooses the cut. For a bucket of cards of any number and size, use [Masonry](/framework/ux/Masonry/) instead ([why](/framework/styles/layouts/masonry/doc/masonry-and-bento.md)).");
+		md("**A quad is 4 units, and it can only be cut as 4 singles, 2 doubles, a double with two singles (in three orders), or one quad item.** Each row below is one cut, and every card shows its live width: a single is about 500px, a double about 1000, a quad about 2000. Narrow the window to see a row wrap. These are **presets** the page chooses; for a bucket of cards, use [Masonry](/framework/ux/Masonry/) ([why](/framework/styles/layouts/masonry/doc/masonry-and-bento.md)).");
 
 		section("4 singles", "The quad as four columns. At 1920 beside the sidebar each is about 300px; on a full 1920 screen about 440.", () => row([1, 1, 1, 1]));
 		section("2 doubles", "Two halves.", () => row([2, 2]));

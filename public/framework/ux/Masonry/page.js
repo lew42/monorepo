@@ -51,7 +51,7 @@ export default new Doc({
 	description: "A View over any List that lays it out as plain columns: each item appended to the shortest one, in list order, live as items stream in.",
 	icon: "dashboard",
 
-	files: "Masonry.js Lanes.js Masonry.css page.js readme.md",
+	files: "Masonry.js Lanes.js Masonry.css Slice.js Slice.css Slice.test.mjs page.js readme.md",
 
 	// The layout catalogue: preset cuts of the space into single, double and quad widths (Slice.js).
 	children: "slices",

@@ -10,7 +10,10 @@
 		--unit-min: 280px;
 		display: flex;
 		flex-wrap: wrap;
-		align-items: flex-start;
+		/* `stretch`, and the last card in each slot grows: the slots on one line end level, so a row that wraps
+		   (four singles as two lines of two at 1000) leaves no void under a short card before the next line.
+		   A preset is a planned cut, so its lines end flat; a ragged bottom belongs to Masonry. */
+		align-items: stretch;
 		gap: var(--gap);
 		max-width: calc(var(--total) * var(--unit) + (var(--total) - 1) * var(--gap));
 	}
@@ -29,8 +32,8 @@
 	/* small · big · small: a narrow slot stays at the floor; the big one takes the rest. */
 	.ux-slice-slot[data-narrow] { flex: 0 1 min(100%, var(--unit-min)); }
 
-	/* Nested (a pair inside a quad): the slots stretch to one height and so do their cards, so the shorter card
-	   has no void under it. The nested row fills its parent instead of capping at its units. */
-	.ux-slice[data-nested] { align-items: stretch; max-width: none; }
-	.ux-slice[data-nested] > .ux-slice-slot > :only-child { flex: 1 1 auto; }
+	.ux-slice-slot > :last-child { flex: 1 1 auto; }
+
+	/* Nested (a pair inside a quad): it fills its parent slot instead of capping at its own units. */
+	.ux-slice[data-nested] { max-width: none; }
 }
