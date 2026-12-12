@@ -13,8 +13,7 @@ const text = n => WORDS.slice(0, LENGTHS[n % LENGTHS.length]).join(" ").replace(
 class NoteWall extends Masonry {
 	view_of(m){
 		return new View({ capture: false }).ac("card").append(() => {
-			span.c("muted", `#${m.data.n}`);
-			p(text(m.data.n));
+			p(() => { span.c("muted", `#${m.data.n} · `); span(text(m.data.n)); });
 		});
 	}
 }

@@ -19,7 +19,7 @@ Pick `masonry` unless the sequence means something: column-major order reshuffle
 ## From an L42 page (`cols`, not this file directly)
 
 A card group built with L42 parts (`{ is: "section", cols: 3, children: [...] }`, or `{ is: "cols", n: 3, children }` on
-its own) uses `L42Cols` (`/framework/lew42/L42Cols.js`), not `masonry.js`: a CSS grid, one row of equal-height tracks,
+its own) uses `L42Cols` (`/framework/lew42/L42Cols.js`), not `ux/Masonry`: a CSS grid, one row of equal-height tracks,
 which leaves a void under any child shorter than its row. Add `"masonry": true` beside `cols` to switch that one
 group to shortest-column placement instead — each card goes into whichever column is currently shortest, so a short
 card has nothing below it but the next card, not empty space:
