@@ -17,6 +17,38 @@ Working notes for a future simple grid system: a small set of named grid layouts
 6. **Size intents single / double / quad are column counts** (about 500px each), capped at the columns available. A triple may be more useful than a quad.
 7. **Wide pages: unstack a mobile page by sections, not by text.** At wide widths the sections sit side by side, and each still reads top to bottom at about 500px wide. Avoid CSS multi-column for long text.
 
+## ⚠ Consistent height: a first-class layout strategy (the owner: really important)
+
+**If every card has a predictable height that doesn't vary with its content, a plain auto grid just works, with no holes.**
+
+How to get there:
+- **Images:** crop to a fixed aspect ratio (`aspect-ratio: 4 / 3; object-fit: cover`).
+- **Text:** clamp it to a set number of lines (`line-clamp`; today written as `display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden`).
+- **Property tables** (name on the left, value on the right): truncate a long value (`text-overflow: ellipsis`), with a hover that shows the full value.
+- **Tags and chips:** cap them at one row, with a "+N" for the rest. A second row of tags breaks the layout.
+- **Give it room to breathe,** so the content fits comfortably inside the fixed height.
+
+**The tradeoff:** a card can't hold an arbitrary amount of content. And equal heights with free content (stretch) is not the same thing: it leaves gaps inside the short cards, and one long card throws off the whole grid.
+
+**The rule: variable content goes in masonry; consistent-height templates go in grids.** Without one of the two, you get holey layouts or wasted space.
+
+### Which layout, by how much the content varies
+
+| Content | Layout |
+|---|---|
+| Uniform, or clampable to one height | grid, `repeat(auto-fill, …)` ([below](#equal-width-repeating-grids)) |
+| Variable height, no spans | masonry ([ux/Masonry](../../ux/Masonry/readme.md)) |
+| Variable height, with spans | native CSS grid-lanes later (`display: grid-lanes`, not shipped everywhere yet), or typed lanes ([masonry-and-bento.md](../layouts/masonry/doc/masonry-and-bento.md)) |
+| Fixed app regions (sidebars, page, toolbars) | a shell grid ([the five-column app layout](#the-five-column-app-layout-up-to-3440px)) |
+
+### Viewers and app screens: full height, zero page scroll
+
+From the image generator in the design repo:
+- **A single-item viewer is a full-height layout:** `height: calc(100dvh - <chrome>)`, grid rows like `auto 1fr auto` (header, the item, a toolbar), and the image `object-fit: contain` inside the `1fr` area, with **zero page scroll**. Write the middle row as `minmax(0, 1fr)` and give the image `width: 100%; height: 100%`, or the image's own height pushes the row taller than the screen.
+- **Avoid "almost fits" layouts** that leave a few pixels of vertical scroll.
+- **The pattern that worked:** a preview rail (a list of previews) on the left, acting as a tree; the selected item in the centre; its variants in the right sidebar.
+- **Thumbnail sizes come from a deliberate scale** (the size intents and the density control, [below](#pages-trees-and-previews-the-owners-model)), never an arbitrary size per component.
+
 ## Grid or flex: who decides the size
 
 - **Grid when the layout decides sizes.** Columns of a page, a dashboard, a card wall: the parent says how wide each column is, and items fill their cells.
