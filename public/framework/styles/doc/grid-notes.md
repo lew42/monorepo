@@ -1,0 +1,82 @@
+# Grid and column layout notes
+
+Working notes for a future simple grid system: a small set of named grid layouts (classes), plus config for wrapping, containers and padding. Nothing here is built yet, and no CSS changed with these notes. Each claim was checked against the specs ([CSS Grid 1, track sizing](https://www.w3.org/TR/css-grid-1/#algo-track-sizing), [CSS Box 3 / CSS 2 percentages](https://www.w3.org/TR/CSS2/box.html#padding-properties), [CSS Containment 3, container units](https://www.w3.org/TR/css-contain-3/#container-lengths)). What exists today: the five layout words ([layout-system.md](./layout-system.md)) and the one pad token ([sizing.md](./sizing.md)).
+
+## Grid or flex: who decides the size
+
+- **Grid when the layout decides sizes.** Columns of a page, a dashboard, a card wall: the parent says how wide each column is, and items fill their cells.
+- **Flex when the items decide their own size.** Tags, toolbars, a row of buttons, wrapping content: each item is as wide as it needs, and the row wraps when it runs out.
+
+## Tracks: sizing lives on the parent
+
+A **track** is one column or one row of a grid. In grid, sizing lives on the parent (`grid-template-columns`). A child's `min-width` / `max-width` only sizes the item inside its cell; it does not resize the track.
+
+The exception: a track that sizes from its content reads the child's size. That is `auto`, `min-content`, `max-content`, `fit-content()`, and also a plain `1fr` (its minimum is `auto`, see below). So `min-width: 20rem` on an item widens an `auto` or `1fr` column, but not a `16rem` or `minmax(0, 1fr)` one; there the item overflows its cell instead.
+
+## `auto` versus `1fr`
+
+- **`auto` sizes to content first.** It stretches to share leftover space only when there are no `fr` tracks (the spec's last step, "stretch auto tracks", only runs on space nothing else took; `fr` tracks always take it all).
+- **`1fr` takes a share of the leftover space**, after the non-flexible tracks are sized.
+- **`auto 1fr`** gives a sidebar as wide as its content, and a main that fills the rest.
+- **Plain `1fr` is `minmax(auto, 1fr)`**, so it never shrinks below its content's minimum (a long word, a wide image, a `pre`). Write `minmax(0, 1fr)` to let it shrink to zero; the content then wraps, scrolls or overflows instead of pushing the grid wider.
+
+## Sizing order: fixed maxes grow before `fr`
+
+The track sizing algorithm runs in this order: size content-based tracks, then **grow every non-flexible track toward its max** ("maximize tracks"), then hand what is left to the `fr` tracks ("expand flexible tracks").
+
+So `minmax(0, 75rem)` reaches 75rem **before** any `fr` track gets a pixel. That is what makes a centered page work: the page column wins, and the `1fr` gutters on either side split whatever is left. At a narrow width the gutters reach 0 first, then the page shrinks.
+
+## The five-column app layout (up to 3440px)
+
+```css
+.app-grid {
+	grid-template-columns:
+		var(--left, 16rem)              /* left sidebar */
+		minmax(0, 1fr)                  /* inner left aside */
+		minmax(0, var(--page, 75rem))   /* page */
+		minmax(0, 1fr)                  /* inner right aside */
+		var(--right, 18rem);            /* right sidebar */
+}
+```
+
+- **Look:** white outer sidebars; a light-gray **canvas** (the well) around a white page. The two inner asides sit on the canvas.
+- **Names:** left sidebar, inner left aside, page, inner right aside, right sidebar; "canvas" for the gray well behind the page.
+- **Behaviour:** by the sizing order above, the page fills to 75rem first; the inner asides get the leftover, which at 3440px is wide (3440 − 16rem − 18rem − 75rem leaves about 1700px to split). Below some width, the inner asides are 0 and the outer sidebars need a container query to collapse or become drawers (not decided).
+- **Prior art for the names:**
+  - HTML: `nav`, `main`, `aside`.
+  - The Holy Grail layout: header, footer, a center column with a left and a right column.
+  - VS Code: activity bar, primary side bar, editor, secondary side bar, panel.
+  - Apple (split views): sidebar, content, detail.
+  - Google Docs and design tools: the gray "canvas" or "pasteboard" around the white page.
+  - Docs sites (MDN, Docusaurus, Stripe): a left secondary nav, the article, and an "On this page" table of contents on the right.
+
+## Resizable sidebars
+
+- **Fixed width, resizable:** a drag updates the CSS variable in px (`--left: 280px`), clamped to a min and a max, and saved (localStorage). The track reads the variable, so nothing else changes. The existing drag handle is `ext/grip` (`grip({axis: "x"})`).
+- **Fluid and resizable** means storing a ratio instead: an `fr` pair (`3fr 2fr`) or a percentage. That is best saved for split views (two editors side by side), where both sides should scale with the window.
+
+## Equal-width repeating grids
+
+- **A wall of equal cards:** `grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr))`. As many 16rem columns as fit, stretched to fill the row.
+- **Cap the columns at wide screens:** `minmax(max(16rem, 100% / 6), 1fr)` keeps at most six. Mind the gap: six columns of `100% / 6` plus five gaps is wider than 100%, so this gives five; for exactly six, use `(100% - 5 * var(--gap)) / 6`.
+- **`auto-fill` versus `auto-fit`:** `auto-fill` keeps empty tracks, so a short row keeps its card width; `auto-fit` collapses them, so two cards stretch across the whole row.
+- **Unequal and dashboard layouts:** `grid-column: span 2` on the big items, or named `grid-template-areas`. `grid-auto-flow: dense` back-fills the holes that spans leave, but it moves items out of DOM order (keyboard and screen-reader order no longer match what you see).
+
+## Padding
+
+- **The token:** `--pad: calc(clamp(1rem, 4cqi, 4rem) * var(--size))` (in `framework.css`; [sizing.md](./sizing.md)).
+- **`cqi` measures the nearest ANCESTOR size container, never the element itself.** With no container above it, it falls back to the viewport (the small viewport), which is how a narrow drawer once got 64px of padding.
+- **Percentage padding resolves against the containing block's inline size** (both top/bottom and left/right):
+  - A **grid item's** containing block is its own grid area, so per-cell padding works. `--pad-card: calc(clamp(1rem, 2.6%, 2em) * var(--size))` is 2.6% of the card's cell.
+  - A **flex item's** containing block is the whole flex container, so every item gets the same padding, however narrow it is.
+  - In a content-sized track (`auto`), percentage padding counts as 0 while the track is sized, then resolves after; the content can overflow by that amount.
+- **`container-type: inline-size` makes content-sized boxes collapse.** A container's inline size is computed as if it were empty, so anything that sizes to its content shrinks to its padding: a flex item at `flex: 0 1 auto`, a box in an `auto` track, an `inline-block`, any shrink-to-fit box (float, absolute, `width: fit-content`). So don't make every grid item a container; put the container on the cell or column whose width the layout decides.
+- **Wrapper or no wrapper:**
+  - *No wrapper* (the item is the cell, and pads itself): fewer boxes, simpler markup. But it can't be a size container if it sizes to its content, and `cqi` in its own padding reads the grid's container, not the cell.
+  - *Wrapper* (a cell box that is the container, with the content inside): the content's `cqi` reads its own cell's width, and the cell can be a container safely because the grid sizes it. The cost is one extra box per item, and every style has to choose which of the two it goes on.
+
+## Open questions
+
+- **Which padding tokens:** one `--pad` (container-relative), plus `--pad-card` (area-relative %), or fold `--pad-card` into `--pad` once every card sits in a container ([sizing.md](./sizing.md), phase 3).
+- **The set of grid types:** a first guess is the five-column app grid, the centered page, the equal-width wall, the sidebar + main (`auto 1fr`), and a dashboard (spans or areas). How they line up with the five layout words ([layout-system.md](./layout-system.md)) is open.
+- **When to wrap items:** always (a cell box per item), only when the item needs container-relative padding, or never (items pad themselves with `%`).
