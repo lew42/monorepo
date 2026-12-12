@@ -9,6 +9,9 @@
 	.ux-wide-avoid { margin-inline-start: 0.6em; padding: 0.1em 0.5em; border-radius: var(--radius); background: var(--wash); color: var(--subtle); font-size: 0.6em; vertical-align: middle; text-transform: uppercase; letter-spacing: 0.05em; }
 	.ux-wide-picker, .ux-wide-index { display: flex; flex-direction: column; gap: 0.5em; }
 	.ux-wide-picker > *, .ux-wide-index > * { margin: 0; }
+	/* Stacked (a phone, 1000): the list of ten patterns would push the first one far below the fold; the patterns
+	   follow right after, so the list is only worth its space beside them. */
+	@container lead (width < 56em) { .ux-wide-index { display: none; } }
 
 	/* ── a screen: the frame at a real page-area width, zoomed to fit (page.js sets width, font-size, --fold, zoom) ── */
 	.ux-wide-screen { min-width: 0; }
