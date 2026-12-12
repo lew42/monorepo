@@ -109,6 +109,7 @@ all of it: [`core/Page/settings/`](/framework/core/Page/settings/).
 - **`{"files_inline": true}`** on a page brings back the old inline explorer, and drops the button.
 - **One button per screen.** Under `navigation: "tabs"`, only the parent draws it. It opens the folder of the tab on screen if that tab has its own `page.jsonl` (Alpha), and otherwise the parent's (a tab made by a `tab` line, like Gamma). Code: `Jsonl.js files_button()`, `active_jsonl_page()`; `Page.class.js has_files_button()`.
 - **A page shown as a tab draws no title of its own.** The tab label already names it (`Page.class.js in_tabs_frame()`).
+- **`own_title: true`** on a page stops `render()` drawing its h1, because the page draws its own inside its content: a title in a lead panel beside a wall ([ux/Masonry/Lead.js](../../../ux/Masonry/Lead.js); used by `/framework/ux/` and `/framework/ux/Masonry/wide/`). The page must then draw `h1.c("page-title", this.title)` itself.
 - **The "Files · N" link** is not drawn where the button is.
 - **Under `/live/`, there is no Files button at all.** Every page there is a `LivePage` ([live/readme.md](/live/readme.md)), which shows a page's files as one list on its own gear-icon settings page (`<page>/settings/`, `LivePage.Files`) instead of this button.
 

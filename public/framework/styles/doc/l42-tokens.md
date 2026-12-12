@@ -1,8 +1,8 @@
 # The `--l42-*` tokens: what is left, why, and where they should live
 
 An audit (2026-12-12, research only, no code changed here). Short answer: **34 `--l42-*` tokens still
-exist**, all defined in one file, [`lew42/l42.css`](../../lew42/l42.css). Only one of them, `--l42-pad`,
-was ever folded into a framework token. The rest stayed because, on 2026-12-01, Figma was made the source
+exist**, all defined in one file, [`lew42/l42.css`](../../lew42/l42.css). Two of them, `--l42-pad` and (2026-12-12) `--l42-gap`,
+are now aliases of framework tokens. The rest stayed because, on 2026-12-01, Figma was made the source
 of truth for the kit's colours, and the framework was bridged to read the kit's names instead of the
 other way round. **Recommendation:** make Lew42 a theme layer that sets the framework's own token names
 (`--prime`, `--ink`, `--pad`, `--gap`…), keep `--l42-*` only as temporary aliases, and then retire them
@@ -21,7 +21,7 @@ only read, and still work. `l42.css` itself is unchanged.
 | …of those, written by TokenSync (between `tokens:begin`/`tokens:end`) | 16 | 7 flat (`prime dark error ok warn tint squeeze`) + 9 light/dark colours (`text muted section-fill card-fill lighten darken panel-border on-color link`) |
 | …hand-written, outside the generated block | 18 | the scale: `s pad gap size-0-5 … size-4 h1 h2 h3 h4 small text-gap`, plus `on-prime`, `placeholder` |
 | Defined but never read | 4 | `--l42-ok`, `--l42-warn`, `--l42-tint`, `--l42-lighten` (they come from Figma; nothing uses them) |
-| Read but never defined | 20 | per-component knobs set inline by the `L42*` classes, each read with a fallback (`--l42-z`, `--l42-ratio`, `--l42-n`, `--l42-av`, `--l42-floor`, `--l42-shell-side`, `--l42-gap-min/-max`, `--l42-s-min/-max`…). They are local variables, not design tokens. |
+| Read but never defined | 20 | per-component knobs set inline by the `L42*` classes, each read with a fallback (`--l42-z`, `--l42-ratio`, `--l42-n`, `--l42-av`, `--l42-floor`, `--l42-shell-side`, `--l42-s-min/-max`…). They are local variables, not design tokens. |
 | `var(--l42-*)` uses, monorepo code (css/js/mjs/html) | **309** | `l42.css` 290 · the rest of `lew42/` (L42 classes, lint) 11 · outside the kit **8** (`framework.css` 7, `core/Page/Page.css` 1) |
 | `var(--l42-*)` uses, design repo code | **466** in 21 files | `parts/Artboard.js` 56, `parts/Generation.js` 52, `owls/owls.css` 31, `browse/browse.css` 26, `models/models.css` 25, `three/character.html` 23, `tools/index2-page.mjs` 21, `layout/padding/padding.js` 14… |
 
@@ -45,12 +45,13 @@ The busiest tokens (monorepo): `size-0-5` 25, `s` 23, `prime` 21, `size-1-5` 20,
 | 2026-12-04, [component-homes](/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/report.md) | Plan: "no Lew42 or l42 names in the framework". Fold `l42.css` into `framework.css` under framework names, drop the size ladder (small steps become `em`, 3 and 4 become pad/gap), and make Figma optional. About $10–15. | **Proposed, never commissioned.** No commit since does any of it. |
 | 2026-12-08, design repo [token audit](../../../../../design/docs/process/token-audit-2026-12-08.md) | Cramped cards on the design site: hand-rolled parts pad with `--l42-size-1` (a text unit) instead of `--l42-pad`. | Built more design-site code *on* `--l42-*`. |
 | 2026-12-12 | TokenSync's write turned off (the owner). | Done (design `e3d8fed`). |
+| 2026-12-12, [gap-pad-unify](/framework/ai/sessions/2026/12/12/spawned/mastermind-gap-pad-unify/) | Migration step 2, one gap. | Done: `--l42-gap: var(--gap)`, the framework's formula ([sizing.md](sizing.md#the-one-gap)). |
 
 **Why they still exist.** TokenSync did not regenerate deleted tokens. It only ever wrote the 16 colour
 names, and it last ran on 2026-12-01. The `--l42-*` tokens survived for five reasons:
 1. The condense work was split into phases, and only pad was in scope.
 2. Making Figma the source of truth pinned the kit's names, so the bridge was built to read them rather than replace them.
-3. `--gap` and `--l42-gap` were left apart until someone measures them.
+3. `--gap` and `--l42-gap` were left apart until someone measured them (done 2026-12-12: `--l42-gap` is now an alias of `--gap`).
 4. The fold that would remove them (component-homes) was planned and costed but never started.
 5. Meanwhile, the design repo grew to 466 direct uses, and its LAYOUT-LAW tells new code to use them.
 
@@ -59,7 +60,7 @@ names, and it last ran on 2026-12-01. The `--l42-*` tokens survived for five rea
 | Kit token | Framework token | Relationship | Conflict? |
 |---|---|---|---|
 | `--l42-pad` | `--pad` `calc(clamp(1rem, 4cqi, 4rem) * var(--size))` | alias (`var(--pad)`) | None, except the `.l42-cols > *` exception, which sets `--pad` itself (`l42.css:100`, mirrored by `framework.css`'s `.cols > *`). |
-| `--l42-gap` `clamp(1rem, 2.5cqi, 3.75rem)` | `--gap` `calc(clamp(1em, 1.5cqi - 0.3em, 2.4em) * var(--size))` | **two formulas, one idea** | **Yes.** In a 1600px container (16px type): `--l42-gap` = **40px**, `--gap` = **19px**. At 640px both are 16px. The kit's is in `rem`, the framework's in `em` and scaled by `--size`. A cols column overrides `--l42-gap` to `size-2` (32px at 1920). |
+| `--l42-gap` | `--gap` `calc(clamp(1em, 1.5cqi - 0.3em, 2.4em) * var(--size))` | alias (`var(--gap)`), since 2026-12-12 | None now. Before, the kit had its own `clamp(1rem, 2.5cqi, 3.75rem)`: 40px against 19px in a 1600px container. The framework's formula won ([sizing.md, The one gap](sizing.md#the-one-gap)). A cols column still overrides `--l42-gap` to `size-2` (32px at 1920). |
 | `--l42-s` | body `font-size` (`framework.css:393`) | **same formula, written twice** | No difference in value, but two copies can drift. |
 | `--l42-size-0-5 … -4` (lengths: `--l42-s` × N) | `--size` (a unitless multiplier: 0.75 / 1 / 1.5) | **same word, different meaning** | Yes, in naming: `--size` scales pad/gap/flow, while `--l42-size-1` is a length. The kit also borrows `size-0-5`/`size-0-75` as radius, because Figma has no radius variable. |
 | `--l42-text-gap` | `--gap-25…70` / `--flow` | similar jobs | Different scale (`--l42-s` vs `--gap`). |
@@ -86,7 +87,7 @@ names, and it last ran on 2026-12-01. The `--l42-*` tokens survived for five rea
    *Costs:* every project that uses the framework gets Lew42's orange and Montserrat whether it wants them or not, and a Figma sync would write into the framework core itself.
    Better than option 1 only if Lew42 is, and always will be, the only look.
 3. **Keep things as they are.** Zero cost now, but two vocabularies stay, the bridge stays backwards, and
-   `--gap` vs `--l42-gap` keeps giving 19px against 40px for the same idea.
+   the type ramp and the size ladder keep two answers each.
 
 **What TokenSync becomes:** a **diff-only check** (it already is, now that the write is off). If Figma stays a
 source, its writer targets the theme file in framework names. If not (component-homes: "Figma optional"),
@@ -98,7 +99,7 @@ the CSS is the source, and the diff only reports drift for whoever edits Figma.
 |---|---|---|
 | 0 | TokenSync write off. | done |
 | 1 | **Flip the colour bridge.** Move the 16 colour values into a theme block in framework names, inside `lew42/` (keep `l42.css` or rename it to `lew42/theme.css`). Give `framework.css` plain neutral defaults again. Leave `--l42-text: var(--ink)`-style aliases so nothing breaks. Delete the 4 unread tokens. | $3–5 |
-| 2 | **One gap.** A measurement pass at 500/1000/1920/3440 picks one formula (the kit's 2.5cqi or the framework's tuned one), then `--l42-gap: var(--gap)`, the same as pad. | $3–5 |
+| 2 | **One gap.** Done 2026-12-12: the framework's formula won, `--l42-gap: var(--gap)`, the same as pad. Measured at 400/1920/3440 on 8 pages, lint unchanged ([sizing.md](sizing.md#the-one-gap)). | done |
 | 3 | **One type ramp.** `--l42-s` → the body size (`1rem` at the root, or a named `--text`). Map `--l42-h1…small` onto the framework's six levels, keeping the `cqi` shrink if the measurement agrees. | $3–5 |
 | 4 | **Retire the size ladder** (component-homes): `em` steps inside controls, pad/gap for spacing, and a real `--radius` token. | $10–15 |
 | 5 | **Rename call sites** with a dry-run script and a manifest (`tools/move.mjs`-style): monorepo first (309), then the design repo (466), then update LAYOUT-LAW law 6. | $3–5 |

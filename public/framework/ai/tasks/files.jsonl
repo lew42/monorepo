@@ -430,3 +430,5 @@
 {"file":"state.jsonl.lock"}
 {"file":"state.jsonl","gone":true}
 {"file":"state.jsonl.lock","gone":true}
+{"file":"state.jsonl"}
+{"file":"state.jsonl.lock"}

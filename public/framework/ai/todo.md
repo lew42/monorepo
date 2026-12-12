@@ -24,6 +24,8 @@ here instead of starting it. You pick what runs next. Each line links to its bri
   - **Phase 4b:** make `--gap` and `--flow` read the kit's spacing scale.
   - **Figma:** set muted text to 60% and check links pass AA contrast.
 
+- **Wide layouts, the next pages** (2026-12-12, [task](sessions/2026/12/12/spawned/mastermind-wide-layouts/), [catalogue](/framework/ux/Masonry/wide/)): put the lead panel (`ux/Masonry/Lead.js`) on the other index pages that still open with a 40em intro over a wall (`/framework/ui/`, `/framework/core/`, `/framework/ext/`), about 20 minutes each. Also seen: a Doc page's cards paint over its sticky tab bar when scrolled (`/framework/ux/Masonry/`, pre-existing); the sidebar's active-item icon is 2.59:1 contrast and trips the lint gate on every new page.
+
 - **Lint gate: log design and starter commits** (2026-12-01, [task](sessions/2026/12/01/spawned/mastermind-lint-gate/)): the gate checks those repos by date (their commits since the task began), because they have no CommitLog hook (design's post-commit is Git LFS's). Chaining `Server/git-hooks/CommitLog.mjs` into their post-commit, and into new repos (`Servex/NewRepo.js`), would make it exact. About 30 minutes.
 
 ## 1. Asked for, not finished yet

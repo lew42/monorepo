@@ -77,7 +77,11 @@
 		   2026-12-01, styles/doc/decisions.md) — the formula that used to live here is `--pad`'s
 		   now. `--l42-pad-min`/`-max` are gone with it: nothing on the site ever set them. */
 		--l42-pad: var(--pad);
-		--l42-gap: clamp(var(--l42-gap-min, 1rem), 2.5cqi, var(--l42-gap-max, 3.75rem));
+		/* `--l42-gap` is a plain alias of the framework's `--gap` too (gap-pad-unify, 2026-12-12,
+		   styles/doc/sizing.md "The one gap"). The kit's own `clamp(1rem, 2.5cqi, 3.75rem)` gave 40px
+		   in a 1600px container where `--gap` gave 19px; the framework's formula won (1,127 uses,
+		   tuned under `--flow`, scales with `--size`). `--l42-gap-min`/`-max` went with it: unset. */
+		--l42-gap: var(--gap);
 		--l42-size-0-5: calc(var(--l42-s) * .5);
 		--l42-size-0-75: calc(var(--l42-s) * .75);
 		--l42-size-1: var(--l42-s);

@@ -22,4 +22,14 @@
 		flex: 1 1 0;
 		min-width: 0;
 	}
+
+	/* A streamed item flashes once (Masonry.js, `arrived()`): a ring in the accent that fades, so the eye finds it. */
+	.ux-masonry-new { animation: ux-masonry-arrived 1.6s ease-out; }
+
+	@keyframes ux-masonry-arrived {
+		from { outline: 3px solid var(--prime); outline-offset: 2px; }
+		to   { outline: 3px solid transparent; outline-offset: 2px; }
+	}
+
+	@media (prefers-reduced-motion: reduce) { .ux-masonry-new { animation-duration: 0.01s; } }
 }

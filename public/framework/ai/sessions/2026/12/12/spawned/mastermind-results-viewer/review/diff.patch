@@ -1,0 +1,507 @@
+diff --git a/docs/fal/generations.md b/docs/fal/generations.md
+index ca15a38..e0641e4 100644
+--- a/docs/fal/generations.md
++++ b/docs/fal/generations.md
+@@ -31,6 +31,7 @@ Write a planned batch with the item tool: `item({path: "design.localhost/results
+ **The poller** (`tools/fal-sync.mjs`, started by `server.js`; fal webhooks cannot reach localhost) checks every queued or running gen in every project every 2 s and writes the running, done and failed lines; on done it runs triage (section 3). It lives in the design server, never the browser.
+ 
+ - Writes go through Servex's door, `POST /api/item` with `path: "design.localhost/results/<project>/"`, the same path the explorer uses for ratings (`public/parts/Generation.js`).
++- **The explorer's centre (Dec 12):** a rail of this level (the image and its siblings), the image, its variants. Browse the tree one level at a time: a variant click or a card's `n ▸` drills in, ↑/Esc/the rail's ↑/a header crumb goes up, the batch crumb lists the batches. Traps: an image can have several parents (a multi-ref edit), and `lineage()` picks the first, so the explorer remembers the parent you drilled in from (`via`) for the rail, ↑ and crumbs; and the project page's link router (`Artboard.js`) must skip a click a part already `preventDefault`ed, or it navigates anyway. The image itself is `ZoomPan.js`: fit (never upscaled), double-click or 1 for actual pixels, wheel/pinch around the cursor, drag to pan.
+ - The explorer's **Vary this** box writes a `gen_vary` line; the poller's process runs `gen-run` for it, so a vary is seconds, not a turn.
+ - **"Vary ×3" (Dec 8):** the same `gen_vary` line, a second shape: `{"gen_vary": {id, from, endpoint, similarities: [85, 65, 35], labels: ["little", "some", "a lot"], status: "queued"}}` — one job per similarity on one strength-calibrated endpoint (Krea 2 Turbo i2i by default), same prompt throughout, no seed sent (`poll_vary`'s own `similarityJobs()`, `tools/fal-sync.mjs`). gen-run.mjs's `strengthFor()` picks each job's strength from `similarity`, and assigns a fresh random seed itself the moment it finds a target — the measured fan-out behaviour below, not a special case. Each resulting gen gets `refs: [{src: parent, role: "identity", from}]` and `tree: {depth, branch: <label>}` (parent's own `tree.depth + 1`, or 1 for a first vary), written once the real ids exist (not a `gen-run.mjs` field). The old shape (`text`/`model`/`n`, a prompt rewrite) still works — which shape runs is picked by whether the line carries `similarities`.
+ - Prompt variety comes from the spec: an agent (or one cheap Haiku call for a Vary) writes N distinct prompts. Vary the wording, not the seed ([workflow.md](workflow.md#image-pipeline)).
+diff --git a/public/parts/Artboard.js b/public/parts/Artboard.js
+index 7903016..92c9a82 100644
+--- a/public/parts/Artboard.js
++++ b/public/parts/Artboard.js
+@@ -475,7 +475,8 @@ export default async function Artboard(page, $box, opts = {}){
+ 	const go = url => (window.app?.router ? window.app.router.go(url) : location.assign(url));
+ 	// every link to a view of this project goes through the router (it loads the path, pushes history, then design:route)
+ 	root.addEventListener("click", e => {
+-		const a = e.target.closest("a[href]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.target) return;
++		// a click a part already handled itself (the explorer's batch crumb and rail cards, Generation.js) is left alone
++		const a = e.target.closest("a[href]"); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target) return;
+ 		const url = new URL(a.getAttribute("href"), location.href);
+ 		if (url.origin !== location.origin || !url.pathname.startsWith(project) || a.closest(".gx-img")) return;
+ 		e.preventDefault(); go(url.pathname + url.search);   // the search carries a card's ?group=<id>
+diff --git a/public/parts/Generation.js b/public/parts/Generation.js
+index bb1f9b8..e7dd770 100644
+--- a/public/parts/Generation.js
++++ b/public/parts/Generation.js
+@@ -5,6 +5,7 @@ import lightbox from "./Lightbox.js";
+ import { load, lineage, thumb_img, RATES, rate_of, rate_glyph, DEFAULT_TAGS, tag_groups_of, is_fal_url, bucket_of, part_rate, TRIAGE_GLYPH, timings_of, part_slug, sheet_url, PRICE_PER_IMAGE, suggested_trash, not_trash } from "./gens.js";
+ import { gen_url, batch_slug } from "./Artboard.js";
+ import { preview_card } from "./PreviewCard.js";
++import { zoom_pan } from "./ZoomPan.js";
+ import { coins } from "./Coins.js";
+ import { provider_icon } from "./ProviderIcon.js";
+ import { model_of } from "/image-models/models.js";
+@@ -18,16 +19,21 @@ import { model_of } from "/image-models/models.js";
+  * beside ext/grip; deleted once nothing else imported it). The owner's spec, Dec 8:
+  *   LEFT    everything decided BEFORE generation: title, model + cost (coins), input images, the prompt (this
+  *           image's own delta marked), parameters; then the agent's note and the batch's own text
+- *   CENTER  the image, as large as it fits, never cropped; 👎/👍/⭐ and full size as hover actions on it, and its
+- *           outer thirds step to the previous/next sibling
++ *   CENTER  the tree, one level at a time (the owner, 2026-12-12; grid-notes.md "Viewers and app screens"): a RAIL of
++ *           this level (the image and its siblings; a card with variants carries a "n ▸" that drills in), the image,
++ *           then its VARIANTS (children). Clicking a variant drills in, so the rail becomes that level; ↑, Esc, the
++ *           rail's ↑ or a header crumb goes back up (above a batch, the rail lists the project's batches).
++ *           The image: fit by default (contain, never upscaled past its natural size), double-click or 1 toggles
++ *           actual pixels, wheel/pinch zooms around the cursor, drag pans (ZoomPan.js); 👎/👍/⭐ and full size
++ *           as hover actions on it, and its outer thirds step to the previous/next sibling (hidden while zoomed)
+  *   RIGHT   what came OUT: size, format, file size, URL, request id, timings, days left on fal; triage's verdict
+- *           ("Not trash") and problem tags; then siblings and children; Vary this and a quick note at the end
++ *           ("Not trash") and problem tags; Vary this and a quick note at the end (siblings moved to the rail)
+  * On a phone (≤ 700px) it is one column: LEFT above the image, RIGHT below. The per-part ratings are parked for a
+  * rethink (PARTS_PARKED): the code stays, nothing draws them.
+  * Clicking a sibling or child moves it to the center; each move pushes the generation's own URL, and every
+  * click reports to Servex Focus (data-focus-id). A breadcrumb in the header shows the lineage.
+- * Keys (the owner, Dec 7): ←/→ the previous or next image among siblings (also ‹ Prev / Next › in the
+- * header), ↑ the parent, ↓ the first child.
++ * Keys (the owner, Dec 7; Dec 12): ←/→ the previous or next image among siblings (also ‹ Prev / Next › in the
++ * header), ↑ or Esc up a level (Esc first leaves a zoom), ↓ the first child; 1 fit ↔ actual pixels, 0 fit, +/- zoom.
+  * Live: the project's page.jsonl streams (gens.js load()), so a new child or a star shows without a reload.
+  * Writes are item-tool verbs through Servex's door (POST /api/item, path "design.localhost/results/<project>/"):
+  *   ★       {"gen": {id, star: true|false}}
+@@ -37,37 +43,66 @@ const CSS = `
+ /* the sides follow the screen until dragged: 280px at 1200 (the image keeps the most room), about 420 at 1920, 560 at 3440 */
+ .gx-shell { --core-shell-left-w: clamp(20rem, 22vw, 40rem); --core-shell-right-w: clamp(20rem, 22vw, 40rem); color: var(--l42-text); }
+ .gx-head { display: flex; align-items: center; width: 100%; justify-content: space-between; flex-wrap: wrap; gap: var(--l42-size-0-5) var(--l42-size-1); padding-block: var(--l42-size-0-5); }
++/* the three shell cells are size containers, so --pad inside each follows that cell's width (sizing.md: 4% of the
++ * nearest container, 16 to 64px), not the whole window's: a 420px panel read 64px at 1920 (Dec 12). The cells are
++ * grid items in tracks the shell sizes, so they never collapse to their padding (grid-notes.md, Padding) */
++.gx-shell :is(.core-shell-left, .core-shell-main, .core-shell-right) { container-type: inline-size; }
+ /* every panel pads by --l42-pad (the owner, Dec 8, asked three times) */
+ .gx-left, .gx-right { padding: var(--l42-pad); display: flex; flex-direction: column; gap: var(--l42-size-1); min-width: 0; }
+ /* CENTER: the image as large as the column allows, never cropped. The figure is a size container, so the frame is
+  * the largest box of the image's own aspect ratio (--gx-ar, set from the real pixels on load) that fits it, and the
+  * hover actions sit on the image itself, not on the empty space around it. */
+-.gx-main { height: 100%; box-sizing: border-box; padding: var(--l42-pad); display: grid; place-items: stretch; min-width: 0; min-height: 0; overflow: hidden; }
+-.gx-img { position: relative; margin: 0; width: 100%; height: 100%; min-width: 0; min-height: 0; container-type: size; display: grid; place-items: center; }
+-.gx-frame { position: relative; width: min(100cqw, 100cqh * var(--gx-ar, 1)); aspect-ratio: var(--gx-ar, 1); cursor: zoom-in; touch-action: pan-y; border-radius: var(--l42-size-0-5); }
+-.gx-frame img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: var(--l42-size-0-5); }
++/* a full-height grid cell, zero page scroll (grid-notes.md "Viewers and app screens"): the one row is minmax(0, 1fr),
++ * so nothing inside can push it taller than the screen */
++.gx-main { height: 100%; box-sizing: border-box; padding: var(--pad); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; overflow: hidden; }
++/* the view clips; zoom and pan happen inside it (ZoomPan.js). Touch: one finger still scrolls a phone's page until
++ * the image is zoomed; then a drag pans it */
++.gx-img { position: relative; margin: 0; width: 100%; height: 100%; min-width: 0; min-height: 0; container-type: size; display: grid; place-items: center; overflow: hidden; touch-action: pan-y; }
++.gx-img.zoomed { cursor: grab; touch-action: none; }
++.gx-img.zoomed.dragging { cursor: grabbing; }
++/* FIT: the largest box of the image's own ratio that fits, and never past the image's natural width (--gx-nw, set
++ * from the real pixels on load): a small image shows at 100%, never upscaled */
++.gx-frame { position: relative; width: min(100cqw, 100cqh * var(--gx-ar, 1), var(--gx-nw, 100cqw)); aspect-ratio: var(--gx-ar, 1); border-radius: var(--gap-50); }
++.gx-frame img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: var(--gap-50); transform-origin: 0 0; user-select: none; -webkit-user-drag: none; }
++.gx-img.zoomed .gx-frame img { border-radius: 0; }
+ .gx-frame:focus-visible { outline: 2px solid var(--l42-prime); outline-offset: 2px; }
+-/* the tree: the image | children, a narrow scrolling strip of cards (the parent is never shown here: Input
+- * images on the left already names it, Dec 8) */
+-.gx-tree { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); gap: var(--l42-size-1); min-width: 0; min-height: 0; }
+-.gx-tree-side { width: clamp(6.5rem, 8vw, 11rem); min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--l42-size-0-5); }
+-.gx-tree-side > h2 { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; margin: 0; }
++/* zoomed: the step zones step aside (a drag is a pan, never a click on them); the zoom chip says where you are */
++.gx-img.zoomed .gx-zone { display: none; }
++.gx-zoom { position: absolute; z-index: 3; top: var(--gap-50); right: var(--gap-50); font: inherit; font-size: .75rem; font-weight: 700; padding: .25em .7em; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--l42-card-fill) 85%, transparent); color: var(--l42-text); box-shadow: 0 2px 10px rgb(0 0 0 / .18); cursor: pointer; }
++.gx-img:not(.zoomed) .gx-zoom { opacity: 0; pointer-events: none; }
++/* the tree, one level at a time (the owner, 2026-12-12): the RAIL (this level: the image and its siblings) | the image |
++ * its VARIANTS (the next level down). Clicking a variant drills in, so the rail becomes that level; ↑, Esc, the rail's
++ * own ↑ or a header crumb goes back up. Both sides are narrow scrolling strips of cards. */
++.gx-tree { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); grid-template-areas: "rail img kids"; gap: var(--gap); min-width: 0; min-height: 0; }
++.gx-tree-side { width: clamp(6.5rem, 8vw, 11rem); min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--gap-50); }
++.gx-tree-side > h2, .gx-rail-head > h2 { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; margin: 0; overflow-wrap: anywhere; }
+ .gx-tree-side .gx-empty { font-size: .75rem; }
+-.gx-tree-side .gx-vary-h { margin: var(--l42-size-0-5) 0 0; }
++.gx-tree-side .gx-vary-h { margin: var(--gap-50) 0 0; }
+ /* an empty side (no children yet) takes no room from the image: Vary this on the right already says so */
+ .gx-tree-side.empty { display: none; }
+-/* the image keeps its own cell (an empty side hidden must not let auto-placement move it into the kids' track) */
+-.gx-tree > .gx-img { grid-column: 1; grid-row: 1; }
+-.gx-tree > .gx-kids { grid-column: 2; grid-row: 1; }
+-/* under 1400px two columns leave the image too little width: the children go below it, a sideways-scrolling row */
++/* every child keeps its own named cell (an empty side hidden must not let auto-placement move the image) */
++.gx-tree > .gx-rail { grid-area: rail; } .gx-tree > .gx-img { grid-area: img; } .gx-tree > .gx-kids { grid-area: kids; }
++/* the rail is its head (the level's name and its ↑, always shown) over a list that scrolls on its own */
++.gx-tree-side.gx-rail { overflow: hidden; }
++.gx-rail-head { display: flex; align-items: center; gap: var(--gap-35); flex: none; }
++.gx-rail-list { flex: 1 1 auto; min-height: 0; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--gap-50); }
++.gx-up { flex: none; font: inherit; font-size: .8rem; font-weight: 700; line-height: 1; padding: .3em .5em; border: 0; border-radius: var(--gap-35); background: var(--l42-darken); color: var(--l42-text); cursor: pointer; }
++.gx-up:hover, .gx-up:focus-visible { box-shadow: inset 0 0 0 2px var(--l42-prime); outline: none; }
++/* a card that is itself a group (it has variants): its count is the way in */
++.gx-rail-item { position: relative; flex: none; }
++.gx-rail-item > .preview-card { display: flex; }
++.gx-drill { position: absolute; top: .4em; right: .4em; font: inherit; font-size: .7rem; font-weight: 700; padding: .15em .5em; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--l42-card-fill) 90%, transparent); color: var(--l42-text); box-shadow: 0 1px 6px rgb(0 0 0 / .2); cursor: pointer; }
++.gx-drill:hover, .gx-drill:focus-visible { box-shadow: inset 0 0 0 2px var(--l42-prime); outline: none; }
++.gx-tree-side .preview-card { flex: none; }
++/* under 1400px three columns leave the image too little width: the variants go below it, a sideways-scrolling row;
++ * the rail stays a column on the left */
+ @media (max-width: 1400px) {
+-	.gx-tree { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+-	.gx-tree > .gx-img { grid-column: 1; grid-row: 1; } .gx-tree > .gx-kids { grid-column: 1; grid-row: 2; }
+-	.gx-tree-side { width: auto; flex-direction: row; align-items: start; overflow: auto hidden; }
+-	.gx-tree-side > h2 { writing-mode: vertical-rl; transform: rotate(180deg); flex: none; }
+-	.gx-tree-side > .preview-card { flex: 0 0 6rem; }
+-	.gx-tree-side > .gx-vary-h { flex: none; writing-mode: vertical-rl; transform: rotate(180deg); }
+-	.gx-tree-side > .preview-card .pc-meta { display: none; }
++	.gx-tree { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "rail img" "rail kids"; }
++	.gx-kids { width: auto; flex-direction: row; align-items: start; overflow: auto hidden; }
++	.gx-kids > h2 { writing-mode: vertical-rl; transform: rotate(180deg); flex: none; }
++	.gx-kids > .preview-card { flex: 0 0 6rem; }
++	.gx-kids > .gx-vary-h { flex: none; writing-mode: vertical-rl; transform: rotate(180deg); }
++	.gx-kids > .preview-card .pc-meta { display: none; }
+ }
+ .gx-taggroups { display: flex; flex-direction: column; gap: var(--l42-size-0-5); }
+ .gx-tagrow { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--l42-size-0-5); align-items: start; }
+@@ -184,10 +219,11 @@ const CSS = `
+ 	.gx-shell .grip { display: none; }
+ 	.gx-crumb-more { display: inline; } .gx-crumbs .gx-crumb-collapse { display: none; }
+ 	.gx-main { height: auto; }
+-	.gx-tree { grid-template-columns: minmax(0, 1fr); grid-template-rows: min(85svh, 100vw) auto; }
++	.gx-tree { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto min(85svh, 100vw) auto; grid-template-areas: "rail" "img" "kids"; }
+ 	.gx-tree-side { width: auto; flex-direction: row; align-items: start; overflow: auto hidden; }
+-	.gx-tree-side > h2 { writing-mode: vertical-rl; transform: rotate(180deg); flex: none; }
+-	.gx-tree-side > .preview-card { flex: 0 0 7rem; }
++	.gx-tree-side > h2, .gx-rail-head { writing-mode: vertical-rl; transform: rotate(180deg); flex: none; }
++	.gx-tree-side > .preview-card, .gx-rail-list > * { flex: 0 0 7rem; }
++	.gx-rail-list { flex-direction: row; align-items: start; overflow: auto hidden; }
+ }
+ `;
+ // the per-part 👎/👍/⭐ rows (body, face, beard…): parked for a rethink (the owner, Dec 8); flip to draw them again
+@@ -258,10 +294,26 @@ export default async function Generation(page, $box, opts = {}){
+ 	const shell = new Shell({ name: "gx-shell", header: $head, left: $left, main: $main, right: $right });
+ 	scope.append(shell.el);
+ 	let data, L, id = opts.id, last = null, tag_groups = null;
++	// top: the rail shows the project's batches, the level above a batch's own images (a header crumb, or ↑ from a
++	// root image); any move to another image comes back down. zoom: the current image's zoom (ZoomPan.js), kept
++	// across a live redraw of the same image, dropped for any other.
++	let top = false, zoom = null, zstate = null;
++	// via: the parent you came down from. An image can have several parents (a multi-ref edit: its refs), and
++	// lineage() picks the first; after drilling into X, X is this image's level (its rail, ↑ and crumbs), not
++	// whichever parent happens to be listed first (found Dec 12: into PV4-11, Esc went up to PS1-09)
++	let via = null;
++	const parent_of = x => { const ps = L.parents(x); return x === id && via && ps.includes(via) ? via : ps[0]; };
++	// this image's level, the lineage() rule with that parent: its other children when it has more than this one,
++	// else the batch
++	const siblings_of = x => { const p = parent_of(x), s = p && L.children(p); return s?.length > 1 ? s : (L.batch_of.get(x)?.gens ?? []).map(g => g.id); };
++	const chain_of = x => { const p = parent_of(x); return p ? [...L.chain(p).filter(y => y !== x), x] : [x]; };
+ 	const url_of = x => gen_url(project, x);
+ 	let pending = null, wanted = null;   // wanted: an id the URL names that this mount's data has not streamed in yet
+-	const go = (next, dir) => {
++	const go = (next, dir, from) => {
+ 		if (!L.all.has(next) || next === id) return;
++		top = false;
++		// down: the level is the image you came from; a sibling step keeps it; up: back to the first-parent default
++		if (dir === "forward") via = from ?? id; else if (dir !== "swap") via = null;
+ 		// inside a project page: the router loads the path, then the page calls goto() (the URL is the only state)
+ 		if (opts.route){ pending = dir; return opts.route(url_of(next)); }
+ 		id = next;
+@@ -308,8 +360,12 @@ export default async function Generation(page, $box, opts = {}){
+ 		const collapse = n => { n.classList.add("gx-crumb-collapse"); return n; };
+ 		crumbs.append(el("span", "gx-crumb-more", "…"));
+ 		crumbs.append(collapse(a(up, data.title ?? "Project")), collapse(el("span", null, "›")));
+-		if (batch) crumbs.append(collapse(a(`${project}${batch_slug(batch, data.batches)}/`, batch.id.toUpperCase())), collapse(el("span", null, "›")));
+-		const chain = L.chain(id);
++		// the batch crumb goes up to the batches level: the rail lists them, this one marked (a crumb = that level, the
++		// same as a gen crumb below); ctrl/cmd-click still opens the batch's own board page
++		if (batch){ const b = a(`${project}${batch_slug(batch, data.batches)}/`, batch.id.toUpperCase()); b.title = "Show the batches in the rail";
++			b.addEventListener("click", e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); to_top(); });
++			crumbs.append(collapse(b), collapse(el("span", null, "›"))); }
++		const chain = chain_of(id);
+ 		if (chain.length > 1){
+ 			chain.forEach((x, i) => {
+ 				if (x === id){ const s = el("span", null, x); s.setAttribute("aria-current", "page"); crumbs.append(s); return; }
+@@ -329,20 +385,63 @@ export default async function Generation(page, $box, opts = {}){
+ 		actions.append(step);
+ 		return [crumbs, actions];
+ 	};
++	// the level moves: up (to the parent, or from a root image to the batches), down (into an image's variants)
++	const to_top = () => { if (top) return; top = true; draw(null, true); };
++	const up_level = () => { if (top) return; const p = parent_of(id); p ? go(p, "back") : to_top(); };
++	const drill = x => { const k = L.children(x)[0]; if (k) go(k, "forward", x); };
++	// keep the current card in view (a long level scrolls), by hand: scrollIntoView would also scroll the shell's boxes
++	const in_view = nav => { requestAnimationFrame(() => { const c = nav.querySelector(".preview-card.current"); if (!c) return;
++		const r = c.getBoundingClientRect(), v = nav.getBoundingClientRect();
++		if (r.top < v.top || r.bottom > v.bottom) nav.scrollTop += r.top - v.top - (v.height - r.height) / 2;
++		if (r.left < v.left || r.right > v.right) nav.scrollLeft += r.left - v.left - (v.width - r.width) / 2; }); };
++	// THE RAIL: this level, one card per sibling (the current one marked); a card with variants of its own is a group,
++	// and its "n ▸" (or a second click on the card once it is current) drills in. At the top, the project's batches.
++	const rail_side = () => {
++		const nav = el("nav", "gx-tree-side gx-rail"), head = el("div", "gx-rail-head"), list = el("div", "gx-rail-list");
++		nav.append(head, list);
++		if (top){
++			nav.setAttribute("aria-label", "Batches");
++			head.append(el("h2", null, `Batches (${data.batches.length})`));
++			const mine = L.batch_of.get(id);
++			for (const b of data.batches.filter(b => b.gens.length)){
++				const cover = b.gens.find(x => x.src);
++				const c = preview_card({ kind: cover ? "image" : "doc", id: b.id.toUpperCase(), src: cover?.src, ratio: cover?.ratio, title: b.title, meta: `${b.gens.length} image${b.gens.length === 1 ? "" : "s"}`, href: `${project}${batch_slug(b, data.batches)}/`, current: b === mine });
++				// into the batch: its first root image (the one you came from, if this is your own batch)
++				c.addEventListener("click", e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault();
++					const first = b === mine ? chain_of(id)[0] : (b.gens.find(x => !L.parents(x.id).length) ?? b.gens[0]).id;
++					top = false; first === id ? draw(null, true) : go(first, "forward"); });
++				list.append(c);
++			}
++			in_view(list); return nav;
++		}
++		const sibs = siblings_of(id), p = parent_of(id);
++		const upb = el("button", "gx-up", "↑"); upb.type = "button"; upb.title = p ? `Up to ${p} (Esc)` : "Up to the batches (Esc)";
++		upb.setAttribute("aria-label", upb.title); upb.addEventListener("click", up_level);
++		const level = p && L.children(p).length > 1 ? p : L.batch_of.get(id)?.id.toUpperCase();
++		head.append(upb, el("h2", null, `${level} (${sibs.length})`));
++		nav.setAttribute("aria-label", `This level: ${level}`);
++		for (const x of sibs){
++			const c = card(x, x === id), n = L.children(x).length; c.dataset.dir = "swap";
++			if (!n){ list.append(c); continue; }
++			const cur = x === id;
++			c.addEventListener("click", e => { if (cur && !e.metaKey && !e.ctrlKey) drill(x); });
++			const d = el("button", "gx-drill", `${n} ▸`); d.type = "button"; d.title = `Into ${x}'s ${n} variant${n === 1 ? "" : "s"}`;
++			d.setAttribute("aria-label", d.title); d.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); drill(x); });
++			const item = el("div", "gx-rail-item"); item.append(c, d); list.append(item);
++		}
++		in_view(list); return nav;
++	};
+ 	const draw = (dir, sides_only) => {
+ 		const g = L.all.get(id);
+ 		if (!g) return;
+ 		document.title = display_title(g);   // wins over the generic router's own page.title guess on a fresh load
+-		const batch = L.batch_of.get(id), parents = L.parents(id), kids = L.children(id), sibs = L.siblings(id);
++		const batch = L.batch_of.get(id), parents = L.parents(id), kids = L.children(id), sibs = siblings_of(id);
+ 		const open = () => { const gens = batch.gens; lightbox(gens.map(x => ({ src: x.src, title: `${x.id} · ${x.title}` })), gens.indexOf(g)); };
+ 		$head.replaceChildren(...header(g, batch, sibs));
+-		// RIGHT: what came out (facts, verdict, tags), then siblings, then children (the runner-up, a tab beside the
+-		// siblings, would hide whichever list isn't current — stacking keeps both visible, docs/fal/generations.md),
+-		// the way up on top of siblings; Vary this and the quick note last. A live redraw while typing in one of
+-		// those (sides_only) keeps the facts and the boxes, and only redraws the lists between them.
++		// RIGHT: what came out (facts, verdict, tags), then Vary this and the quick note; the siblings live in the rail
++		// now (Dec 12). A live redraw while typing in one of those boxes (sides_only) keeps both sides and only
++		// redraws the rail and the variants.
+ 		const story = sides_only ? null : details(g, batch);
+-		const by_parent = parents[0] && L.children(parents[0]).length > 1;
+-		const lc = sibs.map(x => { const c = card(x, x === id); c.dataset.dir = "swap"; return c; });
+ 		// children, grouped under the "Vary this" request that made them ("Vary · <text> · n", generations.md
+ 		// section 1) — fal-sync.mjs's poll_vary writes the produced ids on the gen_vary line once it runs them, so
+ 		// that's the exact set of tiles under each header; a vary still "queued" (no ids yet) shows as a pending
+@@ -358,30 +457,28 @@ export default async function Generation(page, $box, opts = {}){
+ 			for (const cid of v.ids){ if (!L.all.has(cid)) continue; const c = card(cid); c.dataset.dir = "forward"; rc.push(c); }
+ 		}
+ 		for (const x of kids.filter(x => !vary_ids.has(x))){ const c = card(x); c.dataset.dir = "forward"; rc.push(c); }
+-		// one grid per list: `.gx-vary-h` spans the children grid's full width (grid-column: 1 / -1) to head its
+-		// own group of cards, so headers and cards share one `.gx-list`, same as the cards alone in siblings'.
+-		const sib_h = el("h2", null, by_parent ? `Siblings · children of ${parents[0]} (${sibs.length})` : `Siblings · ${batch.id.toUpperCase()} (${sibs.length})`);
+-		const sib_list = el("div", "gx-list"); sib_list.append(...lc);
+-		// the image tree (the owner, Dec 8): its CHILDREN to the right of the image; RIGHT keeps the siblings. Its
+-		// parent is never shown here — Input images on the left already names it (Dec 8 fix: a parent card in the
+-		// centre column just duplicated that).
++		// the image tree (the owner, Dec 8; Dec 12): the rail of this level LEFT of the image, its variants RIGHT of it.
++		// Its parent is never a card here — the rail's ↑ and the header crumbs name it.
+ 		const side = (cls, title, cards, empty) => { const x = el("nav", `gx-tree-side ${cls}`); x.setAttribute("aria-label", title);
+ 			x.append(el("h2", null, title), ...(cards.length ? cards : [el("p", "gx-empty", empty)])); if (!cards.length) x.classList.add("empty"); return x; };
+-		const kid_side = side("gx-kids", `Children (${kids.length})`, rc, "None yet. Vary this to make some.");
+-		const lists = [sib_h, lc.length ? sib_list : el("p", "gx-empty", "No siblings.")];
+-		lists.forEach(n => n.dataset.gxList = "");
+-		if (sides_only){ const keep = [...$right.children].filter(n => !("gxList" in n.dataset)), at = keep.findIndex(n => n.matches(".gx-box"));
+-			$right.replaceChildren(...keep.slice(0, at < 0 ? keep.length : at), ...lists, ...(at < 0 ? [] : keep.slice(at)));
+-			$main.querySelector(".gx-kids")?.replaceWith(kid_side); return; }
+-		$right.replaceChildren(...story.out, ...lists, ...story.after);
++		const kid_side = side("gx-kids", `Variants (${kids.length})`, rc, "None yet. Vary this to make some.");
++		const rail = rail_side();
++		if (sides_only){ $main.querySelector(".gx-kids")?.replaceWith(kid_side); $main.querySelector(".gx-rail")?.replaceWith(rail); return; }
++		$right.replaceChildren(...story.out, ...story.after);
+ 		// a live redraw of the same picture keeps its <img> (already loading or loaded): a fresh one aborted the
+ 		// first request and fetched the file again
+ 		const fig = center_image(g, open), had = $main.querySelector(".gx-frame img");
+ 		if (had && had.getAttribute("src") === fig.querySelector(".gx-frame img").getAttribute("src")){
+ 			fig.querySelector(".gx-frame img").replaceWith(had);
+-			if (had.naturalWidth) fig.querySelector(".gx-frame").style.setProperty("--gx-ar", `${had.naturalWidth} / ${had.naturalHeight}`);
++			had.style.transform = "";
+ 		}
+-		const tree = el("div", "gx-tree"); tree.append(fig, kid_side);
++		const tree = el("div", "gx-tree"); tree.append(rail, fig, kid_side);
++		// zoom: the same image keeps its zoom across a live redraw; any other image starts at fit
++		const zimg = fig.querySelector(".gx-frame img"), chip = fig.querySelector(".gx-zoom");
++		fig.gx_fit(zimg);
++		if (zstate?.id !== id) zstate = null;
++		zoom = zoom_pan(fig, fig.querySelector(".gx-frame"), zimg, { state: zstate, onchange: z => { zstate = { id, ...z }; chip.textContent = `${z.pct}% · fit`; } });
++		chip.addEventListener("click", () => zoom.fit());
+ 		$main.replaceChildren(tree);
+ 		$left.replaceChildren(...story.left);
+ 		last = id;
+@@ -393,12 +490,15 @@ export default async function Generation(page, $box, opts = {}){
+ 		const img = Object.assign(el("img"), { src: g.src, alt: g.title ?? g.id });
+ 		const ratio = String(g.ratio ?? "").match(/^\s*(\d+(?:\.\d+)?)\s*[/:x×]\s*(\d+(?:\.\d+)?)\s*$/);
+ 		if (ratio) frame.style.setProperty("--gx-ar", `${ratio[1]} / ${ratio[2]}`);
+-		const fit = () => { if (img.naturalWidth) frame.style.setProperty("--gx-ar", `${img.naturalWidth} / ${img.naturalHeight}`); };
+-		img.addEventListener("load", fit, { once: true }); fit();
++		// the real pixels set the ratio and the natural width (fit never upscales past it, .gx-frame in CSS); a live
++		// redraw swaps the kept <img> in later (draw()), so this also runs from there
++		const fit = im => { if (im.naturalWidth){ frame.style.setProperty("--gx-ar", `${im.naturalWidth} / ${im.naturalHeight}`); frame.style.setProperty("--gx-nw", `${im.naturalWidth}px`); } };
++		img.addEventListener("load", () => fit(img), { once: true }); fit(img);
++		fig.gx_fit = fit;
+ 		frame.append(img);
+-		frame.tabIndex = 0; frame.setAttribute("role", "button"); frame.setAttribute("aria-label", `Open ${g.id} full size`);
+-		frame.addEventListener("click", open);   // the middle third: full size
+-		{ const sibs = L.siblings(g.id), at = sibs.indexOf(g.id);
++		// Enter or Space opens full size (the ⤢ button too); a click no longer does, since a double-click is the zoom
++		frame.tabIndex = 0; frame.setAttribute("role", "button"); frame.setAttribute("aria-label", `${g.id}: Enter opens full size, double-click or 1 toggles actual pixels`);
++		{ const sibs = siblings_of(g.id), at = sibs.indexOf(g.id);
+ 			const zone = (cls, label, to, glyph) => { const z = el("button", `gx-zone ${cls}`); z.type = "button"; z.title = label; z.setAttribute("aria-label", label);
+ 				z.hidden = !to; z.append(el("span", null, glyph)); z.addEventListener("click", e => { e.stopPropagation(); go(to, "swap"); }); return z; };
+ 			frame.append(zone("prev", "Previous image (←)", sibs[at - 1], "‹"), zone("next", "Next image (→)", sibs[at + 1], "›"));
+@@ -406,6 +506,7 @@ export default async function Generation(page, $box, opts = {}){
+ 			let x0 = null;
+ 			frame.addEventListener("pointerdown", e => { if (e.pointerType === "touch") x0 = e.clientX; });
+ 			frame.addEventListener("pointerup", e => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null;
++				if (fig.classList.contains("zoomed")) return;   // a pan or a pinch, never a step
+ 				if (Math.abs(dx) > 50){ const to = dx < 0 ? sibs[at + 1] : sibs[at - 1]; if (to) go(to, "swap"); } });
+ 		}
+ 		// the hover actions: the rating, and full size
+@@ -416,7 +517,9 @@ export default async function Generation(page, $box, opts = {}){
+ 		hover.addEventListener("keydown", e => e.stopPropagation());   // Enter on a button is that button, not "open"
+ 		frame.append(hover);
+ 		frame.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+-		fig.append(frame);
++		// the zoom chip (top right, only while zoomed): the scale in percent of the real pixels; a click goes back to fit
++		const chip = el("button", "gx-zoom", "Fit"); chip.type = "button"; chip.title = "Back to fit (0)";
++		fig.append(frame, chip);
+ 		return fig;
+ 	};
+ 	// The two sides' contents (the owner's spec, Dec 8): { left: what was decided BEFORE generation, out: what came
+@@ -614,7 +717,7 @@ export default async function Generation(page, $box, opts = {}){
+ 		vin.setAttribute("aria-label", "What should change");
+ 		const vgo = el("button", "gx-go", "Vary this ↻"); vgo.type = "submit";
+ 		vr.append(vin, vgo);
+-		vary.append(vr, el("p", "gx-small", "GPT 2.5 Flare, low, with this image as the reference: about $0.01 for 2 images. They arrive in the Children column."));
++		vary.append(vr, el("p", "gx-small", "GPT 2.5 Flare, low, with this image as the reference: about $0.01 for 2 images. They arrive in the Variants column."));
+ 		/* Vary ×3 (the owner, Dec 8): a little, some, a lot, as ONE line; poll_vary runs one Krea image-to-image job per
+ 		 * similarity and writes each child with tree: {depth, branch} (minion-fal-cost's side, tools/). */
+ 		const v3 = el("div", "gx-row"), v3go = el("button", "gx-go", "Vary ×3: a little · some · a lot"); v3go.type = "button";
+@@ -662,12 +765,21 @@ export default async function Generation(page, $box, opts = {}){
+ 		const out = [sec("Output", grid), ...(verdict ? [sec("Triage", verdict)] : []), sec("Tags", tags)];
+ 		return { left, out, after: [vary, note] };
+ 	};
+-	// keys: ↑/↓ siblings, ← parent, → first child (never while typing)
++	// keys: ←/→ siblings, ↑ or Esc up a level, ↓ into the variants; 1 fit ↔ actual pixels, 0 fit, +/- zoom (never while
++	// typing, never under the Lightbox, which answers its own keys)
+ 	addEventListener("keydown", e => {
+ 		// the app keeps an earlier page mounted (hidden) after Back: only the explorer on screen answers keys
+ 		if (root.dataset.gx !== token || !root.isConnected || !root.getClientRects().length || e.target.closest?.("input, textarea, [role=separator]") || e.metaKey || e.ctrlKey || e.altKey || !L) return;
+-		const sibs = L.siblings(id), i = sibs.indexOf(id);
+-		const to = { ArrowLeft: [sibs[i - 1], "swap"], ArrowRight: [sibs[i + 1], "swap"], ArrowUp: [L.parents(id)[0], "back"], ArrowDown: [L.children(id)[0], "forward"] }[e.key];
++		if (document.querySelector(".lightbox:not([hidden])")) return;
++		const zk = { "1": () => zoom?.toggle(), "0": () => zoom?.fit(), "+": () => zoom?.zoom_by(1.25), "=": () => zoom?.zoom_by(1.25), "-": () => zoom?.zoom_by(0.8) }[e.key];
++		if (zk){ e.preventDefault(); return zk(); }
++		if (e.key === "Escape" || e.key === "ArrowUp"){
++			if (e.key === "Escape" && zstate?.s > 1){ e.preventDefault(); return zoom?.fit(); }
++			e.preventDefault(); return up_level();
++		}
++		if (top && (e.key === "ArrowDown" || e.key === "Enter") && !e.target.closest?.("a, button")){ e.preventDefault(); top = false; return draw(null, true); }
++		const sibs = siblings_of(id), i = sibs.indexOf(id);
++		const to = { ArrowLeft: [sibs[i - 1], "swap"], ArrowRight: [sibs[i + 1], "swap"], ArrowDown: [L.children(id)[0], "forward", id] }[e.key];
+ 		if (!to?.[0]) return;
+ 		e.preventDefault(); go(...to);
+ 	});
+@@ -682,5 +794,5 @@ export default async function Generation(page, $box, opts = {}){
+ 		if (wanted && d.batches.some(b => b.gens.some(g => g.id === wanted))) { id = wanted; wanted = null; take(d); return draw(); } const focused = document.activeElement; if (focused?.matches?.("input, textarea") && (root.contains(focused))) { take(d); return draw(null, true); } take(d); draw(); }));
+ 	if (!L.all.has(id)) wanted = id;   // its line is still streaming in: the live callback draws it on arrival
+ 	draw();
+-	return { goto(next){ if (!L.all.has(next)) { wanted = next; return; } wanted = null; const dir = pending; pending = null; if (next === id) return; id = next; document.title = display_title(L.all.get(id)); draw(dir); } };
++	return { goto(next){ if (!L.all.has(next)) { wanted = next; return; } wanted = null; const dir = pending; pending = null; if (next === id) return; id = next; top = false; document.title = display_title(L.all.get(id)); draw(dir); } };
+ }
+diff --git a/public/parts/ZoomPan.js b/public/parts/ZoomPan.js
+new file mode 100644
+index 0000000..3d50468
+--- /dev/null
++++ b/public/parts/ZoomPan.js
+@@ -0,0 +1,93 @@
++/* ZoomPan: fit / actual pixels / free zoom and pan for one image in a fixed box (the explorer's centre, Generation.js).
++ *
++ *   const z = zoom_pan(view, frame, img, { state, onchange });
++ *
++ *   view   the box that clips (overflow: hidden): wheel, pinch and drag are caught here
++ *   frame  the image's own FIT box: the largest box of the image's aspect ratio that fits the view, never larger than
++ *          the image's natural size (Generation.js's .gx-frame CSS does that sizing; this module never measures layout
++ *          except to read the frame's rect)
++ *   img    transformed inside the frame: translate(tx, ty) scale(s), origin top-left. s = 1 is "fit"; s is relative to
++ *          the frame, so actual pixels is s = naturalWidth / frame width
++ *   state  optional {s, tx, ty} to start from (a live redraw of the same image keeps its zoom)
++ *
++ * Gestures (the owner, 2026-12-12): double-click toggles fit / actual pixels around the cursor; wheel or a trackpad
++ * pinch (a ctrl+wheel) zooms around the cursor; a two-finger pinch on touch zooms around its midpoint; drag pans once
++ * zoomed. z.toggle(), z.fit(), z.zoom_by(f) are for keys (1, 0, +/-). Never below fit; at most 8× actual pixels.
++ * Zoomed, the view carries .zoomed (the caller hides its step zones then, so a drag is never a click on them). */
++const MAX_ACTUAL = 8;
++export function zoom_pan(view, frame, img, { state, onchange } = {}){
++	let s = 1, tx = 0, ty = 0;
++	const fw = () => frame.clientWidth || 1, fh = () => frame.clientHeight || 1;
++	const actual = () => img.naturalWidth ? img.naturalWidth / fw() : 1;
++	const max = () => Math.max(1, actual() * MAX_ACTUAL);
++	// keep the picture on screen: centred on an axis where it is smaller than the view, edge-to-edge where larger
++	const clamp = () => {
++		const v = view.getBoundingClientRect(), f = frame.getBoundingClientRect();
++		const ox = f.left - v.left, oy = f.top - v.top, w = fw() * s, h = fh() * s;
++		tx = w <= v.width ? (v.width - w) / 2 - ox : Math.min(-ox, Math.max(v.width - w - ox, tx));
++		ty = h <= v.height ? (v.height - h) / 2 - oy : Math.min(-oy, Math.max(v.height - h - oy, ty));
++	};
++	const apply = () => {
++		if (s <= 1.0001){ s = 1; tx = ty = 0; }
++		else clamp();
++		img.style.transform = s === 1 ? "" : `translate(${tx}px, ${ty}px) scale(${s})`;
++		view.classList.toggle("zoomed", s !== 1);
++		onchange?.({ s, tx, ty, pct: Math.round(s * fw() / (img.naturalWidth || fw()) * 100) });
++	};
++	// zoom to `next` keeping the image point under (cx, cy) (client coordinates) where it is
++	const zoom_to = (next, cx, cy) => {
++		next = Math.min(max(), Math.max(1, next));
++		const f = frame.getBoundingClientRect();
++		if (cx == null){ const v = view.getBoundingClientRect(); cx = v.left + v.width / 2; cy = v.top + v.height / 2; }
++		const px = cx - f.left, py = cy - f.top;
++		tx = px - (px - tx) * next / s; ty = py - (py - ty) * next / s; s = next;
++		apply();
++	};
++	const api = {
++		fit(){ s = 1; apply(); },
++		zoom_by(k, cx, cy){ zoom_to(s * k, cx, cy); },
++		// fit ↔ actual pixels; an image already at or under its natural size in fit has nothing to grow into, so it
++		// steps to 2× instead (a toggle that does nothing reads as broken)
++		toggle(cx, cy){ if (s !== 1) return api.fit(); const a = actual(); zoom_to(a > 1.05 ? a : 2, cx, cy); },
++		get state(){ return { s, tx, ty }; },
++	};
++	view.addEventListener("wheel", e => {
++		e.preventDefault();
++		const k = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015) * (e.deltaMode === 1 ? 16 : 1));
++		zoom_to(s * k, e.clientX, e.clientY);
++	}, { passive: false });
++	view.addEventListener("dblclick", e => {
++		if (e.target.closest("button, a, input, textarea")) return;
++		e.preventDefault(); api.toggle(e.clientX, e.clientY);
++	});
++	// pointers: one = drag (when zoomed), two touches = pinch
++	const pts = new Map();
++	let drag = null, pinch = null;
++	view.addEventListener("pointerdown", e => {
++		if (e.target.closest("button, a, input, textarea")) return;
++		pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
++		if (pts.size === 2){
++			const [a, b] = [...pts.values()];
++			pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s0: s }; drag = null;
++		} else if (s !== 1 && (e.pointerType !== "mouse" || e.button === 0)){
++			drag = { x: e.clientX, y: e.clientY, tx, ty }; view.setPointerCapture(e.pointerId); view.classList.add("dragging"); e.preventDefault();
++		}
++	});
++	view.addEventListener("pointermove", e => {
++		if (!pts.has(e.pointerId)) return;
++		pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
++		if (pinch && pts.size === 2){
++			const [a, b] = [...pts.values()];
++			zoom_to(pinch.s0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
++		} else if (drag){ tx = drag.tx + e.clientX - drag.x; ty = drag.ty + e.clientY - drag.y; apply(); }
++	});
++	const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size){ drag = null; view.classList.remove("dragging"); } };
++	view.addEventListener("pointerup", up); view.addEventListener("pointercancel", up);
++	// the view changes size (a sidebar dragged, the window): fit follows by itself (CSS); a zoom re-clamps
++	new ResizeObserver(() => { if (s !== 1) apply(); }).observe(view);
++	if (state?.s > 1){
++		const go = () => { s = state.s; tx = state.tx; ty = state.ty; apply(); };
++		img.naturalWidth ? requestAnimationFrame(go) : img.addEventListener("load", go, { once: true });
++	}
++	return api;
++}

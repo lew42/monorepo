@@ -17,9 +17,10 @@ class Board extends Masonry {
 
 ## How it works
 - **DOM:** the box (`.ux-masonry`, `data-masonry="<count>"`) holds N `.ux-masonry-col` divs in a flex row; each column is a flex stack with `gap: var(--gap)`. The wall is in normal flow, so it scrolls with the page as one block. Before the first layout it is a plain grid, never clipped.
-- **Column count:** `Lanes.count(width, {min, target, max}, gap)`: the whole count whose columns come nearest `target` px, then nudged so no column is wider than `max` or narrower than `min` (one column on a phone).
+- **Column count:** `Lanes.count(width, {min, target, max}, gap)`: the whole count whose columns come nearest `target` px, then nudged so no column is wider than `max` or narrower than `min` (one column on a phone). Never more columns than items (`columns()`): three items on a wide screen are three wider columns, not three and an empty void.
 - **Placing:** `Lanes.place(h)` picks the shortest column; columns within one gap of the shortest count as equal and the leftmost wins, so similar items read left to right across the top.
 - **Live changes:** an add at the end places only the new items, on the columns' measured bottoms. A remove, a reorder, a new column count (a resize) or the web font landing redistributes everything, by **moving the existing nodes** (`DefaultView.place()`'s keyed loop: a node already in place is not touched). Each pass reads every height in one go before moving anything.
+- **A streamed item flashes once** where it lands (`arrived(item)`, the `.ux-masonry-new` ring), so the eye finds it; a page can also scroll it into view (the demo does).
 - **An item that grows later** (an image loading) just makes its own column longer; nothing moves sideways. Reserve image space with `width`/`height` or `aspect-ratio` so balance holds.
 
 ## Map
@@ -30,6 +31,8 @@ class Board extends Masonry {
 | `Masonry.css` | the fallback grid, the flex row, the column stack |
 | `page.js` | the demo: a live List of notes with add, stream, remove, reverse and a late-growing card |
 | `Slice.js`, `Slice.css` | `class Slice extends View`: a PRESET row cut into unit columns (single 1, double 2, quad 4, `"narrow"`), each a column stack; wraps when the slots stop fitting; `nested: true` stretches a pair to one height. Tested by `Slice.test.mjs` (node) |
+| `Lead.js`, `Lead.css` | `class Lead extends View`: a narrow lead panel (title, intro, controls) beside its content, sticky; `align: "center"` centres it in the screen's height (the owner's sticky lead panel); stacks below 56em. Tested by `Lead.test.mjs` (node). Used by `/framework/ux/` and this page's demo |
+| `wide/page.js`, `wide/wide.css` | [Wide layouts](/framework/ux/Masonry/wide/): ten ways to use a wide screen, each drawn at a real page-area width (3440, 1920, with and without the drawer, 1000, 400) |
 | `slices/page.js` | [Layout slices](/framework/ux/Masonry/slices/): every cut of a quad, thirds, small · big · small, six units, with each card's live width |
 
 **Masonry or Slice?** Masonry for a section of cards of any number and size (the default); Slice for a cut the page chose on purpose. Why: [masonry-and-bento.md](../../styles/layouts/masonry/doc/masonry-and-bento.md), "Masonry is the default".

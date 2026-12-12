@@ -36,7 +36,7 @@ export default class Masonry extends View {
 
 		// A width change matters only when it changes the column count; the observer fires again once a box
 		// that was not yet mounted gets a size.
-		new ResizeObserver(() => this.cols.length !== this.count(this.width(), this.gap()) && this.layout()).observe(this.el);
+		new ResizeObserver(() => this.cols.length !== this.columns(this.items().length) && this.layout()).observe(this.el);
 		document.fonts?.ready.then(() => this.layout(true));   // every height changes with the font: redistribute
 	}
 
@@ -47,6 +47,17 @@ export default class Masonry extends View {
 
 	view_of(member){ return view(member, { capture: false }); }
 	count(width, gap){ return Lanes.count(width, { min: this.min, target: this.target, max: this.max }, gap); }
+
+	// Never more columns than items: three sections on a 3440 screen are three wider columns, not three columns and
+	// two empty ones (a void on the right).
+	columns(n){ return Math.max(1, Math.min(this.count(this.width(), this.gap()), n)); }
+
+	// A streamed item flashes once, so the eye finds where it landed (Masonry.css, `.ux-masonry-new`). A seam: a page
+	// can also scroll it into view (the demo does).
+	arrived(item){
+		item.classList.add("ux-masonry-new");
+		item.addEventListener("animationend", () => item.classList.remove("ux-masonry-new"), { once: true });
+	}
 
 	// The items in list order: the subject's members' views, or the box's own children.
 	items(){ return this.subject ? [...this.subject].map(m => this.kids.get(m).el) : this.loose; }
@@ -69,7 +80,7 @@ export default class Masonry extends View {
 	layout(all = false){
 		const el = this.el;
 		if (!el.isConnected || !el.clientWidth) return;   // not mounted or not shown yet: the observer fires once it is
-		const items = this.items(), gap = this.gap(), count = this.count(this.width(), gap);
+		const items = this.items(), gap = this.gap(), count = this.columns(items.length);
 
 		const grew = !all && count === this.cols.length && items.length >= this.shown.length && this.shown.every((it, i) => items[i] === it);
 		const from = grew ? this.shown.length : 0;
@@ -91,7 +102,7 @@ export default class Masonry extends View {
 		const lanes = new Lanes({ count, gap, tolerance: gap, heights: bottoms });
 		const into = this.cols.map(() => []);
 		todo.forEach((it, k) => into[lanes.place(heights[k])].push(it));
-		if (grew) into.forEach((list, c) => list.forEach(it => this.cols[c].append(it)));
+		if (grew){ into.forEach((list, c) => list.forEach(it => this.cols[c].append(it))); todo.forEach(it => this.arrived(it)); }
 		// Move only the nodes that are out of place (DefaultView.place's keyed loop), so an iframe or a focused field
 		// that is already where it belongs is not re-inserted.
 		else into.forEach((list, c) => DefaultView.place(this.cols[c], list, new Map(list.map(it => [it, it])), it => it));

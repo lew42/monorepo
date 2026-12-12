@@ -494,3 +494,11 @@ untouched* `/framework/` sometimes reports `overflow: div.sidebar` (an 8px scrol
 mismatch) and sometimes doesn't — a timing/settle issue in the lint tool or the page, not this
 phase's doing, worth whoever owns lint stability's attention.
 Full brief, plan and report: [`ai/sessions/2026/12/01/session-d4300f68/css-theme-phase-4/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phase-4/).
+
+## 2026-12-12 — one gap, and % padding on grid cells (gap-pad-unify)
+
+- **`--l42-gap: var(--gap)`.** The framework's formula won over the kit's `clamp(1rem, 2.5cqi, 3.75rem)` (1,127 uses against 14, tuned under `--flow`, scales with `--size`). Kit gaps in wide boxes went from 48–60px to 23–43px; lint unchanged on 8 pages at 400/1920/3440. Rejected: the kit's formula in `--gap` (doubles every gap on the site at 1920).
+- **`.grid > * { --pad: calc(clamp(1rem, 4%, 4rem) * var(--size)) }`**, replacing the `.grid.auto` half of the stat-tile exception. X = 4 so a cell pads the same 4% every other box does. Rejected: 2.6% (`--pad-card`'s, too tight for wide cells), a larger X (pads past the token).
+- **`--pad-card` stays.** Aliased to `--pad`, cards outside grids doubled and a `.flex.auto` cycle zeroed 18 boxes.
+
+Measurements and caveats: [sizing.md](sizing.md#the-one-gap), [sizing.md](sizing.md#grid-cells-pad-by-). Record: [the task](/framework/ai/sessions/2026/12/12/spawned/mastermind-gap-pad-unify/).

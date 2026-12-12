@@ -15,6 +15,7 @@ Every module here, and what you would use it for.
 - [Browse](./Browse/) — one list-and-detail view (a resizable list, the clicked row beside it); `Inbox.Rail` extends it, Sessions and the catalog are next.
 - [Masonry](./Masonry/) — any List as a masonry wall: plain columns, each item appended to the shortest one, in list order, live.
   - [Layout slices](./Masonry/slices/) — a quad cut into singles and doubles (and thirds, small · big · small, six units at 3440), with live widths at every screen size.
+  - [Wide layouts](./Masonry/wide/) — ways to use a 2000-3440px screen (a lead panel beside a wall, bands, full-height columns, a dashboard), each drawn at a screen's real width; this index page uses the first one.
 - [Menu](./Menu/) — a dropdown menu that closes after a pick and on an outside click.
 - [Pagination](./Pagination/) — a row of page buttons that remembers the current page and drives real content.
 - [Popover](./Popover/) — one popup anchored to a trigger, in the browser's top layer so no z-index fights it.

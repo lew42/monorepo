@@ -1123,8 +1123,17 @@
        block margin only fights it. `.flex > *` has said this for a long time; a
        grid is the same box with a different name. The default page shape is
        `.page.standard` (Page.css), a class of its own, so `grid` on a page means
-       here exactly what it means anywhere else. */
-    .grid > * { margin: 0; }
+       here exactly what it means anywhere else.
+       `--pad` on a grid cell is `%`, not `cqi` (gap-pad-unify, 2026-12-12,
+       `styles/doc/sizing.md`, "Grid cells pad by %"): a cell can't query its own width,
+       so `4cqi` read the wide row above it (or the window) and gave a 160px note card
+       64px of padding. A `%` resolves against the cell's own grid area, so it is the
+       same "4% of the box, 16–64px" as everywhere else. Only boxes that read `--pad`
+       (`.pad`, `.surface.pad`, `.all-pad > *`, L42 boxes) change; `.card` keeps
+       `--pad-card`. ⚠ A cell narrower than its area (`justify-self`, a `width`) pads by
+       the AREA's width; and in an `auto` track a `%` counts as 0 while the track is
+       sized (census of 113 pages: no overflow from either). */
+    .grid > * { margin: 0; --pad: calc(clamp(1rem, 4%, 4rem) * var(--size)); }
 
     .grid { display: grid; }
     .grid.auto { grid-template-columns: repeat(auto-fit, minmax(min(var(--column), 100%), 1fr)); }
@@ -1142,7 +1151,10 @@
         grid-template-columns: repeat(auto-fill, minmax(min(var(--column), 100%), 1fr));
     }
 
-    /* The same self-reference exception `.cols > *` carries, below: a direct child of an
+    /* Flex only now: `.grid > *` above pads every grid cell by `%`, which covers what the
+       `.grid.auto` half of this rule did (gap-pad-unify, 2026-12-12). A flex item's `%`
+       reads the whole ROW, not the item, so a flex row keeps this narrower `--pad-card`.
+       The same self-reference exception `.cols > *` carries, below: a direct child of an
        auto-fit/auto-fill row or grid is itself the narrow "column" with no container between
        it and whatever wide ancestor IS one — `cqi` always reads an ANCESTOR, never the box
        wearing it, so `--pad` falls through to the far-wider row instead of this cell's own
@@ -1157,7 +1169,7 @@
          card); a flat em value tuned for `.cols`'s wider columns (2.5em ≈ 40px) left only
          62px of content here, still too narrow for "executable"/"gzipped" to fit one line.
          That is `--pad-card`'s formula — the exact problem it always solved. */
-    .grid.auto > :is(.surface, .card, .pad), .flex.auto > :is(.surface, .card, .pad) {
+    .flex.auto > :is(.surface, .card, .pad) {
         --pad: var(--pad-card);
     }
     /* The gap allowance is the live --gap, not 1rem: --gap reaches 43.5px at 3440, and with 1rem

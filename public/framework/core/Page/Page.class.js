@@ -606,7 +606,9 @@ export class Page extends Pluggable(Item) {
 			// /live/demos/tabs-page/). Where the button shows, it sits beside the h1, on the
 			// same row, instead of floating below it — `has_files_button()` and
 			// `in_tabs_frame()` are set up so at most one page on screen ever draws either.
-			const show_title = this.title && !this.in_tabs_frame(), show_button = this.has_files_button();
+			// `own_title: true`: the page draws its own h1 in its content (a lead panel beside a wall,
+			// ux/Masonry/Lead.js), so this one stands down.
+			const show_title = this.title && !this.in_tabs_frame() && !this.own_title, show_button = this.has_files_button();
 			if (show_button) div.c("page-title-row flex v-center", () => {
 				if (show_title) h1.c("page-title", this.title);
 				this.files_button();

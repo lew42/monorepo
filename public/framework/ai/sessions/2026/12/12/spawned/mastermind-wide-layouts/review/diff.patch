@@ -1,0 +1,1023 @@
+diff --git a/public/framework/ai/sessions/2026/12/12/spawned/mastermind-wide-layouts/proof.md b/public/framework/ai/sessions/2026/12/12/spawned/mastermind-wide-layouts/proof.md
+new file mode 100644
+index 0000000000..8d49535d7d
+--- /dev/null
++++ b/public/framework/ai/sessions/2026/12/12/spawned/mastermind-wide-layouts/proof.md
+@@ -0,0 +1,25 @@
++# Proof: before and after, lint
++
++## Lint (l42-lint, light mode, P0 count; before = the live site on compliance/dev, after = worktree wide-layouts)
++
++`node public/framework/lew42/lint/lint.mjs <url> --widths 400,1000,1920,3440 --modes light`, 2026-12-12.
++
++| Page | 400 | 1000 | 1920 | 3440 |
++|---|---|---|---|---|
++| `/framework/ux/` before | 22 | 11 | 21 | 21 |
++| `/framework/ux/` after | 19 | 8 | 15 | 15 |
++| `/framework/ux/Masonry/` before | 2 | 1 | 8 | 8 |
++| `/framework/ux/Masonry/` after | 2 | 1 | 8 | 8 |
++| `/framework/ux/Masonry/slices/` before | 2 | 1 | 8 | 8 |
++| `/framework/ux/Masonry/slices/` after | 2 | 1 | 8 | 8 |
++| `/framework/ux/Masonry/wide/` (new) | 2 | 1 | 8 | 8 |
++
++No page got worse. Every P0 left on the Masonry pages and the new catalogue is site chrome every page carries (the right drawer's chat panel overflowing by 14px, its session row, one sidebar icon's contrast); the catalogue's own P0s (a clipped fold label, borders read as painted boxes) were fixed before landing. `/framework/ux/`'s remaining P0s are inside the module previews (text-edge spans) and the same chrome.
++
++## Shots (local, gitignored: `shots/before-after/`)
++
++Each page at 400, 1000, 1920 and 3440, the last two with the right drawer open and closed (`-drawer`, `-nodrawer`):
++- `ux-before-*.png`, `ux-after-*.png`: `/framework/ux/`. At 3440 before: the title and intro in a 40em column, about 80% of the first band empty, previews 14em wide below. After: the intro in a lead panel, previews in a 5-column Masonry beside it from the top, the long-form sections as four columns under it.
++- `masonry-before-*.png`, `masonry-after-*.png`: `/framework/ux/Masonry/`. After: the description and buttons in a centred sticky panel left of the wall; Use and How it works side by side.
++- `masonry-sticky-1920-after-streaming-37.png`: after 37 notes were streamed in, the panel still fills the screen's height at top 0 with the buttons in view, and the newest notes carry the arrival ring (measured: `.pages` scrolled 2750px, the panel at top 0, height 1080).
++- `wide-*.png`: the catalogue page; `patterns/<screen>-<pattern>.png`: each pattern's frame at 3440, 1920 + drawer and 400.
+diff --git a/public/framework/core/Page/Page.class.js b/public/framework/core/Page/Page.class.js
+index 0b2ce4d720..cbf6c79fe3 100644
+--- a/public/framework/core/Page/Page.class.js
++++ b/public/framework/core/Page/Page.class.js
+@@ -606,7 +606,9 @@ export class Page extends Pluggable(Item) {
+ 			// /live/demos/tabs-page/). Where the button shows, it sits beside the h1, on the
+ 			// same row, instead of floating below it — `has_files_button()` and
+ 			// `in_tabs_frame()` are set up so at most one page on screen ever draws either.
+-			const show_title = this.title && !this.in_tabs_frame(), show_button = this.has_files_button();
++			// `own_title: true`: the page draws its own h1 in its content (a lead panel beside a wall,
++			// ux/Masonry/Lead.js), so this one stands down.
++			const show_title = this.title && !this.in_tabs_frame() && !this.own_title, show_button = this.has_files_button();
+ 			if (show_button) div.c("page-title-row flex v-center", () => {
+ 				if (show_title) h1.c("page-title", this.title);
+ 				this.files_button();
+diff --git a/public/framework/core/Page/doc/jsonl.md b/public/framework/core/Page/doc/jsonl.md
+index 1487c24008..97e54ba084 100644
+--- a/public/framework/core/Page/doc/jsonl.md
++++ b/public/framework/core/Page/doc/jsonl.md
+@@ -109,6 +109,7 @@ all of it: [`core/Page/settings/`](/framework/core/Page/settings/).
+ - **`{"files_inline": true}`** on a page brings back the old inline explorer, and drops the button.
+ - **One button per screen.** Under `navigation: "tabs"`, only the parent draws it. It opens the folder of the tab on screen if that tab has its own `page.jsonl` (Alpha), and otherwise the parent's (a tab made by a `tab` line, like Gamma). Code: `Jsonl.js files_button()`, `active_jsonl_page()`; `Page.class.js has_files_button()`.
+ - **A page shown as a tab draws no title of its own.** The tab label already names it (`Page.class.js in_tabs_frame()`).
++- **`own_title: true`** on a page stops `render()` drawing its h1, because the page draws its own inside its content: a title in a lead panel beside a wall ([ux/Masonry/Lead.js](../../../ux/Masonry/Lead.js); used by `/framework/ux/` and `/framework/ux/Masonry/wide/`). The page must then draw `h1.c("page-title", this.title)` itself.
+ - **The "Files · N" link** is not drawn where the button is.
+ - **Under `/live/`, there is no Files button at all.** Every page there is a `LivePage` ([live/readme.md](/live/readme.md)), which shows a page's files as one list on its own gear-icon settings page (`<page>/settings/`, `LivePage.Files`) instead of this button.
+ 
+diff --git a/public/framework/styles/css-scopes.txt b/public/framework/styles/css-scopes.txt
+index f62a0dd510..8d1ea34b63 100644
+--- a/public/framework/styles/css-scopes.txt
++++ b/public/framework/styles/css-scopes.txt
+@@ -130,6 +130,8 @@ ux-content-  ux/Content
+ ux-dictate-  ux/Dictate
+ ux-hotkeys-  ux/Hotkeys
+ ux-index-    ux/page.js (the tier's own index — the module wall, its reject flag)
++ux-lead-     ux/Masonry/Lead.js (a lead panel beside its content, sticky)
++ux-wide-     ux/Masonry/wide (the Wide layouts catalogue)
+ ux-popover-  ux/Popover
+ ux-tree-     ux/Tree
+ ux-wizard-   ux/Wizard
+diff --git a/public/framework/styles/doc/grid-notes.md b/public/framework/styles/doc/grid-notes.md
+index 84da46d7e7..94df5edc53 100644
+--- a/public/framework/styles/doc/grid-notes.md
++++ b/public/framework/styles/doc/grid-notes.md
+@@ -1,6 +1,6 @@
+ # Grid and column layout notes
+ 
+-Working notes for a future simple grid system: a small set of named grid layouts (classes), plus config for wrapping, containers and padding. Nothing here is built yet, and no CSS changed with these notes. Each claim was checked against the specs ([CSS Grid 1, track sizing](https://www.w3.org/TR/css-grid-1/#algo-track-sizing), [CSS Box 3 / CSS 2 percentages](https://www.w3.org/TR/CSS2/box.html#padding-properties), [CSS Containment 3, container units](https://www.w3.org/TR/css-contain-3/#container-lengths)). What exists today: the five layout words ([layout-system.md](./layout-system.md)) and the one pad token ([sizing.md](./sizing.md)).
++Working notes for a future simple grid system: a small set of named grid layouts (classes), plus config for wrapping, containers and padding. Most of it is notes, not built; [Using wide space](#using-wide-space) links what is (the `Lead` class and the Wide layouts catalogue). Each claim was checked against the specs ([CSS Grid 1, track sizing](https://www.w3.org/TR/css-grid-1/#algo-track-sizing), [CSS Box 3 / CSS 2 percentages](https://www.w3.org/TR/CSS2/box.html#padding-properties), [CSS Containment 3, container units](https://www.w3.org/TR/css-contain-3/#container-lengths)). What exists today: the five layout words ([layout-system.md](./layout-system.md)) and the one pad token ([sizing.md](./sizing.md)).
+ 
+ ## Rules of thumb (the owner's)
+ 
+@@ -11,12 +11,54 @@ Working notes for a future simple grid system: a small set of named grid layouts
+    - on hero and home pages, design the item count for the widest layout;
+    - otherwise, cap the section's max width and centre it, or let a few items span (bento).
+ 
+-   Too few items to fill the width is a content question, not just a CSS one.
++   Too few items to fill the width is a content question, not just a CSS one. The whole-page version of this: [Using wide space](#using-wide-space).
+ 4. **Sizing modes, per axis: fill, hug, fixed** (Figma's model, [mapped below](#figma-auto-layout-mapped-to-css)). Roles (sidebar, page, card, chip) carry a default sizing, and they are separate from the sizing modes. A default `div` is fill-x, hug-y.
+ 5. **A card is a surface, not a layout:** its appearance is background, radius, border or shadow, and padding. A **preview** is a card that stands for a page and is clickable everywhere. The plan: drop `--pad-card` in favour of one `--pad` plus `--size`, with grid children using percentage padding ([why % works per cell](#padding)); not tested yet.
+ 6. **Size intents single / double / quad are column counts** (about 500px each), capped at the columns available. A triple may be more useful than a quad.
+ 7. **Wide pages: unstack a mobile page by sections, not by text.** At wide widths the sections sit side by side, and each still reads top to bottom at about 500px wide. Avoid CSS multi-column for long text.
+ 
++## Using wide space
++
++**Never let a single paragraph own a whole row and kill all the space beside it.** A wide screen is not a phone column made wider: plan every page for how it uses horizontal space. Not everything has to be filled, but no big voids by default. (The owner, 2026-12-12: on `/framework/ux/` at 3440 the title and a few narrow paragraphs sat left-aligned, about 80% of the first band was empty canvas, and the previews sat below it, small and zoomed out.) Every option, drawn at each screen's real width: **[Wide layouts](/framework/ux/Masonry/wide/)**.
++
++**The width you really have is the page area, not the screen.** The left nav is always there, and some pages open the right drawer. Measured on `/framework/ux/`:
++
++| Screen | Page area | With the right drawer |
++|---|---|---|
++| 3440 | 3152px | 2848px |
++| 1920 | 1664px | 1360px |
++| 1000 | 766px (the sidebar stays) | — |
++| 400 | 400px | — |
++
++**Plan a page: the checklist.**
++1. **How many things?** The intro, the sections, the cards. One paragraph alone is never a row.
++2. **How big is each?** A card is a single (about 500px), a double (about 1000) or a quad (about 2000). Text reads at 65ch at most (500 to 650px), so a wide area holds several reading columns, never one long line.
++3. **Which split?** Pick a pattern below. Five cards on a 3000px row is a content question too: more items per row, or fewer, bigger ones.
++4. **What is above the fold** at 3440 and at 1920? The intro and the first real content should both show before any scroll.
++5. **Check it** at 400, 1000, 1920 (with and without the drawer) and 3440, and run the lint.
++
++**The patterns** (each live on [Wide layouts](/framework/ux/Masonry/wide/)):
++
++| Pattern | Use it for | Built with |
++|---|---|---|
++| **Lead panel beside a wall**: the title and the intro in a narrow column (about one single), the cards filling the rest | any index page ([`/framework/ux/`](/framework/ux/)) | `Lead` + `Masonry` |
++| **Sticky lead panel**: the description and the controls left of a demo, sticky and centred | a demo whose content grows ([`/framework/ux/Masonry/`](/framework/ux/Masonry/)) | `Lead({ align: "center" })` |
++| **The intro as the first masonry item** | the cheapest fix; the intro scrolls away | `Masonry` |
++| **Full-bleed sections as rows**: each band edge to edge, splitting its own content | home and landing pages | bands + a grid or `Lead` per band |
++| **Full-height columns** (two of about 1500, or three of about 1000) | long pages of separate reads | a grid of column stacks |
++| **Several rows above the fold**: short rows of different things | overviews | short rows, consistent-height cards |
++| **Dashboard**: fixed panels filling the screen, no page scroll | status and tools | grid areas, fixed heights |
++| **Sections that make their own columns**: a cut row whose slots each lay out their cards | a section index | `Slice` |
++
++⚠ **Several reading columns cost visual hierarchy.** The reader must know to read left, then centre, then right, before scrolling. Head and number each column, and keep strong spacing (a wide gap, a divider) between them. A dashboard cares less: the eye jumps anywhere.
++
++**The sticky lead panel** (the owner, 2026-12-12: "adding items pushed them out of view and forced scrolling up and down"). The panel is a grid cell stretched to its row's height; the box inside it is `position: sticky; top: 0` with `height: min(100%, 100dvh - <top chrome>)` and flex centring (`justify-content: safe center`, so a panel taller than the screen keeps its first lines). It stays in view while the wall grows and stops at the end of its section. Below about 1000px it stacks above the content as a normal block, not sticky. A newly added item flashes where it lands (`Masonry.arrived()`) and is scrolled into view (`scrollIntoView({ block: "nearest" })`). The class: [ux/Masonry/Lead.js](../../ux/Masonry/Lead.js).
++
++**Small rules that came out of it:**
++- **A small fixed set uses `auto-fit`, not `auto-fill`**: two to six cards stretch across their row instead of leaving empty tracks after them. `auto-fill` is right for a wall that keeps growing.
++- **A Masonry never makes more columns than it has items** (`Masonry.columns()`), so four sections at 3440 are four reading columns, not four and two empty ones.
++- **The parent may size its previews**: `/framework/ux/` zooms its module thumbs in (`ux.css`), because a thumb drawn for a 14em card reads as zoomed out in a 440px one.
++
+ ## ⚠ Consistent height: a first-class layout strategy (the owner: really important)
+ 
+ **If every card has a predictable height that doesn't vary with its content, a plain auto grid just works, with no holes.**
+diff --git a/public/framework/styles/layouts/masonry/doc/masonry-and-bento.md b/public/framework/styles/layouts/masonry/doc/masonry-and-bento.md
+index aead045c6f..72d43f9e5b 100644
+--- a/public/framework/styles/layouts/masonry/doc/masonry-and-bento.md
++++ b/public/framework/styles/layouts/masonry/doc/masonry-and-bento.md
+@@ -1,6 +1,6 @@
+ # Masonry and Bento: dense layouts for cards and previews (design, 2026-12-12)
+ 
+-**This is a design doc. Nothing in it is built except the plain Masonry** ([ux/Masonry](../../../../ux/Masonry/readme.md): equal columns, each item appended to the shortest one) **and the preset cuts on [Layout slices](/framework/ux/Masonry/slices/)** (`Slice.js`: a quad cut into singles and doubles, live widths at every size). It is the one source of truth for where Masonry goes next and what Bento would be. Other docs link here instead of repeating it: [grid-notes.md](../../../doc/grid-notes.md), and the design repo's [docs/figma/figma-to-css.md](https://github.com/lew42/design/blob/main/docs/figma/figma-to-css.md). The ask is the owner's, relayed 2026-12-12 (session [mastermind-masonry-list-rec](/framework/ai/sessions/2026/12/12/spawned/mastermind-masonry-list-rec/)).
++**This is a design doc. Nothing in it is built except the plain Masonry** ([ux/Masonry](../../../../ux/Masonry/readme.md): equal columns, each item appended to the shortest one) **and the preset cuts on [Layout slices](/framework/ux/Masonry/slices/)** (`Slice.js`: a quad cut into singles and doubles, live widths at every size). How a whole page uses a wide screen (a lead panel beside a Masonry, bands, full-height columns) is on [Wide layouts](/framework/ux/Masonry/wide/) and in [grid-notes.md, Using wide space](../../../doc/grid-notes.md#using-wide-space). It is the one source of truth for where Masonry goes next and what Bento would be. Other docs link here instead of repeating it: [grid-notes.md](../../../doc/grid-notes.md), and the design repo's [docs/figma/figma-to-css.md](https://github.com/lew42/design/blob/main/docs/figma/figma-to-css.md). The ask is the owner's, relayed 2026-12-12 (session [mastermind-masonry-list-rec](/framework/ai/sessions/2026/12/12/spawned/mastermind-masonry-list-rec/)).
+ 
+ ## The principle: dense layouts, no stray gaps
+ 
+diff --git a/public/framework/ux/Masonry/Lead.css b/public/framework/ux/Masonry/Lead.css
+new file mode 100644
+index 0000000000..3f30c643cf
+--- /dev/null
++++ b/public/framework/ux/Masonry/Lead.css
+@@ -0,0 +1,54 @@
++@layer base, theme, site, util;
++
++@layer theme {
++
++	/* A lead panel beside its content (Lead.js). The outer box is the size container, so the row inside can ask how
++	   wide it is (a box can't query itself). Stacked by default: one column, the lead above, nothing sticky. */
++	.ux-lead {
++		--lead-w: clamp(16em, 24%, 26em);
++		--lead-top: 0px;
++		container: lead / inline-size;
++	}
++
++	.ux-lead-row {
++		display: grid;
++		grid-template-columns: minmax(0, 1fr);
++		gap: var(--gap);
++	}
++
++	.ux-lead-sticky {
++		display: flex;
++		flex-direction: column;
++		gap: var(--gap);
++	}
++
++	/* The panel is a flex stack, where margins don't collapse: the gap is the rhythm, so a heading's or a
++	   paragraph's own margins would double it. */
++	.ux-lead-sticky > * { margin-block: 0; }
++
++	.ux-lead-main { min-width: 0; }
++
++	/* Wide enough for both: the lead is a narrow column, the content takes the rest. `56em` keeps a 1000px screen
++	   (about 770px beside the sidebar) stacked, so the content never gets squeezed to one thin column. */
++	@container lead (width >= 56em) {
++		.ux-lead-row { grid-template-columns: var(--lead-w) minmax(0, 1fr); column-gap: calc(var(--gap) * 2); }
++
++		/* The cell stretches to the row's height (grid's default), and the box inside it sticks while the content
++		   beside it scrolls past, then stops at the row's end. `min(100%, …)`: never taller than the row, so a
++		   short row gets no void; never taller than the screen, so a long lead scrolls inside itself. */
++		.ux-lead:not([data-static]) .ux-lead-sticky {
++			position: sticky;
++			top: var(--lead-top);
++			max-height: calc(100dvh - var(--lead-top));
++			overflow-y: auto;
++			scrollbar-width: thin;
++		}
++
++		/* "center": the panel is the screen's height (or the row's, if that is shorter) with its content centred in
++		   it. `safe`: a lead taller than the screen starts at its top instead of losing its first lines. */
++		.ux-lead[data-align="center"]:not([data-static]) .ux-lead-sticky {
++			height: min(100%, 100dvh - var(--lead-top));
++			justify-content: safe center;
++		}
++	}
++}
+diff --git a/public/framework/ux/Masonry/Lead.js b/public/framework/ux/Masonry/Lead.js
+new file mode 100644
+index 0000000000..33e58338b0
+--- /dev/null
++++ b/public/framework/ux/Masonry/Lead.js
+@@ -0,0 +1,31 @@
++import View, { div } from "../../core/View/View.js";
++
++View.stylesheet(import.meta, "Lead.css");
++
++/* Lead — a narrow lead panel beside the content it introduces: the title, the intro and the controls on the left,
++ * the wall (a Masonry, a Slice, sections) on the right. On a wide screen nothing owns a whole row by itself, so the
++ * intro never leaves a void beside it. The panel is sticky: it stays in view while the content beside it grows,
++ * and stops at the end of its row. A narrow row stacks the lead above the content, as a normal (not sticky) block.
++ *
++ *     new Lead({ lead: () => { h1("UX"); md("…"); }, main: () => new Masonry({ subject }) });
++ *     new Lead({ align: "center", lead: () => { md("…"); buttons(); }, main });   // vertically centred in the view
++ *
++ * `align`: "start" (the default: the lead's top lines up with the content's top) or "center" (the panel is centred
++ * in the screen's height while it is sticky; the owner's "sticky lead panel" for a demo's controls). `sticky: false`
++ * keeps it in place. Width: `--lead-w` (default clamp(16em, 24%, 26em), about one 500px single at 3440); the row
++ * stacks below `--lead-stack` (56em). Why: styles/doc/grid-notes.md, "Using wide space".
++ */
++export default class Lead extends View {
++
++	classify(){ this.ac("ux-lead"); }
++
++	render(){
++		if (this.align === "center") this.el.dataset.align = "center";
++		if (this.sticky === false) this.el.dataset.static = "";
++		div.c("ux-lead-row", () => {
++			// The cell is stretched to the row's height; the sticky box inside it travels down that cell.
++			this.panel = div.c("ux-lead-panel", () => div.c("ux-lead-sticky", () => this.lead?.()));
++			this.content = div.c("ux-lead-main", () => this.main?.());
++		});
++	}
++}
+diff --git a/public/framework/ux/Masonry/Lead.test.mjs b/public/framework/ux/Masonry/Lead.test.mjs
+new file mode 100644
+index 0000000000..b0f56037e6
+--- /dev/null
++++ b/public/framework/ux/Masonry/Lead.test.mjs
+@@ -0,0 +1,34 @@
++// Lead: a narrow lead panel beside its content. node public/framework/ux/Masonry/Lead.test.mjs
++// Node has no DOM or layout, so this checks what Lead builds (the row, the panel, the main box, the flags); the
++// stacking, the stickiness and the centring are checked on /framework/ux/Masonry/wide/ at 400, 1000, 1920 and 3440.
++import Test from "../../core/Test/Test.js";
++
++const t = new Test("Lead: a lead panel beside its content, sticky, start or centred");
++
++// A tiny stand-in for the DOM, enough for View to build elements (the same one Slice.test.mjs uses).
++class El {
++	constructor(tag){ this.tagName = tag; this.children = []; this.dataset = {}; this.style = { props: {}, setProperty(k, v){ this.props[k] = v; } }; this.classList = new Set(); this.classList.contains = this.classList.has; }
++	appendChild(c){ this.children.push(c); return c; }
++	append(...c){ c.forEach(x => this.appendChild(x)); }
++	addEventListener(){}
++	setAttribute(){}
++	getAttribute(){ return null; }
++}
++const { default: Lead } = await import("./Lead.js");
++globalThis.document = { createElement: tag => new El(tag) };
++
++const calls = [];
++const lead = new Lead({ capture: false, lead: () => calls.push("lead"), main: () => calls.push("main") });
++t.eq(calls, ["lead", "main"], "the lead is drawn first, then the main content");
++t.eq(lead.el.children.length, 1, "one row inside the container box");
++t.eq(lead.el.children[0].children.length, 2, "the row holds the panel and the main box");
++t.ok(lead.panel && lead.content, "the panel and the main box are kept as properties");
++t.eq(lead.el.dataset.align, undefined, "top-aligned by default");
++
++const centred = new Lead({ capture: false, align: "center" });
++t.eq(centred.el.dataset.align, "center", "align: center marks the box, so CSS centres the sticky panel");
++
++const fixed = new Lead({ capture: false, sticky: false });
++t.eq(fixed.el.dataset.static, "", "sticky: false marks the box static");
++
++t.done();
+diff --git a/public/framework/ux/Masonry/Masonry.css b/public/framework/ux/Masonry/Masonry.css
+index 3512076c54..5303d707d0 100644
+--- a/public/framework/ux/Masonry/Masonry.css
++++ b/public/framework/ux/Masonry/Masonry.css
+@@ -22,4 +22,14 @@
+ 		flex: 1 1 0;
+ 		min-width: 0;
+ 	}
++
++	/* A streamed item flashes once (Masonry.js, `arrived()`): a ring in the accent that fades, so the eye finds it. */
++	.ux-masonry-new { animation: ux-masonry-arrived 1.6s ease-out; }
++
++	@keyframes ux-masonry-arrived {
++		from { outline: 3px solid var(--prime); outline-offset: 2px; }
++		to   { outline: 3px solid transparent; outline-offset: 2px; }
++	}
++
++	@media (prefers-reduced-motion: reduce) { .ux-masonry-new { animation-duration: 0.01s; } }
+ }
+diff --git a/public/framework/ux/Masonry/Masonry.js b/public/framework/ux/Masonry/Masonry.js
+index 375d7230d7..e75b62de35 100644
+--- a/public/framework/ux/Masonry/Masonry.js
++++ b/public/framework/ux/Masonry/Masonry.js
+@@ -36,7 +36,7 @@ export default class Masonry extends View {
+ 
+ 		// A width change matters only when it changes the column count; the observer fires again once a box
+ 		// that was not yet mounted gets a size.
+-		new ResizeObserver(() => this.cols.length !== this.count(this.width(), this.gap()) && this.layout()).observe(this.el);
++		new ResizeObserver(() => this.cols.length !== this.columns(this.items().length) && this.layout()).observe(this.el);
+ 		document.fonts?.ready.then(() => this.layout(true));   // every height changes with the font: redistribute
+ 	}
+ 
+@@ -48,6 +48,17 @@ export default class Masonry extends View {
+ 	view_of(member){ return view(member, { capture: false }); }
+ 	count(width, gap){ return Lanes.count(width, { min: this.min, target: this.target, max: this.max }, gap); }
+ 
++	// Never more columns than items: three sections on a 3440 screen are three wider columns, not three columns and
++	// two empty ones (a void on the right).
++	columns(n){ return Math.max(1, Math.min(this.count(this.width(), this.gap()), n)); }
++
++	// A streamed item flashes once, so the eye finds where it landed (Masonry.css, `.ux-masonry-new`). A seam: a page
++	// can also scroll it into view (the demo does).
++	arrived(item){
++		item.classList.add("ux-masonry-new");
++		item.addEventListener("animationend", () => item.classList.remove("ux-masonry-new"), { once: true });
++	}
++
+ 	// The items in list order: the subject's members' views, or the box's own children.
+ 	items(){ return this.subject ? [...this.subject].map(m => this.kids.get(m).el) : this.loose; }
+ 
+@@ -69,7 +80,7 @@ export default class Masonry extends View {
+ 	layout(all = false){
+ 		const el = this.el;
+ 		if (!el.isConnected || !el.clientWidth) return;   // not mounted or not shown yet: the observer fires once it is
+-		const items = this.items(), gap = this.gap(), count = this.count(this.width(), gap);
++		const items = this.items(), gap = this.gap(), count = this.columns(items.length);
+ 
+ 		const grew = !all && count === this.cols.length && items.length >= this.shown.length && this.shown.every((it, i) => items[i] === it);
+ 		const from = grew ? this.shown.length : 0;
+@@ -91,7 +102,7 @@ export default class Masonry extends View {
+ 		const lanes = new Lanes({ count, gap, tolerance: gap, heights: bottoms });
+ 		const into = this.cols.map(() => []);
+ 		todo.forEach((it, k) => into[lanes.place(heights[k])].push(it));
+-		if (grew) into.forEach((list, c) => list.forEach(it => this.cols[c].append(it)));
++		if (grew){ into.forEach((list, c) => list.forEach(it => this.cols[c].append(it))); todo.forEach(it => this.arrived(it)); }
+ 		// Move only the nodes that are out of place (DefaultView.place's keyed loop), so an iframe or a focused field
+ 		// that is already where it belongs is not re-inserted.
+ 		else into.forEach((list, c) => DefaultView.place(this.cols[c], list, new Map(list.map(it => [it, it])), it => it));
+diff --git a/public/framework/ux/Masonry/files.jsonl b/public/framework/ux/Masonry/files.jsonl
+index fd433dc1f3..c3678627c2 100644
+--- a/public/framework/ux/Masonry/files.jsonl
++++ b/public/framework/ux/Masonry/files.jsonl
+@@ -11,3 +11,9 @@
+ {"file":"Slice.js"}
+ {"file":"Slice.test.mjs"}
+ {"file":"slices/page.js","nav":{"title":"Layout slices","icon":"view_quilt","description":"Every way to cut the space into single, double and quad widths, and how each row collapses at 1000 and 400."}}
++{"file":"failures.jsonl","gone":true}
++{"file":"Lead.js"}
++{"file":"Lead.css"}
++{"file":"wide/page.js","nav":{"title":"Wide layouts","icon":"width_wide","description":"Ways to use a 2000-3440px screen: a lead panel beside a wall, full-bleed bands, full-height columns, rows above the fold, dashboards. Each drawn at the real width of the screen you pick."}}
++{"file":"Lead.test.mjs"}
++{"file":"wide/"}
+diff --git a/public/framework/ux/Masonry/page.js b/public/framework/ux/Masonry/page.js
+index 7509894a74..10ea02c612 100644
+--- a/public/framework/ux/Masonry/page.js
++++ b/public/framework/ux/Masonry/page.js
+@@ -1,6 +1,7 @@
+ import { Doc, md, div, span, button, p, View } from "/app.js";
+ import List from "/framework/core/List/List.js";
+ import Masonry from "./Masonry.js";
++import Lead from "./Lead.js";
+ 
+ /* The demo: a real List of notes drawn by a Masonry wall. Every button but "Grow #2" is a List verb (add, remove,
+  * order), so the wall is following the list, never being told to redraw. Note lengths are a fixed cycle, never
+@@ -18,31 +19,42 @@ class NoteWall extends Masonry {
+ 	}
+ }
+ 
++// The owner's "sticky lead panel": the description and the buttons sit in a narrow column LEFT of the wall, sticky and
++// centred in the screen's height, so pressing Add never pushes them out of view (it used to: each add made the wall
++// taller and the buttons scrolled away). A new note flashes where it lands (Masonry's `arrived()`) and is scrolled
++// into view. Below about 1000px the panel stacks above the wall, not sticky.
+ const wall = () => {
+ 	const notes = new List({ name: "notes" });
+-	let n = 0;
++	let n = 0, $wall;
+ 	const add = () => notes.add({ n: ++n });
+ 	for (let i = 0; i < 16; i++) add();
+ 
+-	// `wide`: the page's wide track, so the wall has room for several columns on a big screen.
+-	return div.c("flex v gap wide", () => {
+-		div.c("flex wrap gap", () => {
+-			button.c("btn", "Add one").attr("type", "button").click(() => add());
+-			button.c("btn", "Stream 12").attr("type", "button").click(() => {
+-				let left = 12;
+-				const tick = () => { add(); if (--left) setTimeout(tick, 150); };
+-				tick();
+-			});
+-			button.c("btn", "Remove the first").attr("type", "button").click(() => notes.at(0) && notes.remove(notes.at(0).id));
+-			button.c("btn", "Reverse").attr("type", "button").click(() => notes.order([...notes].reverse().map(m => m.id)));
+-			button.c("btn", "Grow #2").attr("type", "button").click(() => {
+-				// A late-loading image in miniature: the card gets taller after it was placed.
+-				const two = [...notes].find(m => m.data.n === 2);
+-				$wall.kids.get(two)?.el.append(Object.assign(document.createElement("p"), { className: "muted", textContent: "This paragraph arrived late, like an image finishing its download. Its column got longer; no card changed column." }));
++	// Add, then bring the newest note into view once it has been placed.
++	const show = () => requestAnimationFrame(() => $wall.kids.get([...notes].at(-1))?.el.scrollIntoView({ block: "nearest", behavior: "smooth" }));
++	const add_one = () => { add(); show(); };
++
++	return new Lead({
++		align: "center",
++		lead: () => {
++			md("**Each note is appended to the shortest column, in list order, so the first notes stay near the top.** The buttons change the List itself (`add`, `remove`, `order`) and the wall follows: a note added to the end joins one column and nothing else moves; a remove or a reverse moves the same cards into their new columns. Resize the window and the column count follows the width.");
++			div.c("flex wrap gap-50", () => {
++				button.c("btn prim", "Add one").attr("type", "button").click(add_one);
++				button.c("btn", "Stream 12").attr("type", "button").click(() => {
++					let left = 12;
++					const tick = () => { add_one(); if (--left) setTimeout(tick, 150); };
++					tick();
++				});
++				button.c("btn", "Remove the first").attr("type", "button").click(() => notes.at(0) && notes.remove(notes.at(0).id));
++				button.c("btn", "Reverse").attr("type", "button").click(() => notes.order([...notes].reverse().map(m => m.id)));
++				button.c("btn", "Grow #2").attr("type", "button").click(() => {
++					// A late-loading image in miniature: the card gets taller after it was placed.
++					const two = [...notes].find(m => m.data.n === 2);
++					$wall.kids.get(two)?.el.append(Object.assign(document.createElement("p"), { className: "muted", textContent: "This paragraph arrived late, like an image finishing its download. Its column got longer; no card changed column." }));
++				});
+ 			});
+-		});
+-		const $wall = new NoteWall({ subject: notes });
+-	});
++		},
++		main: () => { $wall = new NoteWall({ subject: notes }); },
++	}).ac("wide");   // the page's wide track, so the wall has room for several columns on a big screen
+ };
+ 
+ export default new Doc({
+@@ -51,16 +63,23 @@ export default new Doc({
+ 	description: "A View over any List that lays it out as plain columns: each item appended to the shortest one, in list order, live as items stream in.",
+ 	icon: "dashboard",
+ 
+-	files: "Masonry.js Lanes.js Masonry.css Slice.js Slice.css Slice.test.mjs page.js readme.md",
++	files: "Masonry.js Lanes.js Masonry.css Slice.js Slice.css Slice.test.mjs Lead.js Lead.css Lead.test.mjs page.js readme.md",
+ 
+-	// The layout catalogue: preset cuts of the space into single, double and quad widths (Slice.js).
+-	children: "slices",
++	// The layout catalogues: preset cuts of the space into single, double and quad widths (Slice.js), and the ways a page uses a wide screen (wide/).
++	children: "slices wide",
+ 
+ 	content(){
+-		md("**Each note is appended to the shortest column, in list order, so the first notes stay near the top.** The buttons change the List itself (`add`, `remove`, `order`) and the wall follows: a note added to the end joins one column and nothing else moves; a remove or a reverse moves the same cards into their new columns. Resize the window and the column count follows the width.");
+ 		wall();
+-		md("## Use\n```js\nimport Masonry from \"/framework/ux/Masonry/Masonry.js\";\n\nnew Masonry({ subject: notes });                         // any List; follows add, remove, move, order, clear\nnew Masonry({ subject: notes, min: 260, target: 400 });  // column widths in px (defaults 300, 500, 750 max)\nMasonry.of(div.c(\"cards\", () => ...));                   // a box a page already filled, no List\n\nclass Board extends Masonry {\n\tview_of(m){ return new CardView({ subject: m, capture: false }); }   // how one member is drawn\n}\n```");
+-		md("The wall is N plain column divs in a row; each column is a flex stack with `--gap` between its items, and the whole wall scrolls with the page. Why this shape and what was weighed against it: [the recommendation](/framework/styles/layouts/masonry/doc/masonry-list.md).");
++		// The long form as two sections side by side (a Masonry never makes more columns than it has items), so
++		// neither owns a whole row with empty canvas beside it on a wide screen.
++		Masonry.of(div.c("wide", () => {
++		div(() => md("## Use\n```js\nimport Masonry from \"/framework/ux/Masonry/Masonry.js\";\n\nnew Masonry({ subject: notes });                         // any List; follows add, remove, move, order, clear\nnew Masonry({ subject: notes, min: 260, target: 400 });  // column widths in px (defaults 300, 500, 750 max)\nMasonry.of(div.c(\"cards\", () => ...));                   // a box a page already filled, no List\n\nclass Board extends Masonry {\n\tview_of(m){ return new CardView({ subject: m, capture: false }); }   // how one member is drawn\n}\n```"));
++		div(() => {
++			md("## How it works");
++			md("The wall is N plain column divs in a row; each column is a flex stack with `--gap` between its items, and the whole wall scrolls with the page. Why this shape and what was weighed against it: [the recommendation](/framework/styles/layouts/masonry/doc/masonry-list.md).");
++			md("How a whole page uses a wide screen, with a wall like this as one part: [Wide layouts](/framework/ux/Masonry/wide/).");
++		});
++		}), { min: 360, target: 640 });
+ 		md.details(import.meta, "readme.md", "Readme");
+ 	},
+ });
+diff --git a/public/framework/ux/Masonry/readme.md b/public/framework/ux/Masonry/readme.md
+index e08ed65cb9..04a15fb80e 100644
+--- a/public/framework/ux/Masonry/readme.md
++++ b/public/framework/ux/Masonry/readme.md
+@@ -17,9 +17,10 @@ class Board extends Masonry {
+ 
+ ## How it works
+ - **DOM:** the box (`.ux-masonry`, `data-masonry="<count>"`) holds N `.ux-masonry-col` divs in a flex row; each column is a flex stack with `gap: var(--gap)`. The wall is in normal flow, so it scrolls with the page as one block. Before the first layout it is a plain grid, never clipped.
+-- **Column count:** `Lanes.count(width, {min, target, max}, gap)`: the whole count whose columns come nearest `target` px, then nudged so no column is wider than `max` or narrower than `min` (one column on a phone).
++- **Column count:** `Lanes.count(width, {min, target, max}, gap)`: the whole count whose columns come nearest `target` px, then nudged so no column is wider than `max` or narrower than `min` (one column on a phone). Never more columns than items (`columns()`): three items on a wide screen are three wider columns, not three and an empty void.
+ - **Placing:** `Lanes.place(h)` picks the shortest column; columns within one gap of the shortest count as equal and the leftmost wins, so similar items read left to right across the top.
+ - **Live changes:** an add at the end places only the new items, on the columns' measured bottoms. A remove, a reorder, a new column count (a resize) or the web font landing redistributes everything, by **moving the existing nodes** (`DefaultView.place()`'s keyed loop: a node already in place is not touched). Each pass reads every height in one go before moving anything.
++- **A streamed item flashes once** where it lands (`arrived(item)`, the `.ux-masonry-new` ring), so the eye finds it; a page can also scroll it into view (the demo does).
+ - **An item that grows later** (an image loading) just makes its own column longer; nothing moves sideways. Reserve image space with `width`/`height` or `aspect-ratio` so balance holds.
+ 
+ ## Map
+@@ -30,6 +31,8 @@ class Board extends Masonry {
+ | `Masonry.css` | the fallback grid, the flex row, the column stack |
+ | `page.js` | the demo: a live List of notes with add, stream, remove, reverse and a late-growing card |
+ | `Slice.js`, `Slice.css` | `class Slice extends View`: a PRESET row cut into unit columns (single 1, double 2, quad 4, `"narrow"`), each a column stack; wraps when the slots stop fitting; `nested: true` stretches a pair to one height. Tested by `Slice.test.mjs` (node) |
++| `Lead.js`, `Lead.css` | `class Lead extends View`: a narrow lead panel (title, intro, controls) beside its content, sticky; `align: "center"` centres it in the screen's height (the owner's sticky lead panel); stacks below 56em. Tested by `Lead.test.mjs` (node). Used by `/framework/ux/` and this page's demo |
++| `wide/page.js`, `wide/wide.css` | [Wide layouts](/framework/ux/Masonry/wide/): ten ways to use a wide screen, each drawn at a real page-area width (3440, 1920, with and without the drawer, 1000, 400) |
+ | `slices/page.js` | [Layout slices](/framework/ux/Masonry/slices/): every cut of a quad, thirds, small · big · small, six units, with each card's live width |
+ 
+ **Masonry or Slice?** Masonry for a section of cards of any number and size (the default); Slice for a cut the page chose on purpose. Why: [masonry-and-bento.md](../../styles/layouts/masonry/doc/masonry-and-bento.md), "Masonry is the default".
+diff --git a/public/framework/ux/Masonry/wide/files.jsonl b/public/framework/ux/Masonry/wide/files.jsonl
+new file mode 100644
+index 0000000000..2fbf2a75d1
+--- /dev/null
++++ b/public/framework/ux/Masonry/wide/files.jsonl
+@@ -0,0 +1,2 @@
++{"file":"page.js"}
++{"file":"wide.css"}
+diff --git a/public/framework/ux/Masonry/wide/page.js b/public/framework/ux/Masonry/wide/page.js
+new file mode 100644
+index 0000000000..7e7091ec10
+--- /dev/null
++++ b/public/framework/ux/Masonry/wide/page.js
+@@ -0,0 +1,203 @@
++import { Page, View, md, div, span, p, h1, h2, h3, button, icon, a } from "/app.js";
++import List from "/framework/core/List/List.js";
++import Masonry from "../Masonry.js";
++import Slice from "../Slice.js";
++import Lead from "../Lead.js";
++
++View.stylesheet(import.meta, "wide.css");
++
++/* Wide layouts: the ways a page can use a 2000-3440px screen, each drawn at the real width of a screen you pick
++ * (the page area beside the sidebar, with or without the right drawer, measured on /framework/ux/ 2026-12-12),
++ * zoomed down to fit. Every pattern is built from the real classes (Lead, Masonry, Slice) and the real tokens, and
++ * reacts to its frame's width through container queries, so what you see is what that screen gets. The dashed line
++ * is the fold: what that screen shows before any scrolling. Text is a fixed cycle, never random, so shots compare. */
++
++// The page area each screen leaves: viewport minus the sidebar (and the drawer), its fold, its body font size.
++const SCREENS = [
++	{ id: "3440", label: "3440", w: 3152, fold: 1440, font: 18 },
++	{ id: "3440d", label: "3440 + drawer", w: 2848, fold: 1440, font: 18 },
++	{ id: "1920", label: "1920", w: 1664, fold: 1080, font: 16 },
++	{ id: "1920d", label: "1920 + drawer", w: 1360, fold: 1080, font: 16 },
++	{ id: "1000", label: "1000", w: 766, fold: 800, font: 14.6 },
++	{ id: "400", label: "400", w: 400, fold: 800, font: 14 },
++];
++const KEY = "lew42.wide-layouts.screen";
++const chosen = () => SCREENS.find(s => s.id === (new URLSearchParams(location.search).get("screen") ?? localStorage.getItem(KEY))) ?? SCREENS[0];
++
++// ── content stand-ins ──
++const NAMES = ["Auth", "Wizard", "Tree", "Course", "Filter", "Menu", "Pagination", "Tags", "Dictate", "Popover", "Content", "Rename", "Inbox", "Browse", "Card", "Hotkeys"];
++const ICONS = ["lock", "checklist", "account_tree", "school", "filter_alt", "menu", "last_page", "sell", "mic", "open_in_new", "article", "edit", "inbox", "view_sidebar", "web_asset", "keyboard"];
++const SAY = "Each card stands for a page and opens it. A short blurb says what the page is for, and the picture shows it at a glance, so a reader can pick the right one without opening five".split(" ");
++const LEN = [12, 22, 8, 17, 26, 10];
++const blurb = i => SAY.slice(0, LEN[i % LEN.length]).join(" ") + "…";
++const PROSE = "A section reads top to bottom at about 500px wide, the width a paragraph is comfortable at. On a wide screen the sections sit side by side, so the page uses the width without stretching any line of text past what an eye can follow. A section with no background has no padding, and the gap between sections is the one gap token.".split(" ");
++const prose = n => PROSE.slice(0, n).join(" ").replace(/[,.]$/, "") + ".";
++
++// A preview card: a picture of fixed aspect, an icon and a title, a two-line blurb (consistent height, so a plain grid works).
++const preview = (i, pic = true) => div.c("card ux-wide-card", () => {
++	if (pic) div.c("ux-wide-thumb");
++	div.c("ux-wide-card-title", () => { icon(ICONS[i % ICONS.length]); span(NAMES[i % NAMES.length]); });
++	p.c("muted ux-wide-clamp", blurb(i));
++});
++const previews = (n, from = 0, pic) => { for (let i = 0; i < n; i++) preview(from + i, pic); };
++const intro = (title, words = 40) => { h2.c("ux-wide-h1", title); p(prose(words)); };
++const section = (title, words, kids) => div.c("ux-wide-section", () => { h3(title); p(prose(words)); kids?.(); });
++const stat = (n, label) => div.c("card ux-wide-stat", () => { div.c("ux-wide-stat-n", n); div.c("muted", label); });
++
++// ── the patterns ── each returns nothing; it draws into the frame's page area.
++const PATTERNS = [
++	{
++		id: "before", title: "Before: a phone column, stretched", avoid: true,
++		note: "The title and the intro sit in a 40em column, and everything beside them is empty canvas; the cards start below and look zoomed out. This is what /framework/ux/ looked like at 3440.",
++		draw(){ div.c("ux-wide-measure", () => intro("UX", 46)); div.c("ux-wide-tiny-wall", () => previews(12)); },
++	},
++	{
++		id: "lead", title: "Lead panel beside a wall",
++		note: "The title and the intro in a narrow column (about one 500px single) on the left; the cards fill the rest in a Masonry. The panel is sticky, top-aligned. Use it for any index page. Below about 1000px it stacks. `new Lead({ lead, main })`.",
++		draw(){ new Lead({ lead: () => intro("UX", 46), main: () => Masonry.of(div(() => previews(14)), { min: 280, target: 440 }) }); },
++	},
++	{
++		id: "sticky", title: "Sticky lead panel with controls",
++		note: "The owner's pattern for a demo: the description and the controls sit left of the demo, sticky and centred in the screen's height, so pressing Add never pushes the controls out of view. A new card flashes where it lands. Press Add here. `new Lead({ align: \"center\", lead, main })`.",
++		draw(){
++			const notes = new List({ name: "wide-notes" });
++			let n = 0;
++			const add = () => notes.add({ n: n++ });
++			for (let i = 0; i < 16; i++) add();
++			class Notes extends Masonry { view_of(m){ return new View({ capture: false }).ac("card").append(() => { p(() => { span.c("muted", `#${m.data.n} · `); span(blurb(m.data.n)); }); }); } }
++			new Lead({
++				align: "center",
++				lead: () => {
++					md("**Each note joins the shortest column.** The controls stay beside the wall while it grows.");
++					div.c("flex wrap gap-50", () => { button.c("btn prim", "Add one").attr("type", "button").click(add); button.c("btn", "Remove first").attr("type", "button").click(() => notes.at(0) && notes.remove(notes.at(0).id)); });
++				},
++				main: () => new Notes({ subject: notes, min: 260, target: 400 }),
++			});
++		},
++	},
++	{
++		id: "first-item", title: "The intro as the first masonry item",
++		note: "No separate column: the intro is simply the first item, so it takes the top-left slot and the cards flow around it. Cheapest to build; the intro scrolls away with the cards.",
++		draw(){ Masonry.of(div(() => { div.c("ux-wide-section", () => intro("UX", 40)); previews(14); }), { min: 280, target: 440 }); },
++	},
++	{
++		id: "bands", title: "Full-bleed sections as rows", bleed: true,
++		note: "Each section is a band from edge to edge (its background runs full width) and splits its own content: a lead beside cards, sections side by side, a line beside its numbers. Good for a home or landing page; each band reads on its own.",
++		draw(){
++			div.c("ux-wide-band", () => new Lead({ sticky: false, lead: () => intro("Start here", 30), main: () => div.c("ux-wide-grid", () => previews(4)) }));
++			div.c("ux-wide-band ux-wide-band-alt", () => div.c("ux-wide-cols", () => { section("Pages", 40); section("Layout", 32); section("Data", 46); }));
++			div.c("ux-wide-band", () => div.c("ux-wide-split", () => { section("Numbers", 24); div.c("ux-wide-grid", () => { stat("19", "ux classes"); stat("20", "ui components"); stat("3440", "widest screen"); stat("400", "narrowest"); }); }));
++		},
++	},
++	{
++		id: "three-columns", title: "Three full-height columns",
++		note: "Three columns of about 1000px, each its own stack read top to bottom, its text held at reading width. ⚠ The cost is hierarchy: the reader must know to read left, then centre, then right, before scrolling. Number and head each column, and keep a clear gap and a divider between them. A dashboard cares less.",
++		draw(){ div.c("ux-wide-columns", () => {
++			div.c("ux-wide-column", () => { h3.c("ux-wide-col-head", "1 · Learn"); section("The idea", 46); section("The rules", 34); div.c("ux-wide-grid", () => previews(2, 0)); });
++			div.c("ux-wide-column", () => { h3.c("ux-wide-col-head", "2 · Build"); section("A page", 30); div.c("ux-wide-grid", () => previews(4, 2, false)); section("A class", 40); });
++			div.c("ux-wide-column", () => { h3.c("ux-wide-col-head", "3 · Ship"); section("Review", 26); section("Merge", 38); div.c("ux-wide-grid", () => previews(2, 6)); });
++		}); },
++	},
++	{
++		id: "two-columns", title: "Two full-height columns",
++		note: "Two columns of about 1500px at 3440: reading on the left (text at reading width, a figure and a pair of cards under it), using on the right (its own Masonry of cards). Each column makes its own columns inside. The same left-before-right cost, lower with only two.",
++		draw(){ div.c("ux-wide-columns ux-wide-columns-2", () => {
++			div.c("ux-wide-column", () => { h3.c("ux-wide-col-head", "Read"); section("How it works", 60); div.c("ux-wide-figure"); div.c("ux-wide-grid", () => previews(2, 3)); section("Watch out", 34); });
++			div.c("ux-wide-column", () => { h3.c("ux-wide-col-head", "Use"); Masonry.of(div(() => previews(9, 5)), { min: 260, target: 420 }); });
++		}); },
++	},
++	{
++		id: "rows", title: "Several rows above the fold",
++		note: "Short rows, each a different kind of thing: the intro beside four numbers, one row of six cards of one height, three short sections. At 3440 all three show before any scroll, so the reader sees the whole page's shape at once.",
++		draw(){
++			div.c("ux-wide-split", () => { div.c("ux-wide-section", () => intro("Overview", 26)); div.c("ux-wide-grid ux-wide-grid-stats", () => { stat("19", "classes"); stat("6", "layouts"); stat("4", "widths"); stat("0", "voids"); }); });
++			div.c("ux-wide-grid ux-wide-grid-row", () => previews(6, 8));
++			div.c("ux-wide-cols", () => { section("Next", 24); section("Open", 20); section("Done", 28); });
++		},
++	},
++	{
++		id: "dashboard", title: "Dashboard",
++		note: "A full-height grid of panels of fixed size (numbers, a chart, a list, a table) that fills the screen with no page scroll. The eye jumps anywhere, so column order matters less than on a reading page. Panels keep a set height; their content scrolls or clamps inside.",
++		draw(){ div.c("ux-wide-dash", () => {
++			div.c("ux-wide-dash-stats", () => { stat("$41", "spent today"); stat("12", "agents working"); stat("45%", "of pace"); stat("3", "waiting on you"); });
++			div.c("card ux-wide-dash-chart", () => { h3("Spend this week"); div.c("ux-wide-figure"); });
++			div.c("card ux-wide-dash-list", () => { h3("Activity"); for (let i = 0; i < 9; i++) p.c("ux-wide-row-line", `${NAMES[i]} · ${blurb(i + 2)}`); });
++			div.c("card ux-wide-dash-table", () => { h3("Tasks"); for (let i = 0; i < 6; i++) p.c("ux-wide-row-line", `${NAMES[i + 6]} — ${blurb(i)}`); });
++		}); },
++	},
++	{
++		id: "sections-columns", title: "Sections that make their own columns",
++		note: "A row cut on purpose (a Slice: double, double, single, single), where each slot is a section and lays its own cards out: a double holds a 2-wide grid, a single a stack. Six units fill 3440; narrower screens wrap the singles to the next line.",
++		draw(){ new Slice({ units: [2, 2, 1, 1], fill: (slot, u, i) => {
++			const [title, n, from] = [["Forms", 4, 0], ["Navigation", 4, 4], ["Data", 2, 8], ["Voice", 2, 10]][i];
++			h3(title);
++			div.c(u === 2 ? "ux-wide-grid ux-wide-grid-2" : "flex v gap", () => previews(n, from, u === 2));
++		} }); },
++	},
++];
++
++// A screen: the frame at the chosen page-area width, zoomed to fit the column (L42Screen's approach, lew42/L42Screen.js).
++function screen(pattern, frames){
++	div.c("ux-wide-screen", $outer => {
++		const $frame = div.c("ux-wide-frame", () => {
++			div.c(pattern.bleed ? "ux-wide-page ux-wide-page-bleed" : "ux-wide-page", () => pattern.draw());
++			div.c("ux-wide-fold", () => span("fold"));
++		});
++		frames.push({ $outer, $frame });
++	});
++}
++
++export default new Page({
++	meta: import.meta,
++	title: "Wide layouts",
++	description: "Ways to use a 2000-3440px screen: a lead panel beside a wall, full-bleed bands, full-height columns, rows above the fold, dashboards. Each drawn at the real width of the screen you pick.",
++	icon: "width_wide",
++	own_title: true,
++
++	content(){
++		const frames = [], $buttons = new Map();
++		let $now;
++		let current = chosen();
++
++		const fit = () => frames.forEach(({ $outer, $frame }) => {
++			$frame.el.style.zoom = String(Math.min(1, $outer.el.clientWidth / current.w) || 1);
++		});
++		const pick = s => {
++			current = s;
++			try { localStorage.setItem(KEY, s.id); } catch {}
++			frames.forEach(({ $frame }) => {
++				$frame.style("width", `${s.w}px`).style("--fold", `${s.fold}px`).style("font-size", `${s.font}px`);
++			});
++			$buttons.forEach(($b, id) => $b.el.classList.toggle("prim", id === s.id));
++			$now.el.textContent = `${s.label}: a ${s.w}px page area beside the sidebar, fold at ${s.fold}px.`;
++			fit();
++		};
++
++		new Lead({
++			lead: () => {
++				h1.c("page-title", this.title);
++				md("**Plan every page for its width.** A wide screen is not a phone column made wider: never let one paragraph own a whole row with empty canvas beside it. Put the intro beside the content, let sections sit side by side, and size cards for the width they get.");
++				div.c("ux-wide-picker", () => {
++					div.c("h4 muted", "Screen");
++					div.c("flex wrap gap-35", () => SCREENS.forEach(s => $buttons.set(s.id, button.c("btn", s.label).attr("type", "button").click(() => pick(s)))));
++					$now = p.c("muted ux-wide-now", "");
++				});
++				div.c("ux-wide-index", () => {
++					div.c("h4 muted", "Patterns");
++					PATTERNS.forEach(pt => a.c(pt.avoid ? "page-link muted" : "page-link", pt.title).href(`#${pt.id}`).click(e => { e.preventDefault(); document.getElementById(pt.id)?.scrollIntoView({ behavior: "smooth", block: "start" }); }));
++				});
++				md("How to choose, and the checklist: [grid-notes.md, Using wide space](/framework/styles/doc/grid-notes.md#using-wide-space). Preset cuts of a row: [Layout slices](/framework/ux/Masonry/slices/).");
++			},
++			main: () => PATTERNS.forEach(pt => div.c("ux-wide-pattern", $s => {
++				$s.attr("id", pt.id);
++				h2(() => { span(pt.title); if (pt.avoid) span.c("ux-wide-avoid", "avoid"); });
++				md(pt.note);
++				screen(pt, frames);
++			})),
++		}).ac("wide");
++
++		pick(current);
++		if (typeof ResizeObserver !== "undefined") { const ro = new ResizeObserver(fit); frames.forEach(({ $outer }) => ro.observe($outer.el)); }
++		requestAnimationFrame(fit);
++	},
++});
+diff --git a/public/framework/ux/Masonry/wide/wide.css b/public/framework/ux/Masonry/wide/wide.css
+new file mode 100644
+index 0000000000..9c241f17fa
+--- /dev/null
++++ b/public/framework/ux/Masonry/wide/wide.css
+@@ -0,0 +1,119 @@
++@layer base, theme, site, util;
++
++@layer theme {
++
++	/* ── the catalogue around the patterns ── */
++	.ux-wide-pattern { display: flex; flex-direction: column; gap: var(--gap); margin-block-end: calc(var(--gap) * 3); scroll-margin-top: var(--gap); }
++	.ux-wide-pattern > :is(h2, p) { margin: 0; }
++	.ux-wide-pattern > p { max-width: 65ch; }
++	.ux-wide-avoid { margin-inline-start: 0.6em; padding: 0.1em 0.5em; border-radius: var(--radius); background: var(--wash); color: var(--subtle); font-size: 0.6em; vertical-align: middle; text-transform: uppercase; letter-spacing: 0.05em; }
++	.ux-wide-picker, .ux-wide-index { display: flex; flex-direction: column; gap: 0.5em; }
++	.ux-wide-picker > *, .ux-wide-index > * { margin: 0; }
++
++	/* ── a screen: the frame at a real page-area width, zoomed to fit (page.js sets width, font-size, --fold, zoom) ── */
++	.ux-wide-screen { min-width: 0; }
++	.ux-wide-frame {
++		position: relative;
++		container: screen / inline-size;
++		min-height: var(--fold);
++		max-height: calc(var(--fold) * 1.35);
++		overflow: hidden;
++		background: var(--base);
++		border: 1px solid var(--line);   /* a border, not a shadow: the mask below would erase a shadow */
++		border-radius: var(--radius);
++		mask-image: linear-gradient(to bottom, black calc(100% - 3em), transparent);
++	}
++
++	/* The page area inside it: the page's own gutters, the same formula as `.page` (core/Page/Page.css). */
++	.ux-wide-page {
++		display: flex;
++		flex-direction: column;
++		gap: calc(var(--gap) * 1.5);
++		padding: clamp(1.5em, 4%, 3em) clamp(2em, 4%, 5em);
++	}
++	.ux-wide-page-bleed { padding: 0; gap: 0; }
++
++	/* The fold: what this screen shows before any scrolling. */
++	/* The line sits just inside the fold and its label above it, so neither is cut off when the frame ends there. */
++	.ux-wide-fold { position: absolute; inset-inline: 0; top: calc(var(--fold) - 3px); border-top: 3px dashed var(--prime); pointer-events: none; }
++	.ux-wide-fold > span { position: absolute; inset-inline-end: 1em; bottom: 0.3em; color: var(--prime-ink); font-weight: 600; font-size: 1.4em; }
++
++	/* ── the stand-in content ── */
++	.ux-wide-page :is(h2, h3, p) { margin: 0; }
++	.ux-wide-h1 { font-size: 2.6em; line-height: 1.1; }
++	.ux-wide-section { display: flex; flex-direction: column; gap: 0.6em; min-width: 0; }
++	.ux-wide-section > p { max-width: 65ch; }
++	.ux-wide-card { display: flex; flex-direction: column; gap: 0.5em; min-width: 0; }
++	.ux-wide-card > * { margin: 0; }
++	.ux-wide-thumb { aspect-ratio: 16 / 10; max-height: 10em; border-radius: var(--radius); background: var(--wash); }
++	.ux-wide-card-title { display: flex; align-items: center; gap: 0.4em; font-weight: 600; }
++	.ux-wide-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
++	.ux-wide-stat { display: flex; flex-direction: column; gap: 0.2em; }
++	.ux-wide-stat > * { margin: 0; }
++	.ux-wide-stat-n { font-size: 2em; font-weight: 800; line-height: 1.1; }
++	.ux-wide-figure { aspect-ratio: 21 / 9; min-height: 6em; border-radius: var(--radius); background: var(--wash); }
++	.ux-wide-row-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
++
++	/* Before: the 40em measure and the old 14em wall. */
++	.ux-wide-measure { max-width: 40em; display: flex; flex-direction: column; gap: var(--gap); }
++	.ux-wide-tiny-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14em, 100%), 1fr)); gap: var(--gap); align-items: start; }
++	.ux-wide-tiny-wall .ux-wide-thumb { max-height: 5em; }
++
++	/* A plain grid of consistent-height cards. `auto-fit`, not `auto-fill`: a small fixed set (two to six cards) stretches
++	   across its row instead of leaving empty tracks after it, the void this page is about. `-2` is at most two across
++	   (four cards in a double: two rows of two, never three and a hole); `-stats` small tiles. */
++	.ux-wide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15em, 100%), 1fr)); gap: var(--gap); }
++	.ux-wide-grid-2 { grid-template-columns: repeat(auto-fit, minmax(max(min(13em, 100%), (100% - var(--gap)) / 2), 1fr)); }
++	.ux-wide-grid-row { grid-template-columns: repeat(auto-fit, minmax(min(11em, 100%), 1fr)); }   /* six small cards that stay one row down to 1920 + drawer */
++	.ux-wide-grid-stats { grid-template-columns: repeat(auto-fit, minmax(min(9em, 100%), 1fr)); }
++
++	/* Sections side by side, each at reading width; one column on a narrow screen. */
++	.ux-wide-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22em, 100%), 1fr)); gap: calc(var(--gap) * 2); }
++
++	/* A short lead beside its numbers. */
++	.ux-wide-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--gap) * 2); align-items: center; }
++	@container screen (width >= 60em) { .ux-wide-split { grid-template-columns: clamp(16em, 30%, 30em) minmax(0, 1fr); } }
++
++	/* Bands: full width, each pads itself with the page's gutters; alternate bands sit on the card surface. */
++	.ux-wide-band { padding: clamp(1.5em, 3%, 3em) clamp(2em, 4%, 5em); }
++	.ux-wide-band-alt { background: var(--surface); border-block: 1px solid var(--line); }
++
++	/* Full-height columns: each a stack, split by a divider so the reader sees three (or two) separate reads. */
++	.ux-wide-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--gap) * 3); align-items: start; }
++	@container screen (width >= 70em) { .ux-wide-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
++	@container screen (width >= 50em) { .ux-wide-columns-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
++	/* The divider is a pseudo-element in the middle of the gap (a line between two reads, not a painted box). */
++	.ux-wide-column { position: relative; display: flex; flex-direction: column; gap: calc(var(--gap) * 1.2); min-width: 0; }
++	.ux-wide-column + .ux-wide-column::before { content: ""; position: absolute; inset-inline: 0; top: calc(var(--gap) * -1.5); height: 1px; background: var(--line); }
++	@container screen (width >= 70em) {
++		.ux-wide-column + .ux-wide-column::before { inset-inline: auto; inset-block: 0; inset-inline-start: calc(var(--gap) * -1.5); width: 1px; height: auto; }
++	}
++	@container screen (50em <= width < 70em) {
++		.ux-wide-columns-2 > .ux-wide-column + .ux-wide-column::before { inset-inline: auto; inset-block: 0; inset-inline-start: calc(var(--gap) * -1.5); width: 1px; height: auto; }
++	}
++	/* The column's head and its accent rule (a pseudo-element: a rule under a heading is not a painted box around it). */
++	.ux-wide-col-head { font-size: 1.6em; }
++	.ux-wide-col-head::after { content: ""; display: block; height: 3px; margin-top: 0.3em; border-radius: 2px; background: var(--prime); }
++
++	/* Dashboard: a grid of panels filling the fold, no page scroll; panels clip their own content. */
++	.ux-wide-dash {
++		display: grid;
++		gap: var(--gap);
++		grid-template-columns: minmax(0, 1fr);
++	}
++	.ux-wide-dash > .card { display: flex; flex-direction: column; gap: 0.7em; min-height: 0; overflow: hidden; }
++	.ux-wide-dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10em, 100%), 1fr)); gap: var(--gap); }
++	@container screen (width >= 60em) {
++		.ux-wide-dash {
++			height: calc(var(--fold) - 6em);
++			grid-template-columns: repeat(3, minmax(0, 1fr));
++			grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
++			grid-template-areas: "stats stats stats" "chart chart list" "table table list";
++		}
++		.ux-wide-dash-stats { grid-area: stats; }
++		.ux-wide-dash-chart { grid-area: chart; }
++		.ux-wide-dash-list { grid-area: list; }
++		.ux-wide-dash-table { grid-area: table; }
++		.ux-wide-dash-chart > .ux-wide-figure { flex: 1; aspect-ratio: auto; }
++	}
++}
+diff --git a/public/framework/ux/page.js b/public/framework/ux/page.js
+index 13698c6e2c..9bacaacfd6 100644
+--- a/public/framework/ux/page.js
++++ b/public/framework/ux/page.js
+@@ -1,4 +1,6 @@
+-import { Page, View, md, div, p, h3, button, icon, ui } from "/app.js";
++import { Page, View, md, div, p, h1, h2, h3, button, icon, ui } from "/app.js";
++import Lead from "/framework/ux/Masonry/Lead.js";
++import Masonry from "/framework/ux/Masonry/Masonry.js";
+ import Socket from "/framework/dev/Socket/Socket.js";
+ import { edit } from "/framework/ext/Ask/edit.js";
+ 
+@@ -52,14 +54,16 @@ function flaggable(card, id, label){
+ // back is the card itself, and a flag needs to land ON it. Each module still draws
+ // its OWN card (`page.preview(nav)`, the exact call `previews()` makes); this only
+ // appends one button after it.
++// A Masonry, so the previews fill the space beside the lead panel at any width, instead of 14em grid
++// columns that left tiny cards on a wide screen; `ux.css` zooms the thumbs in so they read at that size.
+ function wall(page){
+-	return div.c("page-previews bleed", () => {
++	return Masonry.of(div.c("ux-index-wall", () => {
+ 		[...page.children].forEach(([name, child]) => {
+ 			const nav = page.nav_for(name);
+ 			const card = child ? child.preview(nav) : page.preview_card(nav);
+ 			flaggable(card, `ux/${name}`, nav.label);
+ 		});
+-	});
++	}), { min: 280, target: 440 });
+ }
+ 
+ export default new Page({
+@@ -67,6 +71,7 @@ export default new Page({
+ 	title: "UX",
+ 	description: "The behavior tier — ui/ hands you markup, ux/ hands you a class you can extend.",
+ 	icon: "layers",
++	own_title: true,   // the h1 sits in the lead panel, beside the wall (content() below)
+ 
+ 	children: "Auth Wizard Tree Course Filter Menu Pagination Tags Dictate Revise Popover Content Understand Rename Inbox Browse Card Hotkeys Masonry",
+ 
+@@ -95,51 +100,65 @@ export default new Page({
+ 
+ 	content(){
+ 
+-		md("Browse these side by side in the [library](/framework/library/?at=ux).");
+-
+-		md("**`ui/` is markup. `ux/` is behavior.** A ux is a *workflow* — signup, login, a wizard, a course, a game lobby — assembled from `ui/` templates and responsive from a phone to 3440. It is a **class**, so the next case is a subclass rather than a fork.");
+-
+-		// The page's one live thing, and it opens the page: the SAME template twice,
+-		// the right one wearing both config words. The argument for it is below.
+-		div.c("flex wrap gap", () => {
+-			div.c("flex v gap-50", () => { div.c("h4 muted", "default"); box(); });
+-			div.c("flex v gap-50", () => {
+-				div.c("h4 muted", "ui-contrast ui-compact");
+-				box().ac("ui-contrast ui-compact");   // on the component itself — a word needs no section
++		// The lead panel beside the wall (ux/Masonry/Lead.js): the title and the intro in a narrow column on the
++		// left, the previews filling the rest, so on a wide screen no paragraph owns a whole row with a void
++		// beside it. Below about 1000px the lead stacks above the wall. Why: styles/doc/grid-notes.md, "Using wide space".
++		new Lead({
++			lead: () => {
++				h1.c("page-title", this.title);
++				md("**`ui/` is markup. `ux/` is behavior.** A ux is a *workflow* — signup, login, a wizard, a course, a game lobby — assembled from `ui/` templates and responsive from a phone to 3440. It is a **class**, so the next case is a subclass rather than a fork.");
++				md(`**${this.children.size} classes live here, one real page each.** Hover a card to flag it. Browse them side by side in the [library](/framework/library/?at=ux).`);
++			},
++			main: () => wall(this),
++		}).ac("wide");
++
++		// The long form, as sections side by side: a Masonry never makes more columns than it has items, so four
++		// sections at 3440 are four reading columns, not a row of four with empty space after them.
++		Masonry.of(div.c("wide ux-index-sections", () => {
++
++			div.c("ux-index-section", () => {
++				h2("ui/ and ux/");
++				ui.table(
++					["", "ui/", "ux/"],
++					[
++						["is", "html + css templates", "classes"],
++						["has", "no listener, no state, no lifecycle", "all three"],
++						["you get", "markup, with a copy button", "an instance, and every method is a seam"],
++						// ⚠ Plain text only: ui.table() puts a cell straight into a td — no markdown
++						// pass — so a `backtick` or a **star** renders as itself.
++						["a variant is", "a child page: a different THING, not a different value", "a named subclass: class CardHero extends Card"],
++						["today", "20 components", `${this.children.size}`],
++					]);
+ 			});
+-		});
+-
+-		md("**Fourteen classes live here — one real page each, not a tab.** Hover a card to flag it.");
+-
+-		wall(this);
+-
+-		ui.table(
+-			["", "ui/", "ux/"],
+-			[
+-				["is", "html + css templates", "classes"],
+-				["has", "no listener, no state, no lifecycle", "all three"],
+-				["you get", "markup, with a copy button", "an instance, and every method is a seam"],
+-				// ⚠ Plain text only: ui.table() puts a cell straight into a td — no markdown
+-				// pass — so a `backtick` or a **star** renders as itself.
+-				["a variant is", "a child page: a different THING, not a different value", "a named subclass: class CardHero extends Card"],
+-				["today", "20 components", "11"],
+-			]);
+ 
+-		md("## The graduation rule");
+-
+-		md("**A template graduates when something has to be remembered between renders.** A click handler you write at the *call site* does not make a component behavioral — the caller owns that, and every `ui/` page shows it inline for exactly that reason. State, a listener the component installs, a lifecycle: those are a class.");
+-
+-		md("The [2026-08-21 audit](/framework/ai/sessions/2026/08/21/ui-behaviors-audit/) scored **1 behavioral / 20**. `ui/tree` holds row state and selection in a closure — a class written in a shape nothing can subclass — and its own readme already names the next two asks (keyboard roving, drag-reorder) as extensions. That is the case for graduating it, and the case against graduating anything else.");
+-
+-		md("**Splitting is the usual answer, not moving:** `tree`'s `.ui-tree-*` CSS stays in `ui/`; only the stateful half becomes a class.");
+-
+-		md("## Config words bind both tiers");
+-
+-		md("A **config word** is a class on a *section* that remaps framework tokens. Every `ui/` template and every `ux/` class reads those same tokens, so one word re-skins both — which is why **a ux never ships its own compact mode or high-contrast mode.** That is the pair at the top of this page: one template, one class appended, no CSS of its own.");
++			div.c("ux-index-section", () => {
++				md("## The graduation rule");
++				md("**A template graduates when something has to be remembered between renders.** A click handler you write at the *call site* does not make a component behavioral — the caller owns that, and every `ui/` page shows it inline for exactly that reason. State, a listener the component installs, a lifecycle: those are a class.");
++				md("The [2026-08-21 audit](/framework/ai/sessions/2026/08/21/ui-behaviors-audit/) scored **1 behavioral / 20**. `ui/tree` holds row state and selection in a closure — a class written in a shape nothing can subclass — and its own readme already names the next two asks (keyboard roving, drag-reorder) as extensions. That is the case for graduating it, and the case against graduating anything else.");
++				md("**Splitting is the usual answer, not moving:** `tree`'s `.ui-tree-*` CSS stays in `ui/`; only the stateful half becomes a class.");
++			});
+ 
+-		md("Both words, the toggles and what a word may **not** do: [`ui/words/`](/framework/ui/words/).");
++			div.c("ux-index-section", () => {
++				md("## Config words bind both tiers");
++				md("A **config word** is a class on a *section* that remaps framework tokens. Every `ui/` template and every `ux/` class reads those same tokens, so one word re-skins both — which is why **a ux never ships its own compact mode or high-contrast mode.** Below: one template, one class appended, no CSS of its own.");
++				// The SAME template twice, the right one wearing both config words.
++				div.c("flex wrap gap", () => {
++					div.c("flex v gap-50", () => { div.c("h4 muted", "default"); box(); });
++					div.c("flex v gap-50", () => {
++						div.c("h4 muted", "ui-contrast ui-compact");
++						box().ac("ui-contrast ui-compact");   // on the component itself — a word needs no section
++					});
++				});
++				md("Both words, the toggles and what a word may **not** do: [`ui/words/`](/framework/ui/words/).");
++			});
+ 
+-		md("The long form is [`doc/system.md`](/framework/ux/doc/system/) — the tier boundary argued, the config-word contract, the naming rules. Every call made and rejected on 2026-08-21 is in [`doc/decisions.md`](/framework/ux/doc/decisions/).");
++			div.c("ux-index-section", () => {
++				md("## The long form");
++				md("[`doc/system.md`](/framework/ux/doc/system/): the tier boundary argued, the config-word contract, the naming rules.");
++				md("[`doc/decisions.md`](/framework/ux/doc/decisions/): every call made and rejected on 2026-08-21.");
++				md("[Wide layouts](/framework/ux/Masonry/wide/): how this page uses a wide screen, and the other options.");
++			});
++		}), { min: 320, target: 560 });
+ 
+ 		md.details(import.meta, "readme.md", "Readme");
+ 	},
+diff --git a/public/framework/ux/readme.md b/public/framework/ux/readme.md
+index 5e0c31f9ef..7a3963d91c 100644
+--- a/public/framework/ux/readme.md
++++ b/public/framework/ux/readme.md
+@@ -15,6 +15,7 @@ Every module here, and what you would use it for.
+ - [Browse](./Browse/) — one list-and-detail view (a resizable list, the clicked row beside it); `Inbox.Rail` extends it, Sessions and the catalog are next.
+ - [Masonry](./Masonry/) — any List as a masonry wall: plain columns, each item appended to the shortest one, in list order, live.
+   - [Layout slices](./Masonry/slices/) — a quad cut into singles and doubles (and thirds, small · big · small, six units at 3440), with live widths at every screen size.
++  - [Wide layouts](./Masonry/wide/) — ways to use a 2000-3440px screen (a lead panel beside a wall, bands, full-height columns, a dashboard), each drawn at a screen's real width; this index page uses the first one.
+ - [Menu](./Menu/) — a dropdown menu that closes after a pick and on an outside click.
+ - [Pagination](./Pagination/) — a row of page buttons that remembers the current page and drives real content.
+ - [Popover](./Popover/) — one popup anchored to a trigger, in the browser's top layer so no z-index fights it.
+diff --git a/public/framework/ux/ux.css b/public/framework/ux/ux.css
+index 634d843228..4030054314 100644
+--- a/public/framework/ux/ux.css
++++ b/public/framework/ux/ux.css
+@@ -1,5 +1,19 @@
++@layer base, theme, site, util;
++
+ @layer theme {
+ 
++	/* The module wall beside the lead panel (page.js, `wall()`): a Masonry whose cards are about 440px wide. The
++	   modules' own previews render at `zoom-50` / `zoom-25`, sized for the old 14em cards; at this width they read
++	   as zoomed out, so the wall (the parent may override a preview's size, grid-notes.md) shows them larger and
++	   lets a thumb grow taller before it fades. */
++	.ux-index-wall { --stage-max: 20em; }
++	.ux-index-wall .page-preview-thumb > .zoom-50 { zoom: 0.75; }
++	.ux-index-wall .page-preview-thumb > .zoom-25 { zoom: 0.4; }
++
++	/* The long-form sections under the wall, side by side: no background, so no padding; each reads top to bottom. */
++	.ux-index-section { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
++	.ux-index-section > * { margin: 0; }
++
+ 	/* The reject flag on a module card — `page.js`'s `wall()`. It lands on
+ 	   `.page-preview` (Page.css), which is already `position: relative`, so this only
+ 	   places the button and hides it until the card asks for it.
