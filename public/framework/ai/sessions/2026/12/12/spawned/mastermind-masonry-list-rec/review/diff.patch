@@ -1,0 +1,677 @@
+diff --git a/public/framework/framework.css b/public/framework/framework.css
+index bbdf96a796..3ea580a92b 100644
+--- a/public/framework/framework.css
++++ b/public/framework/framework.css
+@@ -1165,38 +1165,16 @@
+     .grid.three { grid-template-columns: repeat(auto-fit,
+ 		minmax(clamp(100% / 3 - var(--gap), (var(--column)* 3 - 100%) * 999, 100%), 1fr)); }
+ 
+-    /* Two masonry walls, and the ONLY difference that matters is reading order.
+-       Both read `--column` and `--gap`, so a `grid auto gap` wall converts by
+-       swapping one word. Worked both ways, measured:
+-       styles/layouts/masonry/.
+-       ⚠ Neither is `grid-template-rows: masonry` — still flagged everywhere, and
+-         `@supports` can adopt it later without either of these changing. */
+-
+     /* `.masonry` — CSS columns. Zero JS, correct at every width on its own.
+        ⚠ It flows TOP-TO-BOTTOM within each column, so item 2 sits BELOW item 1 and
+          the whole sequence reshuffles every time the column count changes. Right
+-         for a wall nobody reads in order; wrong for anything ranked or alphabetical. */
++         for a wall nobody reads in order; wrong for anything ranked or alphabetical.
++         The order-keeping wall is the class ux/Masonry (shortest column first, in list
++         order, live with a List); it replaced `.packed` + `pack()` on 2026-12-12.
++         styles/layouts/masonry/ shows both. */
+     .masonry { columns: var(--column); gap: var(--gap); }
+     .masonry > * { break-inside: avoid; margin-block-end: var(--gap); }
+ 
+-    /* `.packed` — the same wall keeping left-to-right DOM order, bought with a
+-       measuring pass. The row unit is small so a measured height rounds to a span
+-       with no visible drift, and the ROW gap is 0 because the span carries it.
+-       ⚠ `align-self: start` is what makes the measurement stable: the item keeps
+-         its content height whatever span it is given, so re-measuring can never
+-         feed back on itself. Take it off and the packer oscillates.
+-       ⚠ The `span 40` default is deliberate — unwired, this degrades to a plain
+-         grid of roomy rows rather than 4px of clipped nothing. The spans are set by
+-         `styles/layouts/masonry/masonry.js`, which is the only thing that should
+-         ever type this class. */
+-    .packed {
+-        display: grid;
+-        grid-auto-rows: 4px;
+-        gap: 0 var(--gap);
+-        grid-template-columns: repeat(auto-fill, minmax(min(var(--column), 100%), 1fr));
+-    }
+-    .packed > * { grid-row-end: span 40; align-self: start; }
+-
+     /* `--gap`, because 9 of the 12 components in framework/ui/ wanted a gap
+        under 1em and had to write `gap` by hand to get one. Reads a token the same way
+        `.basis` reads `--basis`, so `div.c("flex gap").style("--gap", ".4em")` is the
+diff --git a/public/framework/lew42/L42Cols.js b/public/framework/lew42/L42Cols.js
+index 87798d6e28..7c97380c8d 100644
+--- a/public/framework/lew42/L42Cols.js
++++ b/public/framework/lew42/L42Cols.js
+@@ -36,7 +36,7 @@ export default class L42Cols extends L42View {
+ 	// reads sensibly. `probe` resolves `--l42-floor` (often an em value) to px in the container's own font
+ 	// context, the same floor the non-masonry grid uses, so masonry drops to fewer columns at the same width.
+ 	// ⚠ Always reshuffles from scratch, even when the column count hasn't changed — the web font lands after
+-	// the first measure (same trap as masonry.js), so a same-count resize still has to re-measure and re-pack.
++	// the first measure (the same trap ux/Masonry redistributes for), so a same-count resize still has to re-measure and re-pack.
+ 	static pack(el, n){
+ 		const items = [...el.children];
+ 		if (!items.length) return;
+diff --git a/public/framework/styles/layouts/doc/decisions.md b/public/framework/styles/layouts/doc/decisions.md
+index 246086f111..308dda4aa1 100644
+--- a/public/framework/styles/layouts/doc/decisions.md
++++ b/public/framework/styles/layouts/doc/decisions.md
+@@ -21,7 +21,7 @@ preview.js      shape() — a frame, empty washed regions, and nothing else
+ word.js         one class string as an INLINE CHILD PAGE: card, stage, panel, source
+ fit/ flex/ grid/  the vocabulary: the page shapes, nine flex words, three grid ones
+ <seventeen>/    one worked layout each — layout() returns its own div.c("page …")
+-masonry/        the exception that ships JS: two ragged walls, and `pack()`
++masonry/        two ragged walls: CSS columns, and the ux/Masonry class (was `pack()`)
+ full.js         one layout, the whole window, at its own url (+ layouts.css)
+ ```
+ 
+diff --git a/public/framework/styles/layouts/masonry/doc/decisions.md b/public/framework/styles/layouts/masonry/doc/decisions.md
+index 7c1d715b2d..096ea61ac4 100644
+--- a/public/framework/styles/layouts/masonry/doc/decisions.md
++++ b/public/framework/styles/layouts/masonry/doc/decisions.md
+@@ -1,6 +1,8 @@
+ # Masonry — decisions and record
+ *moved from readme.md 2026-08-17; conclusive, not current guidance.*
+ 
++> **2026-12-12: `pack()`, `masonry.js` and `.packed` are gone.** The order-keeping wall is now the class [ux/Masonry](../../../../ux/Masonry/readme.md): plain column divs, each item appended to the shortest column in list order, live with a List. Why, and the owner's pick of plain columns over transforms: [masonry-list.md](./masonry-list.md). Everything below about `packed` is the record of the old version.
++
+ Two ragged walls with no gaps at the bottom of the columns, and **the only difference
+ that matters is reading order**. Both read `--column` and `--gap`, so a `grid auto gap`
+ wall converts to either by swapping one word. The pair exists to make the trade
+diff --git a/public/framework/styles/layouts/masonry/doc/masonry-list.md b/public/framework/styles/layouts/masonry/doc/masonry-list.md
+index 0eea54d9f0..58e54c09b5 100644
+--- a/public/framework/styles/layouts/masonry/doc/masonry-list.md
++++ b/public/framework/styles/layouts/masonry/doc/masonry-list.md
+@@ -1,5 +1,7 @@
+ # Masonry over a List: a recommendation (research, 2026-12-12)
+ 
++> **Built, with one change (2026-12-12):** the owner approved the View over a List, then chose the simpler placement: **plain column divs** (each a flex stack with `--gap`), every item appended to the shortest column in list order, and the existing nodes moved between columns on a remove, a reorder or a new column count. That is way B in §3, the runner-up below; it was picked over transforms because nothing can overlap and there is nothing to position. Columns aim at 500px wide, within 300–750px. No wide spans and no `grid-lanes` path for now (native masonry needs the flat DOM that columns replace). The class: [ux/Masonry](../../../../ux/Masonry/readme.md). It replaced `pack()` and `.packed`; `L42Cols` was left as it is (see the ux/Masonry readme). The text below is the recommendation as written.
++
+ **The short answer:** build one `Masonry` **View** that takes any List as its `subject`, rather than a class that `extends List`. It places each member in the shortest column using `transform`, keeps the list's own DOM order, and on a list change re-places only the members from the first changed one onward. Later, where the browser supports native masonry, the same DOM switches to `display: grid-lanes` and the JS steps aside. Nothing has been built yet: this note is research only, and no code changed.
+ 
+ The ask came from the owner (session [mastermind-masonry-list-rec](/framework/ai/sessions/2026/12/12/spawned/mastermind-masonry-list-rec/)): a "masonry manager" that turns any list into a responsive masonry grid. It should re-render when items are added, removed or streamed in. It should pick the column count from the container's width and from the kinds of items it holds, use equal-width columns by default, use the `--gap` and `--pad` tokens, and place each item in the shortest column.
+diff --git a/public/framework/styles/layouts/masonry/masonry.js b/public/framework/styles/layouts/masonry/masonry.js
+deleted file mode 100644
+index 647c457aa9..0000000000
+--- a/public/framework/styles/layouts/masonry/masonry.js
++++ /dev/null
+@@ -1,65 +0,0 @@
+-/**
+- * pack($wall) — the measuring pass `.packed` needs (framework.css).
+- *
+- *     import { pack } from "./masonry.js";
+- *     pack(div.c("packed", () => site.notes(14)));
+- *
+- * `.masonry` needs none of this and is the default answer; this is what the second
+- * one costs to keep left-to-right reading order. Design record: readme.md.
+- */
+-export function pack($wall){
+-	const el = $wall.el ?? $wall;
+-	let frame = 0, mounted = false;
+-
+-	const measure = () => {
+-		frame = 0;
+-
+-		/* ⚠ Detached is not dead. A page builds its wall and the ROUTER appends it, and
+-		   the first frame can land in between — `/framework/ui/`'s Doc builds its
+-		   Overview into a region that mounts later, so the first measure found nothing
+-		   connected, disconnected itself, and left nineteen cards on the `span 40`
+-		   fallback with nothing in the console. Only a wall that HAS been mounted and
+-		   then left is gone; before that, wait — the observer fires the moment the
+-		   items get a box. */
+-		if (!el.isConnected) return mounted && observer.disconnect();
+-		mounted = true;
+-
+-		const style = getComputedStyle(el);
+-		const row = parseFloat(style.gridAutoRows) || 4;
+-
+-		/* ⚠ `columnGap`, not `rowGap`. `.packed` declares `gap: 0 var(--gap)` — the row
+-		   gap is zero because the SPAN carries the space — so the column gap is the only
+-		   resolved pixel value the wall has for how far apart two notes should sit. */
+-		const gap = parseFloat(style.columnGap) || 0;
+-
+-		/* ⚠ `offsetHeight`, never `getBoundingClientRect()`. A rect is in VIEWPORT space,
+-		   so an ancestor's `zoom` scales it while the computed `grid-auto-rows` beside it
+-		   stays in author space — the ratio is then wrong by the zoom factor, and the
+-		   spans come out short (overlap) or long (gaps). ext/demo's twin stage zooms
+-		   every pane it draws, uncapped, which is where this showed up: the 400px pane
+-		   packed at ~1.8x and left a note-sized hole under every note. `offsetHeight` is
+-		   the element's own box and is unaffected — the same measure, for the same
+-		   reason, as `level()` in ext/demo/two.js. */
+-		for (const item of el.children)
+-			item.style.gridRowEnd = `span ${Math.ceil((item.offsetHeight + gap) / row)}`;
+-	};
+-
+-	const repack = () => { frame ||= requestAnimationFrame(measure); };
+-
+-	/* ⚠ The ITEMS, never the wall. A width change reaches the items as a height change
+-	   anyway (narrower column, taller note), and observing the wall as well feeds its
+-	   own span writes back in as a resize — the loop `align-self: start` exists to
+-	   break. That declaration is also why re-measuring is stable: an item keeps its
+-	   content height whatever span it is handed. */
+-	const observer = new ResizeObserver(repack);
+-	for (const item of el.children) observer.observe(item);
+-
+-	// ⚠ The web font lands after the first measure and every note changes height with
+-	// it — without this the wall keeps the metrics of the fallback face forever.
+-	document.fonts?.ready.then(repack);
+-
+-	repack();
+-	return $wall;
+-}
+-
+-export default pack;
+diff --git a/public/framework/styles/layouts/masonry/packed/page.js b/public/framework/styles/layouts/masonry/packed/page.js
+index 68b6ca8436..a9b4b1826b 100644
+--- a/public/framework/styles/layouts/masonry/packed/page.js
++++ b/public/framework/styles/layouts/masonry/packed/page.js
+@@ -1,18 +1,18 @@
+ import { Page, demo, div } from "/app.js";
+ import { site } from "../../web.js";
+-import { pack } from "../masonry.js";
++import Masonry from "/framework/ux/Masonry/Masonry.js";
+ 
+ export default new Page(demo.layout({
+ 	meta: import.meta,
+ 	title: "Packed",
+ 	label: "Packed — order kept",
+-	description: "The same ragged wall, still reading left to right — and the measuring pass that buys it.",
++	description: "The same ragged wall with its order kept: each note joins the shortest column, so the first notes stay at the top.",
+ 	icon: "view_compact",
+ 
+ 	twin: true,
+ 	parts: "header toolbar rail",
+ 
+-	note: "**The same wall, one word different — and the notes now read across.** `packed` is a real grid whose rows are 4px tall; `pack()` measures each note and gives it a span. That is the whole trade: [Masonry](/framework/styles/layouts/masonry/) is three declarations and no JavaScript but reads down each column, and this keeps DOM order for the price of one `ResizeObserver`. ⚠ `align-self: start` is load-bearing, not tidiness — it is what keeps a note's height independent of the span it was handed, so re-measuring cannot feed back on itself.",
++	note: "**The same wall, with the notes kept in order: the first notes stay at the top.** This is [ux/Masonry](/framework/ux/Masonry/): plain column divs, and each note is appended to the column that is shortest so far, in DOM order. [Masonry](/framework/styles/layouts/masonry/) is CSS columns with no JavaScript, but it reads down each column. Use this one when the order means something (ranked, dated, a live list); it costs a few lines of JavaScript and one `ResizeObserver`.",
+ 
+ 	layout(){
+ 
+@@ -26,9 +26,9 @@ export default new Page(demo.layout({
+ 				if (this.shows("rail"))
+ 					div.c("basis pad", () => site.menu()).style("--basis", "13em");
+ 
+-				// ⚠ pack() AFTER the wall is built and BEFORE any await — it reads
+-				// `el.children`, and a captor that has drifted would hand it an empty box.
+-				div.c("pad", () => pack(div.c("packed", () => site.notes(24)).style("--column", "15em")))
++				// ⚠ Masonry.of() AFTER the notes are drawn and BEFORE any await: it takes the box's children as
++				// they are now. Columns near 280px suit notes this short (the defaults aim at 500px cards).
++				div.c("pad", () => Masonry.of(div(() => site.notes(24)), { min: 220, target: 280, max: 420 }))
+ 					.style({ flex: "1 1 22em", minWidth: "0" });
+ 
+ 			/* ⚠ `alignContent: start`. A wrapping flex row defaults to `stretch`, which
+diff --git a/public/framework/styles/layouts/masonry/packed/readme.md b/public/framework/styles/layouts/masonry/packed/readme.md
+index 61ad32105e..161da4f6f7 100644
+--- a/public/framework/styles/layouts/masonry/packed/readme.md
++++ b/public/framework/styles/layouts/masonry/packed/readme.md
+@@ -1,7 +1,5 @@
+-# Packed
++# Packed — the masonry wall with its order kept
+ 
+-The same wall, reading left to right.
++The same notes as [Masonry](../readme.md), drawn by [ux/Masonry](../../../../ux/Masonry/readme.md): plain columns, and each note is appended to the column that is shortest so far, in DOM order, so the first notes stay at the top.
+ 
+-Code: `styles/layouts/masonry/packed/page.js`
+-
+-_Stub — more to come._
++Code: `styles/layouts/masonry/packed/page.js` (`Masonry.of()` over `site.notes(24)`, columns near 280px). Until 2026-12-12 this page used `pack()` and the `.packed` grid of 4px rows; both were removed when `ux/Masonry` replaced them.
+diff --git a/public/framework/styles/layouts/masonry/readme.md b/public/framework/styles/layouts/masonry/readme.md
+index 9ffc010e60..c4c0ee7763 100644
+--- a/public/framework/styles/layouts/masonry/readme.md
++++ b/public/framework/styles/layouts/masonry/readme.md
+@@ -1,22 +1,25 @@
+-# Masonry — a ragged wall with no gaps at the column bottoms, for anyone laying out cards, notes or screenshots: `masonry` reads down each column for free; `packed` keeps DOM order for one `ResizeObserver`.
++# Masonry — a ragged wall with no gaps at the column bottoms, for anyone laying out cards, notes or screenshots: `masonry` reads down each column for free; the [ux/Masonry](../../../ux/Masonry/readme.md) class keeps the list's order and follows a live List.
+ 
+ ## Index
+ 
+-- [packed](./packed/) — the same wall, reading left to right (no readme yet)
++- [packed](./packed/) — the same wall with its order kept, drawn by `ux/Masonry` ([readme](./packed/readme.md))
++- [doc/decisions.md](./doc/decisions.md) — the record (CSS columns vs order kept, the traps)
++- [doc/masonry-list.md](./doc/masonry-list.md) — why `ux/Masonry` is a View over a List, the placements weighed, and the owner's pick (plain columns)
+ 
+ ## Use
+ ```js
+-div.c("masonry", () => site.notes(24)).style("--column", "15em");         // CSS columns, no JS — the default
++div.c("masonry", () => site.notes(24)).style("--column", "15em");   // CSS columns, no JS — reads down each column
+ 
+-import { pack } from "/framework/styles/layouts/masonry/masonry.js";
+-pack(div.c("packed", () => site.notes(24)).style("--column", "15em"));   // left-to-right order, measured
++import Masonry from "/framework/ux/Masonry/Masonry.js";
++new Masonry({ subject: notes });                     // a List, live: each item joins the shortest column, in order
++Masonry.of(div(() => site.notes(24)), { target: 280 });   // a box already filled
+ ```
+-Both read `--column` and `--gap`; a `grid auto gap` wall converts by swapping one word. Pick `masonry` unless the sequence means something — column-major order reshuffles whenever the column count changes.
++Pick `masonry` unless the sequence means something: column-major order reshuffles whenever the column count changes. For anything ranked, dated or live, use `ux/Masonry` (it replaced `pack()` and `.packed`, 2026-12-12).
+ 
+ ## From an L42 page (`cols`, not this file directly)
+ 
+ A card group built with L42 parts (`{ is: "section", cols: 3, children: [...] }`, or `{ is: "cols", n: 3, children }` on
+-its own) uses `L42Cols` (`/framework/lew42/L42Cols.js`), not `masonry.js`: a CSS grid, one row of equal-height tracks,
++its own) uses `L42Cols` (`/framework/lew42/L42Cols.js`), not `ux/Masonry`: a CSS grid, one row of equal-height tracks,
+ which leaves a void under any child shorter than its row. Add `"masonry": true` beside `cols` to switch that one
+ group to shortest-column placement instead — each card goes into whichever column is currently shortest, so a short
+ card has nothing below it but the next card, not empty space:
+@@ -36,27 +39,25 @@ card has nothing below it but the next card, not empty space:
+   card at a time) that keeps improving the split until no single move shrinks it further — on the Components page's
+   Cards section (6 cards, 3 columns, 1920 wide) the three column bottoms land within a couple of pixels of the
+   mathematical optimum for that exact card set. It re-measures on resize (`ResizeObserver`) and again once
+-  `document.fonts.ready` resolves, since a late-loading font is the same trap `pack()` below has.
+-- **Plain vs packed**: this is still column-major reading order top-to-bottom within a column (like `.masonry`
+-  below), not `packed`'s left-to-right DOM order — `L42Cols` has no `packed` equivalent; use `masonry.js`'s `pack()`
+-  directly outside the L42 part system if DOM order must stay left-to-right. At the narrowest width (one column)
+-  cards stay in their original DOM order, same as before.
++  `document.fonts.ready` resolves, since a late-loading font changes every height.
++- **Not `ux/Masonry`**: `L42Cols` packs biggest-first for the tightest finish on a handful of cards, and each of its
++  columns is a size container the cards scale from. `ux/Masonry` places in list order instead (first items at the
++  top); moving `L42Cols` onto it would change card order on the design site's pages, so the two stay separate
++  (2026-12-12). Outside the L42 part system, use `ux/Masonry` when order matters. At one column, cards keep their
++  DOM order in both.
+ - Implementation: `L42Cols.pack()` (`lew42/L42Cols.js`) builds the column wrapper divs and moves cards into them; the
+   CSS is in `lew42/l42.css` next to the plain `.l42-cols` grid rule (`.l42-cols[data-masonry]`), not in this folder's
+   `framework.css` — a second box the L42 component layer needed, kept beside the rule it specializes rather than
+-  duplicating `.masonry`/`.packed` here.
++  duplicating `.masonry` here.
+ 
+ ## Watch out
+-- `pack()` measures synchronously inside the captor — call it right after the wall is built, never after an `await` — [`doc/decisions.md`](./doc/decisions.md)
+-- `offsetHeight`, never `getBoundingClientRect()`: a rect is viewport space and every stage zooms — mixing them left a note-sized hole under every note — [`doc/decisions.md`](./doc/decisions.md)
+-- A hidden tab never packs (no rAF); MCP `eval` reads `0/N` spans and means nothing — take a headless `shot` — [`doc/decisions.md`](./doc/decisions.md)
+-- A wall the router mounts later is detached at the first frame — `measure()` waits until connected once before treating detachment as the end — [`doc/decisions.md`](./doc/decisions.md)
+-- `align-self: start` on `.packed > *` is load-bearing: without it re-measuring feeds back and the wall oscillates — [`doc/decisions.md`](./doc/decisions.md)
++- `Masonry.of()` takes the box's children as they are when it is called: call it right after the box is filled, never after an `await` — [ux/Masonry readme](../../../ux/Masonry/readme.md)
++- `offsetHeight`, never `getBoundingClientRect()`: a rect is viewport space and every stage zooms — [`doc/decisions.md`](./doc/decisions.md)
++- A hidden tab never lays out (no rAF, no size); MCP `eval` reads nothing useful there — take a headless `shot` — [`doc/decisions.md`](./doc/decisions.md)
+ - A wrapping row hands slack to its LINES: give the row `alignContent: "start"` or the wall drops ~390px at 400 — [`doc/decisions.md`](./doc/decisions.md)
+-- Unwired, `.packed` degrades to a roomy grid (`span 40`), never to clipped nothing — [`doc/decisions.md`](./doc/decisions.md)
+-- `pack()` never re-observes; items added after the call stay unmeasured — [`doc/decisions.md`](./doc/decisions.md)
++- The `pack()` / `.packed` traps (4px row spans, `align-self: start`, never re-observing) are history since 2026-12-12 — [`doc/decisions.md`](./doc/decisions.md)
+ 
+ ## More
+ - [Masonry](/framework/styles/layouts/masonry/) · [Packed](/framework/styles/layouts/masonry/packed/)
+-- [`doc/decisions.md`](./doc/decisions.md) — the record: the reading-order trade, why the words live in `framework.css` and the JS here, why not native `grid-template-rows: masonry`, how `packed` spans 4px rows, the traps in full, the open column-count and `pack()`→`util/` questions
+-- Files that matter: `masonry.js` (`pack()`, the measuring pass) · `framework.css` `.masonry`/`.packed` (the two words) · `page.js` / `packed/page.js` (the twin demos)
++- [`doc/decisions.md`](./doc/decisions.md) — the record: the reading-order trade, why the words live in `framework.css` and the JS here, why not native `grid-template-rows: masonry`, how the old `packed` spanned 4px rows, the traps in full
++- Files that matter: `framework.css` `.masonry` (the CSS-columns word) · [ux/Masonry](../../../ux/Masonry/readme.md) (the order-keeping class) · `page.js` / `packed/page.js` (the twin demos)
+diff --git a/public/framework/ux/Masonry/Lanes.js b/public/framework/ux/Masonry/Lanes.js
+new file mode 100644
+index 0000000000..9b70167955
+--- /dev/null
++++ b/public/framework/ux/Masonry/Lanes.js
+@@ -0,0 +1,41 @@
++/* Lanes — the arithmetic of a masonry wall, with no DOM: how many columns fit, and which column the next item joins.
++ *
++ *     Lanes.count(1600, { min: 300, target: 500, max: 750 }, 24)   // → 3 columns
++ *     const lanes = new Lanes({ count: 3, gap: 24 });
++ *     lanes.place(120)    // → 0, the first column (all are empty; the leftmost wins)
++ *     lanes.place(80)     // → 1
++ *     lanes.height        // the tallest column, without its trailing gap
++ *
++ * Shortest column first, in list order, with a tolerance: columns within `tolerance` px of the shortest count
++ * as equal and the LEFTMOST wins, so a run of similar items still reads left to right across the top.
++ * Node-safe on purpose: Lanes.test.mjs runs it with no browser; Masonry.js moves the real nodes.
++ */
++export default class Lanes {
++
++	constructor({ count = 1, gap = 0, tolerance = 0, heights } = {}){
++		Object.assign(this, { count: Math.max(1, count), gap, tolerance });
++		this.heights = heights ? heights.slice(0, this.count) : [];
++		while (this.heights.length < this.count) this.heights.push(0);
++	}
++
++	/* How many columns for `width` px: as close to `target` px wide as a whole count allows, then nudged so a
++	   column is never wider than `max` nor narrower than `min` (one column below `min`, however narrow). */
++	static count(width, { min = 300, target = 500, max = 750 } = {}, gap = 0){
++		const col = n => (width - gap * (n - 1)) / n;
++		let n = Math.max(1, Math.round((width + gap) / (target + gap)));
++		while (col(n) > max) n++;
++		while (n > 1 && col(n) < min) n--;
++		return n;
++	}
++
++	// The column an item `h` px tall joins; that column's bottom moves down by the item and one gap.
++	place(h){
++		const low = Math.min(...this.heights);
++		const col = this.heights.findIndex(b => b <= low + this.tolerance);
++		this.heights[col] += h + this.gap;
++		return col;
++	}
++
++	// The wall's height: the lowest bottom, less the gap the last item in it added.
++	get height(){ const top = Math.max(0, ...this.heights); return top ? top - this.gap : 0; }
++}
+diff --git a/public/framework/ux/Masonry/Lanes.test.mjs b/public/framework/ux/Masonry/Lanes.test.mjs
+new file mode 100644
+index 0000000000..d0c59841da
+--- /dev/null
++++ b/public/framework/ux/Masonry/Lanes.test.mjs
+@@ -0,0 +1,32 @@
++// Lanes: the arithmetic Masonry runs. node public/framework/ux/Masonry/Lanes.test.mjs
++import Test from "../../core/Test/Test.js";
++import Lanes from "./Lanes.js";
++
++const t = new Test("Lanes: columns near 500px within 300-750, shortest column first, leftmost on a tie");
++
++const range = { min: 300, target: 500, max: 750 };
++t.eq(Lanes.count(368, range, 16), 1, "a phone is one column");
++t.eq(Lanes.count(1000, range, 24), 2, "1000px is two columns of about 488px");
++t.eq(Lanes.count(1600, range, 24), 3, "1600px is three columns of about 517px");
++t.eq(Lanes.count(2668, range, 40), 5, "2668px is five columns of about 502px");
++t.eq(Lanes.count(700, range, 0), 1, "700px stays one column: two would be 350 each, but one is under the 750 max and nearer 500");
++t.eq(Lanes.count(800, range, 0), 2, "800px is two: one column would be 800, over the 750 max");
++t.eq(Lanes.count(200, range, 0), 1, "never fewer than one column, however narrow");
++
++const lanes = new Lanes({ count: 3, gap: 20 });
++t.eq([lanes.place(100), lanes.place(30), lanes.place(50)], [0, 1, 2], "the first row fills left to right");
++t.eq(lanes.place(10), 1, "the next item joins the shortest column (1, bottom 50)");
++t.eq(lanes.heights, [120, 80, 70], "each column's bottom carries its items and their gaps");
++t.eq(lanes.place(40), 2, "then column 2 (bottom 70) is the shortest");
++
++const tied = new Lanes({ count: 3, tolerance: 4 });
++tied.place(50); tied.place(45); tied.place(48);
++t.eq(tied.place(20), 1, "within the tolerance the leftmost near-shortest wins (45 is shortest, 48 is 3 over and to its right, 50 is 5 over)");
++
++const again = new Lanes({ count: 3, gap: 20, heights: [120, 80, 70] });
++t.eq(again.place(10), 2, "starting from measured bottoms (streaming) places like a running wall");
++
++t.eq(lanes.height, Math.max(...lanes.heights) - 20, "height is the tallest bottom without its trailing gap");
++t.eq(new Lanes({ count: 3 }).height, 0, "an empty wall is 0 tall");
++
++t.done();
+diff --git a/public/framework/ux/Masonry/Masonry.css b/public/framework/ux/Masonry/Masonry.css
+new file mode 100644
+index 0000000000..3512076c54
+--- /dev/null
++++ b/public/framework/ux/Masonry/Masonry.css
+@@ -0,0 +1,25 @@
++@layer base, theme, site, util;
++
++@layer theme {
++
++	/* Before Masonry.js has laid it out (or with no JS), the box is a plain grid: readable, never clipped. */
++	.ux-masonry {
++		display: grid;
++		grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
++		gap: var(--gap);
++		align-items: start;
++	}
++
++	/* Laid out: N equal columns in a row. `align-items: flex-start` is load-bearing: a stretched column would
++	   report the row's height, not its own, and every column would look equally full. */
++	.ux-masonry[data-masonry] { display: flex; align-items: flex-start; }
++
++	/* One column: a plain stack, the items in list order with the gap between them. */
++	.ux-masonry-col {
++		display: flex;
++		flex-direction: column;
++		gap: var(--gap);
++		flex: 1 1 0;
++		min-width: 0;
++	}
++}
+diff --git a/public/framework/ux/Masonry/Masonry.js b/public/framework/ux/Masonry/Masonry.js
+new file mode 100644
+index 0000000000..375d7230d7
+--- /dev/null
++++ b/public/framework/ux/Masonry/Masonry.js
+@@ -0,0 +1,101 @@
++import View from "../../core/View/View.js";
++import { DefaultView, view } from "../Content/Object/DefaultView.js";
++import Lanes from "./Lanes.js";
++
++View.stylesheet(import.meta, "Masonry.css");
++
++/* Masonry — a View over any List (or a box a page already filled) that lays it out as a masonry wall: N plain
++ * column divs in a row, each a flex stack with the `--gap` token, and every item appended to the column that is
++ * shortest so far, in list order, so the top of the list stays near the top of the wall.
++ *
++ *     new Masonry({ subject: notes });                              // a List: follows add, remove, move, order, clear
++ *     new Masonry({ subject: notes, min: 260, target: 400 });       // other column widths, in px
++ *     Masonry.of(div.c("cards", () => ...));                        // a box a page already filled, no List
++ *
++ * Streaming: an item added to the end is appended to the shortest column, and nothing else moves. A remove, a
++ * reorder, a new column count (the window resized) or the web font landing redistributes everything, by MOVING
++ * the existing nodes into their new columns, never re-creating them. Column count: as close to `target` px wide
++ * as fits (default 500), never narrower than `min` (300) nor wider than `max` (750). The wall is in normal flow,
++ * so it scrolls with the page as one block. Why this shape: masonry/doc/masonry-list.md (the owner chose plain
++ * columns over transforms, 2026-12-12).
++ *
++ * Seams, one method each: `view_of(member)` (how a member is drawn), `count(width, gap)` (how many columns).
++ */
++export default class Masonry extends View {
++
++	// Only `ux-masonry`: View's name-derived class would be `masonry`, which is the CSS-columns word in framework.css.
++	classify(){ this.ac("ux-masonry"); }
++
++	render(){
++		this.kids = new Map();      // member -> its view (with a subject)
++		this.shown = [];            // the items in list order as last laid out
++		this.cols = [];             // the column divs
++		this.loose = [...this.el.children];   // Masonry.of(): the box's own children are the items
++		if (this.subject){ this.draw(); this.subject.on?.("delta", () => this.draw()); }
++		if (typeof ResizeObserver === "undefined") return;   // node: draw only
++
++		// A width change matters only when it changes the column count; the observer fires again once a box
++		// that was not yet mounted gets a size.
++		new ResizeObserver(() => this.cols.length !== this.count(this.width(), this.gap()) && this.layout()).observe(this.el);
++		document.fonts?.ready.then(() => this.layout(true));   // every height changes with the font: redistribute
++	}
++
++	// Wrap a box that already holds its items (a View or an element).
++	static of($box, opts = {}){
++		return new this({ el: $box.el ?? $box, capture: false, ...opts });
++	}
++
++	view_of(member){ return view(member, { capture: false }); }
++	count(width, gap){ return Lanes.count(width, { min: this.min, target: this.target, max: this.max }, gap); }
++
++	// The items in list order: the subject's members' views, or the box's own children.
++	items(){ return this.subject ? [...this.subject].map(m => this.kids.get(m).el) : this.loose; }
++
++	// Make views for new members and drop the views of members that left, then lay out.
++	draw(){
++		const members = [...this.subject];
++		for (const [m, v] of this.kids) if (!members.includes(m)){ v.el.remove(); this.kids.delete(m); }
++		for (const m of members) if (!this.kids.has(m)) this.kids.set(m, this.view_of(m));
++		this.layout();
++	}
++
++	width(){ const s = getComputedStyle(this.el); return this.el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); }
++	gap(){ return parseFloat(getComputedStyle(this.el).columnGap) || 0; }
++
++	/* Place the items. If the wall only grew at the end (streaming), only the new items are placed, onto the
++	   columns' measured bottoms; anything else (a remove, a reorder, a new column count, or `all`) redistributes them all.
++	   Either way the page lays out once: new items are first parked in column 0 so they take the column width,
++	   every height is read in one go, and only then are nodes moved. */
++	layout(all = false){
++		const el = this.el;
++		if (!el.isConnected || !el.clientWidth) return;   // not mounted or not shown yet: the observer fires once it is
++		const items = this.items(), gap = this.gap(), count = this.count(this.width(), gap);
++
++		const grew = !all && count === this.cols.length && items.length >= this.shown.length && this.shown.every((it, i) => items[i] === it);
++		const from = grew ? this.shown.length : 0;
++		if (grew && from === items.length) return;   // nothing new
++
++		// The columns: reuse what is there, add or drop to reach `count` (a dropped column's items are re-placed below).
++		while (this.cols.length < count){ const c = document.createElement("div"); c.className = "ux-masonry-col"; this.cols.push(c); }
++		this.cols.splice(count).forEach(c => c.remove());
++		this.cols.forEach(c => c.parentNode !== el && el.append(c));
++		el.dataset.masonry = count;
++
++		// Read: the columns' bottoms (when growing), then every item to place, parked in column 0 at the column width.
++		const bottoms = grew ? this.cols.map(c => c.children.length ? c.offsetHeight + gap : 0) : undefined;
++		const todo = items.slice(from);
++		for (const it of todo) if (it.parentNode?.parentNode !== el || !it.parentNode.classList.contains("ux-masonry-col")) this.cols[0].append(it);
++		const heights = todo.map(it => it.offsetHeight);
++
++		// Write: each item joins the shortest column so far, in list order.
++		const lanes = new Lanes({ count, gap, tolerance: gap, heights: bottoms });
++		const into = this.cols.map(() => []);
++		todo.forEach((it, k) => into[lanes.place(heights[k])].push(it));
++		if (grew) into.forEach((list, c) => list.forEach(it => this.cols[c].append(it)));
++		// Move only the nodes that are out of place (DefaultView.place's keyed loop), so an iframe or a focused field
++		// that is already where it belongs is not re-inserted.
++		else into.forEach((list, c) => DefaultView.place(this.cols[c], list, new Map(list.map(it => [it, it])), it => it));
++
++		this.shown = items;
++	}
++}
+diff --git a/public/framework/ux/Masonry/files.jsonl b/public/framework/ux/Masonry/files.jsonl
+new file mode 100644
+index 0000000000..9901864014
+--- /dev/null
++++ b/public/framework/ux/Masonry/files.jsonl
+@@ -0,0 +1,6 @@
++{"file":"Lanes.js"}
++{"file":"Lanes.test.mjs"}
++{"file":"Masonry.js"}
++{"file":"Masonry.css"}
++{"file":"page.js"}
++{"file":"readme.md"}
+diff --git a/public/framework/ux/Masonry/page.js b/public/framework/ux/Masonry/page.js
+new file mode 100644
+index 0000000000..0068fd0edc
+--- /dev/null
++++ b/public/framework/ux/Masonry/page.js
+@@ -0,0 +1,63 @@
++import { Doc, md, div, span, button, p, View } from "/app.js";
++import List from "/framework/core/List/List.js";
++import Masonry from "./Masonry.js";
++
++/* The demo: a real List of notes drawn by a Masonry wall. Every button but "Grow #2" is a List verb (add, remove,
++ * order), so the wall is following the list, never being told to redraw. Note lengths are a fixed cycle, never
++ * random, so two screenshots of the same state match. */
++const WORDS = "Masonry appends each note to the shortest column so far, in the list's own order, so the first notes stay near the top. A note added to the end joins one column and nothing else moves. Removing or reordering notes moves the same cards into their new columns. The column count comes from the width: columns near 500px wide, never under 300 or over 750, with the --gap token between them.".split(" ");
++const LENGTHS = [9, 28, 15, 44, 11, 22, 36, 6, 19, 31];
++const text = n => WORDS.slice(0, LENGTHS[n % LENGTHS.length]).join(" ").replace(/[,.]$/, "") + "…";
++
++// One member drawn as a card.
++class NoteWall extends Masonry {
++	view_of(m){
++		return new View({ capture: false }).ac("card").append(() => {
++			p(() => { span.c("muted", `#${m.data.n} · `); span(text(m.data.n)); });
++		});
++	}
++}
++
++const wall = () => {
++	const notes = new List({ name: "notes" });
++	let n = 0;
++	const add = () => notes.add({ n: ++n });
++	for (let i = 0; i < 16; i++) add();
++
++	// `wide`: the page's wide track, so the wall has room for several columns on a big screen.
++	return div.c("flex v gap wide", () => {
++		div.c("flex wrap gap", () => {
++			button.c("btn", "Add one").attr("type", "button").click(() => add());
++			button.c("btn", "Stream 12").attr("type", "button").click(() => {
++				let left = 12;
++				const tick = () => { add(); if (--left) setTimeout(tick, 150); };
++				tick();
++			});
++			button.c("btn", "Remove the first").attr("type", "button").click(() => notes.at(0) && notes.remove(notes.at(0).id));
++			button.c("btn", "Reverse").attr("type", "button").click(() => notes.order([...notes].reverse().map(m => m.id)));
++			button.c("btn", "Grow #2").attr("type", "button").click(() => {
++				// A late-loading image in miniature: the card gets taller after it was placed.
++				const two = [...notes].find(m => m.data.n === 2);
++				$wall.kids.get(two)?.el.append(Object.assign(document.createElement("p"), { className: "muted", textContent: "This paragraph arrived late, like an image finishing its download. Its column got longer; no card changed column." }));
++			});
++		});
++		const $wall = new NoteWall({ subject: notes });
++	});
++};
++
++export default new Doc({
++	meta: import.meta,
++	title: "Masonry",
++	description: "A View over any List that lays it out as plain columns: each item appended to the shortest one, in list order, live as items stream in.",
++	icon: "dashboard",
++
++	files: "Masonry.js Lanes.js Masonry.css page.js readme.md",
++
++	content(){
++		md("**Each note is appended to the shortest column, in list order, so the first notes stay near the top.** The buttons change the List itself (`add`, `remove`, `order`) and the wall follows: a note added to the end joins one column and nothing else moves; a remove or a reverse moves the same cards into their new columns. Resize the window and the column count follows the width.");
++		wall();
++		md("## Use\n```js\nimport Masonry from \"/framework/ux/Masonry/Masonry.js\";\n\nnew Masonry({ subject: notes });                         // any List; follows add, remove, move, order, clear\nnew Masonry({ subject: notes, min: 260, target: 400 });  // column widths in px (defaults 300, 500, 750 max)\nMasonry.of(div.c(\"cards\", () => ...));                   // a box a page already filled, no List\n\nclass Board extends Masonry {\n\tview_of(m){ return new CardView({ subject: m, capture: false }); }   // how one member is drawn\n}\n```");
++		md("The wall is N plain column divs in a row; each column is a flex stack with `--gap` between its items, and the whole wall scrolls with the page. Why this shape and what was weighed against it: [the recommendation](/framework/styles/layouts/masonry/doc/masonry-list.md).");
++		md.details(import.meta, "readme.md", "Readme");
++	},
++});
+diff --git a/public/framework/ux/Masonry/readme.md b/public/framework/ux/Masonry/readme.md
+new file mode 100644
+index 0000000000..2a2de3b86f
+--- /dev/null
++++ b/public/framework/ux/Masonry/readme.md
+@@ -0,0 +1,41 @@
++# Masonry — any List as a masonry wall: plain columns, each item appended to the shortest one, in list order
++
++`class Masonry extends View` draws a List (or a box a page already filled) as N column divs in a row. Each item joins the column that is shortest so far, in list order, so the top of the list stays near the top of the wall. It follows the List live: an item streamed onto the end joins one column and nothing else moves.
++
++## Use
++```js
++import Masonry from "/framework/ux/Masonry/Masonry.js";
++
++new Masonry({ subject: notes });                         // any List; follows add, remove, move, order, clear
++new Masonry({ subject: notes, min: 260, target: 400 });  // column widths in px (defaults: min 300, target 500, max 750)
++Masonry.of(div(() => site.notes(24)));                   // a box a page already filled, no List
++
++class Board extends Masonry {
++	view_of(m){ return new CardView({ subject: m, capture: false }); }   // how one member is drawn (default: view(m))
++}
++```
++
++## How it works
++- **DOM:** the box (`.ux-masonry`, `data-masonry="<count>"`) holds N `.ux-masonry-col` divs in a flex row; each column is a flex stack with `gap: var(--gap)`. The wall is in normal flow, so it scrolls with the page as one block. Before the first layout it is a plain grid, never clipped.
++- **Column count:** `Lanes.count(width, {min, target, max}, gap)`: the whole count whose columns come nearest `target` px, then nudged so no column is wider than `max` or narrower than `min` (one column on a phone).
++- **Placing:** `Lanes.place(h)` picks the shortest column; columns within one gap of the shortest count as equal and the leftmost wins, so similar items read left to right across the top.
++- **Live changes:** an add at the end places only the new items, on the columns' measured bottoms. A remove, a reorder, a new column count (a resize) or the web font landing redistributes everything, by **moving the existing nodes** (`DefaultView.place()`'s keyed loop: a node already in place is not touched). Each pass reads every height in one go before moving anything.
++- **An item that grows later** (an image loading) just makes its own column longer; nothing moves sideways. Reserve image space with `width`/`height` or `aspect-ratio` so balance holds.
++
++## Map
++| File | What it does |
++|---|---|
++| `Masonry.js` | the View: draws members (`view_of`), keeps the columns, places items, watches the List and the box width |
++| `Lanes.js` | the arithmetic, no DOM: `Lanes.count()` and `place(h)`; tested by `Lanes.test.mjs` (node, 15 checks) |
++| `Masonry.css` | the fallback grid, the flex row, the column stack |
++| `page.js` | the demo: a live List of notes with add, stream, remove, reverse and a late-growing card |
++
++## Watch out
++- **The class is only `ux-masonry`**, never `masonry`: View's name-derived class would collide with framework.css's `.masonry` (CSS columns). `classify()` is overridden for that.
++- **`Masonry.of()` takes the box's children as they are when it is called**: call it right after the box is filled, before any `await`. It does not follow later children; give it a List for that.
++- **Not tested in node beyond `Lanes`**: `Masonry` needs layout. The demo is checked headless: no overlap, streaming moves no existing card, remove and reverse keep the same nodes.
++
++## More
++- Why this shape, and what was weighed (transforms, grid row-spans, CSS columns, native `grid-lanes`): [masonry-list.md](../../styles/layouts/masonry/doc/masonry-list.md). The owner chose plain columns over transforms (2026-12-12).
++- The CSS-columns wall and this one side by side: [styles/layouts/masonry](/framework/styles/layouts/masonry/) · [Packed](/framework/styles/layouts/masonry/packed/) (this class).
++- Not migrated: `L42Cols`' `masonry: true` ([lew42/L42Cols.js](../../lew42/L42Cols.js)) still packs biggest-first into its own size-container columns for the design site's card groups; moving it here would change card order on those pages.
+diff --git a/public/framework/ux/page.js b/public/framework/ux/page.js
+index ae1e20b46a..13698c6e2c 100644
+--- a/public/framework/ux/page.js
++++ b/public/framework/ux/page.js
+@@ -68,7 +68,7 @@ export default new Page({
+ 	description: "The behavior tier — ui/ hands you markup, ux/ hands you a class you can extend.",
+ 	icon: "layers",
+ 
+-	children: "Auth Wizard Tree Course Filter Menu Pagination Tags Dictate Revise Popover Content Understand Rename Inbox Browse Card Hotkeys",
++	children: "Auth Wizard Tree Course Filter Menu Pagination Tags Dictate Revise Popover Content Understand Rename Inbox Browse Card Hotkeys Masonry",
+ 
+ 	// The two long-form docs — `doc/system.md`, `doc/decisions.md` — are NOT declared
+ 	// children: a declared child is a CARD in the wall below, and a doc page is not a
+diff --git a/public/framework/ux/readme.md b/public/framework/ux/readme.md
+index 5c0714aec0..11ded9a1f3 100644
+--- a/public/framework/ux/readme.md
++++ b/public/framework/ux/readme.md
+@@ -13,6 +13,7 @@ Every module here, and what you would use it for.
+ - [Form](./Form/) — a form from a list: twenty native answer types (a −3 … +3 scale with four looks, sliders, stars, dates, ranking), each storing one plain value; `form.values()` is `{ id: value }`; list, stepper and quiz layouts, and a JSON panel.
+ - [Inbox](./Inbox/) — a rail of page previews beside the page you picked; it never jumps. The AI page's inbox.
+ - [Browse](./Browse/) — one list-and-detail view (a resizable list, the clicked row beside it); `Inbox.Rail` extends it, Sessions and the catalog are next.
++- [Masonry](./Masonry/) — any List as a masonry wall: plain columns, each item appended to the shortest one, in list order, live.
+ - [Menu](./Menu/) — a dropdown menu that closes after a pick and on an outside click.
+ - [Pagination](./Pagination/) — a row of page buttons that remembers the current page and drives real content.
+ - [Popover](./Popover/) — one popup anchored to a trigger, in the browser's top layer so no z-index fights it.

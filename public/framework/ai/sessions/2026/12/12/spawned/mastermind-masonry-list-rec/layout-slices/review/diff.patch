@@ -1,0 +1,342 @@
+diff --git a/public/framework/styles/layouts/masonry/doc/masonry-and-bento.md b/public/framework/styles/layouts/masonry/doc/masonry-and-bento.md
+index 1b4e548a62..aead045c6f 100644
+--- a/public/framework/styles/layouts/masonry/doc/masonry-and-bento.md
++++ b/public/framework/styles/layouts/masonry/doc/masonry-and-bento.md
+@@ -1,6 +1,6 @@
+ # Masonry and Bento: dense layouts for cards and previews (design, 2026-12-12)
+ 
+-**This is a design doc. Nothing in it is built except the plain Masonry that exists today** ([ux/Masonry](../../../../ux/Masonry/readme.md): equal columns, each item appended to the shortest one). It is the one source of truth for where Masonry goes next and what Bento would be. Other docs link here instead of repeating it: [grid-notes.md](../../../doc/grid-notes.md), and the design repo's [docs/figma/figma-to-css.md](https://github.com/lew42/design/blob/main/docs/figma/figma-to-css.md). The ask is the owner's, relayed 2026-12-12 (session [mastermind-masonry-list-rec](/framework/ai/sessions/2026/12/12/spawned/mastermind-masonry-list-rec/)).
++**This is a design doc. Nothing in it is built except the plain Masonry** ([ux/Masonry](../../../../ux/Masonry/readme.md): equal columns, each item appended to the shortest one) **and the preset cuts on [Layout slices](/framework/ux/Masonry/slices/)** (`Slice.js`: a quad cut into singles and doubles, live widths at every size). It is the one source of truth for where Masonry goes next and what Bento would be. Other docs link here instead of repeating it: [grid-notes.md](../../../doc/grid-notes.md), and the design repo's [docs/figma/figma-to-css.md](https://github.com/lew42/design/blob/main/docs/figma/figma-to-css.md). The ask is the owner's, relayed 2026-12-12 (session [mastermind-masonry-list-rec](/framework/ai/sessions/2026/12/12/spawned/mastermind-masonry-list-rec/)).
+ 
+ ## The principle: dense layouts, no stray gaps
+ 
+@@ -11,6 +11,71 @@ A layout full of cards should look **dense**: every card touches its neighbours
+ 
+ Every choice below is judged by that rule.
+ 
++## Masonry is the default for any section of cards
++
++**An arbitrary section (cards of any number and any size, often from a list) defaults to Masonry.** Masonry is the universal layout: whatever arrives, each card goes to the shortest column, so there is never a hole in the middle. Only the bottom edge is ragged.
++
++**A CSS grid is a preset or planned layout, not a bucket for random items.** A grid suits a layout someone chose on purpose: a quad cut into a double and two singles, a hero over a pair, a dashboard. Fed random items of unequal heights, a grid leaves holes, and `grid-auto-flow: dense` only moves later items back into holes that are big enough; with unequal heights the rows still end at different points inside each track. The presets are shown on [Layout slices](/framework/ux/Masonry/slices/) (`Slice.js`).
++
++| The content | Use |
++|---|---|
++| a list of cards, any count, any heights, maybe streaming in | **Masonry** (the default) |
++| a cut the page designer chose (a double and two singles, a hero over a pair) | a **preset**: `Slice` today, Bento later |
++| a uniform set (all the same size and shape) | a plain grid (`grid auto`) or Masonry; both work |
++
++## The quad and its cuts
++
++**The units are single (about 500px), double (about 1000px) and quad (about 2000px).** A quad is 4 units, so there are only six ways to fill it:
++
++1. **4 singles** (4 × 1)
++2. **2 doubles** (2 × 2)
++3. **a double and two singles, double first** (2 + 1 + 1)
++4. **double in the middle** (1 + 2 + 1)
++5. **double last** (1 + 1 + 2)
++6. **one quad item** (4)
++
++Thirds (3 × 1⅓) and small · big · small (two narrow sides at the floor, a big middle) are not unit cuts, but they are useful presets too. A quad cell can also **hold its own cut** (§3): a hero card over two doubles or four singles.
++
++**What a screen can show is a choice, not only the automatic count.** `Lanes.count()` gives 1920 full width 3 columns of about 580px, the best *equal* split near 500px. But 1920 can also hold **4 singles** (about 440px each, or about 295px beside the sidebar and the dev panel) or **2 doubles**, and a preset should show those. On [Layout slices](/framework/ux/Masonry/slices/), measured on 2026-12-12 with the sidebar and the dev panel open (a content width of 1251px at 1920, 2130px for a quad at 3440):
++
++| Cut | 1920 | 3440 | 1000 | 400 |
++|---|---|---|---|---|
++| 4 singles | one line, 4 × 295 | one line, 4 × 500 | 2 lines of 2 | 4 lines |
++| 2 doubles | one line, 2 × 614 | one line, 2 × 1043 | 2 lines | 2 lines |
++| double + two singles (any order) | one line, 614 + 295 + 295 | one line, 1043 + 500 + 500 | the double gets its own line | 3 lines |
++| thirds | one line, 3 × 401 | one line, 3 × 681 | 3 lines | 3 lines |
++| small · big · small | 280 · 643 · 280 | 280 · 1483 · 280 | 3 lines | 3 lines |
++| quad | 1251 | 2130 | 705 | 368 |
++| quad + double (6 units) | 2 lines | one line, 1764 + 861 | 2 lines | 2 lines |
++
++How a cut collapses: a slot of N units is never narrower than N × 280px plus its inner gaps. When the slots stop fitting, the row wraps, and a slot alone on its line stretches to the full width, so a collapse never leaves a hole.
++
++## For every element: the checklist (draft decision guide)
++
++Humans and agents ask the same five questions of every element on a page, in this order. Each answer has a default; change it only with a reason.
++
++1. **Background, or none?** Default: **none**. A background (a surface, a card) is for something that must read as one object: a card in a wall, a panel, a dialog. A section of text or a row of cards has no background of its own.
++2. **Padding?** Only **with a background**. A box with no background has no padding: its children align with the text around it. A box with a background pads with the token: `--pad` (container-relative) or `--pad-card` for a card ([sizing.md](../../../doc/sizing.md)). Text never touches a painted edge.
++3. **Gap?** Between siblings, always the **`--gap` token** on the parent (flex, grid or a Masonry column), never margins on the children.
++4. **Which layout?**
++   - **One row or one column of a few things:** flex (`.flex`, `.flex v`) with `gap`.
++   - **A cut the designer chose** (a quad as a double and two singles, a hero over a pair): a **grid preset**, today `Slice`.
++   - **Cards of any number and size:** **Masonry** (the default for a section of cards).
++   - **Nothing to lay out** (one block of text): no layout box at all.
++5. **Which surface or card type?** Only if question 1 said "background": a plain `card`, a `surface`, or a named component card (a preview card, a stat card). Pick an existing one; a new type needs a reason and a name ([the `make` skill](/.claude/skills/make/SKILL.md)).
++
++**As a decision tree, draft:**
++```
++is it a set of cards (or could it become one)?
++  yes → any number / any height / live?  → Masonry
++        a cut chosen on purpose?          → a preset (Slice; Bento later)
++        all the same size?                → a plain grid, or Masonry
++  no  → a row or a column of a few things → flex + gap
++        one block of content              → no layout box
++then, for each box: background? (default none) → padding only if yes → gap on the parent → which card type
++```
++What is still open in this guide: when a section header and its cards share one background (a panel holding a wall), and whether a nested cut inside a Masonry column counts as a preset or as Masonry. Both are worth deciding on the first real page that needs them.
++
+ ## 1. Names: Masonry and Bento are two different systems
+ 
+ | | **Masonry** | **Bento** |
+diff --git a/public/framework/styles/layouts/readme.md b/public/framework/styles/layouts/readme.md
+index bcd9eb6925..3a3f6759b8 100644
+--- a/public/framework/styles/layouts/readme.md
++++ b/public/framework/styles/layouts/readme.md
+@@ -24,6 +24,7 @@
+ - [landing](./landing/) — stacked full-bleed bands (no readme yet)
+ - [mail](./mail/) — folders, list and message panes (no readme yet)
+ - [masonry](./masonry/) — a ragged wall with no column gaps
++- [Layout slices](/framework/ux/Masonry/slices/) — the preset cuts: a quad as 4 singles, 2 doubles or a double and two singles, and how each collapses at 1000 and 400
+ - [model](./model/) — the whole system in seven sentences (no readme yet)
+ - [overlay](./overlay/) — a sheet or menu that covers the page (no readme yet)
+ - [pricing](./pricing/) — three tiers on one token (no readme yet)
+diff --git a/public/framework/ux/Masonry/Slice.css b/public/framework/ux/Masonry/Slice.css
+new file mode 100644
+index 0000000000..ce2492f985
+--- /dev/null
++++ b/public/framework/ux/Masonry/Slice.css
+@@ -0,0 +1,39 @@
++@layer base, theme, site, util;
++
++@layer theme {
++
++	/* A preset row of unit-width column stacks (Slice.js). `--unit` is a single's target (500px), `--unit-min` its
++	   floor (280px, so four singles still fit beside the sidebar at 1920). The row is never wider than its units
++	   at the target width, so a quad stays about 2000px on a 3440 screen. */
++	.ux-slice {
++		--unit: 500px;
++		--unit-min: 280px;
++		display: flex;
++		flex-wrap: wrap;
++		/* `stretch`, and the last card in each slot grows: the slots on one line end level, so a row that wraps
++		   (four singles as two lines of two at 1000) leaves no void under a short card before the next line.
++		   A preset is a planned cut, so its lines end flat; a ragged bottom belongs to Masonry. */
++		align-items: stretch;
++		gap: var(--gap);
++		max-width: calc(var(--total) * var(--unit) + (var(--total) - 1) * var(--gap));
++	}
++
++	/* A slot of N units: at least N floors and the gaps between them, growing by N, so a double always lines up
++	   with two singles and a gap. On a phone it is simply the full width. */
++	.ux-slice-slot {
++		--units: 1;
++		display: flex;
++		flex-direction: column;
++		gap: var(--gap);
++		min-width: 0;
++		flex: var(--units) 1 min(100%, calc(var(--units) * var(--unit-min) + (var(--units) - 1) * var(--gap)));
++	}
++
++	/* small · big · small: a narrow slot stays at the floor; the big one takes the rest. */
++	.ux-slice-slot[data-narrow] { flex: 0 1 min(100%, var(--unit-min)); }
++
++	.ux-slice-slot > :last-child { flex: 1 1 auto; }
++
++	/* Nested (a pair inside a quad): it fills its parent slot instead of capping at its own units. */
++	.ux-slice[data-nested] { max-width: none; }
++}
+diff --git a/public/framework/ux/Masonry/Slice.js b/public/framework/ux/Masonry/Slice.js
+new file mode 100644
+index 0000000000..446ace1c2e
+--- /dev/null
++++ b/public/framework/ux/Masonry/Slice.js
+@@ -0,0 +1,37 @@
++import View, { div } from "../../core/View/View.js";
++
++View.stylesheet(import.meta, "Slice.css");
++
++/* Slice — a preset row cut into unit-width columns: single (1, about 500px), double (2, about 1000px) and quad
++ * (4, about 2000px). Each slot is a column stack (flex column with `--gap`), so it can hold several cards.
++ *
++ *     new Slice({ units: [2, 1, 1], fill: (slot, units, i) => card(...) });   // a double, then two singles
++ *     new Slice({ units: ["narrow", 2, "narrow"], fill });                       // small · big · small
++ *     new Slice({ units: [4], fill: () => new Slice({ units: [2, 2], nested: true, fill }) });   // a quad holding doubles
++ *
++ * Widths: a slot of N units is at least N × `--unit-min` (280px) plus the gaps inside it, and grows by N, so a double
++ * is always two singles and a gap wide. The row is at most its units × `--unit` (500px) plus gaps, so a quad is about
++ * 2000px even on a 3440 screen. When the slots no longer fit, the row wraps (a double drops to its own line, then to
++ * full width on a phone); a slot on a short line stretches, so no hole is left in the middle.
++ * `nested: true` stretches the slots to equal height (a pair inside a quad has no void under its shorter card).
++ *
++ * A Slice is a PRESET: the page decides the cut. A bucket of unknown items goes in a Masonry instead
++ * (masonry/doc/masonry-and-bento.md, "Masonry is the default").
++ */
++export default class Slice extends View {
++
++	classify(){ this.ac("ux-slice"); }
++
++	render(){
++		const units = this.units ?? [1];
++		const width = u => u === "narrow" ? 1 : Number(u) || 1;
++		const total = units.reduce((sum, u) => sum + width(u), 0);
++		this.style("--total", String(total));
++		if (this.nested) this.el.dataset.nested = "";
++		this.slots = units.map((u, i) => div.c("ux-slice-slot", slot => {
++			if (u === "narrow") slot.el.dataset.narrow = "";
++			else slot.style("--units", String(width(u)));
++			this.fill?.(slot, u, i);
++		}));
++	}
++}
+diff --git a/public/framework/ux/Masonry/Slice.test.mjs b/public/framework/ux/Masonry/Slice.test.mjs
+new file mode 100644
+index 0000000000..9ba7f320a1
+--- /dev/null
++++ b/public/framework/ux/Masonry/Slice.test.mjs
+@@ -0,0 +1,35 @@
++// Slice: a preset row of unit columns. node public/framework/ux/Masonry/Slice.test.mjs
++// Node has no DOM, so this checks what Slice decides (the total and each slot's units), not the browser's widths;
++// the widths are checked on /framework/ux/Masonry/slices/ at 400, 1000, 1920 and 3440.
++import Test from "../../core/Test/Test.js";
++
++const t = new Test("Slice: a quad cut into units, narrow sides, nested pairs");
++
++// A tiny stand-in for the DOM, enough for View to build elements.
++class El {
++	constructor(tag){ this.tagName = tag; this.children = []; this.dataset = {}; this.style = { props: {}, setProperty(k, v){ this.props[k] = v; } }; this.classList = new Set(); this.classList.contains = this.classList.has; }
++	appendChild(c){ this.children.push(c); return c; }
++	append(...c){ c.forEach(x => this.appendChild(x)); }
++	addEventListener(){}
++	setAttribute(){}
++	getAttribute(){ return null; }
++}
++// Import first, so View.stylesheet() sees no document and skips the <link>; then give View a document to build with.
++const { default: Slice } = await import("./Slice.js");
++globalThis.document = { createElement: tag => new El(tag) };
++const slots = s => s.el.children.map(c => c.style.props["--units"] ?? (c.dataset.narrow === "" ? "narrow" : "?"));
++const seen = [];
++
++const quad = new Slice({ units: [2, 1, 1], capture: false, fill: (slot, u, i) => seen.push([u, i]) });
++t.eq(quad.el.style.props["--total"], "4", "a double and two singles add up to a quad");
++t.eq(slots(quad), ["2", "1", "1"], "each slot carries its units");
++t.eq(seen, [[2, 0], [1, 1], [1, 2]], "fill is called once per slot, in order, with its units and index");
++
++const sbs = new Slice({ units: ["narrow", 2, "narrow"], capture: false });
++t.eq(slots(sbs), ["narrow", "2", "narrow"], "a narrow side is marked, not given units");
++t.eq(sbs.el.style.props["--total"], "4", "a narrow side counts as one unit toward the row's width");
++
++const pair = new Slice({ units: [2, 2], nested: true, capture: false });
++t.eq(pair.el.dataset.nested, "", "nested marks the row so its slots stretch to one height");
++
++t.done();
+diff --git a/public/framework/ux/Masonry/page.js b/public/framework/ux/Masonry/page.js
+index 0068fd0edc..7509894a74 100644
+--- a/public/framework/ux/Masonry/page.js
++++ b/public/framework/ux/Masonry/page.js
+@@ -51,7 +51,10 @@ export default new Doc({
+ 	description: "A View over any List that lays it out as plain columns: each item appended to the shortest one, in list order, live as items stream in.",
+ 	icon: "dashboard",
+ 
+-	files: "Masonry.js Lanes.js Masonry.css page.js readme.md",
++	files: "Masonry.js Lanes.js Masonry.css Slice.js Slice.css Slice.test.mjs page.js readme.md",
++
++	// The layout catalogue: preset cuts of the space into single, double and quad widths (Slice.js).
++	children: "slices",
+ 
+ 	content(){
+ 		md("**Each note is appended to the shortest column, in list order, so the first notes stay near the top.** The buttons change the List itself (`add`, `remove`, `order`) and the wall follows: a note added to the end joins one column and nothing else moves; a remove or a reverse moves the same cards into their new columns. Resize the window and the column count follows the width.");
+diff --git a/public/framework/ux/Masonry/readme.md b/public/framework/ux/Masonry/readme.md
+index c73f151f7a..e08ed65cb9 100644
+--- a/public/framework/ux/Masonry/readme.md
++++ b/public/framework/ux/Masonry/readme.md
+@@ -29,6 +29,10 @@ class Board extends Masonry {
+ | `Lanes.js` | the arithmetic, no DOM: `Lanes.count()` and `place(h)`; tested by `Lanes.test.mjs` (node, 15 checks) |
+ | `Masonry.css` | the fallback grid, the flex row, the column stack |
+ | `page.js` | the demo: a live List of notes with add, stream, remove, reverse and a late-growing card |
++| `Slice.js`, `Slice.css` | `class Slice extends View`: a PRESET row cut into unit columns (single 1, double 2, quad 4, `"narrow"`), each a column stack; wraps when the slots stop fitting; `nested: true` stretches a pair to one height. Tested by `Slice.test.mjs` (node) |
++| `slices/page.js` | [Layout slices](/framework/ux/Masonry/slices/): every cut of a quad, thirds, small · big · small, six units, with each card's live width |
++
++**Masonry or Slice?** Masonry for a section of cards of any number and size (the default); Slice for a cut the page chose on purpose. Why: [masonry-and-bento.md](../../styles/layouts/masonry/doc/masonry-and-bento.md), "Masonry is the default".
+ 
+ ## Watch out
+ - **The class is only `ux-masonry`**, never `masonry`: View's name-derived class would collide with framework.css's `.masonry` (CSS columns). `classify()` is overridden for that.
+diff --git a/public/framework/ux/Masonry/slices/page.js b/public/framework/ux/Masonry/slices/page.js
+new file mode 100644
+index 0000000000..0a1496e04e
+--- /dev/null
++++ b/public/framework/ux/Masonry/slices/page.js
+@@ -0,0 +1,68 @@
++import { Page, md, div, span, p } from "/app.js";
++import Slice from "../Slice.js";
++
++/* The layout catalogue: every way to cut a quad (4 units) into singles and doubles, plus thirds, small · big · small,
++ * and the six-unit rows only 3440 holds. Each card shows its live width, so the page reports what the screen does
++ * rather than what we expect. Text lengths are a fixed cycle, never random, so screenshots compare. */
++const WORDS = "A single is about 500px, a double about 1000px and a quad about 2000px. Each slot is a column stack, so a card can sit on top of another. When the slots stop fitting, the row wraps: a double drops to its own line, and on a phone every slot is the full width.".split(" ");
++const LENGTHS = [14, 30, 9, 22, 40, 17];
++let n = 0;
++
++const NAME = { 1: "single", 2: "double", 4: "quad", narrow: "small" };
++const name = u => NAME[u] ?? (Math.abs(u - 4 / 3) < 0.01 ? "third" : `${u} units`);
++
++// One observer for every width readout on the page.
++const readouts = new Map();
++const observer = typeof ResizeObserver === "undefined" ? null
++	: new ResizeObserver(entries => entries.forEach(({ target }) => readouts.get(target)?.text(`${Math.round(target.offsetWidth)}px`)));
++
++const card = (slot, u, lines = 1) => div.c("card", () => {
++	p(() => {
++		// The first card in a slot carries the slot's live width; a second card in the same stack only names it.
++		const first = !readouts.has(slot.el);
++		span.c("muted", first ? `${name(u)} · ` : name(u));
++		if (first){ readouts.set(slot.el, span.c("muted", "")); observer?.observe(slot.el); }
++	});
++	for (let i = 0; i < lines; i++) p(WORDS.slice(0, LENGTHS[n++ % LENGTHS.length]).join(" ").replace(/[,.]$/, "") + "…");
++});
++
++// A plain row: one card per slot (the first slot gets a second card, to show a slot is a stack).
++const row = units => new Slice({ units, fill: (slot, u, i) => { card(slot, u); if (i === 0 && units.length > 1) card(slot, u); } });
++
++// A quad holding its own row: a short hero card on top, then the nested pair or quartet, stretched to one height.
++const holding = inner => new Slice({ units: [4], fill: slot => {
++	card(slot, 4);
++	new Slice({ units: inner, nested: true, fill: (s, u) => card(s, u) });
++} });
++
++const section = (title, note, make) => {
++	md(`**${title}.** ${note}`);
++	div.c("wide", () => make());
++};
++
++export default new Page({
++	meta: import.meta,
++	title: "Layout slices",
++	description: "Every way to cut the space into single, double and quad widths, and how each row collapses at 1000 and 400.",
++	icon: "view_quilt",
++
++
++	content(){
++		md("**A quad is 4 units, and it can only be cut as 4 singles, 2 doubles, a double with two singles (in three orders), or one quad item.** Each row below is one cut, and every card shows its live width: a single is about 500px, a double about 1000, a quad about 2000. Narrow the window to see a row wrap. These are **presets** the page chooses; for a bucket of cards, use [Masonry](/framework/ux/Masonry/) ([why](/framework/styles/layouts/masonry/doc/masonry-and-bento.md)).");
++
++		section("4 singles", "The quad as four columns. At 1920 beside the sidebar each is about 300px; on a full 1920 screen about 440.", () => row([1, 1, 1, 1]));
++		section("2 doubles", "Two halves.", () => row([2, 2]));
++		section("Double first", "A double, then two singles.", () => row([2, 1, 1]));
++		section("Double in the middle", "A single, a double, a single.", () => row([1, 2, 1]));
++		section("Double last", "Two singles, then a double.", () => row([1, 1, 2]));
++		section("Thirds", "Three equal columns across the quad: not a unit cut, so each third is 1⅓ singles wide.", () => row([4 / 3, 4 / 3, 4 / 3]));
++		section("Small · big · small", "Two narrow sides held at the floor (280px) and a big middle that takes the rest: the asymmetric cut.", () => row(["narrow", 2, "narrow"]));
++		section("Quad hero", "One item across the whole quad.", () => row([4]));
++		section("A quad holding two doubles", "A quad with its own layout inside: a hero card, then a pair. The pair stretches to one height, so the shorter card has no void under it.", () => holding([2, 2]));
++		section("A quad holding four singles", "The same, with four singles inside.", () => holding([1, 1, 1, 1]));
++		section("Six units: quad and double", "Wider than a quad, so it only sits on one line at 3440 full width; narrower screens wrap it.", () => row([4, 2]));
++		section("Six units: three doubles", "Three doubles side by side at 3440.", () => row([2, 2, 2]));
++
++		md("## Use\n```js\nimport Slice from \"/framework/ux/Masonry/Slice.js\";\n\nnew Slice({ units: [2, 1, 1], fill: (slot, units, i) => card(...) });          // a double, then two singles\nnew Slice({ units: [\"narrow\", 2, \"narrow\"], fill });                             // small · big · small\nnew Slice({ units: [4], fill: () => new Slice({ units: [2, 2], nested: true, fill }) });   // a quad holding doubles\n```\nEach slot is a column stack with `--gap`; `fill(slot, units, i)` draws into it. Tokens: `--gap` between everything, `--unit` (500px) and `--unit-min` (280px) in [Slice.css](/framework/ux/Masonry/Slice.css).");
++	},
++});
+diff --git a/public/framework/ux/readme.md b/public/framework/ux/readme.md
+index 11ded9a1f3..5e0c31f9ef 100644
+--- a/public/framework/ux/readme.md
++++ b/public/framework/ux/readme.md
+@@ -14,6 +14,7 @@ Every module here, and what you would use it for.
+ - [Inbox](./Inbox/) — a rail of page previews beside the page you picked; it never jumps. The AI page's inbox.
+ - [Browse](./Browse/) — one list-and-detail view (a resizable list, the clicked row beside it); `Inbox.Rail` extends it, Sessions and the catalog are next.
+ - [Masonry](./Masonry/) — any List as a masonry wall: plain columns, each item appended to the shortest one, in list order, live.
++  - [Layout slices](./Masonry/slices/) — a quad cut into singles and doubles (and thirds, small · big · small, six units at 3440), with live widths at every screen size.
+ - [Menu](./Menu/) — a dropdown menu that closes after a pick and on an outside click.
+ - [Pagination](./Pagination/) — a row of page buttons that remembers the current page and drives real content.
+ - [Popover](./Popover/) — one popup anchored to a trigger, in the browser's top layer so no z-index fights it.
