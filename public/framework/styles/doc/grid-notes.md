@@ -2,6 +2,21 @@
 
 Working notes for a future simple grid system: a small set of named grid layouts (classes), plus config for wrapping, containers and padding. Nothing here is built yet, and no CSS changed with these notes. Each claim was checked against the specs ([CSS Grid 1, track sizing](https://www.w3.org/TR/css-grid-1/#algo-track-sizing), [CSS Box 3 / CSS 2 percentages](https://www.w3.org/TR/CSS2/box.html#padding-properties), [CSS Containment 3, container units](https://www.w3.org/TR/css-contain-3/#container-lengths)). What exists today: the five layout words ([layout-system.md](./layout-system.md)) and the one pad token ([sizing.md](./sizing.md)).
 
+## Rules of thumb (the owner's)
+
+1. **No background, no padding.** A grid or layout with no background colour of its own gets no padding. Padding belongs to surfaces.
+2. **Three basic questions for any grid:** background or transparent? Gap or no gap? Padding or none (that follows from rule 1)?
+3. **The wide-screen problem.** A 3-column section that looks great at 1920 looks lost and centred in a huge area at 3440. The options:
+   - unwrap more items into one row (six items as 1 row of 6, instead of 2 rows of 3);
+   - on hero and home pages, design the item count for the widest layout;
+   - otherwise, cap the section's max width and centre it, or let a few items span (bento).
+
+   Too few items to fill the width is a content question, not just a CSS one.
+4. **Sizing modes, per axis: fill, hug, fixed** (Figma's model, [mapped below](#figma-auto-layout-mapped-to-css)). Roles (sidebar, page, card, chip) carry a default sizing, and they are separate from the sizing modes. A default `div` is fill-x, hug-y.
+5. **A card is a surface, not a layout:** its appearance is background, radius, border or shadow, and padding. A **preview** is a card that stands for a page and is clickable everywhere. The plan: drop `--pad-card` in favour of one `--pad` plus `--size`, with grid children using percentage padding ([why % works per cell](#padding)); not tested yet.
+6. **Size intents single / double / quad are column counts** (about 500px each), capped at the columns available. A triple may be more useful than a quad.
+7. **Wide pages: unstack a mobile page by sections, not by text.** At wide widths the sections sit side by side, and each still reads top to bottom at about 500px wide. Avoid CSS multi-column for long text.
+
 ## Grid or flex: who decides the size
 
 - **Grid when the layout decides sizes.** Columns of a page, a dashboard, a card wall: the parent says how wide each column is, and items fill their cells.
