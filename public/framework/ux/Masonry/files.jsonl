@@ -6,3 +6,8 @@
 {"file":"page.js"}
 {"file":"readme.md"}
 {"file":"doc/"}
+{"file":"slices/"}
+{"file":"Slice.css"}
+{"file":"Slice.js"}
+{"file":"Slice.test.mjs"}
+{"file":"slices/page.js","nav":{"title":"Layout slices","icon":"view_quilt","description":"Every way to cut the space into single, double and quad widths, and how each row collapses at 1000 and 400."}}
