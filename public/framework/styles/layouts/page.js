@@ -8,10 +8,10 @@ View.stylesheet(import.meta, "layouts.css");
    these cannot express: Words is grandchildren (see browse.js's entry()), and
    `space/` belongs to another effort. */
 const BANDS = {
-	Choose:    "catalog",
+	Choose:    "catalog which",
 	Words:     "flex/gap flex/v flex/split flex/basis flex/auto grid/auto",
 	Pages:     "document docs landing hero home pricing stack toc-studio apidoc bold-editorial",
-	Apps:      "shell dashboard split overlay gallery sidebar masonry feed carousel mail chat",
+	Apps:      "shell dashboard split overlay gallery sidebar masonry feed carousel mail chat sticky",
 	Reference: "model fit flex grid 400 space wire cols anatomy set screens spec",
 };
 

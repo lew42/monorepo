@@ -151,6 +151,33 @@
 	   A band demo: the one thing a full-width section is FOR is reaching the edge,
 	   so `.bleed` hands the screen's inset back. Pair with `.stack`. */
 	.demo.bleed .demo-screen { padding: 0; }
+
+	/* ── a layout's CARD: one desktop screen, scaled to fit the card ──
+	   `demo.layout`'s preview (layout.js). The card is a 16:10 screen, and the layout
+	   inside always lays out at about a desktop's width (1150–1450px) whatever the
+	   card's own width, so the ZOOM follows the card: a bigger card shows the same
+	   screen bigger and readable, never a wider layout at the same tiny scale. How
+	   big a card should be is the wall's call (its `--column`), by how much detail
+	   the picture carries.
+	   ⚠ Replaced a fixed `zoom-25` + `56em` frame (2026-12-12): inside a thumb capped
+	     at 14em that drew a near-square ~988×896 screen, so every `fill` layout showed
+	     a band of empty page above its footer, and the text was 4px tall.
+	   ⚠ Steps, not `zoom: calc(100cqi / 1280px)`: dividing two lengths is too new to
+	     rely on. Each step is about the card's width ÷ 1280. The thumb is the
+	     container (Page.css: `.page-preview-thumb` is `container-type: inline-size`). */
+	.page-preview-thumb:has(> .demo-thumb-screen) { aspect-ratio: 16 / 10; max-height: none; }
+	.demo-thumb-screen { height: 100%; zoom: 0.18; }
+	@container (min-width: 260px) { .demo-thumb-screen { zoom: 0.2; } }
+	@container (min-width: 290px) { .demo-thumb-screen { zoom: 0.225; } }
+	@container (min-width: 320px) { .demo-thumb-screen { zoom: 0.25; } }
+	@container (min-width: 360px) { .demo-thumb-screen { zoom: 0.28; } }
+	@container (min-width: 400px) { .demo-thumb-screen { zoom: 0.31; } }
+	@container (min-width: 450px) { .demo-thumb-screen { zoom: 0.35; } }
+	@container (min-width: 500px) { .demo-thumb-screen { zoom: 0.39; } }
+	@container (min-width: 560px) { .demo-thumb-screen { zoom: 0.44; } }
+	@container (min-width: 630px) { .demo-thumb-screen { zoom: 0.49; } }
+	@container (min-width: 710px) { .demo-thumb-screen { zoom: 0.55; } }
+	@container (min-width: 800px) { .demo-thumb-screen { zoom: 0.62; } }
 }
 
 /* `.checkered` — the transparency board — was born here and promoted to

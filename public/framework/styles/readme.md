@@ -12,7 +12,7 @@
 - [system](./system/) — the design system: the seven spacing lengths, painted live
 - [elements](./elements/) — every element `framework.css` styles, for plain-HTML writers
 - [layers](./layers/) — the four cascade layers and their order
-- [layouts](./layouts/) — [ranked catalog](./layouts/catalog/) and every whole-page layout as a class string on one filterable wall
+- [layouts](./layouts/) — [ranked catalog](./layouts/catalog/) and every whole-page layout as a class string on one filterable wall; **start at [which layout when](./layouts/doc/which-layout.md)** (every layout page, rule and caveat in one index)
 - [rules](./rules/) — layout dos and don'ts, one page each, with self-measuring examples
 - [sections](./sections/) — fifteen content bands that compose into a page
 - [stacks](./stacks/) — every fill on every floor, measured, and the alpha ladder

@@ -9,6 +9,48 @@
 	   one wash. Inside the box, so it never changes the arrangement being shown. */
 	.preview > * { outline: 1px solid var(--line); outline-offset: -1px; }
 
+	/* THE LEVEL OF DETAIL SETS THE CARD SIZE (the owner, 2026-12-12). A word card is a
+	   few empty boxes: small is enough, so it is a short strip that may stretch to fill
+	   its row (no cap, so a band of six leaves no void at 3440). A page or app card is
+	   a whole screen with text in it (ext/demo's `.demo-thumb-screen`, whose zoom
+	   follows the card's width): it gets a big card, so the screen inside is readable.
+	   The band is found by its heading's `data-band` (ext/catalog/browse.js).
+	   ⚠ On `.page-previews`, not the band: Page.css sets `--column: 14em` on the grid
+	     itself, so a token one level up never reaches the tracks (and the wall's own
+	     inline `--column: 22em`, page.js, never did either). */
+	/* ⚠ COLUMN COUNTS THAT DIVIDE THE BAND, never `auto-fit` here: six words at five
+	     across left one card alone on the last row (an ORPHAN, styles/doc/grid-notes.md).
+	     Words are six, so 2, 3 or 6 across; the screen bands hold 10–12 cards, so 1, 2,
+	     4 or 6 across (never 3, which orphans ten). The wall is the container. A search
+	     that filters a band to an odd count may still leave one; that is a
+	     temporary view and accepted. */
+	.page--layouts .browse-wall { container: layouts-wall / inline-size; }
+
+	.page--layouts .browse-band:has(> [data-band="Words"]) > .page-previews {
+		--card-max: none; --stage: 5 / 2;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	@container layouts-wall (min-width: 420px) {
+		.page--layouts .browse-band:has(> [data-band="Words"]) > .page-previews { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	}
+	@container layouts-wall (min-width: 900px) {
+		.page--layouts .browse-band:has(> [data-band="Words"]) > .page-previews { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+	}
+
+	.page--layouts .browse-band:has(> :is([data-band="Pages"], [data-band="Apps"], [data-band="Reference"])) > .page-previews {
+		--card-max: none;
+		grid-template-columns: minmax(0, 1fr);
+	}
+	@container layouts-wall (min-width: 600px) {
+		.page--layouts .browse-band:has(> :is([data-band="Pages"], [data-band="Apps"], [data-band="Reference"])) > .page-previews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+	@container layouts-wall (min-width: 1700px) {
+		.page--layouts .browse-band:has(> :is([data-band="Pages"], [data-band="Apps"], [data-band="Reference"])) > .page-previews { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	}
+	@container layouts-wall (min-width: 3000px) {
+		.page--layouts .browse-band:has(> :is([data-band="Pages"], [data-band="Apps"], [data-band="Reference"])) > .page-previews { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+	}
+
 	/* Tokens rather than `max-width`/`padding`, which is the documented way to
 	   leave the sheet. */
 	/* ⚠ `position: fixed` puts its containing block at the viewport, so it never sees

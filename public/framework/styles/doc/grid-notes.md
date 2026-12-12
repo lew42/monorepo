@@ -49,6 +49,18 @@ From the image generator in the design repo:
 - **The pattern that worked:** a preview rail (a list of previews) on the left, acting as a tree; the selected item in the centre; its variants in the right sidebar.
 - **Thumbnail sizes come from a deliberate scale** (the size intents and the density control, [below](#pages-trees-and-previews-the-owners-model)), never an arbitrary size per component.
 
+## ⚠ Orphans: one item alone on the last row (the owner's term)
+
+An **orphan** is a lone item on a grid's last row: the 4th item sitting under column 1 of a 3-column grid. It looks like a mistake. Equal-height masonry has the same problem, since it also drops the 4th item under column 1.
+
+**Fine while a grid is still filling** (generation results streaming in, a search that just filtered the wall). **Not fine in a finished layout.** The fixes, best first:
+
+1. **Pick a column count that divides the count:** 4 items go 2×2 or 4×1, never 3+1; 6 go 2, 3 or 6 across, never 5+1. Set the counts per width with container queries instead of `auto-fit` when the count is known ([the layout library does this](../layouts/layouts.css)).
+2. **Choose item counts that fill rows** (design the count for the widest layout, rule 3 above).
+3. **Let the last row grow to fill:** a wrapping flex row with `flex-grow` on its items, or `auto-fit` (which collapses empty tracks).
+4. **Span the orphan** across the row (`grid-column: 1 / -1`), when a wider card still reads well.
+5. **Add a filler tile** (a "see all", a call to action, a note).
+
 ## Grid or flex: who decides the size
 
 - **Grid when the layout decides sizes.** Columns of a page, a dashboard, a card wall: the parent says how wide each column is, and items fill their cells.

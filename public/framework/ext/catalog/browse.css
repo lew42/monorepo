@@ -77,8 +77,10 @@
 	     1280 as well as 3440. `max-width` on the card leaves the grid's own repeat-count
 	     math untouched (still keyed off the `1fr` above) and just stops a card from
 	     filling a track wider than 28em — the same ~421px at 1280 / ~504px at 3440
-	     ceiling, reached with valid CSS instead. */
-	.browse-band > .page-previews > .page-preview { max-width: 28em; }
+	     ceiling, reached with valid CSS instead.
+	   `--card-max` lets a wall size its cards by how much detail they carry
+	   (styles/layouts/layouts.css: whole-page screens want bigger cards). */
+	.browse-band > .page-previews > .page-preview { max-width: var(--card-max, 28em); }
 
 	/* ⚠ `wide`, and this is the whole reason the shell's `wide` track had to stop being
 	     a capped breakout. A browse row is a rail BESIDE a wall — two columns of
