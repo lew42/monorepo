@@ -7,6 +7,7 @@
 - [colour schemes](./doc/colour-schemes.md) — one simple default (white, light, dark ground stack freely); prime is a checked callout
 - [grid and column layout notes](./doc/grid-notes.md) — working notes for a future grid system: block / flex / grid, flex defaults, Figma auto layout in CSS, `auto` vs `1fr`, the five-column app layout, repeating walls, padding and containers (nothing built)
 - [sizing](./doc/sizing.md) — the one pad token (`clamp`, container-query), the type ramp, and the pitfalls; live at [design.localhost/layout/padding/](http://design.localhost/layout/padding/)
+- [the `--l42-*` tokens](./doc/l42-tokens.md) — audit 2026-12-12: 34 kit tokens left, why, their clashes with `--pad`/`--gap`, and the recommendation (Lew42 as a theme that sets the framework's names)
 
 - [system](./system/) — the design system: the seven spacing lengths, painted live
 - [elements](./elements/) — every element `framework.css` styles, for plain-HTML writers
