@@ -14,6 +14,7 @@ Every module here, and what you would use it for.
 - [Inbox](./Inbox/) — a rail of page previews beside the page you picked; it never jumps. The AI page's inbox.
 - [Browse](./Browse/) — one list-and-detail view (a resizable list, the clicked row beside it); `Inbox.Rail` extends it, Sessions and the catalog are next.
 - [Masonry](./Masonry/) — any List as a masonry wall: plain columns, each item appended to the shortest one, in list order, live.
+  - [Layout slices](./Masonry/slices/) — a quad cut into singles and doubles (and thirds, small · big · small, six units at 3440), with live widths at every screen size.
 - [Menu](./Menu/) — a dropdown menu that closes after a pick and on an outside click.
 - [Pagination](./Pagination/) — a row of page buttons that remembers the current page and drives real content.
 - [Popover](./Popover/) — one popup anchored to a trigger, in the browser's top layer so no z-index fights it.

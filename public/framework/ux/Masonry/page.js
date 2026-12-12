@@ -51,7 +51,10 @@ export default new Doc({
 	description: "A View over any List that lays it out as plain columns: each item appended to the shortest one, in list order, live as items stream in.",
 	icon: "dashboard",
 
-	files: "Masonry.js Lanes.js Masonry.css page.js readme.md",
+	files: "Masonry.js Lanes.js Masonry.css Slice.js Slice.css Slice.test.mjs page.js readme.md",
+
+	// The layout catalogue: preset cuts of the space into single, double and quad widths (Slice.js).
+	children: "slices",
 
 	content(){
 		md("**Each note is appended to the shortest column, in list order, so the first notes stay near the top.** The buttons change the List itself (`add`, `remove`, `order`) and the wall follows: a note added to the end joins one column and nothing else moves; a remove or a reverse moves the same cards into their new columns. Resize the window and the column count follows the width.");

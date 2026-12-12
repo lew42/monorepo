@@ -29,6 +29,10 @@ class Board extends Masonry {
 | `Lanes.js` | the arithmetic, no DOM: `Lanes.count()` and `place(h)`; tested by `Lanes.test.mjs` (node, 15 checks) |
 | `Masonry.css` | the fallback grid, the flex row, the column stack |
 | `page.js` | the demo: a live List of notes with add, stream, remove, reverse and a late-growing card |
+| `Slice.js`, `Slice.css` | `class Slice extends View`: a PRESET row cut into unit columns (single 1, double 2, quad 4, `"narrow"`), each a column stack; wraps when the slots stop fitting; `nested: true` stretches a pair to one height. Tested by `Slice.test.mjs` (node) |
+| `slices/page.js` | [Layout slices](/framework/ux/Masonry/slices/): every cut of a quad, thirds, small · big · small, six units, with each card's live width |
+
+**Masonry or Slice?** Masonry for a section of cards of any number and size (the default); Slice for a cut the page chose on purpose. Why: [masonry-and-bento.md](../../styles/layouts/masonry/doc/masonry-and-bento.md), "Masonry is the default".
 
 ## Watch out
 - **The class is only `ux-masonry`**, never `masonry`: View's name-derived class would collide with framework.css's `.masonry` (CSS columns). `classify()` is overridden for that.

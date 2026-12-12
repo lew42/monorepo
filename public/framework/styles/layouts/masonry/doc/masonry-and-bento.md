@@ -1,6 +1,6 @@
 # Masonry and Bento: dense layouts for cards and previews (design, 2026-12-12)
 
-**This is a design doc. Nothing in it is built except the plain Masonry that exists today** ([ux/Masonry](../../../../ux/Masonry/readme.md): equal columns, each item appended to the shortest one). It is the one source of truth for where Masonry goes next and what Bento would be. Other docs link here instead of repeating it: [grid-notes.md](../../../doc/grid-notes.md), and the design repo's [docs/figma/figma-to-css.md](https://github.com/lew42/design/blob/main/docs/figma/figma-to-css.md). The ask is the owner's, relayed 2026-12-12 (session [mastermind-masonry-list-rec](/framework/ai/sessions/2026/12/12/spawned/mastermind-masonry-list-rec/)).
+**This is a design doc. Nothing in it is built except the plain Masonry** ([ux/Masonry](../../../../ux/Masonry/readme.md): equal columns, each item appended to the shortest one) **and the preset cuts on [Layout slices](/framework/ux/Masonry/slices/)** (`Slice.js`: a quad cut into singles and doubles, live widths at every size). It is the one source of truth for where Masonry goes next and what Bento would be. Other docs link here instead of repeating it: [grid-notes.md](../../../doc/grid-notes.md), and the design repo's [docs/figma/figma-to-css.md](https://github.com/lew42/design/blob/main/docs/figma/figma-to-css.md). The ask is the owner's, relayed 2026-12-12 (session [mastermind-masonry-list-rec](/framework/ai/sessions/2026/12/12/spawned/mastermind-masonry-list-rec/)).
 
 ## The principle: dense layouts, no stray gaps
 
@@ -10,6 +10,71 @@ A layout full of cards should look **dense**: every card touches its neighbours 
 - **A hole in the middle is not fine.** An empty cell between cards, or a void under a short card with more cards beside it, looks broken.
 
 Every choice below is judged by that rule.
+
+## Masonry is the default for any section of cards
+
+**An arbitrary section (cards of any number and any size, often from a list) defaults to Masonry.** Masonry is the universal layout: whatever arrives, each card goes to the shortest column, so there is never a hole in the middle. Only the bottom edge is ragged.
+
+**A CSS grid is a preset or planned layout, not a bucket for random items.** A grid suits a layout someone chose on purpose: a quad cut into a double and two singles, a hero over a pair, a dashboard. Fed random items of unequal heights, a grid leaves holes, and `grid-auto-flow: dense` only moves later items back into holes that are big enough; with unequal heights the rows still end at different points inside each track. The presets are shown on [Layout slices](/framework/ux/Masonry/slices/) (`Slice.js`).
+
+| The content | Use |
+|---|---|
+| a list of cards, any count, any heights, maybe streaming in | **Masonry** (the default) |
+| a cut the page designer chose (a double and two singles, a hero over a pair) | a **preset**: `Slice` today, Bento later |
+| a uniform set (all the same size and shape) | a plain grid (`grid auto`) or Masonry; both work |
+
+## The quad and its cuts
+
+**The units are single (about 500px), double (about 1000px) and quad (about 2000px).** A quad is 4 units, so there are only six ways to fill it:
+
+1. **4 singles** (4 × 1)
+2. **2 doubles** (2 × 2)
+3. **a double and two singles, double first** (2 + 1 + 1)
+4. **double in the middle** (1 + 2 + 1)
+5. **double last** (1 + 1 + 2)
+6. **one quad item** (4)
+
+Thirds (3 × 1⅓) and small · big · small (two narrow sides at the floor, a big middle) are not unit cuts, but they are useful presets too. A quad cell can also **hold its own cut** (§3): a hero card over two doubles or four singles.
+
+**What a screen can show is a choice, not only the automatic count.** `Lanes.count()` gives 1920 full width 3 columns of about 580px, the best *equal* split near 500px. But 1920 can also hold **4 singles** (about 440px each, or about 295px beside the sidebar and the dev panel) or **2 doubles**, and a preset should show those. On [Layout slices](/framework/ux/Masonry/slices/), measured on 2026-12-12 with the sidebar and the dev panel open (a content width of 1251px at 1920, 2130px for a quad at 3440):
+
+| Cut | 1920 | 3440 | 1000 | 400 |
+|---|---|---|---|---|
+| 4 singles | one line, 4 × 295 | one line, 4 × 500 | 2 lines of 2 | 4 lines |
+| 2 doubles | one line, 2 × 614 | one line, 2 × 1043 | 2 lines | 2 lines |
+| double + two singles (any order) | one line, 614 + 295 + 295 | one line, 1043 + 500 + 500 | the double gets its own line | 3 lines |
+| thirds | one line, 3 × 401 | one line, 3 × 681 | 3 lines | 3 lines |
+| small · big · small | 280 · 643 · 280 | 280 · 1483 · 280 | 3 lines | 3 lines |
+| quad | 1251 | 2130 | 705 | 368 |
+| quad + double (6 units) | 2 lines | one line, 1764 + 861 | 2 lines | 2 lines |
+
+How a cut collapses: a slot of N units is never narrower than N × 280px plus its inner gaps. When the slots stop fitting, the row wraps, and a slot alone on its line stretches to the full width, so a collapse never leaves a hole.
+
+## For every element: the checklist (draft decision guide)
+
+Humans and agents ask the same five questions of every element on a page, in this order. Each answer has a default; change it only with a reason.
+
+1. **Background, or none?** Default: **none**. A background (a surface, a card) is for something that must read as one object: a card in a wall, a panel, a dialog. A section of text or a row of cards has no background of its own.
+2. **Padding?** Only **with a background**. A box with no background has no padding: its children align with the text around it. A box with a background pads with the token: `--pad` (container-relative) or `--pad-card` for a card ([sizing.md](../../../doc/sizing.md)). Text never touches a painted edge.
+3. **Gap?** Between siblings, always the **`--gap` token** on the parent (flex, grid or a Masonry column), never margins on the children.
+4. **Which layout?**
+   - **One row or one column of a few things:** flex (`.flex`, `.flex v`) with `gap`.
+   - **A cut the designer chose** (a quad as a double and two singles, a hero over a pair): a **grid preset**, today `Slice`.
+   - **Cards of any number and size:** **Masonry** (the default for a section of cards).
+   - **Nothing to lay out** (one block of text): no layout box at all.
+5. **Which surface or card type?** Only if question 1 said "background": a plain `card`, a `surface`, or a named component card (a preview card, a stat card). Pick an existing one; a new type needs a reason and a name ([the `make` skill](/.claude/skills/make/SKILL.md)).
+
+**As a decision tree, draft:**
+```
+is it a set of cards (or could it become one)?
+  yes → any number / any height / live?  → Masonry
+        a cut chosen on purpose?          → a preset (Slice; Bento later)
+        all the same size?                → a plain grid, or Masonry
+  no  → a row or a column of a few things → flex + gap
+        one block of content              → no layout box
+then, for each box: background? (default none) → padding only if yes → gap on the parent → which card type
+```
+What is still open in this guide: when a section header and its cards share one background (a panel holding a wall), and whether a nested cut inside a Masonry column counts as a preset or as Masonry. Both are worth deciding on the first real page that needs them.
 
 ## 1. Names: Masonry and Bento are two different systems
 

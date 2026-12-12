@@ -1,0 +1,39 @@
+@layer base, theme, site, util;
+
+@layer theme {
+
+	/* A preset row of unit-width column stacks (Slice.js). `--unit` is a single's target (500px), `--unit-min` its
+	   floor (280px, so four singles still fit beside the sidebar at 1920). The row is never wider than its units
+	   at the target width, so a quad stays about 2000px on a 3440 screen. */
+	.ux-slice {
+		--unit: 500px;
+		--unit-min: 280px;
+		display: flex;
+		flex-wrap: wrap;
+		/* `stretch`, and the last card in each slot grows: the slots on one line end level, so a row that wraps
+		   (four singles as two lines of two at 1000) leaves no void under a short card before the next line.
+		   A preset is a planned cut, so its lines end flat; a ragged bottom belongs to Masonry. */
+		align-items: stretch;
+		gap: var(--gap);
+		max-width: calc(var(--total) * var(--unit) + (var(--total) - 1) * var(--gap));
+	}
+
+	/* A slot of N units: at least N floors and the gaps between them, growing by N, so a double always lines up
+	   with two singles and a gap. On a phone it is simply the full width. */
+	.ux-slice-slot {
+		--units: 1;
+		display: flex;
+		flex-direction: column;
+		gap: var(--gap);
+		min-width: 0;
+		flex: var(--units) 1 min(100%, calc(var(--units) * var(--unit-min) + (var(--units) - 1) * var(--gap)));
+	}
+
+	/* small · big · small: a narrow slot stays at the floor; the big one takes the rest. */
+	.ux-slice-slot[data-narrow] { flex: 0 1 min(100%, var(--unit-min)); }
+
+	.ux-slice-slot > :last-child { flex: 1 1 auto; }
+
+	/* Nested (a pair inside a quad): it fills its parent slot instead of capping at its own units. */
+	.ux-slice[data-nested] { max-width: none; }
+}
