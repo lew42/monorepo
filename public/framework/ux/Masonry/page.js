@@ -70,8 +70,16 @@ export default new Doc({
 
 	content(){
 		wall();
-		md("## Use\n```js\nimport Masonry from \"/framework/ux/Masonry/Masonry.js\";\n\nnew Masonry({ subject: notes });                         // any List; follows add, remove, move, order, clear\nnew Masonry({ subject: notes, min: 260, target: 400 });  // column widths in px (defaults 300, 500, 750 max)\nMasonry.of(div.c(\"cards\", () => ...));                   // a box a page already filled, no List\n\nclass Board extends Masonry {\n\tview_of(m){ return new CardView({ subject: m, capture: false }); }   // how one member is drawn\n}\n```");
-		md("The wall is N plain column divs in a row; each column is a flex stack with `--gap` between its items, and the whole wall scrolls with the page. Why this shape and what was weighed against it: [the recommendation](/framework/styles/layouts/masonry/doc/masonry-list.md).");
+		// The long form as two sections side by side (a Masonry never makes more columns than it has items), so
+		// neither owns a whole row with empty canvas beside it on a wide screen.
+		Masonry.of(div.c("wide", () => {
+		div(() => md("## Use\n```js\nimport Masonry from \"/framework/ux/Masonry/Masonry.js\";\n\nnew Masonry({ subject: notes });                         // any List; follows add, remove, move, order, clear\nnew Masonry({ subject: notes, min: 260, target: 400 });  // column widths in px (defaults 300, 500, 750 max)\nMasonry.of(div.c(\"cards\", () => ...));                   // a box a page already filled, no List\n\nclass Board extends Masonry {\n\tview_of(m){ return new CardView({ subject: m, capture: false }); }   // how one member is drawn\n}\n```"));
+		div(() => {
+			md("## How it works");
+			md("The wall is N plain column divs in a row; each column is a flex stack with `--gap` between its items, and the whole wall scrolls with the page. Why this shape and what was weighed against it: [the recommendation](/framework/styles/layouts/masonry/doc/masonry-list.md).");
+			md("How a whole page uses a wide screen, with a wall like this as one part: [Wide layouts](/framework/ux/Masonry/wide/).");
+		});
+		}), { min: 360, target: 640 });
 		md.details(import.meta, "readme.md", "Readme");
 	},
 });
