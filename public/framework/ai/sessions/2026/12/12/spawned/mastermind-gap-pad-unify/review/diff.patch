@@ -1,0 +1,306 @@
+diff --git a/public/framework/framework.css b/public/framework/framework.css
+index 3ea580a92b..482ef35887 100644
+--- a/public/framework/framework.css
++++ b/public/framework/framework.css
+@@ -1123,8 +1123,17 @@
+        block margin only fights it. `.flex > *` has said this for a long time; a
+        grid is the same box with a different name. The default page shape is
+        `.page.standard` (Page.css), a class of its own, so `grid` on a page means
+-       here exactly what it means anywhere else. */
+-    .grid > * { margin: 0; }
++       here exactly what it means anywhere else.
++       `--pad` on a grid cell is `%`, not `cqi` (gap-pad-unify, 2026-12-12,
++       `styles/doc/sizing.md`, "Grid cells pad by %"): a cell can't query its own width,
++       so `4cqi` read the wide row above it (or the window) and gave a 160px note card
++       64px of padding. A `%` resolves against the cell's own grid area, so it is the
++       same "4% of the box, 16–64px" as everywhere else. Only boxes that read `--pad`
++       (`.pad`, `.surface.pad`, `.all-pad > *`, L42 boxes) change; `.card` keeps
++       `--pad-card`. ⚠ A cell narrower than its area (`justify-self`, a `width`) pads by
++       the AREA's width; and in an `auto` track a `%` counts as 0 while the track is
++       sized (census of 113 pages: no overflow from either). */
++    .grid > * { margin: 0; --pad: calc(clamp(1rem, 4%, 4rem) * var(--size)); }
+ 
+     .grid { display: grid; }
+     .grid.auto { grid-template-columns: repeat(auto-fit, minmax(min(var(--column), 100%), 1fr)); }
+@@ -1142,7 +1151,10 @@
+         grid-template-columns: repeat(auto-fill, minmax(min(var(--column), 100%), 1fr));
+     }
+ 
+-    /* The same self-reference exception `.cols > *` carries, below: a direct child of an
++    /* Flex only now: `.grid > *` above pads every grid cell by `%`, which covers what the
++       `.grid.auto` half of this rule did (gap-pad-unify, 2026-12-12). A flex item's `%`
++       reads the whole ROW, not the item, so a flex row keeps this narrower `--pad-card`.
++       The same self-reference exception `.cols > *` carries, below: a direct child of an
+        auto-fit/auto-fill row or grid is itself the narrow "column" with no container between
+        it and whatever wide ancestor IS one — `cqi` always reads an ANCESTOR, never the box
+        wearing it, so `--pad` falls through to the far-wider row instead of this cell's own
+@@ -1157,7 +1169,7 @@
+          card); a flat em value tuned for `.cols`'s wider columns (2.5em ≈ 40px) left only
+          62px of content here, still too narrow for "executable"/"gzipped" to fit one line.
+          That is `--pad-card`'s formula — the exact problem it always solved. */
+-    .grid.auto > :is(.surface, .card, .pad), .flex.auto > :is(.surface, .card, .pad) {
++    .flex.auto > :is(.surface, .card, .pad) {
+         --pad: var(--pad-card);
+     }
+     /* The gap allowance is the live --gap, not 1rem: --gap reaches 43.5px at 3440, and with 1rem
+diff --git a/public/framework/lew42/l42.css b/public/framework/lew42/l42.css
+index 27e7c8ac91..8ca59109ae 100644
+--- a/public/framework/lew42/l42.css
++++ b/public/framework/lew42/l42.css
+@@ -77,7 +77,11 @@
+ 		   2026-12-01, styles/doc/decisions.md) — the formula that used to live here is `--pad`'s
+ 		   now. `--l42-pad-min`/`-max` are gone with it: nothing on the site ever set them. */
+ 		--l42-pad: var(--pad);
+-		--l42-gap: clamp(var(--l42-gap-min, 1rem), 2.5cqi, var(--l42-gap-max, 3.75rem));
++		/* `--l42-gap` is a plain alias of the framework's `--gap` too (gap-pad-unify, 2026-12-12,
++		   styles/doc/sizing.md "The one gap"). The kit's own `clamp(1rem, 2.5cqi, 3.75rem)` gave 40px
++		   in a 1600px container where `--gap` gave 19px; the framework's formula won (1,127 uses,
++		   tuned under `--flow`, scales with `--size`). `--l42-gap-min`/`-max` went with it: unset. */
++		--l42-gap: var(--gap);
+ 		--l42-size-0-5: calc(var(--l42-s) * .5);
+ 		--l42-size-0-75: calc(var(--l42-s) * .75);
+ 		--l42-size-1: var(--l42-s);
+diff --git a/public/framework/lew42/readme.md b/public/framework/lew42/readme.md
+index 4fb9cb0b85..4b0daeab2c 100644
+--- a/public/framework/lew42/readme.md
++++ b/public/framework/lew42/readme.md
+@@ -27,7 +27,7 @@ A node is `{ is: "<component>", ...props, children: [nodes] }`. A string child i
+ 
+ ## Modes (as in Figma)
+ 
+-- **Scale**: not a prop any more (phase 1, 2026-12-01). Body text, `--l42-s`, follows the SCREEN — the same ramp as `framework.css`'s own body font-size (14px to ~590px, 16px at 1920, 18px from ~2490px; the mastermind's call, from the padding page's decision 6: a reader's type size is a property of their screen, not whatever box holds it). `--l42-pad` and `--l42-gap` stay container-driven (`cqi`): a box's pad grows with the width of the nearest `section`, `sidebar`, `screen` frame or `board` frame AROUND it (never its own: a box can't query itself), so a box in a narrow one still gets a narrow pad on a wide screen. A **cols column** (a card, or anything else dropped straight into `cols`) is the one exception: it's a container for whatever it holds, but a box can't query its own size, so it reads the `--l42-s` screen ramp for its own pad/gap instead (home-doors-fix, 2026-12-01) — only its OWN padding; a card's children still size off the card's real width. Every other size and type size is a multiple of `--l42-s` (`l42.css`, the scale block at the top).
++- **Scale**: not a prop any more (phase 1, 2026-12-01). Body text, `--l42-s`, follows the SCREEN — the same ramp as `framework.css`'s own body font-size (14px to ~590px, 16px at 1920, 18px from ~2490px; the mastermind's call, from the padding page's decision 6: a reader's type size is a property of their screen, not whatever box holds it). `--l42-pad` and `--l42-gap` (aliases of the framework's `--pad` and `--gap` since 2026-12-12, [sizing.md](../styles/doc/sizing.md#the-one-gap)) stay container-driven (`cqi`): a box's pad grows with the width of the nearest `section`, `sidebar`, `screen` frame or `board` frame AROUND it (never its own: a box can't query itself), so a box in a narrow one still gets a narrow pad on a wide screen. A **cols column** (a card, or anything else dropped straight into `cols`) is the one exception: it's a container for whatever it holds, but a box can't query its own size, so it reads the `--l42-s` screen ramp for its own pad/gap instead (home-doors-fix, 2026-12-01) — only its OWN padding; a card's children still size off the card's real width. Every other size and type size is a multiple of `--l42-s` (`l42.css`, the scale block at the top).
+ - **Color Mode**: `mode: "light" | "dark"` on any node flips everything inside. Components never set it themselves.
+ - **Row share**: `basis: 1200` (px) or `"36em"` on any node gives it that share of a row, shrinking when the row is narrower. A stage takes a `ratio`; a fixed height is only for a Screen or a Left/Right (a board frame's `height`).
+ - **Tokens** are CSS custom properties named as in Figma with an `--l42-` prefix (`--l42-pad`, `--l42-card-fill`, `--l42-size-1-5`). The prefix is needed: the framework already declares `--pad`, `--gap`, `--text` on its own elements.
+diff --git a/public/framework/styles/doc/decisions.md b/public/framework/styles/doc/decisions.md
+index e3b53a37a0..acb0cbdfa9 100644
+--- a/public/framework/styles/doc/decisions.md
++++ b/public/framework/styles/doc/decisions.md
+@@ -494,3 +494,11 @@ untouched* `/framework/` sometimes reports `overflow: div.sidebar` (an 8px scrol
+ mismatch) and sometimes doesn't — a timing/settle issue in the lint tool or the page, not this
+ phase's doing, worth whoever owns lint stability's attention.
+ Full brief, plan and report: [`ai/sessions/2026/12/01/session-d4300f68/css-theme-phase-4/`](/framework/ai/sessions/2026/12/01/session-d4300f68/css-theme-phase-4/).
++
++## 2026-12-12 — one gap, and % padding on grid cells (gap-pad-unify)
++
++- **`--l42-gap: var(--gap)`.** The framework's formula won over the kit's `clamp(1rem, 2.5cqi, 3.75rem)` (1,127 uses against 14, tuned under `--flow`, scales with `--size`). Kit gaps in wide boxes went from 48–60px to 23–43px; lint unchanged on 8 pages at 400/1920/3440. Rejected: the kit's formula in `--gap` (doubles every gap on the site at 1920).
++- **`.grid > * { --pad: calc(clamp(1rem, 4%, 4rem) * var(--size)) }`**, replacing the `.grid.auto` half of the stat-tile exception. X = 4 so a cell pads the same 4% every other box does. Rejected: 2.6% (`--pad-card`'s, too tight for wide cells), a larger X (pads past the token).
++- **`--pad-card` stays.** Aliased to `--pad`, cards outside grids doubled and a `.flex.auto` cycle zeroed 18 boxes.
++
++Measurements and caveats: [sizing.md](sizing.md#the-one-gap), [sizing.md](sizing.md#grid-cells-pad-by-). Record: [the task](/framework/ai/sessions/2026/12/12/spawned/mastermind-gap-pad-unify/).
+diff --git a/public/framework/styles/doc/grid-notes.md b/public/framework/styles/doc/grid-notes.md
+index d61c0bba1b..f98f47871f 100644
+--- a/public/framework/styles/doc/grid-notes.md
++++ b/public/framework/styles/doc/grid-notes.md
+@@ -1,6 +1,6 @@
+ # Grid and column layout notes
+ 
+-Working notes for a future simple grid system: a small set of named grid layouts (classes), plus config for wrapping, containers and padding. Nothing here is built yet, and no CSS changed with these notes. Each claim was checked against the specs ([CSS Grid 1, track sizing](https://www.w3.org/TR/css-grid-1/#algo-track-sizing), [CSS Box 3 / CSS 2 percentages](https://www.w3.org/TR/CSS2/box.html#padding-properties), [CSS Containment 3, container units](https://www.w3.org/TR/css-contain-3/#container-lengths)). What exists today: the five layout words ([layout-system.md](./layout-system.md)) and the one pad token ([sizing.md](./sizing.md)).
++Working notes for a future simple grid system: a small set of named grid layouts (classes), plus config for wrapping, containers and padding. Mostly not built yet; what has landed since is marked. Each claim was checked against the specs ([CSS Grid 1, track sizing](https://www.w3.org/TR/css-grid-1/#algo-track-sizing), [CSS Box 3 / CSS 2 percentages](https://www.w3.org/TR/CSS2/box.html#padding-properties), [CSS Containment 3, container units](https://www.w3.org/TR/css-contain-3/#container-lengths)). What exists today: the five layout words ([layout-system.md](./layout-system.md)) and the one pad token ([sizing.md](./sizing.md)).
+ 
+ ## Rules of thumb (the owner's)
+ 
+@@ -13,7 +13,7 @@ Working notes for a future simple grid system: a small set of named grid layouts
+ 
+    Too few items to fill the width is a content question, not just a CSS one.
+ 4. **Sizing modes, per axis: fill, hug, fixed** (Figma's model, [mapped below](#figma-auto-layout-mapped-to-css)). Roles (sidebar, page, card, chip) carry a default sizing, and they are separate from the sizing modes. A default `div` is fill-x, hug-y.
+-5. **A card is a surface, not a layout:** its appearance is background, radius, border or shadow, and padding. A **preview** is a card that stands for a page and is clickable everywhere. The plan: drop `--pad-card` in favour of one `--pad` plus `--size`, with grid children using percentage padding ([why % works per cell](#padding)); not tested yet.
++5. **A card is a surface, not a layout:** its appearance is background, radius, border or shadow, and padding. A **preview** is a card that stands for a page and is clickable everywhere. Grid children now pad by percentage (landed 2026-12-12, [sizing.md](./sizing.md#grid-cells-pad-by-)). Dropping `--pad-card` was tested the same day and fails: cards outside a grid read `cqi` again and double.
+ 6. **Size intents single / double / quad are column counts** (about 500px each), capped at the columns available. A triple may be more useful than a quad.
+ 7. **Wide pages: unstack a mobile page by sections, not by text.** At wide widths the sections sit side by side, and each still reads top to bottom at about 500px wide. Avoid CSS multi-column for long text.
+ 
+@@ -110,10 +110,10 @@ So `minmax(0, 75rem)` reaches 75rem **before** any `fr` track gets a pixel. That
+ 
+ ## Padding
+ 
+-- **The token:** `--pad: calc(clamp(1rem, 4cqi, 4rem) * var(--size))` (in `framework.css`; [sizing.md](./sizing.md)).
++- **The token:** `--pad: calc(clamp(1rem, 4cqi, 4rem) * var(--size))` (in `framework.css`; [sizing.md](./sizing.md)). On a `.grid` cell it is `clamp(1rem, 4%, 4rem)` instead (landed 2026-12-12), so it reads the cell.
+ - **`cqi` measures the nearest ANCESTOR size container, never the element itself.** With no container above it, it falls back to the viewport (the small viewport), which is how a narrow drawer once got 64px of padding.
+ - **Percentage padding resolves against the containing block's inline size** (both top/bottom and left/right):
+-  - A **grid item's** containing block is its own grid area, so per-cell padding works. `--pad-card: calc(clamp(1rem, 2.6%, 2em) * var(--size))` is 2.6% of the card's cell.
++  - A **grid item's** containing block is its own grid area, so per-cell padding works. `.grid > *` uses 4% of its cell; `--pad-card: calc(clamp(1rem, 2.6%, 2em) * var(--size))` (`.card`) is 2.6% of it. A cell narrower than its area (a `width`, `justify-self`) still pads by the area.
+   - A **flex item's** containing block is the whole flex container, so every item gets the same padding, however narrow it is.
+   - In a content-sized track (`auto`), percentage padding counts as 0 while the track is sized, then resolves after; the content can overflow by that amount.
+ - **`container-type: inline-size` makes content-sized boxes collapse.** A container's inline size is computed as if it were empty, so anything that sizes to its content shrinks to its padding: a flex item at `flex: 0 1 auto`, a box in an `auto` track, an `inline-block`, any shrink-to-fit box (float, absolute, `width: fit-content`). So don't make every grid item a container; put the container on the cell or column whose width the layout decides.
+@@ -123,6 +123,6 @@ So `minmax(0, 75rem)` reaches 75rem **before** any `fr` track gets a pixel. That
+ 
+ ## Open questions
+ 
+-- **Which padding tokens:** one `--pad` (container-relative), plus `--pad-card` (area-relative %), or fold `--pad-card` into `--pad` once every card sits in a container ([sizing.md](./sizing.md), phase 3).
++- **Which padding tokens:** `--pad` (container-relative, and %-of-cell on a grid cell since 2026-12-12) plus `--pad-card`. Folding `--pad-card` into `--pad` was measured and still breaks cards outside grids; it waits for cards to sit in containers ([sizing.md](./sizing.md#grid-cells-pad-by-)).
+ - **The set of grid types:** a first guess is the five-column app grid, the centered page, the equal-width wall, the sidebar + main (`auto 1fr`), and a dashboard (spans or areas). How they line up with the five layout words ([layout-system.md](./layout-system.md)) is open.
+ - **When to wrap items:** always (a cell box per item), only when the item needs container-relative padding, or never (items pad themselves with `%`).
+diff --git a/public/framework/styles/doc/l42-tokens.md b/public/framework/styles/doc/l42-tokens.md
+index 395c988f4d..f4a620f242 100644
+--- a/public/framework/styles/doc/l42-tokens.md
++++ b/public/framework/styles/doc/l42-tokens.md
+@@ -1,8 +1,8 @@
+ # The `--l42-*` tokens: what is left, why, and where they should live
+ 
+ An audit (2026-12-12, research only, no code changed here). Short answer: **34 `--l42-*` tokens still
+-exist**, all defined in one file, [`lew42/l42.css`](../../lew42/l42.css). Only one of them, `--l42-pad`,
+-was ever folded into a framework token. The rest stayed because, on 2026-12-01, Figma was made the source
++exist**, all defined in one file, [`lew42/l42.css`](../../lew42/l42.css). Two of them, `--l42-pad` and (2026-12-12) `--l42-gap`,
++are now aliases of framework tokens. The rest stayed because, on 2026-12-01, Figma was made the source
+ of truth for the kit's colours, and the framework was bridged to read the kit's names instead of the
+ other way round. **Recommendation:** make Lew42 a theme layer that sets the framework's own token names
+ (`--prime`, `--ink`, `--pad`, `--gap`…), keep `--l42-*` only as temporary aliases, and then retire them
+@@ -21,7 +21,7 @@ only read, and still work. `l42.css` itself is unchanged.
+ | …of those, written by TokenSync (between `tokens:begin`/`tokens:end`) | 16 | 7 flat (`prime dark error ok warn tint squeeze`) + 9 light/dark colours (`text muted section-fill card-fill lighten darken panel-border on-color link`) |
+ | …hand-written, outside the generated block | 18 | the scale: `s pad gap size-0-5 … size-4 h1 h2 h3 h4 small text-gap`, plus `on-prime`, `placeholder` |
+ | Defined but never read | 4 | `--l42-ok`, `--l42-warn`, `--l42-tint`, `--l42-lighten` (they come from Figma; nothing uses them) |
+-| Read but never defined | 20 | per-component knobs set inline by the `L42*` classes, each read with a fallback (`--l42-z`, `--l42-ratio`, `--l42-n`, `--l42-av`, `--l42-floor`, `--l42-shell-side`, `--l42-gap-min/-max`, `--l42-s-min/-max`…). They are local variables, not design tokens. |
++| Read but never defined | 20 | per-component knobs set inline by the `L42*` classes, each read with a fallback (`--l42-z`, `--l42-ratio`, `--l42-n`, `--l42-av`, `--l42-floor`, `--l42-shell-side`, `--l42-s-min/-max`…). They are local variables, not design tokens. |
+ | `var(--l42-*)` uses, monorepo code (css/js/mjs/html) | **309** | `l42.css` 290 · the rest of `lew42/` (L42 classes, lint) 11 · outside the kit **8** (`framework.css` 7, `core/Page/Page.css` 1) |
+ | `var(--l42-*)` uses, design repo code | **466** in 21 files | `parts/Artboard.js` 56, `parts/Generation.js` 52, `owls/owls.css` 31, `browse/browse.css` 26, `models/models.css` 25, `three/character.html` 23, `tools/index2-page.mjs` 21, `layout/padding/padding.js` 14… |
+ 
+@@ -45,12 +45,13 @@ The busiest tokens (monorepo): `size-0-5` 25, `s` 23, `prime` 21, `size-1-5` 20,
+ | 2026-12-04, [component-homes](/framework/ai/sessions/2026/12/04/spawned/mastermind-component-homes/report.md) | Plan: "no Lew42 or l42 names in the framework". Fold `l42.css` into `framework.css` under framework names, drop the size ladder (small steps become `em`, 3 and 4 become pad/gap), and make Figma optional. About $10–15. | **Proposed, never commissioned.** No commit since does any of it. |
+ | 2026-12-08, design repo [token audit](../../../../../design/docs/process/token-audit-2026-12-08.md) | Cramped cards on the design site: hand-rolled parts pad with `--l42-size-1` (a text unit) instead of `--l42-pad`. | Built more design-site code *on* `--l42-*`. |
+ | 2026-12-12 | TokenSync's write turned off (the owner). | Done (design `e3d8fed`). |
++| 2026-12-12, [gap-pad-unify](/framework/ai/sessions/2026/12/12/spawned/mastermind-gap-pad-unify/) | Migration step 2, one gap. | Done: `--l42-gap: var(--gap)`, the framework's formula ([sizing.md](sizing.md#the-one-gap)). |
+ 
+ **Why they still exist.** TokenSync did not regenerate deleted tokens. It only ever wrote the 16 colour
+ names, and it last ran on 2026-12-01. The `--l42-*` tokens survived for five reasons:
+ 1. The condense work was split into phases, and only pad was in scope.
+ 2. Making Figma the source of truth pinned the kit's names, so the bridge was built to read them rather than replace them.
+-3. `--gap` and `--l42-gap` were left apart until someone measures them.
++3. `--gap` and `--l42-gap` were left apart until someone measured them (done 2026-12-12: `--l42-gap` is now an alias of `--gap`).
+ 4. The fold that would remove them (component-homes) was planned and costed but never started.
+ 5. Meanwhile, the design repo grew to 466 direct uses, and its LAYOUT-LAW tells new code to use them.
+ 
+@@ -59,7 +60,7 @@ names, and it last ran on 2026-12-01. The `--l42-*` tokens survived for five rea
+ | Kit token | Framework token | Relationship | Conflict? |
+ |---|---|---|---|
+ | `--l42-pad` | `--pad` `calc(clamp(1rem, 4cqi, 4rem) * var(--size))` | alias (`var(--pad)`) | None, except the `.l42-cols > *` exception, which sets `--pad` itself (`l42.css:100`, mirrored by `framework.css`'s `.cols > *`). |
+-| `--l42-gap` `clamp(1rem, 2.5cqi, 3.75rem)` | `--gap` `calc(clamp(1em, 1.5cqi - 0.3em, 2.4em) * var(--size))` | **two formulas, one idea** | **Yes.** In a 1600px container (16px type): `--l42-gap` = **40px**, `--gap` = **19px**. At 640px both are 16px. The kit's is in `rem`, the framework's in `em` and scaled by `--size`. A cols column overrides `--l42-gap` to `size-2` (32px at 1920). |
++| `--l42-gap` | `--gap` `calc(clamp(1em, 1.5cqi - 0.3em, 2.4em) * var(--size))` | alias (`var(--gap)`), since 2026-12-12 | None now. Before, the kit had its own `clamp(1rem, 2.5cqi, 3.75rem)`: 40px against 19px in a 1600px container. The framework's formula won ([sizing.md, The one gap](sizing.md#the-one-gap)). A cols column still overrides `--l42-gap` to `size-2` (32px at 1920). |
+ | `--l42-s` | body `font-size` (`framework.css:393`) | **same formula, written twice** | No difference in value, but two copies can drift. |
+ | `--l42-size-0-5 … -4` (lengths: `--l42-s` × N) | `--size` (a unitless multiplier: 0.75 / 1 / 1.5) | **same word, different meaning** | Yes, in naming: `--size` scales pad/gap/flow, while `--l42-size-1` is a length. The kit also borrows `size-0-5`/`size-0-75` as radius, because Figma has no radius variable. |
+ | `--l42-text-gap` | `--gap-25…70` / `--flow` | similar jobs | Different scale (`--l42-s` vs `--gap`). |
+@@ -86,7 +87,7 @@ names, and it last ran on 2026-12-01. The `--l42-*` tokens survived for five rea
+    *Costs:* every project that uses the framework gets Lew42's orange and Montserrat whether it wants them or not, and a Figma sync would write into the framework core itself.
+    Better than option 1 only if Lew42 is, and always will be, the only look.
+ 3. **Keep things as they are.** Zero cost now, but two vocabularies stay, the bridge stays backwards, and
+-   `--gap` vs `--l42-gap` keeps giving 19px against 40px for the same idea.
++   the type ramp and the size ladder keep two answers each.
+ 
+ **What TokenSync becomes:** a **diff-only check** (it already is, now that the write is off). If Figma stays a
+ source, its writer targets the theme file in framework names. If not (component-homes: "Figma optional"),
+@@ -98,7 +99,7 @@ the CSS is the source, and the diff only reports drift for whoever edits Figma.
+ |---|---|---|
+ | 0 | TokenSync write off. | done |
+ | 1 | **Flip the colour bridge.** Move the 16 colour values into a theme block in framework names, inside `lew42/` (keep `l42.css` or rename it to `lew42/theme.css`). Give `framework.css` plain neutral defaults again. Leave `--l42-text: var(--ink)`-style aliases so nothing breaks. Delete the 4 unread tokens. | $3–5 |
+-| 2 | **One gap.** A measurement pass at 500/1000/1920/3440 picks one formula (the kit's 2.5cqi or the framework's tuned one), then `--l42-gap: var(--gap)`, the same as pad. | $3–5 |
++| 2 | **One gap.** Done 2026-12-12: the framework's formula won, `--l42-gap: var(--gap)`, the same as pad. Measured at 400/1920/3440 on 8 pages, lint unchanged ([sizing.md](sizing.md#the-one-gap)). | done |
+ | 3 | **One type ramp.** `--l42-s` → the body size (`1rem` at the root, or a named `--text`). Map `--l42-h1…small` onto the framework's six levels, keeping the `cqi` shrink if the measurement agrees. | $3–5 |
+ | 4 | **Retire the size ladder** (component-homes): `em` steps inside controls, pad/gap for spacing, and a real `--radius` token. | $10–15 |
+ | 5 | **Rename call sites** with a dry-run script and a manifest (`tools/move.mjs`-style): monorepo first (309), then the design repo (466), then update LAYOUT-LAW law 6. | $3–5 |
+diff --git a/public/framework/styles/doc/sizing.md b/public/framework/styles/doc/sizing.md
+index fcab467ee7..0f4675d09e 100644
+--- a/public/framework/styles/doc/sizing.md
++++ b/public/framework/styles/doc/sizing.md
+@@ -18,7 +18,7 @@ Landed (phase 1b, 2026-12-01): lifted unchanged into `framework.css` as `--pad`;
+ `--l42-pad` is now `var(--pad)`. One formula, one place. `--pad-card` keeps its own `%` formula
+ for now: aliased to `--pad`, a card in a narrow box with no container above it read the window
+ (64px of padding in the dev bar's 280px drawer). It folds in once those boxes sit in containers
+-(phase 3). The drawer (`ext/drawer/drawer.css`) is a size container for the same reason. Figma's three Scale modes (mobile/default/desktop) are gone from the web entirely — every
++(phase 3); retested 2026-12-12, still needed ([below](#grid-cells-pad-by-)). The drawer (`ext/drawer/drawer.css`) is a size container for the same reason. Figma's three Scale modes (mobile/default/desktop) are gone from the web entirely — every
+ `.l42-section`, `.l42-cols` column, `.l42-sidebar`, `.l42-screen-frame` and `.l42-board-body`
+ (the kit's own classes, unchanged, phase 1) is a size container (`container-type: inline-size`),
+ so a box's pad follows the width of the section or column it sits in (never its own width: a box
+@@ -44,17 +44,71 @@ all read 64px). A column reads the `--l42-s`/body screen ramp for its own pad in
+ (`l42.css`, right after the container-type rule; the framework's own `.cols > *` carries the
+ identical exception, on `--pad` directly, `framework.css`) — only its own padding; its children
+ still read its real width correctly, since it's still a legitimate container for whatever it
+-holds. The same self-reference problem also hits any `.surface`/`.card`/`.pad` box dropped
+-straight into `.grid.auto`/`.flex.auto` (the framework's generic auto-fit/auto-fill row or grid,
+-~90+60 call sites, found live on `/framework/`'s five stat tiles) — its fix is the OLD
+-`--pad-card` formula (a plain `%`, which always resolves against the box's own real containing
+-block, container or none) rather than the cols-column's flat em multiple, because these cells
+-can be any width, not consistently as wide as an `.l42-cols`/`.cols` column.
++holds. The same self-reference problem hits any padded box dropped straight into a `.grid`
++or a `.flex.auto` row (found live on `/framework/`'s five stat tiles). A grid cell now pads by
++`%` (next section). A `.flex.auto` item still takes the OLD `--pad-card` formula: a flex item's
++`%` reads the whole row, not the item, so the full 4% would be too much there.
++
++## Grid cells pad by %
++
++Landed 2026-12-12 (gap-pad-unify). Every direct child of a framework `.grid` gets the same
++token, written in `%` instead of `cqi`:
++
++```css
++.grid > * { --pad: calc(clamp(1rem, 4%, 4rem) * var(--size)); }   /* framework.css */
++```
++
++A grid item's containing block is its own grid area, so `4%` is 4% of the cell: the "4% of the
++box, 16–64px" every other box gets. With `cqi` a cell read the row above it (or the window), so
++narrow cells got the 64px ceiling. It replaces the `.grid.auto` half of the old exception.
++
++**Measured.** A census loaded all 113 pages that use `.grid` twice at 1920 (before and after):
++68 of 3,472 grid cells, on 14 pages, changed padding, and none overflowed. Most are fixes: a
++160px note card 64 → 16px (`/notes/`), the paging cards 64 → 16px
++(`/imagine/paging/navigation/`, where it also cleared 56 P0 overflow findings at 3440). Cards
++in an auto grid that took the old 2.6% move to 4% (a 614px card: 16 → 24.5px). The design site
++and the 8 pages measured for the gap did not change. Lint on the 14 pages, 400/1920/3440: no new
++P0; one P1 `voids` on the paging lab, where the same blank space (147 → 120px) now crosses lint's
++25% line because the grid got shorter.
++
++**Caveats.** A cell narrower than its area (a `width`, a `justify-self`) pads by the area's
++width (`/framework/styles/layouts/space/`: a 259px box in a 1035px area, 27 → 41px). In an
++`auto` track a `%` counts as 0 while the track is sized, then resolves, so content can overflow
++by the padding; the census found no case of it. Nested boxes are safe: every element declares
++its own `--pad` (`:where(*)`), so nothing inherits the cell's `%`, except a rule that says
++`inherit` (`.l42-card > .l42-card-image`, an `.l42-card` that is a `.grid` cell would bleed 4%
++of the card's content box instead of the card; none found).
++
++**`--pad-card` is still needed.** Aliased to `--pad` (`--pad-card: var(--pad)`), a card outside
++a grid reads `cqi` again: 715 of 59,072 elements on 22 of the first pages checked changed, cards
++doubled (a 1351px card 32 → 64px), and 18 boxes went to 0 (the `.flex.auto` rule points
++`--pad` back at `--pad-card`, a cycle). It can fold in only once cards sit in containers.
+ 
+ `--l42-pad-min`/`-max` are gone (phase 1b): nothing on the site ever set them (checked by
+-`git grep`), so the indirection they existed for had no caller. `--l42-gap-min`/`-max` are
+-UNCHANGED — the brief scoped the drop to pad, and `--l42-gap` itself isn't merging into `--gap`
+-this phase (below), so its own knobs stay even though nothing sets them either, yet.
++`git grep`), so the indirection they existed for had no caller. `--l42-gap-min`/`-max` went the
++same way with the gap (below).
++
++## The one gap
++
++The space between things in a row or a stack is one token too, the framework's `--gap`:
++
++```css
++--gap: calc(clamp(1em, 1.5cqi - 0.3em, 2.4em) * var(--size));   /* framework.css; --l42-gap: var(--gap) */
++```
++
++Landed 2026-12-12 (gap-pad-unify): the kit's `--l42-gap` is now an alias of `--gap`, the same
++move phase 1b made for pad. Before, the kit had its own `clamp(1rem, 2.5cqi, 3.75rem)`: in a
++1600px container that was 40px against `--gap`'s 19px. The framework's formula won, because it
++has 1,127 uses against the kit's 14, it was tuned by the owner's own verdicts (its ceiling sits
++under `--flow`'s, [decisions.md](decisions.md)), and it scales with `--size`. The alternative,
++the kit's formula in `--gap`, would have doubled every gap on the site at 1920.
++
++What changed, measured on 8 pages (blog, `/framework/ux/`, `ux/Masonry`, the masonry layouts,
++`/framework/`, and the design site's home, `/system/` and `/layout/padding/`) at 400, 1920 and
++3440: lint findings identical before and after; only kit boxes moved. A kit gap in a wide box
++went from 48–60px to 23–43px (the design home's card wall: 48 → 24px at 1920, 60 → 43px at
++3440), and from 16 to 14px at 400 (`1em` is 14px there, `1rem` is 16). A `cols` column keeps its
++own `--l42-gap: var(--l42-size-2)` exception (`l42.css`), for the same reason as its pad.
+ 
+ ## The page root: `flush`
+ 
+diff --git a/public/framework/styles/layouts/masonry/readme.md b/public/framework/styles/layouts/masonry/readme.md
+index 3b1aa18bcd..664b2e344a 100644
+--- a/public/framework/styles/layouts/masonry/readme.md
++++ b/public/framework/styles/layouts/masonry/readme.md
+@@ -32,7 +32,7 @@ card has nothing below it but the next card, not empty space:
+ - **Column width or count**: `floor` sets the minimum column width (default `16em`); `n` (from `cols`) is the column
+   count at full width. The same formula the non-masonry `cols` grid uses picks the actual count from the container's
+   width, so it still drops to one column under `floor` at Mobile.
+-- **Gap**: the ambient `--l42-gap` (Scale mode on the container), same as every other L42 box — nothing extra to set.
++- **Gap**: the ambient `--l42-gap` (an alias of the framework's `--gap`, [sizing.md](../../doc/sizing.md#the-one-gap)), same as every other L42 box — nothing extra to set.
+ - **Not CSS columns**: an earlier version of this option used `columns: n` (the plain CSS-columns trick below) —
+   its balancing is an *estimate* (total height ÷ column count) and visibly undershoots with only a handful of
+   unevenly sized cards, leaving one column short at the bottom. `L42Cols.pack()` instead measures every card's real
