@@ -57,3 +57,9 @@
 {"tool_call":{"at":"2026-12-12T00:46:49.218Z","tool":"shell","args_hash":"e10e906dd619","caller":"voice-k7bi"}}
 {"tool_call":{"at":"2026-12-12T00:48:24.067Z","tool":"shell","args_hash":"d06615c873f9","caller":"voice-k7bi"}}
 {"log":{"at":"2026-12-11T18:56:09-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-11T19:01:09-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
+{"tool_call":{"at":"2026-12-12T01:01:29.633Z","tool":"shell","args_hash":"fe42c6eecd5f","caller":"voice-k7bi"}}
+{"log":{"at":"2026-12-11T19:11:09-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"tool_call":{"at":"2026-12-12T01:13:42.808Z","tool":"shell","args_hash":"c7dc538aee04","caller":"voice-k7bi"}}
+{"log":{"at":"2026-12-11T19:21:09-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-11T19:26:09-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
