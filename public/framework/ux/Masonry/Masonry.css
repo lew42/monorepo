@@ -1,0 +1,25 @@
+@layer base, theme, site, util;
+
+@layer theme {
+
+	/* Before Masonry.js has laid it out (or with no JS), the box is a plain grid: readable, never clipped. */
+	.ux-masonry {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+		gap: var(--gap);
+		align-items: start;
+	}
+
+	/* Laid out: N equal columns in a row. `align-items: flex-start` is load-bearing: a stretched column would
+	   report the row's height, not its own, and every column would look equally full. */
+	.ux-masonry[data-masonry] { display: flex; align-items: flex-start; }
+
+	/* One column: a plain stack, the items in list order with the gap between them. */
+	.ux-masonry-col {
+		display: flex;
+		flex-direction: column;
+		gap: var(--gap);
+		flex: 1 1 0;
+		min-width: 0;
+	}
+}
