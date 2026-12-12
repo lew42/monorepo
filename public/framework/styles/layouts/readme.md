@@ -24,6 +24,7 @@
 - [landing](./landing/) — stacked full-bleed bands (no readme yet)
 - [mail](./mail/) — folders, list and message panes (no readme yet)
 - [masonry](./masonry/) — a ragged wall with no column gaps
+- [Layout slices](/framework/ux/Masonry/slices/) — the preset cuts: a quad as 4 singles, 2 doubles or a double and two singles, and how each collapses at 1000 and 400
 - [model](./model/) — the whole system in seven sentences (no readme yet)
 - [overlay](./overlay/) — a sheet or menu that covers the page (no readme yet)
 - [pricing](./pricing/) — three tiers on one token (no readme yet)
