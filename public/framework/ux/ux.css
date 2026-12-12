@@ -1,4 +1,18 @@
+@layer base, theme, site, util;
+
 @layer theme {
+
+	/* The module wall beside the lead panel (page.js, `wall()`): a Masonry whose cards are about 440px wide. The
+	   modules' own previews render at `zoom-50` / `zoom-25`, sized for the old 14em cards; at this width they read
+	   as zoomed out, so the wall (the parent may override a preview's size, grid-notes.md) shows them larger and
+	   lets a thumb grow taller before it fades. */
+	.ux-index-wall { --stage-max: 20em; }
+	.ux-index-wall .page-preview-thumb > .zoom-50 { zoom: 0.75; }
+	.ux-index-wall .page-preview-thumb > .zoom-25 { zoom: 0.4; }
+
+	/* The long-form sections under the wall, side by side: no background, so no padding; each reads top to bottom. */
+	.ux-index-section { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+	.ux-index-section > * { margin: 0; }
 
 	/* The reject flag on a module card — `page.js`'s `wall()`. It lands on
 	   `.page-preview` (Page.css), which is already `position: relative`, so this only

@@ -1,0 +1,54 @@
+@layer base, theme, site, util;
+
+@layer theme {
+
+	/* A lead panel beside its content (Lead.js). The outer box is the size container, so the row inside can ask how
+	   wide it is (a box can't query itself). Stacked by default: one column, the lead above, nothing sticky. */
+	.ux-lead {
+		--lead-w: clamp(16em, 24%, 26em);
+		--lead-top: 0px;
+		container: lead / inline-size;
+	}
+
+	.ux-lead-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--gap);
+	}
+
+	.ux-lead-sticky {
+		display: flex;
+		flex-direction: column;
+		gap: var(--gap);
+	}
+
+	/* The panel is a flex stack, where margins don't collapse: the gap is the rhythm, so a heading's or a
+	   paragraph's own margins would double it. */
+	.ux-lead-sticky > * { margin-block: 0; }
+
+	.ux-lead-main { min-width: 0; }
+
+	/* Wide enough for both: the lead is a narrow column, the content takes the rest. `56em` keeps a 1000px screen
+	   (about 770px beside the sidebar) stacked, so the content never gets squeezed to one thin column. */
+	@container lead (width >= 56em) {
+		.ux-lead-row { grid-template-columns: var(--lead-w) minmax(0, 1fr); column-gap: calc(var(--gap) * 2); }
+
+		/* The cell stretches to the row's height (grid's default), and the box inside it sticks while the content
+		   beside it scrolls past, then stops at the row's end. `min(100%, …)`: never taller than the row, so a
+		   short row gets no void; never taller than the screen, so a long lead scrolls inside itself. */
+		.ux-lead:not([data-static]) .ux-lead-sticky {
+			position: sticky;
+			top: var(--lead-top);
+			max-height: calc(100dvh - var(--lead-top));
+			overflow-y: auto;
+			scrollbar-width: thin;
+		}
+
+		/* "center": the panel is the screen's height (or the row's, if that is shorter) with its content centred in
+		   it. `safe`: a lead taller than the screen starts at its top instead of losing its first lines. */
+		.ux-lead[data-align="center"]:not([data-static]) .ux-lead-sticky {
+			height: min(100%, 100dvh - var(--lead-top));
+			justify-content: safe center;
+		}
+	}
+}

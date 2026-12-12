@@ -1,4 +1,6 @@
-import { Page, View, md, div, p, h3, button, icon, ui } from "/app.js";
+import { Page, View, md, div, p, h1, h2, h3, button, icon, ui } from "/app.js";
+import Lead from "/framework/ux/Masonry/Lead.js";
+import Masonry from "/framework/ux/Masonry/Masonry.js";
 import Socket from "/framework/dev/Socket/Socket.js";
 import { edit } from "/framework/ext/Ask/edit.js";
 
@@ -52,14 +54,16 @@ function flaggable(card, id, label){
 // back is the card itself, and a flag needs to land ON it. Each module still draws
 // its OWN card (`page.preview(nav)`, the exact call `previews()` makes); this only
 // appends one button after it.
+// A Masonry, so the previews fill the space beside the lead panel at any width, instead of 14em grid
+// columns that left tiny cards on a wide screen; `ux.css` zooms the thumbs in so they read at that size.
 function wall(page){
-	return div.c("page-previews bleed", () => {
+	return Masonry.of(div.c("ux-index-wall", () => {
 		[...page.children].forEach(([name, child]) => {
 			const nav = page.nav_for(name);
 			const card = child ? child.preview(nav) : page.preview_card(nav);
 			flaggable(card, `ux/${name}`, nav.label);
 		});
-	});
+	}), { min: 280, target: 440 });
 }
 
 export default new Page({
@@ -67,6 +71,7 @@ export default new Page({
 	title: "UX",
 	description: "The behavior tier — ui/ hands you markup, ux/ hands you a class you can extend.",
 	icon: "layers",
+	own_title: true,   // the h1 sits in the lead panel, beside the wall (content() below)
 
 	children: "Auth Wizard Tree Course Filter Menu Pagination Tags Dictate Revise Popover Content Understand Rename Inbox Browse Card Hotkeys Masonry",
 
@@ -95,51 +100,65 @@ export default new Page({
 
 	content(){
 
-		md("Browse these side by side in the [library](/framework/library/?at=ux).");
+		// The lead panel beside the wall (ux/Masonry/Lead.js): the title and the intro in a narrow column on the
+		// left, the previews filling the rest, so on a wide screen no paragraph owns a whole row with a void
+		// beside it. Below about 1000px the lead stacks above the wall. Why: styles/doc/grid-notes.md, "Using wide space".
+		new Lead({
+			lead: () => {
+				h1.c("page-title", this.title);
+				md("**`ui/` is markup. `ux/` is behavior.** A ux is a *workflow* — signup, login, a wizard, a course, a game lobby — assembled from `ui/` templates and responsive from a phone to 3440. It is a **class**, so the next case is a subclass rather than a fork.");
+				md(`**${this.children.size} classes live here, one real page each.** Hover a card to flag it. Browse them side by side in the [library](/framework/library/?at=ux).`);
+			},
+			main: () => wall(this),
+		}).ac("wide");
 
-		md("**`ui/` is markup. `ux/` is behavior.** A ux is a *workflow* — signup, login, a wizard, a course, a game lobby — assembled from `ui/` templates and responsive from a phone to 3440. It is a **class**, so the next case is a subclass rather than a fork.");
+		// The long form, as sections side by side: a Masonry never makes more columns than it has items, so four
+		// sections at 3440 are four reading columns, not a row of four with empty space after them.
+		Masonry.of(div.c("wide ux-index-sections", () => {
 
-		// The page's one live thing, and it opens the page: the SAME template twice,
-		// the right one wearing both config words. The argument for it is below.
-		div.c("flex wrap gap", () => {
-			div.c("flex v gap-50", () => { div.c("h4 muted", "default"); box(); });
-			div.c("flex v gap-50", () => {
-				div.c("h4 muted", "ui-contrast ui-compact");
-				box().ac("ui-contrast ui-compact");   // on the component itself — a word needs no section
+			div.c("ux-index-section", () => {
+				h2("ui/ and ux/");
+				ui.table(
+					["", "ui/", "ux/"],
+					[
+						["is", "html + css templates", "classes"],
+						["has", "no listener, no state, no lifecycle", "all three"],
+						["you get", "markup, with a copy button", "an instance, and every method is a seam"],
+						// ⚠ Plain text only: ui.table() puts a cell straight into a td — no markdown
+						// pass — so a `backtick` or a **star** renders as itself.
+						["a variant is", "a child page: a different THING, not a different value", "a named subclass: class CardHero extends Card"],
+						["today", "20 components", `${this.children.size}`],
+					]);
 			});
-		});
 
-		md("**Fourteen classes live here — one real page each, not a tab.** Hover a card to flag it.");
+			div.c("ux-index-section", () => {
+				md("## The graduation rule");
+				md("**A template graduates when something has to be remembered between renders.** A click handler you write at the *call site* does not make a component behavioral — the caller owns that, and every `ui/` page shows it inline for exactly that reason. State, a listener the component installs, a lifecycle: those are a class.");
+				md("The [2026-08-21 audit](/framework/ai/sessions/2026/08/21/ui-behaviors-audit/) scored **1 behavioral / 20**. `ui/tree` holds row state and selection in a closure — a class written in a shape nothing can subclass — and its own readme already names the next two asks (keyboard roving, drag-reorder) as extensions. That is the case for graduating it, and the case against graduating anything else.");
+				md("**Splitting is the usual answer, not moving:** `tree`'s `.ui-tree-*` CSS stays in `ui/`; only the stateful half becomes a class.");
+			});
 
-		wall(this);
+			div.c("ux-index-section", () => {
+				md("## Config words bind both tiers");
+				md("A **config word** is a class on a *section* that remaps framework tokens. Every `ui/` template and every `ux/` class reads those same tokens, so one word re-skins both — which is why **a ux never ships its own compact mode or high-contrast mode.** Below: one template, one class appended, no CSS of its own.");
+				// The SAME template twice, the right one wearing both config words.
+				div.c("flex wrap gap", () => {
+					div.c("flex v gap-50", () => { div.c("h4 muted", "default"); box(); });
+					div.c("flex v gap-50", () => {
+						div.c("h4 muted", "ui-contrast ui-compact");
+						box().ac("ui-contrast ui-compact");   // on the component itself — a word needs no section
+					});
+				});
+				md("Both words, the toggles and what a word may **not** do: [`ui/words/`](/framework/ui/words/).");
+			});
 
-		ui.table(
-			["", "ui/", "ux/"],
-			[
-				["is", "html + css templates", "classes"],
-				["has", "no listener, no state, no lifecycle", "all three"],
-				["you get", "markup, with a copy button", "an instance, and every method is a seam"],
-				// ⚠ Plain text only: ui.table() puts a cell straight into a td — no markdown
-				// pass — so a `backtick` or a **star** renders as itself.
-				["a variant is", "a child page: a different THING, not a different value", "a named subclass: class CardHero extends Card"],
-				["today", "20 components", "11"],
-			]);
-
-		md("## The graduation rule");
-
-		md("**A template graduates when something has to be remembered between renders.** A click handler you write at the *call site* does not make a component behavioral — the caller owns that, and every `ui/` page shows it inline for exactly that reason. State, a listener the component installs, a lifecycle: those are a class.");
-
-		md("The [2026-08-21 audit](/framework/ai/sessions/2026/08/21/ui-behaviors-audit/) scored **1 behavioral / 20**. `ui/tree` holds row state and selection in a closure — a class written in a shape nothing can subclass — and its own readme already names the next two asks (keyboard roving, drag-reorder) as extensions. That is the case for graduating it, and the case against graduating anything else.");
-
-		md("**Splitting is the usual answer, not moving:** `tree`'s `.ui-tree-*` CSS stays in `ui/`; only the stateful half becomes a class.");
-
-		md("## Config words bind both tiers");
-
-		md("A **config word** is a class on a *section* that remaps framework tokens. Every `ui/` template and every `ux/` class reads those same tokens, so one word re-skins both — which is why **a ux never ships its own compact mode or high-contrast mode.** That is the pair at the top of this page: one template, one class appended, no CSS of its own.");
-
-		md("Both words, the toggles and what a word may **not** do: [`ui/words/`](/framework/ui/words/).");
-
-		md("The long form is [`doc/system.md`](/framework/ux/doc/system/) — the tier boundary argued, the config-word contract, the naming rules. Every call made and rejected on 2026-08-21 is in [`doc/decisions.md`](/framework/ux/doc/decisions/).");
+			div.c("ux-index-section", () => {
+				md("## The long form");
+				md("[`doc/system.md`](/framework/ux/doc/system/): the tier boundary argued, the config-word contract, the naming rules.");
+				md("[`doc/decisions.md`](/framework/ux/doc/decisions/): every call made and rejected on 2026-08-21.");
+				md("[Wide layouts](/framework/ux/Masonry/wide/): how this page uses a wide screen, and the other options.");
+			});
+		}), { min: 320, target: 560 });
 
 		md.details(import.meta, "readme.md", "Readme");
 	},
