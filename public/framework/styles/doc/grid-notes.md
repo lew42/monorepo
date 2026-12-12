@@ -25,6 +25,8 @@ Working notes for a future simple grid system: a small set of named grid layouts
 
 ## Figma auto layout, mapped to CSS
 
+The Figma side (frame settings, Hug/Fill/Fixed, `pad`/`gap` to our tokens) is in the design repo: [docs/figma/figma-to-css.md](https://github.com/lew42/design/blob/main/docs/figma/figma-to-css.md).
+
 | Figma (set on the child) | CSS |
 |---|---|
 | **Hug** | `flex: none` in a flex parent (content size, no grow, no shrink), or `width: fit-content` |
