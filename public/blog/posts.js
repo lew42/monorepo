@@ -91,6 +91,14 @@ export const posts = [
 
 	{
 		section: "framework",
+		name: "css-sizing-is-weird",
+		title: "CSS sizing is weird: three things that cost me hours",
+		date: "2026-12-12",
+		description: "Percentage padding reads the parent's width, grid and flexbox disagree about whose, and container-type: inline-size can quietly collapse a box to zero. What the specs say, measured in Chrome, and the fixes.",
+	},
+
+	{
+		section: "framework",
 		name: "how-this-blog-works",
 		title: "How this blog works",
 		date: "2026-08-30",
