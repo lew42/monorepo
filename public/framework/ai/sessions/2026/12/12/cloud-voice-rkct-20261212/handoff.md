@@ -39,7 +39,9 @@ The chat this came from is gone. This file is the record. Every agent below fini
 
 ## Open items
 
-1. Left nav active-icon contrast (2.59:1) fails lint on every new page, so every agent overrides the gate. Being fixed by mastermind-session-wrapup.
+All of them are also in [ai/todo.md](../../../../todo.md).
+
+1. ✅ **Done (commit 10b44946a, pushed):** left nav active-icon contrast. The icon, and the phone rail's AI ✦, now use `--prime-ink` (the same orange, about 4.9:1 in light mode, unchanged in dark). The merge gate passed with no override. [Report](../spawned/mastermind-session-wrapup/report.md).
 2. Lead panel on /framework/ui/, /framework/core/, /framework/ext/ (queued in ai/todo.md).
 3. Doc pages' cards paint over the sticky tab bar when scrolling.
 4. l42 migration: remaining steps in l42-tokens.md (colour bridge and so on).

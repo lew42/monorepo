@@ -29,12 +29,12 @@ here instead of starting it. You pick what runs next. Each line links to its bri
   - [ ] [/framework/core/](/framework/core/)
   - [ ] [/framework/ext/](/framework/ext/)
   - [ ] **Bug:** a Doc page's cards paint over its sticky tab bar when scrolled, e.g. [/framework/ux/Masonry/](/framework/ux/Masonry/) (already there before this task).
-  - [ ] **Bug:** the sidebar's active-item icon has 2.59:1 contrast, which trips the lint gate on every new page.
+  - [x] ~~**Bug:** the sidebar's active-item icon has 2.59:1 contrast, which trips the lint gate on every new page.~~ Fixed 2026-12-12 in 10b44946a (`--prime-ink`; [report](sessions/2026/12/12/spawned/mastermind-session-wrapup/report.md)).
 
 - **Layout system: what the 2026-12-12 voice session left open** ([handoff](sessions/2026/12/12/cloud-voice-rkct-20261212/handoff.md)):
   - [ ] **l42 migration, the remaining steps** (the colour bridge and the rest): [l42-tokens.md](/framework/styles/doc/l42-tokens.md).
   - [ ] **One old masonry system is still on a few design pages;** switching them to [ux/Masonry](/framework/ux/Masonry/) reorders their cards. Rules: [masonry-and-bento.md](/framework/styles/layouts/masonry/doc/masonry-and-bento.md).
-  - [ ] **Five overlapping layout pages,** each with a recommendation, for you to pick: [which-layout.md §5](/framework/styles/layouts/doc/which-layout.md) (live on [Which layout when](/framework/styles/layouts/which/)).
+  - [ ] **Merge five overlapping layout pages:** each has a recommendation, so apply the top one (rank, build, report what the others were): [which-layout.md §5](/framework/styles/layouts/doc/which-layout.md) (live on [Which layout when](/framework/styles/layouts/which/)).
   - [ ] **One ImageViewer that adopts ZoomPan.js** (design repo): the design site's [layout-audit.md](../../../../design/docs/ui-kit/layout-audit.md), recommendations.
   - [ ] **Lint `voids` P1 on /imagine/paging/navigation/ at 1920** after the % padding change: require an absolute gap too, not only a ratio; logged on [lint's improvements](/framework/lew42/lint/improvements.jsonl).
   - [ ] **Bento is designed, not built:** [masonry-and-bento.md](/framework/styles/layouts/masonry/doc/masonry-and-bento.md).
