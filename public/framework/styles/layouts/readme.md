@@ -25,6 +25,7 @@
 - [mail](./mail/) — folders, list and message panes (no readme yet)
 - [masonry](./masonry/) — a ragged wall with no column gaps
 - [Layout slices](/framework/ux/Masonry/slices/) — the preset cuts: a quad as 4 singles, 2 doubles or a double and two singles, and how each collapses at 1000 and 400
+- [Wide layouts](/framework/ux/Masonry/wide/) — how a whole page uses a 2000-3440px screen: a lead panel beside a wall, the sticky lead panel, bands, full-height columns, rows above the fold, a dashboard; each at a real page-area width ([the guidance](../doc/grid-notes.md#using-wide-space))
 - [model](./model/) — the whole system in seven sentences (no readme yet)
 - [overlay](./overlay/) — a sheet or menu that covers the page (no readme yet)
 - [pricing](./pricing/) — three tiers on one token (no readme yet)

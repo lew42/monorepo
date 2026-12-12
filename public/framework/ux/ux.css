@@ -7,6 +7,10 @@
 	   as zoomed out, so the wall (the parent may override a preview's size, grid-notes.md) shows them larger and
 	   lets a thumb grow taller before it fades. */
 	.ux-index-wall { --stage-max: 20em; }
+	/* A wider gap between cards than the token: each caption sits 0.35em under its own thumb (Page.css), and at the
+	   token gap (16px at 1920) a caption read as the heading of the card below it (review, 2026-12-12). Set on the
+	   columns too: every element computes its own `--gap` (framework.css), so it does not inherit. */
+	.ux-index-wall, .ux-index-wall > .ux-masonry-col { --gap: 1.75em; }
 	.ux-index-wall .page-preview-thumb > .zoom-50 { zoom: 0.75; }
 	.ux-index-wall .page-preview-thumb > .zoom-25 { zoom: 0.4; }
 
