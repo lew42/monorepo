@@ -29,7 +29,8 @@ const ground = { background: "var(--surface)" };
 const demos = {
 
 	headings: () => scroller(() => div.c("flex v gap pad", () => {
-		h2("One heading, sticky to the top").style({ position: "sticky", top: "0", ...ground, padding: "calc(var(--pad) * 0.3) 0" });
+		// Its own inset, pulled back by the same amount, so the painted ground never touches the text.
+		h2("One heading, sticky to the top").style({ position: "sticky", top: "0", ...ground, padding: "0.4em 0.6em", marginInline: "-0.6em" });
 		prose(8);
 	}).style(inset)),
 

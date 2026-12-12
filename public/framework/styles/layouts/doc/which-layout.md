@@ -4,8 +4,8 @@ Start here before you lay out a page, a card wall or an app screen. This page do
 
 ## 1. Three steps, every time
 
-1. **Read the law.** The 13 layout laws (text never touches an edge, nothing overflows, heights from content, tokens only): the design repo's [`docs/ui-kit/LAYOUT-LAW.md`](../../../../../../design/docs/ui-kit/LAYOUT-LAW.md). Lint before you report: `node public/framework/lew42/lint/lint.mjs <url>`, zero P0.
-2. **Match your content to a layout.** One table, content on the left, the layout on the right: [content → layout](../catalog/doc/matching.md). Every layout ranked by how many pages use it: the [layout catalog](/framework/styles/layouts/catalog/).
+1. **Read the law.** The 13 layout laws (text never touches an edge, nothing overflows, heights from content, tokens only): the design repo's `docs/ui-kit/LAYOUT-LAW.md` (summed up on [Design: layout](/framework/design/layout/), which links it). Lint before you report: `node public/framework/lew42/lint/lint.mjs <url>`, zero P0.
+2. **Match your content to a layout.** One table, content on the left, the layout on the right: [content → layout](/framework/styles/layouts/catalog/) (`catalog/doc/matching.md`). Every layout ranked by how many pages use it: the [layout catalog](/framework/styles/layouts/catalog/).
 3. **Copy a working page.** Each layout below is a live page with its class string; the [design system recipes](http://design.localhost/system/recipes/) are ten copyable Lew42 pages.
 
 ## 2. Which layout, by what you have
@@ -55,7 +55,7 @@ Start here before you lay out a page, a card wall or an app screen. This page do
 - [**The encyclopedia**](/layouts/): every way a page divides its room, named `N-name` and drawn (the vocabulary, not the code).
 - [**core/Layout**](/framework/core/Layout/): thirty arrangements, each proven at seven widths.
 - [**Page audit**](/framework/core/Page/audit/): every page on the site and the layout it uses.
-- [**Design system recipes**](http://design.localhost/system/recipes/) (design repo): ten copyable Lew42 pages. The Figma side: the design repo's [`docs/ui-kit/`](../../../../../../design/docs/ui-kit/) and [`docs/figma/`](../../../../../../design/docs/figma/).
+- [**Design system recipes**](http://design.localhost/system/recipes/) (design repo): ten copyable Lew42 pages. The Figma side: the design repo's `docs/ui-kit/` and `docs/figma/` (a sibling repo, `C:/Code/lew42/design/`; the root [readme](../../../../../readme.md) links them).
 
 ## 5. Overlaps found (2026-12-12), and what to do
 

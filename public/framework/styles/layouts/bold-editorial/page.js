@@ -17,7 +17,7 @@ import full from "../full.js";
 const rowHeading = label => div.c("flex gap v-center pad", () => {
 	div.c("wash").style({ width: "0.9em", height: "2px", flex: "0 0 auto" });
 	span.c("h4 muted", label);
-}).style({ "--gap": "calc(var(--gap) * 0.6)", "--pad": "calc(var(--pad) * 1.6) 0 calc(var(--pad) * 0.6)" });
+}).style({ "--gap": "calc(var(--gap) * 0.6)", "--pad": "2em 0 0.75em" });
 
 const model = (n, title, tag) => div.c("flex gap wrap split v-center", () => {
 	div.c("flex v gap", () => {
