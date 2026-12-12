@@ -62,12 +62,13 @@ A grid item's containing block is its own grid area, so `4%` is 4% of the cell: 
 box, 16–64px" every other box gets. With `cqi` a cell read the row above it (or the window), so
 narrow cells got the 64px ceiling. It replaces the `.grid.auto` half of the old exception.
 
-**Measured.** A census loaded all 113 pages that use `.grid` twice at 1920 (before and after):
-68 of 3,472 grid cells, on 14 pages, changed padding, and none overflowed. Most are fixes: a
+**Measured.** A census loaded all 113 pages that use `.grid` twice (before and after) at 400,
+1920 and 3440: of about 3,470 grid cells, 1 changed at 400, 68 (14 pages) at 1920 and 78 (17
+pages) at 3440, and none overflowed. Most are fixes: a
 160px note card 64 → 16px (`/notes/`), the paging cards 64 → 16px
 (`/imagine/paging/navigation/`, where it also cleared 56 P0 overflow findings at 3440). Cards
 in an auto grid that took the old 2.6% move to 4% (a 614px card: 16 → 24.5px). The design site
-and the 8 pages measured for the gap did not change. Lint on the 14 pages, 400/1920/3440: no new
+and the 8 pages measured for the gap did not change. Lint on those 19 pages, 400/1920/3440: no new
 P0; one P1 `voids` on the paging lab, where the same blank space (147 → 120px) now crosses lint's
 25% line because the grid got shorter.
 
