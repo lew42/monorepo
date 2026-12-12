@@ -180,7 +180,10 @@
 		background: color-mix(in srgb, var(--sidebar-ink, #fff) 7%, transparent);
 		font-weight: inherit;
 	}
-	.sidebar .ui-tree-row.active .ui-tree-icon { color: var(--prime); }
+	/* `--prime-ink`, not `--prime`: the kit orange is 2.59:1 on the light active row and
+	   failed lint on every page (2026-12-12). `--prime-ink` is the same orange, 30% darker
+	   in light mode and unchanged in dark (framework.css). */
+	.sidebar .ui-tree-row.active .ui-tree-icon { color: var(--prime-ink); }
 
 	/* ONE BUTTON ROW, pinned to the bottom by the rail's own height above. The owner,
 	   2026-09-19: "the framework sidebar's footer should be like one row, like one

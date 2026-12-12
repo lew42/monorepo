@@ -55,7 +55,9 @@
 	.drawer-rail-home-icon, .drawer-rail-ai-icon, .drawer-rail-menu-icon { font-size: 1.3em; line-height: 1; position: relative; }
 	.drawer-rail-home { text-decoration: none; }
 	.drawer-rail-home-icon img { display: block; block-size: 1.3em; inline-size: 1.3em; }
-	.drawer-rail-ai { color: var(--prime); }
+	/* `--prime-ink`: the plain orange is 2.59:1 on the light rail (lint P0 on every page at
+	   phone width, 2026-12-12); in dark mode it is the same orange (framework.css). */
+	.drawer-rail-ai { color: var(--prime-ink); }
 	.drawer-rail-ai-label, .drawer-rail-menu-label { font-weight: 600; }
 
 	/* ICONS ONLY, ✦ ON THE THUMB (RIGHT) SIDE — the default rail's own two
