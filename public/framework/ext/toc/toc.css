@@ -100,7 +100,7 @@
 	/* The end pad (`--gap-50`) is what keeps a wrapped heading off the rail's right edge:
 	   the left border paints the box, so its text owes that edge clear space too (layout law 2). */
 	.toc-link {
-		padding: 0.3em var(--gap-50) 0.3em 0.7em;
+		padding: max(0.3em, 4px) var(--gap-50) max(0.3em, 4px) 0.7em;   /* 4px: a link's clear-space floor (layout law 2) */
 		line-height: 1.35;
 		color: var(--subtle);
 		text-decoration: none;
