@@ -11,3 +11,7 @@
 {"tool_call":{"at":"2026-12-12T07:58:12.688Z","tool":"read_file","args_hash":"adc51c0cfe71","caller":"voice-app"}}
 {"tool_call":{"at":"2026-12-12T07:58:13.044Z","tool":"read_file","args_hash":"ba18b4991aa2","caller":"voice-app"}}
 {"tool_call":{"at":"2026-12-12T07:58:13.307Z","tool":"read_file","args_hash":"f7e38b3f96be","caller":"voice-app"}}
+{"log":{"at":"2026-12-12T02:06:13-06:00","msg":"task-loop status ask 1: could not ask: no owning agent found","ask":1}}
+{"log":{"at":"2026-12-12T02:11:13-06:00","msg":"task-loop status ask 2: could not ask: no owning agent found","ask":2}}
+{"log":{"at":"2026-12-12T02:16:13-06:00","msg":"task-loop status ask 3: could not ask: no owning agent found","ask":3}}
+{"log":{"at":"2026-12-12T02:21:13-06:00","msg":"task-loop red flag: {\n  \"ok\": false,\n  \"why\": \"no card \\\"live\\\"\"\n}","flag":1}}
