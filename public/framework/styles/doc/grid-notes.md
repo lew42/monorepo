@@ -7,6 +7,34 @@ Working notes for a future simple grid system: a small set of named grid layouts
 - **Grid when the layout decides sizes.** Columns of a page, a dashboard, a card wall: the parent says how wide each column is, and items fill their cells.
 - **Flex when the items decide their own size.** Tags, toolbars, a row of buttons, wrapping content: each item is as wide as it needs, and the row wraps when it runs out.
 
+## The three display modes
+
+- **Block flow** is the default (`display: block`). Children stack vertically, each as wide as the parent. There is **no `gap`** in block flow (gap works only in flex, grid and multi-column), so spacing has to come from margins, and vertical margins collapse into each other.
+- **Flex:** the items decide their sizes, along **one axis** (a row or a column).
+- **Grid:** the parent decides the sizes, on **both axes** (columns and rows).
+- **A simple stack (a row or a column, with `gap` and padding): use flex.** Grid can do it too, and in practice they look the same; flex is slightly simpler and cheaper.
+- **A grid stack needs `minmax(0, 1fr)`.** A bare `display: grid` stack has one implicit `auto` column, and a grid item's `min-width: auto` keeps it at its min-content width. One long word, URL or `pre` then widens the whole grid past its parent. Write `grid-template-columns: minmax(0, 1fr)` (or `min-width: 0` on the items). A flex **row** has the same trap (items won't shrink below min-content; `min-width: 0` fixes it), which is why `.flex.auto > *` sets it. A flex **column** doesn't: its items are stretched to the container's width, so long content overflows the item instead of widening the stack.
+
+## Flex defaults
+
+- **The container fills, the children hug.** `display: flex` is block-level, so the container **fills its parent's width** and its **height hugs** its content.
+- **Children are `flex: 0 1 auto`:** they don't grow, they may shrink, and they start at their content size. So along the row they hug their content and **bunch at the start**.
+- **Across the row they stretch.** The default `align-items` stretches every child to the row's height (unless the child has its own height). That is why a short button beside a tall card grows tall; `.v-center` stops it.
+- **To make the container hug too:** `display: inline-flex`, or `width: fit-content`.
+- **Row and no wrap by default.** `flex-direction: row`, `flex-wrap: nowrap`: items squeeze onto one line, then overflow. Wrapping is opt-in: the `.wrap` class (`.flex.wrap`); a column is `.flex.v` (both in `framework.css`).
+
+## Figma auto layout, mapped to CSS
+
+| Figma (set on the child) | CSS |
+|---|---|
+| **Hug** | `flex: none` in a flex parent (content size, no grow, no shrink), or `width: fit-content` |
+| **Fill** | along the parent's direction: `flex: 1`; across it: `align-self: stretch` |
+| **Fixed** | an explicit `width` / `height` (add `flex-shrink: 0`, or a flex row still squeezes it) |
+| Auto layout direction (horizontal / vertical) | `display: flex`, `flex-direction: row` / `column` |
+| Auto layout grid | `display: grid` |
+
+**Why nesting gets confusing:** in Figma, Hug / Fill / Fixed is a setting **on the child**, and it means the same thing anywhere. In CSS, a child's sizing **depends on the parent's mode**: "fill" is `flex: 1` along a flex row's main axis, `align-self: stretch` across it, already true for a block child's width, and a track size (set on the parent) in grid. So the same Figma setting becomes different CSS at each level of a nested layout, and a child moved to a different parent changes size.
+
 ## Tracks: sizing lives on the parent
 
 A **track** is one column or one row of a grid. In grid, sizing lives on the parent (`grid-template-columns`). A child's `min-width` / `max-width` only sizes the item inside its cell; it does not resize the track.

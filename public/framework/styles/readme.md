@@ -5,7 +5,7 @@
 ## Index
 
 - [colour schemes](./doc/colour-schemes.md) — one simple default (white, light, dark ground stack freely); prime is a checked callout
-- [grid and column layout notes](./doc/grid-notes.md) — working notes for a future grid system: grid vs flex, `auto` vs `1fr`, the five-column app layout, repeating walls, padding and containers (nothing built)
+- [grid and column layout notes](./doc/grid-notes.md) — working notes for a future grid system: block / flex / grid, flex defaults, Figma auto layout in CSS, `auto` vs `1fr`, the five-column app layout, repeating walls, padding and containers (nothing built)
 - [sizing](./doc/sizing.md) — the one pad token (`clamp`, container-query), the type ramp, and the pitfalls; live at [design.localhost/layout/padding/](http://design.localhost/layout/padding/)
 
 - [system](./system/) — the design system: the seven spacing lengths, painted live
