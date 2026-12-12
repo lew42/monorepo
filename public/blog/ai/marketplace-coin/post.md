@@ -34,7 +34,7 @@ Coins come in through activity. Use the product, finish a challenge, help someon
 
 ## Phase 3: a platform for other builders
 
-Now third-party developers build apps and games on the coin. This is the model WeChat Mini Programs proved in China, where small apps run inside one super-app and pay through its wallet. Facebook's developer platform does the same with its own payments, and Discord's app store sells apps through subscriptions rather than a currency.
+Now third-party developers build apps and games on the coin. This is the model WeChat Mini Programs proved in China, where small apps run inside one super-app and pay through its wallet. Facebook's developer platform works the same way with its own payments. Discord's app store takes a different route: it sells apps through subscriptions, with no currency of its own.
 
 The point is volume. A single penny from one user means nothing. A penny from a million users, spread across a thousand small apps, is real income for the people who built them.
 
